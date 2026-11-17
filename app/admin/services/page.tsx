@@ -11,6 +11,7 @@ import {
 } from "@/lib/bookslot/treatmentsAdminApi";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { adminNav } from "@/lib/i18n/adminNav";
+import { currencySuffixForLocale } from "@/lib/i18n/currencySuffix";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 
 export default function AdminServicesPage() {
@@ -133,7 +134,8 @@ export default function AdminServicesPage() {
             <div>
               <span className="font-medium">{pickLocalized(item.titlesByLocale, locale)}</span>
               <span className="ml-2 text-foreground/60">
-                {item.priceMinorUnits / 100} · {item.durationMinutes} {t.admin.minutes.toLowerCase()}
+                {item.priceMinorUnits / 100} {currencySuffixForLocale(locale)} · {item.durationMinutes}{" "}
+                {t.admin.minutes.toLowerCase()}
                 {!item.published && ` · ${t.admin.hidden}`}
               </span>
             </div>

@@ -12,6 +12,15 @@ export function pickLocalized(
   return first ?? "";
 }
 
+/** PATCH only the active locale; leave other keys unchanged. */
+export function mergeLocaleMap(
+  existing: Record<string, string> | undefined,
+  locale: string,
+  value: string,
+): Record<string, string> {
+  return { ...(existing ?? {}), [locale]: value };
+}
+
 export function formatMinorUnits(cents: number, currency = "CZK"): string {
   return new Intl.NumberFormat("cs-CZ", { style: "currency", currency }).format(cents / 100);
 }

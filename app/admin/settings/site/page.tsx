@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { currentAdminWorkspaceId } from "@/lib/auth/jwtWorkspace";
 import { fetchAdminWorkspace, patchAdminWorkspace } from "@/lib/bookslot/workspaceAdminApi";
 import { SALON_ACCENT_PRESETS, normalizeHex, salonThemeStyle } from "@/lib/theme/salonAccent";
-import { pickLocalized } from "@/lib/bookslot/localized";
+import { mergeLocaleMap, pickLocalized } from "@/lib/bookslot/localized";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { adminNav } from "@/lib/i18n/adminNav";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
@@ -16,6 +16,8 @@ export default function AdminSiteSettingsPage() {
   const heading = adminNav(locale).find((item) => item.href === "/admin/settings/site")?.label ?? t.admin.salonProfile;
   const [title, setTitle] = useState("");
   const [about, setAbout] = useState("");
+  const [titlesByLocale, setTitlesByLocale] = useState<Record<string, string>>({});
+  const [aboutByLocale, setAboutByLocale] = useState<Record<string, string>>({});
   const [phone, setPhone] = useState("");
   const [instagram, setInstagram] = useState("");
   const [accent, setAccent] = useState("#c9a27a");
@@ -29,6 +31,8 @@ export default function AdminSiteSettingsPage() {
     fetchAdminWorkspace(workspaceId)
       .then((w) => {
         setHostLabel(w.hostLabel);
+        setTitlesByLocale(w.titlesByLocale ?? {});
+        setAboutByLocale(w.aboutByLocale ?? {});
         setTitle(pickLocalized(w.titlesByLocale, locale));
         setAbout(pickLocalized(w.aboutByLocale, locale));
         setPhone(w.phoneE164 ?? "");
@@ -47,14 +51,18 @@ export default function AdminSiteSettingsPage() {
     try {
       const name = title.trim();
       const aboutText = about.trim();
+      const nextTitles = mergeLocaleMap(titlesByLocale, locale, name);
+      const nextAbout = mergeLocaleMap(aboutByLocale, locale, aboutText);
       await patchAdminWorkspace(workspaceId, {
-        titlesByLocale: { cs: name, en: name, uk: name, de: name, fr: name },
-        aboutByLocale: { cs: aboutText, en: aboutText, uk: aboutText, de: aboutText, fr: aboutText },
+        titlesByLocale: nextTitles,
+        aboutByLocale: nextAbout,
         phoneE164: phone.trim(),
         instagramHandle: instagram.replace(/^@/, "").trim(),
         accentColorHex: accent.trim(),
         heroAssetPath: heroPath.trim(),
       });
+      setTitlesByLocale(nextTitles);
+      setAboutByLocale(nextAbout);
       setSaved(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "save_failed");
