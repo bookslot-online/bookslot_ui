@@ -9,7 +9,9 @@ export type WorkspacePublicDto = {
   id: string;
   hostLabel: string;
   titlesByLocale: Record<string, string>;
+  taglineByLocale?: Record<string, string>;
   aboutByLocale: Record<string, string>;
+  city?: string;
   phoneE164?: string;
   instagramHandle?: string;
   logoAssetPath?: string;

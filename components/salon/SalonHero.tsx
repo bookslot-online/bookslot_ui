@@ -6,11 +6,15 @@ import { useBooking } from "./booking/BookingContext";
 
 export function SalonHero({
   title,
+  tagline,
+  city,
   heroSrc,
   accent,
   copy,
 }: {
   title: string;
+  tagline?: string;
+  city?: string;
   heroSrc?: string | null;
   accent: string;
   copy: UiCopy;
@@ -39,6 +43,10 @@ export function SalonHero({
         <h1 id="salon-name" className="salon-hero-title text-white md:text-[var(--foreground)]">
           {title}
         </h1>
+        {tagline ? (
+          <p className="mt-3 max-w-xl text-base leading-relaxed text-white/90 md:text-muted-foreground">{tagline}</p>
+        ) : null}
+        {city ? <p className="mt-2 text-sm text-white/70 md:text-muted-foreground">{city}</p> : null}
         <div className="salon-hero-actions">
           <button type="button" className="btn-primary btn-primary--lux focus-ring" onClick={() => open()}>
             {copy.scrollToBook}

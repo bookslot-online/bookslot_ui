@@ -32,6 +32,7 @@ export function StorefrontView({
   const [accent, setAccent] = useState(brandAccent);
   const themeStyle = useMemo(() => salonThemeStyle(accent), [accent]);
   const title = pickLocalized(workspace.titlesByLocale, locale);
+  const tagline = pickLocalized(workspace.taglineByLocale, locale);
   const about = pickLocalized(workspace.aboutByLocale, locale);
 
   function onLocale(next: AppLocale) {
@@ -55,7 +56,14 @@ export function StorefrontView({
         />
 
         {/* hero */}
-        <SalonHero title={title} heroSrc={workspace.heroAssetPath} accent={accent} copy={copy} />
+        <SalonHero
+          title={title}
+          tagline={tagline || undefined}
+          city={workspace.city}
+          heroSrc={workspace.heroAssetPath}
+          accent={accent}
+          copy={copy}
+        />
         {/* services → about → gallery → contact → footer */}
         <SalonServices treatments={treatments} locale={locale} copy={copy} />
         <SalonAbout title={title} about={about} copy={copy} />

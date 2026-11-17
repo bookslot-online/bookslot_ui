@@ -8,6 +8,11 @@ describe("onboardingStrings", () => {
     expect(onboardingStrings("uk").registerTitle).not.toMatch(/Registrace/);
     expect(onboardingStrings("cs")).toEqual(onboardingStrings("uk"));
   });
+
+  it("uses uk and en empty-state copy for services", () => {
+    expect(onboardingStrings("uk").servicesEmpty).toBe("Додай першу послугу");
+    expect(onboardingStrings("en").servicesEmpty).toBe("Add your first service");
+  });
 });
 
 describe("clampOnboardingLocale", () => {

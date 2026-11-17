@@ -11,8 +11,20 @@ import { isValidHostLabel, sanitizeHostLabel } from "@/lib/bookslot/hostLabel";
 import {
   createOnboardingWorkspace,
   fetchHostLabelAvailability,
+  publishOnboardingWorkspace,
+  putOnboardingTreatments,
   type HostLabelAvailabilityDto,
 } from "@/lib/bookslot/onboardingApi";
+import { publishedStorefrontUrl } from "@/lib/bookslot/onboardingPublishUrl";
+import {
+  draftsFromAdminTreatments,
+  isCompleteOnboardingTreatment,
+  toOnboardingTreatments,
+  type OnboardingTreatmentDraft,
+} from "@/lib/bookslot/onboardingTreatments";
+import { fetchAdminTreatments } from "@/lib/bookslot/treatmentsAdminApi";
+import type { WeeklyHourBlock } from "@/lib/bookslot/types";
+import { defaultWeeklyHours, normalizeWeeklyHours } from "@/lib/bookslot/weeklyHours";
 import {
   isAbortError,
   resolveAvailabilityView,
@@ -25,12 +37,15 @@ import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { setLocaleCookie } from "@/lib/i18n/localeCookie";
 import { clampOnboardingLocale, onboardingStrings } from "@/lib/i18n/onboarding-strings";
 import { StepBrand } from "./StepBrand";
+import { StepContact } from "./StepContact";
 import { StepHost } from "./StepHost";
+import { StepPublish } from "./StepPublish";
+import { StepServices } from "./StepServices";
 import { StepVisual } from "./StepVisual";
 
 const HOST_DEBOUNCE_MS = 400;
 const TOTAL_STEPS = 6;
-const IMPLEMENTED_STEPS = 3;
+const IMPLEMENTED_STEPS = 6;
 
 function hydrateFromWorkspace(w: WorkspaceAdminDto) {
   const title = w.titlesByLocale?.uk || w.titlesByLocale?.en || "";
@@ -75,6 +90,11 @@ export function OnboardingWizard() {
   const [logoUrl, setLogoUrl] = useState("");
   const [heroUrl, setHeroUrl] = useState("");
   const [accent, setAccent] = useState("#c9a27a");
+  const [treatments, setTreatments] = useState<OnboardingTreatmentDraft[]>([]);
+  const [phone, setPhone] = useState("");
+  const [city, setCity] = useState("");
+  const [instagram, setInstagram] = useState("");
+  const [hours, setHours] = useState<WeeklyHourBlock[]>(() => defaultWeeklyHours());
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -111,6 +131,10 @@ export function OnboardingWizard() {
     setLogoUrl(fields.logoUrl);
     setHeroUrl(fields.heroUrl);
     setAccent(fields.accent);
+    setPhone(w.phoneE164 ?? "");
+    setCity(w.city ?? "");
+    setInstagram(w.instagramHandle ?? "");
+    setHours(w.weeklyHours?.length ? normalizeWeeklyHours(w.weeklyHours) : defaultWeeklyHours());
   }
 
   useEffect(() => {
@@ -122,9 +146,10 @@ export function OnboardingWizard() {
     }
     const stored = readOnboardingUiStep();
     const workspaceId = readWorkspaceIdFromToken(token);
-    const finish = (w: WorkspaceAdminDto | null) => {
+    const finish = (w: WorkspaceAdminDto | null, drafts?: OnboardingTreatmentDraft[]) => {
       if (cancelled) return;
       if (w) applyWorkspace(w);
+      if (drafts) setTreatments(drafts);
       setStep(initialOnboardingStep(workspaceId, stored));
       setReady(true);
     };
@@ -135,7 +160,15 @@ export function OnboardingWizard() {
       };
     }
     fetchAdminWorkspace(workspaceId)
-      .then((w) => finish(w))
+      .then(async (w) => {
+        let drafts: OnboardingTreatmentDraft[] = [];
+        try {
+          drafts = draftsFromAdminTreatments(await fetchAdminTreatments(w.id));
+        } catch {
+          drafts = [];
+        }
+        finish(w, drafts);
+      })
       .catch(() => finish(null));
     return () => {
       cancelled = true;
@@ -279,13 +312,76 @@ export function OnboardingWizard() {
       }
       return;
     }
+    if (step === 4) {
+      if (!workspace) {
+        go(1);
+        return;
+      }
+      const complete = treatments.filter(isCompleteOnboardingTreatment);
+      if (complete.length < 1) {
+        setError(copy.servicesRequired);
+        return;
+      }
+      setPending(true);
+      try {
+        const saved = await putOnboardingTreatments(workspace.id, toOnboardingTreatments(complete));
+        setTreatments(draftsFromAdminTreatments(saved));
+        go(5);
+      } catch (err) {
+        setError(errorText(err, copy.saveFailed));
+      } finally {
+        setPending(false);
+      }
+      return;
+    }
+    if (step === 5) {
+      if (!workspace) {
+        go(1);
+        return;
+      }
+      setPending(true);
+      try {
+        const patched = await patchAdminWorkspace(workspace.id, {
+          phoneE164: phone.trim(),
+          city: city.trim(),
+          instagramHandle: instagram.trim().replace(/^@/, ""),
+          weeklyHours: normalizeWeeklyHours(hours),
+        });
+        applyWorkspace(patched);
+        go(6);
+      } catch (err) {
+        setError(errorText(err, copy.saveFailed));
+      } finally {
+        setPending(false);
+      }
+      return;
+    }
+    if (step === 6) {
+      if (!workspace) {
+        go(1);
+        return;
+      }
+      setPending(true);
+      try {
+        const published = await publishOnboardingWorkspace(workspace.id);
+        window.location.assign(
+          publishedStorefrontUrl(published.hostLabel, window.location.hostname, window.location.port),
+        );
+      } catch (err) {
+        setError(errorText(err, copy.publishFailed));
+        setPending(false);
+      }
+      return;
+    }
     if (step < TOTAL_STEPS) go(step + 1);
   }
 
+  const hasService = treatments.some(isCompleteOnboardingTreatment);
   const nextDisabled =
     pending ||
     (step === 1 && !workspace && (!valid || checking || fetchFailed || !availability?.available)) ||
     (step === 2 && !displayName.trim()) ||
+    (step === 4 && !hasService) ||
     step > IMPLEMENTED_STEPS;
 
   if (!ready) {
@@ -390,7 +486,30 @@ export function OnboardingWizard() {
             onAccent={setAccent}
           />
         ) : null}
-        {step > IMPLEMENTED_STEPS ? <p className="text-sm leading-relaxed text-muted-foreground">{copy.comingSoon}</p> : null}
+        {step === 4 ? <StepServices copy={copy} treatments={treatments} onChange={setTreatments} /> : null}
+        {step === 5 ? (
+          <StepContact
+            copy={copy}
+            phone={phone}
+            city={city}
+            instagram={instagram}
+            hours={hours}
+            onPhone={setPhone}
+            onCity={setCity}
+            onInstagram={setInstagram}
+            onHours={setHours}
+          />
+        ) : null}
+        {step === 6 ? (
+          <StepPublish
+            copy={copy}
+            hostLabel={workspace?.hostLabel ?? sanitized}
+            displayName={displayName}
+            serviceCount={treatments.filter(isCompleteOnboardingTreatment).length}
+            city={city}
+            phone={phone}
+          />
+        ) : null}
 
         {error ? (
           <p className="mt-4 text-sm text-[var(--danger)]" role="alert">
@@ -415,8 +534,8 @@ export function OnboardingWizard() {
             aria-busy={pending}
             onClick={() => void onNext()}
           >
-            {copy.next}
-            <ArrowRight className="size-4" aria-hidden />
+            {step === 6 ? copy.publish : copy.next}
+            {step === 6 ? null : <ArrowRight className="size-4" aria-hidden />}
           </button>
         </div>
       </section>

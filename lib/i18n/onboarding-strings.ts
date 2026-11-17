@@ -43,6 +43,30 @@ export type OnboardingCopy = {
   back: string;
   comingSoon: string;
   saveFailed: string;
+  servicesTitle: string;
+  servicesEmpty: string;
+  addService: string;
+  removeService: string;
+  serviceTitle: string;
+  servicePrice: string;
+  serviceDuration: string;
+  servicesRequired: string;
+  contactTitle: string;
+  city: string;
+  instagram: string;
+  hoursTitle: string;
+  closedDay: string;
+  opensAt: string;
+  closesAt: string;
+  weekdays: readonly [string, string, string, string, string, string, string];
+  publishTitle: string;
+  publishSummaryHost: string;
+  publishSummaryName: string;
+  publishSummaryServices: string;
+  publishSummaryCity: string;
+  publishSummaryPhone: string;
+  publish: string;
+  publishFailed: string;
 };
 
 const en: OnboardingCopy = {
@@ -88,6 +112,30 @@ const en: OnboardingCopy = {
   back: "Back",
   comingSoon: "The next steps will be available soon.",
   saveFailed: "Could not save. Try again.",
+  servicesTitle: "Your services",
+  servicesEmpty: "Add your first service",
+  addService: "Add service",
+  removeService: "Remove",
+  serviceTitle: "Service name",
+  servicePrice: "Price (major units, including kopiyky)",
+  serviceDuration: "Duration (minutes)",
+  servicesRequired: "Add at least one service with a name, price, and duration.",
+  contactTitle: "Contacts and hours",
+  city: "City",
+  instagram: "Instagram",
+  hoursTitle: "Weekly hours",
+  closedDay: "Closed",
+  opensAt: "Opens",
+  closesAt: "Closes",
+  weekdays: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+  publishTitle: "Publish your site",
+  publishSummaryHost: "Address",
+  publishSummaryName: "Name",
+  publishSummaryServices: "Services",
+  publishSummaryCity: "City",
+  publishSummaryPhone: "Phone",
+  publish: "Publish",
+  publishFailed: "Could not publish. Try again.",
 };
 
 const uk: OnboardingCopy = {
@@ -133,6 +181,30 @@ const uk: OnboardingCopy = {
   back: "Назад",
   comingSoon: "Наступні кроки з’являться незабаром.",
   saveFailed: "Не вдалося зберегти. Спробуйте ще раз.",
+  servicesTitle: "Ваші послуги",
+  servicesEmpty: "Додай першу послугу",
+  addService: "Додати послугу",
+  removeService: "Видалити",
+  serviceTitle: "Назва послуги",
+  servicePrice: "Ціна у грн/валюті, цілі або з копійками",
+  serviceDuration: "Тривалість (хвилини)",
+  servicesRequired: "Додайте щонайменше одну послугу з назвою, ціною та тривалістю.",
+  contactTitle: "Контакти та години",
+  city: "Місто",
+  instagram: "Instagram",
+  hoursTitle: "Робочі години",
+  closedDay: "Вихідний",
+  opensAt: "Відкриття",
+  closesAt: "Закриття",
+  weekdays: ["Понеділок", "Вівторок", "Середа", "Четвер", "П’ятниця", "Субота", "Неділя"],
+  publishTitle: "Опублікуйте сайт",
+  publishSummaryHost: "Адреса",
+  publishSummaryName: "Назва",
+  publishSummaryServices: "Послуги",
+  publishSummaryCity: "Місто",
+  publishSummaryPhone: "Телефон",
+  publish: "Опублікувати",
+  publishFailed: "Не вдалося опублікувати. Спробуйте ще раз.",
 };
 
 const byLocale: Partial<Record<AppLocale, OnboardingCopy>> = {

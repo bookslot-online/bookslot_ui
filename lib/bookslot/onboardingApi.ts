@@ -1,5 +1,7 @@
 import { fetchJSON } from "@/lib/api";
+import type { TreatmentAdminDto } from "./treatmentsAdminApi";
 import type { WorkspaceAdminDto } from "./workspaceAdminApi";
+import type { OnboardingTreatmentPayload } from "./onboardingTreatments";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:9999";
 
@@ -27,4 +29,30 @@ export async function createOnboardingWorkspace(hostLabel: string): Promise<Onbo
     method: "POST",
     body: JSON.stringify({ hostLabel }),
   });
+}
+
+export async function putOnboardingTreatments(
+  workspaceId: string,
+  treatments: OnboardingTreatmentPayload[],
+): Promise<TreatmentAdminDto[]> {
+  return fetchJSON<TreatmentAdminDto[]>(
+    `${API_BASE}/api/v1/bookslot/onboarding/workspaces/${encodeURIComponent(workspaceId)}/treatments`,
+    {
+      method: "PUT",
+      body: JSON.stringify({ treatments }),
+    },
+  );
+}
+
+export type OnboardingPublishResponse = {
+  hostLabel: string;
+  workspaceId: string;
+  published: boolean;
+};
+
+export async function publishOnboardingWorkspace(workspaceId: string): Promise<OnboardingPublishResponse> {
+  return fetchJSON<OnboardingPublishResponse>(
+    `${API_BASE}/api/v1/bookslot/onboarding/workspaces/${encodeURIComponent(workspaceId)}:publish`,
+    { method: "POST" },
+  );
 }
