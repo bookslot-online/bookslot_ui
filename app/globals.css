@@ -313,9 +313,48 @@ body {
   }
 }
 
+.niche-marquee {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.niche-marquee-track {
+  display: flex;
+  width: max-content;
+  gap: 1rem;
+  padding-inline: 1rem;
+  animation: niche-marquee 48s linear infinite;
+}
+
+.niche-marquee:hover .niche-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes niche-marquee {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .btn-primary[aria-busy="true"]::after,
   .btn-secondary[aria-busy="true"]::after {
     animation: none;
+  }
+
+  .niche-marquee-track {
+    animation: none;
+    flex-wrap: wrap;
+    width: 100%;
+    max-width: 70rem;
+    margin-inline: auto;
+    transform: none;
+  }
+
+  .niche-marquee-track [data-marquee-clone] {
+    display: none;
   }
 }

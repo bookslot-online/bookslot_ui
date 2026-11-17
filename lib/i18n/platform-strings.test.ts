@@ -3,13 +3,13 @@ import { clampLandingLocale, platformStrings } from "./platform-strings";
 
 const CZECH_HERO = /Vytvořit/;
 const CZECH_TITLE = /Rezervační/;
+const FREE_CLAIM = /free|no payment|безкоштов/;
 
 describe("platformStrings", () => {
   it("uk hero is SaaS not a single salon", () => {
     const c = platformStrings("uk");
     expect(c.heroCta.toLowerCase()).toMatch(/сайт|створ/);
     expect(c.title.toLowerCase()).not.toMatch(/oksana/);
-    expect(c.priceBody.toLowerCase()).toMatch(/mvp|без оплат|безкоштов/);
   });
   it("en CTA creates a site", () => {
     const c = platformStrings("en");
@@ -22,12 +22,27 @@ describe("platformStrings", () => {
     expect(missing.heroCta).not.toMatch(CZECH_HERO);
     expect(missing.title).not.toMatch(CZECH_TITLE);
   });
-  it("cs and pl catalogs are Ukrainian SaaS copy, not Czech", () => {
-    for (const locale of ["cs", "pl"] as const) {
-      const c = platformStrings(locale);
-      expect(c).toEqual(platformStrings("uk"));
-      expect(c.heroCta).not.toMatch(CZECH_HERO);
-      expect(c.title).not.toMatch(CZECH_TITLE);
+  it("pl catalog is Ukrainian SaaS copy, not Czech", () => {
+    const c = platformStrings("pl");
+    expect(c).toEqual(platformStrings("uk"));
+    expect(c.heroCta).not.toMatch(CZECH_HERO);
+    expect(c.title).not.toMatch(CZECH_TITLE);
+  });
+  it("does not claim the product is free", () => {
+    for (const locale of ["uk", "en", "cs", "de", "fr"] as const) {
+      expect(platformStrings(locale).priceBody.toLowerCase()).not.toMatch(FREE_CLAIM);
+    }
+  });
+  it("uses audience niches titles", () => {
+    expect(platformStrings("uk").nichesTitle).toBe("Кому підійде");
+    expect(platformStrings("en").nichesTitle).toBe("Who it’s for");
+    expect(platformStrings("cs").nichesTitle).toBe("Pro koho to je");
+    expect(platformStrings("de").nichesTitle).toBe("Für wen");
+    expect(platformStrings("fr").nichesTitle).toBe("Pour qui");
+  });
+  it("lists at least 16 niches", () => {
+    for (const locale of ["uk", "en", "cs", "de", "fr"] as const) {
+      expect(platformStrings(locale).niches.length).toBeGreaterThanOrEqual(16);
     }
   });
 });

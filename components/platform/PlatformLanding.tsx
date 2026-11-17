@@ -2,24 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  CalendarDays,
-  Camera,
-  Eye,
-  Flower2,
-  GraduationCap,
-  Hand,
-  Images,
-  Link2,
-  LogIn,
-  Share2,
-} from "lucide-react";
+import { CalendarDays, Camera, Eye, Hand, LogIn } from "lucide-react";
 import type { AppLocale } from "@/lib/i18n/locales";
 import { setLocaleCookie } from "@/lib/i18n/localeCookie";
 import type { PlatformCopy } from "@/lib/i18n/platform-strings";
+import { NicheMarquee } from "@/components/platform/NicheMarquee";
 
-const STEP_ICONS = [Link2, Images, Share2] as const;
-const NICHE_ICONS = [Hand, Eye, Flower2, Camera, GraduationCap] as const;
+const NICHE_ICONS = [Hand, Eye, Camera] as const;
 
 const SAMPLE_HOST: Partial<Record<AppLocale, string>> = {
   uk: "vashe-imya.bookslot.online",
@@ -87,6 +76,7 @@ export function PlatformLanding({
   locale: AppLocale;
 }) {
   const sampleHost = SAMPLE_HOST[locale] ?? "your-name.bookslot.online";
+  const year = new Date().getFullYear();
 
   return (
     <div className="auth-mesh min-h-screen" lang={locale}>
@@ -161,48 +151,7 @@ export function PlatformLanding({
           </aside>
         </section>
 
-        <section className="mx-auto max-w-[70rem] px-4 py-16 md:px-8" aria-labelledby="how-title">
-          <h2 id="how-title" className="section-title">
-            {copy.howTitle}
-          </h2>
-          <ol className="mt-8 grid list-none gap-4 md:grid-cols-3">
-            {copy.howSteps.map((step, index) => {
-              const Icon = STEP_ICONS[index] ?? Link2;
-              return (
-                <li
-                  key={step.title}
-                  className="glass-panel rounded-[1.5rem] p-8 transition duration-200 hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--surface-border))]"
-                >
-                  <span className="flex size-12 items-center justify-center rounded-2xl bg-[color-mix(in_srgb,var(--accent)_16%,transparent)] text-[var(--accent)]">
-                    <Icon className="size-6" aria-hidden />
-                  </span>
-                  <h3 className="mt-4 text-lg font-semibold">{step.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{step.body}</p>
-                </li>
-              );
-            })}
-          </ol>
-        </section>
-
-        <section className="mx-auto max-w-[70rem] px-4 py-16 md:px-8" aria-labelledby="niches-title">
-          <h2 id="niches-title" className="section-title">
-            {copy.nichesTitle}
-          </h2>
-          <ul className="mt-8 flex gap-4 overflow-x-auto pb-2 md:flex-wrap md:overflow-visible">
-            {copy.niches.map((name, index) => {
-              const Icon = NICHE_ICONS[index] ?? Hand;
-              return (
-                <li
-                  key={name}
-                  className="glass-panel flex min-w-[8.5rem] shrink-0 flex-col gap-4 rounded-2xl p-4"
-                >
-                  <Icon className="size-6 text-[var(--accent)]" aria-hidden />
-                  <span className="text-sm font-semibold">{name}</span>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
+        <NicheMarquee title={copy.nichesTitle} niches={copy.niches} />
 
         <section className="mx-auto max-w-[70rem] px-4 py-16 md:px-8" aria-labelledby="price-title">
           <div className="glass-panel-strong mx-auto flex max-w-xl flex-col items-start rounded-[2rem] p-8 md:p-16">
@@ -218,15 +167,28 @@ export function PlatformLanding({
         </section>
       </main>
 
-      <footer className="border-t border-[var(--surface-border)]">
-        <div className="mx-auto flex max-w-[70rem] flex-col gap-4 px-4 py-8 md:flex-row md:items-center md:justify-between md:px-8">
-          <p className="text-sm font-semibold">{copy.brandLabel}</p>
-          {copy.qaNote ? (
-            <p className="max-w-md text-xs leading-relaxed text-muted-foreground">{copy.qaNote}</p>
-          ) : null}
-          <Link href="/auth/login" className="btn-ghost">
-            {copy.navLogin}
-          </Link>
+      <footer className="border-t border-[var(--surface-border)] bg-[color-mix(in_srgb,var(--background)_70%,transparent)] backdrop-blur-xl">
+        <div className="mx-auto flex max-w-[70rem] flex-col gap-8 px-4 py-12 md:px-8">
+          <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
+            <div className="max-w-sm">
+              <Wordmark label={copy.brandLabel} />
+              <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{copy.footerTagline}</p>
+            </div>
+            <nav className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4" aria-label={copy.brandLabel}>
+              <Link href="/onboarding" className="btn-primary">
+                {copy.navCta}
+              </Link>
+              <Link href="/auth/login" className="btn-ghost">
+                {copy.navLogin}
+              </Link>
+              <a href={demoUrl} className="btn-ghost">
+                {copy.heroSecondary}
+              </a>
+            </nav>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            © {year} {copy.brandLabel}
+          </p>
         </div>
       </footer>
     </div>

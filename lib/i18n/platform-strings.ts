@@ -1,10 +1,5 @@
 import { normalizeAppLocale, type AppLocale } from "./locales";
 
-export type PlatformStep = {
-  title: string;
-  body: string;
-};
-
 export type PlatformCopy = {
   brandLabel: string;
   navCta: string;
@@ -13,14 +8,34 @@ export type PlatformCopy = {
   subtitle: string;
   heroCta: string;
   heroSecondary: string;
-  howTitle: string;
-  howSteps: readonly [PlatformStep, PlatformStep, PlatformStep];
   nichesTitle: string;
   niches: readonly string[];
   priceTitle: string;
   priceBody: string;
-  qaNote?: string;
+  footerTagline: string;
 };
+
+const EN_NICHES = [
+  "Manicure",
+  "Pedicure",
+  "Brows",
+  "Lashes",
+  "Makeup",
+  "Hair",
+  "Barber",
+  "Massage",
+  "Physio",
+  "Tattoo",
+  "Photo",
+  "Video",
+  "Tutor",
+  "Coach",
+  "Yoga",
+  "Psychologist",
+  "Nutritionist",
+  "Music teacher",
+  "Lawyer consult",
+] as const;
 
 const en: PlatformCopy = {
   brandLabel: "bookslot",
@@ -31,26 +46,12 @@ const en: PlatformCopy = {
     "Services, photos, and a link your clients can open. It lives on your own subdomain of bookslot.online.",
   heroCta: "Create a site",
   heroSecondary: "View the demo",
-  howTitle: "Three steps to a page",
-  howSteps: [
-    {
-      title: "Choose an address",
-      body: "A short name becomes your site: your-name.bookslot.online.",
-    },
-    {
-      title: "Add services and photos",
-      body: "A title, a price, and a few images are enough for the first page.",
-    },
-    {
-      title: "Share the link",
-      body: "Send the address to clients. They open the site and request a time.",
-    },
-  ],
-  nichesTitle: "For different practices",
-  niches: ["Manicure", "Brows", "Massage", "Photo", "Tutor"],
+  nichesTitle: "Who it’s for",
+  niches: EN_NICHES,
   priceTitle: "What it costs",
-  priceBody: "This MVP is free: create a site and use it with no payment while we finish the product.",
-  qaNote: "No invented numbers. The demo is a sample salon, not your site.",
+  priceBody:
+    "Tariffs are coming. Early access lets you build and publish a site now. Payment will be introduced later.",
+  footerTagline: "A booking site on your own subdomain.",
 };
 
 const uk: PlatformCopy = {
@@ -62,36 +63,154 @@ const uk: PlatformCopy = {
     "Послуги, фото і посилання, яке відкривають клієнти. Сторінка живе на вашому субдомені bookslot.online.",
   heroCta: "Створити сайт",
   heroSecondary: "Подивитись демо",
-  howTitle: "Три кроки до сторінки",
-  howSteps: [
-    {
-      title: "Оберіть адресу",
-      body: "Коротке ім’я стає адресою сайту: vashe-imya.bookslot.online.",
-    },
-    {
-      title: "Додайте послуги й фото",
-      body: "Назва, ціна і кілька знімків — достатньо для першої сторінки.",
-    },
-    {
-      title: "Поділіться посиланням",
-      body: "Надішліть адресу клієнтам. Вони відкривають сайт і залишають заявку.",
-    },
+  nichesTitle: "Кому підійде",
+  niches: [
+    "Манікюр",
+    "Педикюр",
+    "Брови",
+    "Вії",
+    "Макіяж",
+    "Волосся",
+    "Барбер",
+    "Масаж",
+    "Фізіотерапія",
+    "Тату",
+    "Фото",
+    "Відео",
+    "Репетитор",
+    "Коуч",
+    "Йога",
+    "Психолог",
+    "Нутриціолог",
+    "Викладач музики",
+    "Юридична консультація",
   ],
-  nichesTitle: "Для різних практик",
-  niches: ["Манікюр", "Брови", "Масаж", "Фото", "Репетитор"],
   priceTitle: "Скільки це коштує",
-  priceBody: "Зараз це MVP без оплати: створіть сайт і користуйтесь безкоштовно.",
-  qaNote: "Без вигаданих цифр. Демо — приклад салону, не ваш сайт.",
+  priceBody:
+    "Тарифи з’являться пізніше. Зараз — ранній доступ: можна зібрати й опублікувати сайт. Оплату запровадимо згодом.",
+  footerTagline: "Сайт запису на вашому субдомені.",
+};
+
+const cs: PlatformCopy = {
+  brandLabel: "bookslot",
+  navCta: "Vytvořit web",
+  navLogin: "Přihlásit se",
+  title: "Rezervační web, který si publikujete sami",
+  subtitle:
+    "Služby, fotky a odkaz, který klienti otevřou. Stránka žije na vaší subdoméně bookslot.online.",
+  heroCta: "Vytvořit web",
+  heroSecondary: "Zobrazit demo",
+  nichesTitle: "Pro koho to je",
+  niches: [
+    "Manikúra",
+    "Pedikúra",
+    "Obočí",
+    "Řasy",
+    "Make-up",
+    "Vlasy",
+    "Barber",
+    "Masáž",
+    "Fyzioterapie",
+    "Tetování",
+    "Foto",
+    "Video",
+    "Doučování",
+    "Kouč",
+    "Jóga",
+    "Psycholog",
+    "Výživový poradce",
+    "Učitel hudby",
+    "Právní konzultace",
+  ],
+  priceTitle: "Kolik to stojí",
+  priceBody:
+    "Tarify přijdou. Teď je raný přístup: můžete si postavit a publikovat web. Platbu zavedeme později.",
+  footerTagline: "Rezervační web na vaší subdoméně.",
+};
+
+const de: PlatformCopy = {
+  brandLabel: "bookslot",
+  navCta: "Website erstellen",
+  navLogin: "Anmelden",
+  title: "Eine Buchungswebsite, die Sie selbst veröffentlichen",
+  subtitle:
+    "Leistungen, Fotos und ein Link, den Ihre Kunden öffnen. Die Seite lebt auf Ihrer Subdomain von bookslot.online.",
+  heroCta: "Website erstellen",
+  heroSecondary: "Demo ansehen",
+  nichesTitle: "Für wen",
+  niches: [
+    "Maniküre",
+    "Pediküre",
+    "Augenbrauen",
+    "Wimpern",
+    "Make-up",
+    "Haare",
+    "Barber",
+    "Massage",
+    "Physiotherapie",
+    "Tattoo",
+    "Foto",
+    "Video",
+    "Nachhilfe",
+    "Coach",
+    "Yoga",
+    "Psychologe",
+    "Ernährungsberatung",
+    "Musikunterricht",
+    "Rechtsberatung",
+  ],
+  priceTitle: "Was es kostet",
+  priceBody:
+    "Tarife folgen. Im Early Access können Sie jetzt eine Website aufbauen und veröffentlichen. Zahlung wird später eingeführt.",
+  footerTagline: "Eine Buchungsseite auf Ihrer Subdomain.",
+};
+
+const fr: PlatformCopy = {
+  brandLabel: "bookslot",
+  navCta: "Créer un site",
+  navLogin: "Connexion",
+  title: "Un site de réservation que vous publiez vous-même",
+  subtitle:
+    "Prestations, photos et un lien que vos clients ouvrent. La page vit sur votre sous-domaine bookslot.online.",
+  heroCta: "Créer un site",
+  heroSecondary: "Voir la démo",
+  nichesTitle: "Pour qui",
+  niches: [
+    "Manucure",
+    "Pédicure",
+    "Sourcils",
+    "Cils",
+    "Maquillage",
+    "Cheveux",
+    "Barbier",
+    "Massage",
+    "Kinésithérapie",
+    "Tatouage",
+    "Photo",
+    "Vidéo",
+    "Cours particuliers",
+    "Coach",
+    "Yoga",
+    "Psychologue",
+    "Nutritionniste",
+    "Professeur de musique",
+    "Consultation juridique",
+  ],
+  priceTitle: "Ce que ça coûte",
+  priceBody:
+    "Les tarifs arriveront. L’accès anticipé permet de créer et publier un site dès maintenant. Le paiement sera introduit plus tard.",
+  footerTagline: "Un site de réservation sur votre sous-domaine.",
 };
 
 const byLocale: Partial<Record<AppLocale, PlatformCopy>> = {
   en,
   uk,
   ru: uk,
-  de: en,
-  fr: en,
+  de,
+  fr,
   es: en,
   "pt-BR": en,
+  cs,
   pl: uk,
 };
 
