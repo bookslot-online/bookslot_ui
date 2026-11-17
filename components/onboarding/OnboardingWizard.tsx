@@ -31,7 +31,12 @@ import {
   shouldApplyAvailabilityResult,
 } from "@/lib/bookslot/availabilityRequest";
 import { isHostLabelTakenError, isWorkspaceAlreadyExistsError } from "@/lib/bookslot/onboardingErrors";
-import { initialOnboardingStep, readOnboardingUiStep, writeOnboardingUiStep } from "@/lib/bookslot/onboardingStep";
+import {
+  initialOnboardingStep,
+  readOnboardingUiStep,
+  shouldRedirectPublishedOnboarding,
+  writeOnboardingUiStep,
+} from "@/lib/bookslot/onboardingStep";
 import { fetchAdminWorkspace, patchAdminWorkspace, type WorkspaceAdminDto } from "@/lib/bookslot/workspaceAdminApi";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { setLocaleCookie } from "@/lib/i18n/localeCookie";
@@ -161,6 +166,10 @@ export function OnboardingWizard() {
     }
     fetchAdminWorkspace(workspaceId)
       .then(async (w) => {
+        if (shouldRedirectPublishedOnboarding(w)) {
+          if (!cancelled) router.replace("/admin/calendar");
+          return;
+        }
         let drafts: OnboardingTreatmentDraft[] = [];
         try {
           drafts = draftsFromAdminTreatments(await fetchAdminTreatments(w.id));

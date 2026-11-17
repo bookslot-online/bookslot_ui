@@ -5,6 +5,10 @@ export function initialOnboardingStep(workspaceId: string | null | undefined, st
   return storedStep;
 }
 
+export function shouldRedirectPublishedOnboarding(workspace: { published?: boolean } | null | undefined): boolean {
+  return Boolean(workspace?.published);
+}
+
 export function readOnboardingUiStep(): number {
   if (typeof window === "undefined") return 1;
   const raw = window.localStorage.getItem(ONBOARDING_STEP_KEY);
