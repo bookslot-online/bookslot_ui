@@ -52,6 +52,50 @@ export type BookslotAdminTranslations = {
   hidden: string;
 };
 
+export type BookslotAccountTranslations = {
+  userInformation: string;
+  firstName: string;
+  lastName: string;
+  emailAddress: string;
+  phoneNumber: string;
+  addEmail: string;
+  changeEmail: string;
+  addPhone: string;
+  changePhone: string;
+  newEmail: string;
+  newPhone: string;
+  sendCode: string;
+  loading: string;
+  saving: string;
+  saved: string;
+  loadFailed: string;
+  saveFailed: string;
+};
+
+export type BookslotSecurityTranslations = {
+  title: string;
+  subtitle: string;
+  loading: string;
+  statusLabel: string;
+  enabled: string;
+  disabled: string;
+  recoveryRemaining: string;
+  enableTotp: string;
+  startSetup: string;
+  addToAuthenticator: string;
+  otpauthLink: string;
+  appCode: string;
+  verifyEnable: string;
+  recoveryCodes: string;
+  disableTitle: string;
+  currentCode: string;
+  disable: string;
+  setupFailed: string;
+  verifyFailed: string;
+  disableFailed: string;
+  statusFailed: string;
+};
+
 export type BookslotTranslations = {
   auth: {
     loginTitle: string;
@@ -70,6 +114,8 @@ export type BookslotTranslations = {
     adminTitle: string;
   };
   admin: BookslotAdminTranslations;
+  account: BookslotAccountTranslations;
+  security: BookslotSecurityTranslations;
 };
 
 const adminCs: BookslotAdminTranslations = {
@@ -332,6 +378,226 @@ const adminFr: BookslotAdminTranslations = {
   hidden: "masqué",
 };
 
+const accountEn: BookslotAccountTranslations = {
+  userInformation: "User information",
+  firstName: "First name",
+  lastName: "Last name",
+  emailAddress: "Email",
+  phoneNumber: "Phone",
+  addEmail: "Add email",
+  changeEmail: "Change email",
+  addPhone: "Add phone",
+  changePhone: "Change phone",
+  newEmail: "New email",
+  newPhone: "New phone",
+  sendCode: "Send code",
+  loading: "Loading…",
+  saving: "Saving…",
+  saved: "Saved.",
+  loadFailed: "Could not load your account.",
+  saveFailed: "Could not save.",
+};
+
+const accountUk: BookslotAccountTranslations = {
+  userInformation: "Інформація користувача",
+  firstName: "Ім’я",
+  lastName: "Прізвище",
+  emailAddress: "Email",
+  phoneNumber: "Телефон",
+  addEmail: "Додати email",
+  changeEmail: "Змінити email",
+  addPhone: "Додати телефон",
+  changePhone: "Змінити телефон",
+  newEmail: "Новий email",
+  newPhone: "Новий телефон",
+  sendCode: "Надіслати код",
+  loading: "Завантаження…",
+  saving: "Збереження…",
+  saved: "Збережено.",
+  loadFailed: "Не вдалося завантажити акаунт.",
+  saveFailed: "Не вдалося зберегти.",
+};
+
+const accountCs: BookslotAccountTranslations = {
+  userInformation: "Informace o uživateli",
+  firstName: "Jméno",
+  lastName: "Příjmení",
+  emailAddress: "E-mail",
+  phoneNumber: "Telefon",
+  addEmail: "Přidat e-mail",
+  changeEmail: "Změnit e-mail",
+  addPhone: "Přidat telefon",
+  changePhone: "Změnit telefon",
+  newEmail: "Nový e-mail",
+  newPhone: "Nový telefon",
+  sendCode: "Odeslat kód",
+  loading: "Načítání…",
+  saving: "Ukládání…",
+  saved: "Uloženo.",
+  loadFailed: "Účet se nepodařilo načíst.",
+  saveFailed: "Uložení se nezdařilo.",
+};
+
+const accountDe: BookslotAccountTranslations = {
+  userInformation: "Benutzerdaten",
+  firstName: "Vorname",
+  lastName: "Nachname",
+  emailAddress: "E-Mail",
+  phoneNumber: "Telefon",
+  addEmail: "E-Mail hinzufügen",
+  changeEmail: "E-Mail ändern",
+  addPhone: "Telefon hinzufügen",
+  changePhone: "Telefon ändern",
+  newEmail: "Neue E-Mail",
+  newPhone: "Neues Telefon",
+  sendCode: "Code senden",
+  loading: "Laden…",
+  saving: "Speichern…",
+  saved: "Gespeichert.",
+  loadFailed: "Konto konnte nicht geladen werden.",
+  saveFailed: "Speichern fehlgeschlagen.",
+};
+
+const accountFr: BookslotAccountTranslations = {
+  userInformation: "Informations utilisateur",
+  firstName: "Prénom",
+  lastName: "Nom",
+  emailAddress: "E-mail",
+  phoneNumber: "Téléphone",
+  addEmail: "Ajouter un e-mail",
+  changeEmail: "Changer l’e-mail",
+  addPhone: "Ajouter un téléphone",
+  changePhone: "Changer le téléphone",
+  newEmail: "Nouvel e-mail",
+  newPhone: "Nouveau téléphone",
+  sendCode: "Envoyer le code",
+  loading: "Chargement…",
+  saving: "Enregistrement…",
+  saved: "Enregistré.",
+  loadFailed: "Impossible de charger le compte.",
+  saveFailed: "Enregistrement impossible.",
+};
+
+const securityEn: BookslotSecurityTranslations = {
+  title: "Security",
+  subtitle: "Protect your account with an authenticator app (TOTP).",
+  loading: "Loading…",
+  statusLabel: "Status",
+  enabled: "on",
+  disabled: "off",
+  recoveryRemaining: "Recovery codes remaining: {count}",
+  enableTotp: "Turn on authenticator (TOTP)",
+  startSetup: "Start setup",
+  addToAuthenticator: "Add this account in your authenticator app:",
+  otpauthLink: "otpauth link",
+  appCode: "Code from the app",
+  verifyEnable: "Verify and enable",
+  recoveryCodes: "Recovery codes (save these)",
+  disableTitle: "Turn off MFA",
+  currentCode: "Current TOTP code",
+  disable: "Turn off MFA",
+  setupFailed: "Could not start setup.",
+  verifyFailed: "Could not verify the code.",
+  disableFailed: "Could not turn off MFA.",
+  statusFailed: "Could not load MFA status.",
+};
+
+const securityUk: BookslotSecurityTranslations = {
+  title: "Безпека",
+  subtitle: "Захистіть акаунт додатком-аутентифікатором (TOTP).",
+  loading: "Завантаження…",
+  statusLabel: "Стан",
+  enabled: "увімкнено",
+  disabled: "вимкнено",
+  recoveryRemaining: "Залишилось recovery-кодів: {count}",
+  enableTotp: "Увімкнути аутентифікатор (TOTP)",
+  startSetup: "Почати налаштування",
+  addToAuthenticator: "Додайте цей акаунт у додаток-аутентифікатор:",
+  otpauthLink: "посилання otpauth",
+  appCode: "Код з додатка",
+  verifyEnable: "Підтвердити й увімкнути",
+  recoveryCodes: "Recovery-коди (збережіть їх)",
+  disableTitle: "Вимкнути MFA",
+  currentCode: "Поточний код TOTP",
+  disable: "Вимкнути MFA",
+  setupFailed: "Не вдалося почати налаштування.",
+  verifyFailed: "Не вдалося підтвердити код.",
+  disableFailed: "Не вдалося вимкнути MFA.",
+  statusFailed: "Не вдалося завантажити стан MFA.",
+};
+
+const securityCs: BookslotSecurityTranslations = {
+  title: "Zabezpečení",
+  subtitle: "Chraňte účet autentizační aplikací (TOTP).",
+  loading: "Načítání…",
+  statusLabel: "Stav",
+  enabled: "zapnuto",
+  disabled: "vypnuto",
+  recoveryRemaining: "Zbývající recovery kódy: {count}",
+  enableTotp: "Zapnout autentizátor (TOTP)",
+  startSetup: "Spustit nastavení",
+  addToAuthenticator: "Přidejte účet do Authenticatoru:",
+  otpauthLink: "odkaz otpauth",
+  appCode: "Kód z aplikace",
+  verifyEnable: "Ověřit a zapnout",
+  recoveryCodes: "Recovery kódy (uložte si je)",
+  disableTitle: "Vypnout MFA",
+  currentCode: "Aktuální TOTP kód",
+  disable: "Vypnout MFA",
+  setupFailed: "Nastavení se nepodařilo spustit.",
+  verifyFailed: "Kód se nepodařilo ověřit.",
+  disableFailed: "MFA se nepodařilo vypnout.",
+  statusFailed: "Stav MFA se nepodařilo načíst.",
+};
+
+const securityDe: BookslotSecurityTranslations = {
+  title: "Sicherheit",
+  subtitle: "Schützen Sie Ihr Konto mit einer Authenticator-App (TOTP).",
+  loading: "Laden…",
+  statusLabel: "Status",
+  enabled: "an",
+  disabled: "aus",
+  recoveryRemaining: "Verbleibende Wiederherstellungscodes: {count}",
+  enableTotp: "Authenticator (TOTP) einschalten",
+  startSetup: "Einrichtung starten",
+  addToAuthenticator: "Fügen Sie dieses Konto in Ihrer Authenticator-App hinzu:",
+  otpauthLink: "otpauth-Link",
+  appCode: "Code aus der App",
+  verifyEnable: "Prüfen und aktivieren",
+  recoveryCodes: "Wiederherstellungscodes (bitte speichern)",
+  disableTitle: "MFA ausschalten",
+  currentCode: "Aktueller TOTP-Code",
+  disable: "MFA ausschalten",
+  setupFailed: "Einrichtung konnte nicht gestartet werden.",
+  verifyFailed: "Code konnte nicht geprüft werden.",
+  disableFailed: "MFA konnte nicht ausgeschaltet werden.",
+  statusFailed: "MFA-Status konnte nicht geladen werden.",
+};
+
+const securityFr: BookslotSecurityTranslations = {
+  title: "Sécurité",
+  subtitle: "Protégez votre compte avec une application d’authentification (TOTP).",
+  loading: "Chargement…",
+  statusLabel: "Statut",
+  enabled: "activé",
+  disabled: "désactivé",
+  recoveryRemaining: "Codes de récupération restants : {count}",
+  enableTotp: "Activer l’authentificateur (TOTP)",
+  startSetup: "Démarrer la configuration",
+  addToAuthenticator: "Ajoutez ce compte dans votre application d’authentification :",
+  otpauthLink: "lien otpauth",
+  appCode: "Code de l’application",
+  verifyEnable: "Vérifier et activer",
+  recoveryCodes: "Codes de récupération (conservez-les)",
+  disableTitle: "Désactiver MFA",
+  currentCode: "Code TOTP actuel",
+  disable: "Désactiver MFA",
+  setupFailed: "Impossible de démarrer la configuration.",
+  verifyFailed: "Impossible de vérifier le code.",
+  disableFailed: "Impossible de désactiver MFA.",
+  statusFailed: "Impossible de charger le statut MFA.",
+};
+
 const cs: BookslotTranslations = {
   auth: {
     loginTitle: "Přihlášení staff",
@@ -345,6 +611,8 @@ const cs: BookslotTranslations = {
   },
   common: { loading: "Načítání…", save: "Uložit", cancel: "Zrušit", adminTitle: "bookslot admin" },
   admin: adminCs,
+  account: accountCs,
+  security: securityCs,
 };
 
 const en: BookslotTranslations = {
@@ -360,6 +628,8 @@ const en: BookslotTranslations = {
   },
   common: { loading: "Loading…", save: "Save", cancel: "Cancel", adminTitle: "bookslot admin" },
   admin: adminEn,
+  account: accountEn,
+  security: securityEn,
 };
 
 const uk: BookslotTranslations = {
@@ -375,16 +645,22 @@ const uk: BookslotTranslations = {
   },
   common: { loading: "Завантаження…", save: "Зберегти", cancel: "Скасувати", adminTitle: "bookslot admin" },
   admin: adminUk,
+  account: accountUk,
+  security: securityUk,
 };
 
 const de: BookslotTranslations = {
   ...en,
   admin: adminDe,
+  account: accountDe,
+  security: securityDe,
 };
 
 const fr: BookslotTranslations = {
   ...en,
   admin: adminFr,
+  account: accountFr,
+  security: securityFr,
 };
 
 const byLocale: Record<AppLocale, BookslotTranslations> = {

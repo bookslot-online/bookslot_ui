@@ -1,7 +1,5 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import { MfaSecurityPanel } from "@/components/admin/MfaSecurityPanel";
-
-export default function SecuritySettingsPage() {
-  return <MfaSecurityPanel />;
+export default function SecuritySettingsRedirectPage() {
+  redirect("/admin/security");
 }
