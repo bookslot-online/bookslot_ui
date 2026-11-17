@@ -1,20 +1,28 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Menu, Sparkles, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { adminNav } from "@/lib/i18n/adminNav";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
+import { currentAdminWorkspaceId } from "@/lib/auth/jwtWorkspace";
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const { locale } = useAppLocale();
   const t = useBookslotTranslation();
   const navItems = adminNav(locale);
   const groups = [...new Set(navItems.map((i) => i.group))];
+
+  useEffect(() => {
+    if (!currentAdminWorkspaceId()) {
+      router.replace("/onboarding");
+    }
+  }, [router]);
 
   const nav = (
     <nav className="flex flex-col gap-6 p-5">

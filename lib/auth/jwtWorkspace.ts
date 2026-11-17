@@ -23,9 +23,8 @@ export function readWorkspaceIdFromToken(token: string | null | undefined): stri
   return fromJwt || null;
 }
 
-/** Until JWT carries workspaceId, dev fallback from env or seed id. */
 export function resolveAdminWorkspaceId(token: string | null | undefined): string {
-  return readWorkspaceIdFromToken(token) ?? process.env.NEXT_PUBLIC_DEV_WORKSPACE_ID ?? "ws_oksananails";
+  return readWorkspaceIdFromToken(token) ?? "";
 }
 
 export function currentAdminWorkspaceId(): string {

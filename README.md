@@ -26,7 +26,7 @@ Backend Maven wrapper: in **beauty_server**, run once if needed (see `scripts/mv
 2. Copy `.env.example` → `.env.local` in this repo.
 3. `npm install && npm run dev`
 4. **Platform:** `http://localhost:3000`
-5. **Salon demo:** set `DEV_HOST_LABEL=oksananails` in `.env.local`, or use `oksananails.localhost:3000` (middleware rewrites to `/salon`).
+5. **Salon demo:** open `http://oksananails.localhost:3000` (middleware rewrites that **subdomain** to `/salon`). Apex `localhost:3000` is the platform — do **not** use `DEV_HOST_LABEL` to turn apex into a salon.
 6. **Admin:** `http://localhost:3000/admin/calendar` — login against real API (`/auth/login`, cookie `at`). Dev seed user: `bookslot_owner` / `demo123` (`SPRING_PROFILES_ACTIVE=dev`).
 
 Staff users need `parameters.workspaceId` (or `bookslotWorkspaceId`) = `ws_oksananails` in Mongo unless they are platform `ADMIN`.
@@ -52,8 +52,7 @@ Full gate: `npm run verify` (lint + test + build + smoke). Manual QA: [docs/qa-s
 |----------|---------|
 | `NEXT_PUBLIC_API_BASE_URL` | Spring API (default `http://localhost:9999`) |
 | `PLATFORM_ROOT_DOMAIN` | Apex domain for subdomain parsing (`bookslot.online`) |
-| `DEV_HOST_LABEL` | Local salon when Host has no subdomain |
-| `NEXT_PUBLIC_DEV_WORKSPACE_ID` | Admin API fallback when JWT has no `workspaceId` |
+| `DEV_HOST_LABEL` | **Deprecated for apex.** Ignored on `localhost` / `127.0.0.1`; demo is `{label}.localhost:3000` |
 
 ## API surface (web)
 
