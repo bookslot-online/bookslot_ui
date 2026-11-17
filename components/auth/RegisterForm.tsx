@@ -6,11 +6,15 @@ import { FormEvent, useState } from "react";
 import { UserPlus } from "lucide-react";
 import { ApiRequestError } from "@/lib/api";
 import { applyAuthSessionForToken } from "@/lib/auth/authSession";
+import { buildRegisterPayload } from "@/lib/auth/buildRegisterPayload";
 import { safeNextPath } from "@/lib/auth/safeNextPath";
 import { clearOnboardingUiStep } from "@/lib/bookslot/onboardingStep";
 import { isPlausiblePhone } from "@/lib/auth/isPlausiblePhone";
-import { loginFromEmail } from "@/lib/auth/loginFromEmail";
 import { AccountMenu } from "@/components/platform/AccountMenu";
+import {
+  SequentialAccountVerification,
+  type AccountVerificationResult,
+} from "@/components/auth/SequentialAccountVerification";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { readLocaleFromAuth } from "@/lib/auth/jwtWorkspace";
 import { persistAuthPickerLocale } from "@/lib/i18n/detectPreferredLocale";
@@ -47,8 +51,9 @@ export function RegisterForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [phase, setPhase] = useState<"form" | "verify">("form");
 
-  async function onSubmit(e: FormEvent) {
+  function onSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
     if (!firstName.trim() || !lastName.trim()) {
@@ -63,19 +68,32 @@ export function RegisterForm() {
       setError(copy.phoneInvalid);
       return;
     }
+    setPhase("verify");
+  }
+
+  async function completeRegistration({
+    phone: verifiedPhone,
+    phoneVerificationToken,
+    emailVerificationToken,
+  }: AccountVerificationResult) {
+    setError(null);
     setPending(true);
     try {
       const res = await fetch(`${API_BASE}/api/auth/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          login: loginFromEmail(email.trim()),
-          email: email.trim(),
-          password,
-          firstName: firstName.trim(),
-          lastName: lastName.trim(),
-          phone: phone.trim(),
-        }),
+        body: JSON.stringify(
+          buildRegisterPayload({
+            email,
+            password,
+            firstName,
+            lastName,
+            phone,
+            verifiedPhone,
+            emailVerificationToken,
+            phoneVerificationToken,
+          }),
+        ),
       });
       const data = (await res.json().catch(() => ({}))) as {
         accessToken?: string;
@@ -108,7 +126,23 @@ export function RegisterForm() {
       <h1 className="section-title mt-2">{copy.registerTitle}</h1>
       <p className="mt-2 text-sm text-muted-foreground">{copy.registerSubtitle}</p>
 
-      <form className="mt-8 space-y-4" onSubmit={(ev) => void onSubmit(ev)} suppressHydrationWarning>
+      {phase === "verify" ? (
+        <div className="mt-8 space-y-4">
+          <SequentialAccountVerification
+            email={email.trim()}
+            phone={phone}
+            purpose="REGISTER"
+            onComplete={completeRegistration}
+          />
+          {error ? (
+            <p className="text-sm text-[var(--danger)]" role="alert">
+              {error}
+            </p>
+          ) : null}
+          {pending ? <p className="text-sm text-muted-foreground">{copy.phoneVerificationVerifying}</p> : null}
+        </div>
+      ) : (
+      <form className="mt-8 space-y-4" onSubmit={onSubmit} suppressHydrationWarning>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block text-sm font-medium">
             {copy.firstName}
@@ -185,6 +219,7 @@ export function RegisterForm() {
           </Link>
         </p>
       </form>
+      )}
     </section>
   );
 }

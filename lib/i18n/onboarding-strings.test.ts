@@ -13,6 +13,13 @@ describe("onboardingStrings", () => {
     expect(onboardingStrings("uk").servicesEmpty).toBe("Додай першу послугу");
     expect(onboardingStrings("en").servicesEmpty).toBe("Add your first service");
   });
+
+  it("covers sequential email and phone verification copy", () => {
+    expect(onboardingStrings("en").profileVerificationStepEmail).toMatch(/email/i);
+    expect(onboardingStrings("uk").profileVerificationStepPhone).toMatch(/телефон/i);
+    expect(onboardingStrings("en").emailVerificationCodeSent).toContain("{email}");
+    expect(onboardingStrings("uk").phoneVerificationCodeSent).toContain("{phone}");
+  });
 });
 
 describe("onboarding chrome locales", () => {

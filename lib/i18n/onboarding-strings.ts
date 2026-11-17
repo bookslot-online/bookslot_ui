@@ -18,6 +18,37 @@ export type OnboardingCopy = {
   loginTaken: string;
   registerFailed: string;
   networkError: string;
+  profileVerificationStepEmail: string;
+  profileVerificationStepPhone: string;
+  emailVerificationCodeSent: string;
+  phoneVerificationCodeSent: string;
+  mfaCodeLabel: string;
+  mfaCodePlaceholder: string;
+  mfaVerify: string;
+  phoneVerificationVerifying: string;
+  phoneVerificationResendInline: string;
+  phoneVerificationResendInlineWait: string;
+  phoneInvalidFormat: string;
+  phoneVerificationSendFailed: string;
+  phoneVerificationVerifyFailed: string;
+  phoneVerificationInvalidCode: string;
+  phoneVerificationCodeExpired: string;
+  phoneVerificationTooManyAttempts: string;
+  phoneVerificationPhoneTaken: string;
+  phoneVerificationAuthRequired: string;
+  phoneVerificationChallengeExpired: string;
+  phoneVerificationSendRateLimited: string;
+  phoneUnchanged: string;
+  emailUnchanged: string;
+  invalidEmail: string;
+  emailVerificationSendFailed: string;
+  emailVerificationInvalidCode: string;
+  emailVerificationVerifyFailed: string;
+  emailVerificationChallengeExpired: string;
+  emailVerificationCodeExpired: string;
+  emailVerificationTooManyAttempts: string;
+  emailVerificationSendRateLimited: string;
+  emailVerificationAuthRequired: string;
   progressLabel: string;
   steps: readonly [string, string, string, string, string, string];
   hostTitle: string;
@@ -87,6 +118,37 @@ const en: OnboardingCopy = {
   loginTaken: "This login is already taken.",
   registerFailed: "Registration failed. Try again.",
   networkError: "No connection. Try again.",
+  profileVerificationStepEmail: "Step 1 of 2: email code",
+  profileVerificationStepPhone: "Step 2 of 2: phone code",
+  emailVerificationCodeSent: "Code sent to {email}. Enter it below.",
+  phoneVerificationCodeSent: "Code sent to {phone}. Enter it below.",
+  mfaCodeLabel: "Verification code",
+  mfaCodePlaceholder: "Enter code",
+  mfaVerify: "Verify",
+  phoneVerificationVerifying: "Verifying…",
+  phoneVerificationResendInline: "Resend",
+  phoneVerificationResendInlineWait: "Resend in {seconds}s",
+  phoneInvalidFormat: "Invalid phone format. Use international format, e.g. +380501112233",
+  phoneVerificationSendFailed: "Failed to send the SMS code.",
+  phoneVerificationVerifyFailed: "Failed to verify the SMS code.",
+  phoneVerificationInvalidCode: "That code doesn't look right. Please check the SMS and try again.",
+  phoneVerificationCodeExpired: "This code has expired. Tap resend to get a new one.",
+  phoneVerificationTooManyAttempts: "Too many attempts. Tap resend next to the code field.",
+  phoneVerificationPhoneTaken: "This number is already in use. Please try another one.",
+  phoneVerificationAuthRequired: "Please sign in to verify your phone number.",
+  phoneVerificationChallengeExpired: "This code is no longer valid. Please send a new SMS code.",
+  phoneVerificationSendRateLimited: "Too many SMS requests. Please try again later.",
+  phoneUnchanged: "The new phone number must be different from your current one.",
+  emailUnchanged: "The new email must be different from your current one.",
+  invalidEmail: "Enter a valid email address.",
+  emailVerificationSendFailed: "Couldn't send the code — a technical error occurred. Try again later.",
+  emailVerificationInvalidCode: "That code doesn't look right. Please check your email and try again.",
+  emailVerificationVerifyFailed: "Could not verify the email code.",
+  emailVerificationChallengeExpired: "This code is no longer valid. Send a new code to your email.",
+  emailVerificationCodeExpired: "The code has expired. Tap Resend to get a new email.",
+  emailVerificationTooManyAttempts: "Too many attempts. Tap Resend next to the code field.",
+  emailVerificationSendRateLimited: "Hourly code limit reached. Try again later.",
+  emailVerificationAuthRequired: "Sign in to verify your email.",
   progressLabel: "Onboarding progress",
   steps: ["Address", "Brand", "Visual", "Services", "Contacts", "Publish"],
   hostTitle: "Choose your site address",
@@ -156,6 +218,37 @@ const uk: OnboardingCopy = {
   loginTaken: "Цей логін уже зайнятий.",
   registerFailed: "Реєстрація не вдалася. Спробуйте ще раз.",
   networkError: "Немає зв’язку. Спробуйте ще раз.",
+  profileVerificationStepEmail: "Крок 1 з 2: код на email",
+  profileVerificationStepPhone: "Крок 2 з 2: код на телефон",
+  emailVerificationCodeSent: "Код надіслано на {email}. Введіть його нижче.",
+  phoneVerificationCodeSent: "Код надіслано на {phone}. Введіть його нижче.",
+  mfaCodeLabel: "Код підтвердження",
+  mfaCodePlaceholder: "Введіть код",
+  mfaVerify: "Підтвердити",
+  phoneVerificationVerifying: "Перевіряємо…",
+  phoneVerificationResendInline: "Надіслати знову",
+  phoneVerificationResendInlineWait: "Надіслати знову через {seconds} с",
+  phoneInvalidFormat: "Невірний формат номера. Використовуйте міжнародний формат, напр. +380501112233",
+  phoneVerificationSendFailed: "Не вдалося надіслати код.",
+  phoneVerificationVerifyFailed: "Не вдалося підтвердити код.",
+  phoneVerificationInvalidCode: "Схоже, код не підійшов. Перевірте SMS і спробуйте ще раз.",
+  phoneVerificationCodeExpired: "Код застарів. Натисніть «Надіслати знову», щоб отримати новий.",
+  phoneVerificationTooManyAttempts: "Забагато спроб. Натисніть «Надіслати знову» поруч із полем коду.",
+  phoneVerificationPhoneTaken: "Цей номер уже використовується. Спробуйте інший.",
+  phoneVerificationAuthRequired: "Увійдіть у акаунт, щоб підтвердити номер телефону.",
+  phoneVerificationChallengeExpired: "Код більше не дійсний. Надішліть новий SMS-код.",
+  phoneVerificationSendRateLimited: "Забагато запитів на SMS. Спробуйте пізніше.",
+  phoneUnchanged: "Новий номер телефону має відрізнятися від поточного.",
+  emailUnchanged: "Новий email має відрізнятися від поточного.",
+  invalidEmail: "Вкажіть коректну email-адресу.",
+  emailVerificationSendFailed: "Не вдалось надіслати код — сталася технічна помилка. Спробуйте пізніше.",
+  emailVerificationInvalidCode: "Схоже, код не підійшов. Перевірте лист і спробуйте ще раз.",
+  emailVerificationVerifyFailed: "Не вдалося підтвердити код з email.",
+  emailVerificationChallengeExpired: "Код більше не дійсний. Надішліть новий код на email.",
+  emailVerificationCodeExpired: "Код застарів. Натисніть «Надіслати знову», щоб отримати новий лист.",
+  emailVerificationTooManyAttempts: "Забагато спроб. Натисніть «Надіслати знову» поруч із полем коду.",
+  emailVerificationSendRateLimited: "Вичерпано ліміт кодів за годину. Спробуйте пізніше.",
+  emailVerificationAuthRequired: "Увійдіть у акаунт, щоб підтвердити email.",
   progressLabel: "Прогрес онбордингу",
   steps: ["Адреса", "Бренд", "Вигляд", "Послуги", "Контакти", "Публікація"],
   hostTitle: "Оберіть адресу сайту",
