@@ -1,8 +1,10 @@
 import { cookies, headers } from "next/headers";
 import { PlatformLanding } from "@/components/platform/PlatformLanding";
+import { readLocaleFromToken } from "@/lib/auth/jwtWorkspace";
 import { demoSalonAbsoluteUrl } from "@/lib/bookslot/demoSalonUrl";
+import { detectPreferredLocale } from "@/lib/i18n/detectPreferredLocale";
 import { LOCALE_COOKIE } from "@/lib/i18n/localeCookie";
-import { clampLandingLocale, platformStrings } from "@/lib/i18n/platform-strings";
+import { platformStrings } from "@/lib/i18n/platform-strings";
 
 export const instant = false;
 
@@ -18,7 +20,11 @@ function requestOrigin(headerList: Headers): string {
 export default async function PlatformHomePage() {
   const jar = await cookies();
   const headerList = await headers();
-  const locale = clampLandingLocale(jar.get(LOCALE_COOKIE)?.value);
+  const locale = detectPreferredLocale(
+    headerList.get("accept-language"),
+    jar.get(LOCALE_COOKIE)?.value,
+    readLocaleFromToken(jar.get("at")?.value),
+  );
   const copy = platformStrings(locale);
   const demoUrl = demoSalonAbsoluteUrl(process.env.NODE_ENV ?? "development", requestOrigin(headerList));
 

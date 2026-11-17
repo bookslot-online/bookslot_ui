@@ -1,4 +1,4 @@
-import { normalizeAppLocale, type AppLocale } from "./locales";
+import type { AppLocale } from "./locales";
 
 export type OnboardingCopy = {
   brandLabel: string;
@@ -215,13 +215,9 @@ const byLocale: Partial<Record<AppLocale, OnboardingCopy>> = {
   fr: en,
   es: en,
   "pt-BR": en,
+  cs: uk,
   pl: uk,
 };
-
-export function clampOnboardingLocale(raw: string | undefined): "uk" | "en" {
-  if (!raw) return "uk";
-  return normalizeAppLocale(raw) === "en" ? "en" : "uk";
-}
 
 export function onboardingStrings(locale: AppLocale): OnboardingCopy {
   return byLocale[locale] ?? byLocale.uk ?? en;

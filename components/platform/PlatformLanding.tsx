@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { CalendarDays, Camera, Eye, Hand, LogIn } from "lucide-react";
+import { CalendarDays, Camera, Eye, Hand } from "lucide-react";
 import type { AppLocale } from "@/lib/i18n/locales";
-import { setLocaleCookie } from "@/lib/i18n/localeCookie";
-import type { PlatformCopy } from "@/lib/i18n/platform-strings";
+import { platformStrings, type PlatformCopy } from "@/lib/i18n/platform-strings";
+import { AccountMenu } from "@/components/platform/AccountMenu";
 import { NicheMarquee } from "@/components/platform/NicheMarquee";
+import { useAppLocale } from "@/components/providers/LocaleProvider";
 
 const NICHE_ICONS = [Hand, Eye, Camera] as const;
 
@@ -16,38 +16,6 @@ const SAMPLE_HOST: Partial<Record<AppLocale, string>> = {
   cs: "vase-jmeno.bookslot.online",
   pl: "vase-jmeno.bookslot.online",
 };
-
-function PlatformLocaleSwitch({ locale }: { locale: AppLocale }) {
-  const router = useRouter();
-  const options = [
-    { id: "uk" as const, label: "UA", name: "Українська" },
-    { id: "en" as const, label: "EN", name: "English" },
-  ];
-
-  function choose(next: "uk" | "en") {
-    if (next === locale) return;
-    setLocaleCookie(next);
-    router.refresh();
-  }
-
-  return (
-    <div className="control-pill" role="group" aria-label={locale === "uk" ? "Мова" : "Language"}>
-      {options.map((option) => (
-        <button
-          key={option.id}
-          type="button"
-          className="focus-ring cursor-pointer hover:bg-[color-mix(in_srgb,var(--foreground)_8%,transparent)]"
-          data-active={locale === option.id}
-          aria-pressed={locale === option.id}
-          onClick={() => choose(option.id)}
-        >
-          {option.label}
-          <span className="sr-only"> {option.name}</span>
-        </button>
-      ))}
-    </div>
-  );
-}
 
 function Wordmark({ label }: { label: string }) {
   return (
@@ -67,7 +35,6 @@ function Wordmark({ label }: { label: string }) {
 }
 
 export function PlatformLanding({
-  copy,
   demoUrl,
   locale,
 }: {
@@ -75,30 +42,20 @@ export function PlatformLanding({
   demoUrl: string;
   locale: AppLocale;
 }) {
-  const sampleHost = SAMPLE_HOST[locale] ?? "your-name.bookslot.online";
+  const { locale: liveLocale } = useAppLocale();
+  const effectiveLocale = liveLocale ?? locale;
+  const copy = platformStrings(effectiveLocale);
+  const sampleHost = SAMPLE_HOST[effectiveLocale] ?? "your-name.bookslot.online";
   const year = new Date().getFullYear();
 
   return (
-    <div className="auth-mesh min-h-screen" lang={locale}>
+    <div className="auth-mesh min-h-screen" lang={effectiveLocale}>
       <header className="sticky top-0 z-20 border-b border-[var(--surface-border)] bg-[color-mix(in_srgb,var(--background)_82%,transparent)] backdrop-blur-xl">
-        <div className="mx-auto flex max-w-[70rem] flex-col gap-4 px-4 py-4 sm:flex-row sm:items-center sm:justify-between md:px-8">
-          <div className="flex items-center justify-between gap-4">
-            <Wordmark label={copy.brandLabel} />
-            <div className="flex items-center gap-2 sm:hidden">
-              <PlatformLocaleSwitch locale={locale} />
-              <Link href="/auth/login" className="btn-ghost px-2" aria-label={copy.navLogin}>
-                <LogIn className="size-4" aria-hidden />
-              </Link>
-            </div>
-          </div>
+        <div className="mx-auto flex max-w-[70rem] items-center justify-between gap-4 px-4 py-4 md:px-8">
+          <Wordmark label={copy.brandLabel} />
           <div className="flex items-center gap-2">
-            <div className="hidden items-center gap-2 sm:flex">
-              <PlatformLocaleSwitch locale={locale} />
-              <Link href="/auth/login" className="btn-ghost">
-                {copy.navLogin}
-              </Link>
-            </div>
-            <Link href="/onboarding" className="btn-primary w-full sm:w-auto">
+            <AccountMenu />
+            <Link href="/onboarding" className="btn-primary">
               {copy.navCta}
             </Link>
           </div>

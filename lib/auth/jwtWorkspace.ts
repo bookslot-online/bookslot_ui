@@ -14,6 +14,26 @@ function decodeJwtPayload(token: string): Record<string, unknown> | null {
   }
 }
 
+export function readLocaleFromToken(token: string | null | undefined): string | null {
+  if (!token) return null;
+  const payload = decodeJwtPayload(token);
+  const locale = payload?.locale;
+  return typeof locale === "string" && locale.trim() ? locale : null;
+}
+
+export function readLocaleFromAuth(data: unknown, token?: string | null): string | null {
+  if (data && typeof data === "object") {
+    const rec = data as Record<string, unknown>;
+    if (typeof rec.locale === "string" && rec.locale.trim()) return rec.locale;
+    const user = rec.user;
+    if (user && typeof user === "object") {
+      const nested = (user as { locale?: unknown }).locale;
+      if (typeof nested === "string" && nested.trim()) return nested;
+    }
+  }
+  return readLocaleFromToken(token);
+}
+
 export function readWorkspaceIdFromToken(token: string | null | undefined): string | null {
   if (!token) return null;
   const payload = decodeJwtPayload(token);

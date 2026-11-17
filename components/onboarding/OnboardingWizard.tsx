@@ -38,9 +38,9 @@ import {
   writeOnboardingUiStep,
 } from "@/lib/bookslot/onboardingStep";
 import { fetchAdminWorkspace, patchAdminWorkspace, type WorkspaceAdminDto } from "@/lib/bookslot/workspaceAdminApi";
+import { AccountMenu } from "@/components/platform/AccountMenu";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
-import { setLocaleCookie } from "@/lib/i18n/localeCookie";
-import { clampOnboardingLocale, onboardingStrings } from "@/lib/i18n/onboarding-strings";
+import { onboardingStrings } from "@/lib/i18n/onboarding-strings";
 import { StepBrand } from "./StepBrand";
 import { StepContact } from "./StepContact";
 import { StepHost } from "./StepHost";
@@ -82,8 +82,7 @@ function errorText(err: unknown, fallback: string): string {
 export function OnboardingWizard() {
   const router = useRouter();
   const { locale } = useAppLocale();
-  const lang = clampOnboardingLocale(locale);
-  const copy = onboardingStrings(lang);
+  const copy = onboardingStrings(locale);
 
   const [ready, setReady] = useState(false);
   const [step, setStep] = useState(1);
@@ -410,29 +409,7 @@ export function OnboardingWizard() {
           </span>
           {copy.brandLabel}
         </Link>
-        <div className="control-pill" role="group" aria-label={lang === "uk" ? "Мова" : "Language"}>
-          {(
-            [
-              { id: "uk" as const, label: "UA" },
-              { id: "en" as const, label: "EN" },
-            ] as const
-          ).map((option) => (
-            <button
-              key={option.id}
-              type="button"
-              className="focus-ring cursor-pointer"
-              data-active={lang === option.id}
-              aria-pressed={lang === option.id}
-              onClick={() => {
-                if (option.id === lang) return;
-                setLocaleCookie(option.id);
-                router.refresh();
-              }}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
+        <AccountMenu />
       </header>
 
       <ol className="mt-8 grid grid-cols-6 gap-2" aria-label={copy.progressLabel}>

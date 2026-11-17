@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 import { APP_LOCALES, type AppLocale } from "@/lib/i18n/locales";
 import { setLocaleCookie } from "@/lib/i18n/localeCookie";
@@ -16,11 +17,12 @@ const LocaleContext = createContext<LocaleContextValue | null>(null);
 
 export function LocaleProvider({
   children,
-  initialLocale = "cs",
+  initialLocale = "uk",
 }: {
   children: ReactNode;
   initialLocale?: AppLocale;
 }) {
+  const router = useRouter();
   const [locale, setLocaleState] = useState<AppLocale>(initialLocale);
 
   const value = useMemo<LocaleContextValue>(
@@ -29,11 +31,12 @@ export function LocaleProvider({
       setLocale: (next) => {
         setLocaleState(next);
         setLocaleCookie(next);
+        router.refresh();
       },
       copy: uiStrings(locale),
       locales: APP_LOCALES,
     }),
-    [locale],
+    [locale, router],
   );
 
   return (

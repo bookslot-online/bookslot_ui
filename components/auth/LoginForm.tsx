@@ -4,6 +4,10 @@ import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { applyAuthSessionForToken } from "@/lib/auth/authSession";
+import { readLocaleFromAuth } from "@/lib/auth/jwtWorkspace";
+import { AccountMenu } from "@/components/platform/AccountMenu";
+import { useAppLocale } from "@/components/providers/LocaleProvider";
+import { parseAppLocale } from "@/lib/i18n/locales";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:9999";
@@ -12,6 +16,7 @@ type MfaChallenge = { challengeId: string; method: string };
 
 export function LoginForm() {
   const t = useBookslotTranslation();
+  const { setLocale } = useAppLocale();
   const router = useRouter();
   const searchParams = useSearchParams();
   const [identifier, setIdentifier] = useState("");
@@ -21,8 +26,10 @@ export function LoginForm() {
   const [mfa, setMfa] = useState<MfaChallenge | null>(null);
   const [mfaCode, setMfaCode] = useState("");
 
-  async function finishLogin(accessToken: string) {
+  async function finishLogin(accessToken: string, data?: unknown) {
     applyAuthSessionForToken(accessToken);
+    const authLocale = parseAppLocale(readLocaleFromAuth(data, accessToken));
+    if (authLocale) setLocale(authLocale);
     const next = searchParams.get("next") || "/admin/calendar";
     router.replace(next.startsWith("/") ? next : "/admin/calendar");
   }
@@ -42,6 +49,8 @@ export function LoginForm() {
       });
       const data = (await res.json().catch(() => ({}))) as {
         accessToken?: string;
+        locale?: string;
+        user?: { locale?: string };
         challengeId?: string;
         method?: string;
         mfaRequired?: boolean;
@@ -55,7 +64,7 @@ export function LoginForm() {
         return;
       }
       if (!data.accessToken) throw new Error("Chybí access token");
-      await finishLogin(data.accessToken);
+      await finishLogin(data.accessToken, data);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Chyba přihlášení");
     } finally {
@@ -74,10 +83,15 @@ export function LoginForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ challengeId: mfa.challengeId, code: mfaCode.trim() }),
       });
-      const data = (await res.json().catch(() => ({}))) as { accessToken?: string; message?: string };
+      const data = (await res.json().catch(() => ({}))) as {
+        accessToken?: string;
+        locale?: string;
+        user?: { locale?: string };
+        message?: string;
+      };
       if (!res.ok) throw new Error(data.message || "Neplatný MFA kód");
       if (!data.accessToken) throw new Error("Chybí access token");
-      await finishLogin(data.accessToken);
+      await finishLogin(data.accessToken, data);
     } catch (err) {
       setError(err instanceof Error ? err.message : "MFA selhalo");
     } finally {
@@ -87,7 +101,10 @@ export function LoginForm() {
 
   return (
     <section className="glass-panel-strong w-full rounded-[1.75rem] p-8 shadow-xl md:p-10">
-      <p className="section-label">bookslot.online</p>
+      <div className="flex items-start justify-between gap-4">
+        <p className="section-label">bookslot.online</p>
+        <AccountMenu />
+      </div>
       <h1 className="section-title mt-2">{t.auth.loginTitle}</h1>
       <p className="mt-2 text-sm text-muted-foreground">{t.auth.loginSubtitle}</p>
 

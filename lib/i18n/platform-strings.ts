@@ -1,4 +1,4 @@
-import { normalizeAppLocale, type AppLocale } from "./locales";
+import type { AppLocale } from "./locales";
 
 export type PlatformCopy = {
   brandLabel: string;
@@ -14,6 +14,15 @@ export type PlatformCopy = {
   priceLabel: string;
   priceBody: string;
   footerTagline: string;
+  menuGuest: string;
+  menuAccount: string;
+  menuLogin: string;
+  menuRegister: string;
+  menuLogout: string;
+  language: string;
+  themeSystem: string;
+  themeLight: string;
+  themeDark: string;
 };
 
 const EN_NICHES = [
@@ -54,6 +63,15 @@ const en: PlatformCopy = {
   priceBody:
     "Tariffs are coming. Early access lets you build and publish a site now. Payment will be introduced later.",
   footerTagline: "A booking site on your own subdomain.",
+  menuGuest: "Guest",
+  menuAccount: "Account",
+  menuLogin: "Log in",
+  menuRegister: "Create account",
+  menuLogout: "Log out",
+  language: "Language",
+  themeSystem: "System",
+  themeLight: "Light",
+  themeDark: "Dark",
 };
 
 const uk: PlatformCopy = {
@@ -92,6 +110,15 @@ const uk: PlatformCopy = {
   priceBody:
     "Тарифи з’являться пізніше. Зараз — ранній доступ: можна зібрати й опублікувати сайт. Оплату запровадимо згодом.",
   footerTagline: "Сайт запису на вашому субдомені.",
+  menuGuest: "Гість",
+  menuAccount: "Акаунт",
+  menuLogin: "Увійти",
+  menuRegister: "Створити акаунт",
+  menuLogout: "Вийти",
+  language: "Мова",
+  themeSystem: "Система",
+  themeLight: "Світла",
+  themeDark: "Темна",
 };
 
 const cs: PlatformCopy = {
@@ -130,6 +157,15 @@ const cs: PlatformCopy = {
   priceBody:
     "Tarify přijdou. Teď je raný přístup: můžete si postavit a publikovat web. Platbu zavedeme později.",
   footerTagline: "Rezervační web na vaší subdoméně.",
+  menuGuest: "Host",
+  menuAccount: "Účet",
+  menuLogin: "Přihlásit se",
+  menuRegister: "Vytvořit účet",
+  menuLogout: "Odhlásit se",
+  language: "Jazyk",
+  themeSystem: "Systém",
+  themeLight: "Světlý",
+  themeDark: "Tmavý",
 };
 
 const de: PlatformCopy = {
@@ -168,6 +204,15 @@ const de: PlatformCopy = {
   priceBody:
     "Tarife folgen. Im Early Access können Sie jetzt eine Website aufbauen und veröffentlichen. Zahlung wird später eingeführt.",
   footerTagline: "Eine Buchungsseite auf Ihrer Subdomain.",
+  menuGuest: "Gast",
+  menuAccount: "Konto",
+  menuLogin: "Anmelden",
+  menuRegister: "Konto erstellen",
+  menuLogout: "Abmelden",
+  language: "Sprache",
+  themeSystem: "System",
+  themeLight: "Hell",
+  themeDark: "Dunkel",
 };
 
 const fr: PlatformCopy = {
@@ -206,6 +251,15 @@ const fr: PlatformCopy = {
   priceBody:
     "Les tarifs arriveront. L’accès anticipé permet de créer et publier un site dès maintenant. Le paiement sera introduit plus tard.",
   footerTagline: "Un site de réservation sur votre sous-domaine.",
+  menuGuest: "Invité",
+  menuAccount: "Compte",
+  menuLogin: "Connexion",
+  menuRegister: "Créer un compte",
+  menuLogout: "Déconnexion",
+  language: "Langue",
+  themeSystem: "Système",
+  themeLight: "Clair",
+  themeDark: "Sombre",
 };
 
 const byLocale: Partial<Record<AppLocale, PlatformCopy>> = {
@@ -219,12 +273,6 @@ const byLocale: Partial<Record<AppLocale, PlatformCopy>> = {
   cs,
   pl: uk,
 };
-
-/** Apex landing only: uk or en. Cookie `cs`/`pl`/unknown → uk. Salon i18n is unchanged. */
-export function clampLandingLocale(raw: string | undefined): "uk" | "en" {
-  if (!raw) return "uk";
-  return normalizeAppLocale(raw) === "en" ? "en" : "uk";
-}
 
 export function platformStrings(locale: AppLocale): PlatformCopy {
   return byLocale[locale] ?? byLocale.uk ?? byLocale.en ?? en;

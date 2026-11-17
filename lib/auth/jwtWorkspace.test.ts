@@ -1,10 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { readWorkspaceIdFromToken, resolveAdminWorkspaceId } from "./jwtWorkspace";
+import { readLocaleFromAuth, readLocaleFromToken, readWorkspaceIdFromToken, resolveAdminWorkspaceId } from "./jwtWorkspace";
 
 function tokenWith(payload: Record<string, unknown>): string {
   const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
   return `eyJhbGciOiJub25lIn0.${body}.sig`;
 }
+
+describe("readLocaleFromAuth", () => {
+  it("prefers login body locale, then user.locale, then JWT claim", () => {
+    expect(readLocaleFromAuth({ locale: "de" }, tokenWith({ locale: "uk" }))).toBe("de");
+    expect(readLocaleFromAuth({ user: { locale: "fr" } }, tokenWith({ locale: "uk" }))).toBe("fr");
+    expect(readLocaleFromAuth({}, tokenWith({ locale: "cs" }))).toBe("cs");
+    expect(readLocaleFromToken(tokenWith({ sub: "user" }))).toBeNull();
+  });
+});
 
 describe("readWorkspaceIdFromToken", () => {
   it("reads workspaceId from the JWT payload", () => {

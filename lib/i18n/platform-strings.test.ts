@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clampLandingLocale, platformStrings } from "./platform-strings";
+import { platformStrings } from "./platform-strings";
 
 const CZECH_HERO = /Vytvořit/;
 const CZECH_TITLE = /Rezervační/;
@@ -49,14 +49,9 @@ describe("platformStrings", () => {
   });
 });
 
-describe("clampLandingLocale", () => {
-  it("keeps en, maps cs/pl/unknown cookies to uk", () => {
-    expect(clampLandingLocale("en")).toBe("en");
-    expect(clampLandingLocale(undefined)).toBe("uk");
-    expect(clampLandingLocale("uk")).toBe("uk");
-    expect(clampLandingLocale("cs")).toBe("uk");
-    expect(clampLandingLocale("pl")).toBe("uk");
-    expect(clampLandingLocale("ru")).toBe("uk");
-    expect(clampLandingLocale("not-a-locale")).toBe("uk");
+describe("platformStrings catalogs", () => {
+  it("keeps Czech copy for cs instead of clamping to uk", () => {
+    expect(platformStrings("cs").title).toMatch(CZECH_TITLE);
+    expect(platformStrings("cs")).not.toEqual(platformStrings("uk"));
   });
 });

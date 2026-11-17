@@ -13,12 +13,17 @@ export const LOCALE_LABELS: Record<AppLocale, string> = {
   pl: "PL",
 };
 
-export function normalizeAppLocale(raw?: string | null): AppLocale {
-  if (!raw) return "cs";
+export function parseAppLocale(raw?: string | null): AppLocale | null {
+  if (!raw) return null;
   const t = raw.trim();
+  if (!t) return null;
   if ((APP_LOCALES as readonly string[]).includes(t)) return t as AppLocale;
   if (t === "pt" || t.startsWith("pt-")) return "pt-BR";
   const base = t.split("-")[0];
   if ((APP_LOCALES as readonly string[]).includes(base)) return base as AppLocale;
-  return "cs";
+  return null;
+}
+
+export function normalizeAppLocale(raw?: string | null): AppLocale {
+  return parseAppLocale(raw) ?? "uk";
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clampOnboardingLocale, onboardingStrings } from "./onboarding-strings";
+import { onboardingStrings } from "./onboarding-strings";
 
 describe("onboardingStrings", () => {
   it("uses Ukrainian and English, never Czech staff copy", () => {
@@ -15,10 +15,10 @@ describe("onboardingStrings", () => {
   });
 });
 
-describe("clampOnboardingLocale", () => {
-  it("keeps en and maps other cookies to uk", () => {
-    expect(clampOnboardingLocale("en")).toBe("en");
-    expect(clampOnboardingLocale("uk")).toBe("uk");
-    expect(clampOnboardingLocale("cs")).toBe("uk");
+describe("onboarding chrome locales", () => {
+  it("keeps cs/de/fr catalogs without clamping to a single language", () => {
+    expect(onboardingStrings("cs")).toEqual(onboardingStrings("uk"));
+    expect(onboardingStrings("de")).toEqual(onboardingStrings("en"));
+    expect(onboardingStrings("fr")).toEqual(onboardingStrings("en"));
   });
 });

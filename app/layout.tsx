@@ -18,10 +18,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="cs" className={`${brandFont.variable} h-full`} suppressHydrationWarning>
+    <html lang="uk" className={`${brandFont.variable} h-full`} suppressHydrationWarning>
       <body className="min-h-full flex flex-col antialiased">
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP_SCRIPT }} />
-        <Suspense fallback={<Providers initialLocale="cs">{children}</Providers>}>
+        <Suspense fallback={<Providers initialLocale="uk">{children}</Providers>}>
           <RootLocaleProviders>{children}</RootLocaleProviders>
         </Suspense>
       </body>

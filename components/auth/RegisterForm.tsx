@@ -10,9 +10,11 @@ import { safeNextPath } from "@/lib/auth/safeNextPath";
 import { clearOnboardingUiStep } from "@/lib/bookslot/onboardingStep";
 import { isPlausiblePhone } from "@/lib/auth/isPlausiblePhone";
 import { loginFromEmail } from "@/lib/auth/loginFromEmail";
+import { AccountMenu } from "@/components/platform/AccountMenu";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
-import { clampOnboardingLocale, onboardingStrings } from "@/lib/i18n/onboarding-strings";
-import { setLocaleCookie } from "@/lib/i18n/localeCookie";
+import { readLocaleFromAuth } from "@/lib/auth/jwtWorkspace";
+import { parseAppLocale } from "@/lib/i18n/locales";
+import { onboardingStrings } from "@/lib/i18n/onboarding-strings";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:9999";
 
@@ -32,39 +34,9 @@ function registerErrorMessage(err: unknown, copy: ReturnType<typeof onboardingSt
   return copy.networkError;
 }
 
-function LocaleSwitch({ locale }: { locale: "uk" | "en" }) {
-  const router = useRouter();
-  return (
-    <div className="control-pill" role="group" aria-label={locale === "uk" ? "Мова" : "Language"}>
-      {(
-        [
-          { id: "uk" as const, label: "UA" },
-          { id: "en" as const, label: "EN" },
-        ] as const
-      ).map((option) => (
-        <button
-          key={option.id}
-          type="button"
-          className="focus-ring cursor-pointer"
-          data-active={locale === option.id}
-          aria-pressed={locale === option.id}
-          onClick={() => {
-            if (option.id === locale) return;
-            setLocaleCookie(option.id);
-            router.refresh();
-          }}
-        >
-          {option.label}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 export function RegisterForm() {
-  const { locale } = useAppLocale();
-  const lang = clampOnboardingLocale(locale);
-  const copy = onboardingStrings(lang);
+  const { locale, setLocale } = useAppLocale();
+  const copy = onboardingStrings(locale);
   const router = useRouter();
   const searchParams = useSearchParams();
   const [firstName, setFirstName] = useState("");
@@ -106,6 +78,8 @@ export function RegisterForm() {
       });
       const data = (await res.json().catch(() => ({}))) as {
         accessToken?: string;
+        locale?: string;
+        user?: { locale?: string };
         error?: string;
         message?: string;
       };
@@ -115,6 +89,8 @@ export function RegisterForm() {
       if (!data.accessToken) throw new Error("missing_token");
       clearOnboardingUiStep();
       applyAuthSessionForToken(data.accessToken);
+      const authLocale = parseAppLocale(readLocaleFromAuth(data, data.accessToken));
+      if (authLocale) setLocale(authLocale);
       router.replace(safeNextPath(searchParams.get("next")));
     } catch (err) {
       setError(registerErrorMessage(err, copy));
@@ -127,12 +103,12 @@ export function RegisterForm() {
     <section className="glass-panel-strong w-full rounded-[1.75rem] p-8 shadow-xl md:p-10">
       <div className="flex items-start justify-between gap-4">
         <p className="section-label">bookslot.online</p>
-        <LocaleSwitch locale={lang} />
+        <AccountMenu />
       </div>
       <h1 className="section-title mt-2">{copy.registerTitle}</h1>
       <p className="mt-2 text-sm text-muted-foreground">{copy.registerSubtitle}</p>
 
-      <form className="mt-8 space-y-4" onSubmit={(ev) => void onSubmit(ev)}>
+      <form className="mt-8 space-y-4" onSubmit={(ev) => void onSubmit(ev)} suppressHydrationWarning>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block text-sm font-medium">
             {copy.firstName}
@@ -142,6 +118,7 @@ export function RegisterForm() {
               onChange={(ev) => setFirstName(ev.target.value)}
               autoComplete="given-name"
               required
+              suppressHydrationWarning
             />
           </label>
           <label className="block text-sm font-medium">
@@ -152,6 +129,7 @@ export function RegisterForm() {
               onChange={(ev) => setLastName(ev.target.value)}
               autoComplete="family-name"
               required
+              suppressHydrationWarning
             />
           </label>
         </div>
@@ -164,6 +142,7 @@ export function RegisterForm() {
             onChange={(ev) => setEmail(ev.target.value)}
             autoComplete="email"
             required
+            suppressHydrationWarning
           />
         </label>
         <label className="block text-sm font-medium">
@@ -175,6 +154,7 @@ export function RegisterForm() {
             onChange={(ev) => setPhone(ev.target.value)}
             autoComplete="tel"
             required
+            suppressHydrationWarning
           />
         </label>
         <label className="block text-sm font-medium">
@@ -187,6 +167,7 @@ export function RegisterForm() {
             autoComplete="new-password"
             minLength={8}
             required
+            suppressHydrationWarning
           />
         </label>
         {error ? (
