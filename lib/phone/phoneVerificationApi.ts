@@ -15,6 +15,16 @@ export type PhoneVerificationVerifyResponse = {
   expiresAt: string;
 };
 
+export class PhoneVerificationRequestError extends Error {
+  retryAfterSeconds?: number;
+
+  constructor(message: string, retryAfterSeconds?: number) {
+    super(message);
+    this.name = "PhoneVerificationRequestError";
+    this.retryAfterSeconds = retryAfterSeconds;
+  }
+}
+
 function authHeaders(token?: string | null): HeadersInit {
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (token) {
@@ -23,11 +33,18 @@ function authHeaders(token?: string | null): HeadersInit {
   return headers;
 }
 
-async function parseError(res: Response): Promise<string> {
+async function parseError(res: Response): Promise<PhoneVerificationRequestError> {
   const data = await res.json().catch(() => null);
-  if (data?.message) return data.message;
-  if (data?.error) return data.error;
-  return res.statusText || "Request failed";
+  const message =
+    (typeof data?.message === "string" && data.message) ||
+    (typeof data?.error === "string" && data.error) ||
+    res.statusText ||
+    "Request failed";
+  const retryAfterSeconds =
+    typeof data?.retryAfterSeconds === "number" && Number.isFinite(data.retryAfterSeconds)
+      ? Math.max(1, Math.ceil(data.retryAfterSeconds))
+      : undefined;
+  return new PhoneVerificationRequestError(message, retryAfterSeconds);
 }
 
 export async function sendPhoneVerificationCode(
@@ -42,7 +59,7 @@ export async function sendPhoneVerificationCode(
     body: JSON.stringify({ phone, purpose, locale }),
   });
   if (!res.ok) {
-    throw new Error(await parseError(res));
+    throw await parseError(res);
   }
   return res.json();
 }
@@ -58,7 +75,7 @@ export async function verifyPhoneVerificationCode(
     body: JSON.stringify({ challengeId, phone, code }),
   });
   if (!res.ok) {
-    throw new Error(await parseError(res));
+    throw await parseError(res);
   }
   return res.json();
 }

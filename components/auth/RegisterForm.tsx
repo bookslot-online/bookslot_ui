@@ -9,7 +9,7 @@ import { applyAuthSessionForToken } from "@/lib/auth/authSession";
 import { buildRegisterPayload } from "@/lib/auth/buildRegisterPayload";
 import { safeNextPath } from "@/lib/auth/safeNextPath";
 import { clearOnboardingUiStep } from "@/lib/bookslot/onboardingStep";
-import { isPlausiblePhone } from "@/lib/auth/isPlausiblePhone";
+import { isValidPhoneNumber } from "@/lib/phone/phoneVerificationApi";
 import { AccountMenu } from "@/components/platform/AccountMenu";
 import {
   SequentialAccountVerification,
@@ -64,8 +64,8 @@ export function RegisterForm() {
       setError(copy.passwordTooShort);
       return;
     }
-    if (!isPlausiblePhone(phone)) {
-      setError(copy.phoneInvalid);
+    if (!isValidPhoneNumber(phone)) {
+      setError(copy.phoneInvalidFormat);
       return;
     }
     setPhase("verify");
@@ -133,6 +133,10 @@ export function RegisterForm() {
             phone={phone}
             purpose="REGISTER"
             onComplete={completeRegistration}
+            onBack={() => {
+              setPhase("form");
+              setError(null);
+            }}
           />
           {error ? (
             <p className="text-sm text-[var(--danger)]" role="alert">

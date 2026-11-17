@@ -23,6 +23,10 @@ import {
   resolvePhoneVerificationError,
   shouldPromptPhoneVerificationResend,
 } from "@/lib/phone/resolvePhoneVerificationError";
+import {
+  formatVerificationResendWait,
+  retryAfterSecondsFromUnknown,
+} from "@/lib/auth/verificationResendWait";
 import { onboardingStrings } from "@/lib/i18n/onboarding-strings";
 
 export type AccountVerificationPurpose = EmailVerificationPurpose;
@@ -49,11 +53,19 @@ type Props = {
   purpose: AccountVerificationPurpose;
   authToken?: string | null;
   onComplete: (result: AccountVerificationResult) => void | Promise<void>;
+  onBack?: () => void;
 };
 
 type VerifyStep = "email" | "phone";
 
-export function SequentialAccountVerification({ email, phone, purpose, authToken, onComplete }: Props) {
+export function SequentialAccountVerification({
+  email,
+  phone,
+  purpose,
+  authToken,
+  onComplete,
+  onBack,
+}: Props) {
   const { locale } = useAppLocale();
   const copy = onboardingStrings(locale);
   const smsLocale = locale || "uk";
@@ -87,8 +99,17 @@ export function SequentialAccountVerification({ email, phone, purpose, authToken
       setResendSecondsLeft(data.resendCooldownSeconds);
       setCode("");
     } catch (e: unknown) {
+      const retryAfter = retryAfterSecondsFromUnknown(e);
+      if (retryAfter) {
+        setResendSecondsLeft(retryAfter);
+      }
       const raw = e instanceof Error ? e.message : null;
-      setError(resolveEmailVerificationError(raw, copy, copy.emailVerificationSendFailed));
+      setError(
+        formatVerificationResendWait(
+          resolveEmailVerificationError(raw, copy, copy.emailVerificationSendFailed),
+          retryAfter ?? 1,
+        ),
+      );
     } finally {
       setPending(false);
     }
@@ -112,8 +133,17 @@ export function SequentialAccountVerification({ email, phone, purpose, authToken
       setResendSecondsLeft(data.resendCooldownSeconds);
       setCode("");
     } catch (e: unknown) {
+      const retryAfter = retryAfterSecondsFromUnknown(e);
+      if (retryAfter) {
+        setResendSecondsLeft(retryAfter);
+      }
       const raw = e instanceof Error ? e.message : null;
-      setError(resolvePhoneVerificationError(raw, copy, copy.phoneVerificationSendFailed));
+      setError(
+        formatVerificationResendWait(
+          resolvePhoneVerificationError(raw, copy, copy.phoneVerificationSendFailed),
+          retryAfter ?? 1,
+        ),
+      );
     } finally {
       setPending(false);
     }
@@ -172,18 +202,32 @@ export function SequentialAccountVerification({ email, phone, purpose, authToken
       );
     } catch (e: unknown) {
       const raw = e instanceof Error ? e.message : null;
+      const retryAfter = retryAfterSecondsFromUnknown(e);
+      if (retryAfter) {
+        setResendSecondsLeft(retryAfter);
+      }
       if (step === "email") {
         if (shouldPromptEmailVerificationResend(raw)) {
           setChallengeId(null);
           setCode("");
         }
-        setError(resolveEmailVerificationError(raw, copy, copy.emailVerificationVerifyFailed));
+        setError(
+          formatVerificationResendWait(
+            resolveEmailVerificationError(raw, copy, copy.emailVerificationVerifyFailed),
+            retryAfter ?? 1,
+          ),
+        );
       } else {
         if (shouldPromptPhoneVerificationResend(raw)) {
           setChallengeId(null);
           setCode("");
         }
-        setError(resolvePhoneVerificationError(raw, copy, copy.phoneVerificationVerifyFailed));
+        setError(
+          formatVerificationResendWait(
+            resolvePhoneVerificationError(raw, copy, copy.phoneVerificationVerifyFailed),
+            retryAfter ?? 1,
+          ),
+        );
       }
     } finally {
       verifyInFlightRef.current = false;
@@ -252,9 +296,19 @@ export function SequentialAccountVerification({ email, phone, purpose, authToken
           className="text-sm font-medium text-[var(--accent)] underline-offset-4 hover:underline disabled:opacity-40"
         >
           {resendSecondsLeft > 0
-            ? copy.phoneVerificationResendInlineWait.replace("{seconds}", String(resendSecondsLeft))
+            ? formatVerificationResendWait(copy.phoneVerificationResendInlineWait, resendSecondsLeft)
             : copy.phoneVerificationResendInline}
         </button>
+        {onBack ? (
+          <button
+            type="button"
+            disabled={pending}
+            onClick={onBack}
+            className="text-sm font-medium text-muted-foreground underline-offset-4 hover:underline disabled:opacity-40"
+          >
+            {copy.back}
+          </button>
+        ) : null}
       </div>
     </div>
   );

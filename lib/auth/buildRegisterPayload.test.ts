@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { buildRegisterPayload } from "./buildRegisterPayload";
+import { isValidPhoneNumber, normalizePhoneInput } from "@/lib/phone/phoneVerificationApi";
+import { formatVerificationResendWait, retryAfterSecondsFromUnknown } from "./verificationResendWait";
+import { onboardingStrings } from "@/lib/i18n/onboarding-strings";
 
 describe("buildRegisterPayload", () => {
   it("includes email and phone verification tokens with register fields", () => {
@@ -42,5 +45,40 @@ describe("buildRegisterPayload", () => {
     expect(payload.phone).toBe("+380509998877");
     expect(payload.emailVerificationToken).toBe("e");
     expect(payload.phoneVerificationToken).toBe("p");
+  });
+});
+
+describe("register phone gate (same as Sequential)", () => {
+  it("rejects local numbers Sequential would reject after prefixing +", () => {
+    expect(isValidPhoneNumber("0501112233")).toBe(false);
+    expect(normalizePhoneInput("0501112233")).toBe("+0501112233");
+  });
+
+  it("accepts international numbers the register payload will send", () => {
+    expect(isValidPhoneNumber("+380501112233")).toBe(true);
+    expect(isValidPhoneNumber("380 50 111 22 33")).toBe(true);
+    const payload = buildRegisterPayload({
+      email: "a@b.com",
+      password: "secret123",
+      firstName: "A",
+      lastName: "B",
+      phone: "380 50 111 22 33",
+      verifiedPhone: "+380501112233",
+      emailVerificationToken: "email-tok",
+      phoneVerificationToken: "phone-tok",
+    });
+    expect(payload.phone).toBe("+380501112233");
+    expect(payload.emailVerificationToken).toBe("email-tok");
+    expect(payload.phoneVerificationToken).toBe("phone-tok");
+  });
+});
+
+describe("OTP resend cooldown copy", () => {
+  it("replaces {seconds} from retryAfterSeconds", () => {
+    const wait = onboardingStrings("en").phoneVerificationResendInlineWait;
+    expect(wait).toContain("{seconds}");
+    expect(formatVerificationResendWait(wait, 42)).toBe("Resend in 42s");
+    expect(formatVerificationResendWait(wait, 42)).not.toContain("{seconds}");
+    expect(retryAfterSecondsFromUnknown({ retryAfterSeconds: 7.2 })).toBe(8);
   });
 });

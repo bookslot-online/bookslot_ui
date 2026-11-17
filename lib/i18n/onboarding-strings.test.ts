@@ -19,6 +19,7 @@ describe("onboardingStrings", () => {
     expect(onboardingStrings("uk").profileVerificationStepPhone).toMatch(/телефон/i);
     expect(onboardingStrings("en").emailVerificationCodeSent).toContain("{email}");
     expect(onboardingStrings("uk").phoneVerificationCodeSent).toContain("{phone}");
+    expect(onboardingStrings("en").phoneVerificationResendInlineWait).toContain("{seconds}");
   });
 });
 
