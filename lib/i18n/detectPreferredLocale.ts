@@ -15,6 +15,29 @@ function isPickerLocale(locale: AppLocale): locale is PlatformPickerLocale {
   return (PLATFORM_PICKER_LOCALES as readonly string[]).includes(locale);
 }
 
+/** Exact 2-letter picker ids only (`uk|en|cs|de|fr`). Region tags like `uk-UA` are not a UI choice. */
+export function parsePlatformPickerUiLocale(
+  raw?: string | null,
+): PlatformPickerLocale | null {
+  if (!raw) return null;
+  const t = raw.trim();
+  if ((PLATFORM_PICKER_LOCALES as readonly string[]).includes(t)) {
+    return t as PlatformPickerLocale;
+  }
+  return null;
+}
+
+/** Persist JWT/profile locale only when the cookie is empty and the value is a picker UI choice. */
+export function persistAuthPickerLocale(
+  authLocale: string | null | undefined,
+  persist: (locale: PlatformPickerLocale) => void,
+  existingCookie?: string | null,
+): void {
+  if (parseAppLocale(existingCookie)) return;
+  const ui = parsePlatformPickerUiLocale(authLocale);
+  if (ui) persist(ui);
+}
+
 function acceptLanguageTags(header: string | null | undefined): string[] {
   if (!header?.trim()) return [];
   return header
@@ -35,10 +58,10 @@ export function detectPreferredLocale(
   cookie: string | null | undefined,
   userLocale?: string | null,
 ): AppLocale {
-  const fromUser = parseAppLocale(userLocale);
-  if (fromUser) return fromUser;
   const fromCookie = parseAppLocale(cookie);
   if (fromCookie) return fromCookie;
+  const fromUser = parsePlatformPickerUiLocale(userLocale);
+  if (fromUser) return fromUser;
   for (const tag of acceptLanguageTags(acceptLanguage)) {
     const parsed = parseAppLocale(tag);
     if (parsed && isPickerLocale(parsed)) return parsed;

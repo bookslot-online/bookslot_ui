@@ -7,7 +7,8 @@ import { applyAuthSessionForToken } from "@/lib/auth/authSession";
 import { readLocaleFromAuth } from "@/lib/auth/jwtWorkspace";
 import { AccountMenu } from "@/components/platform/AccountMenu";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
-import { parseAppLocale } from "@/lib/i18n/locales";
+import { persistAuthPickerLocale } from "@/lib/i18n/detectPreferredLocale";
+import { readLocaleCookie } from "@/lib/i18n/localeCookie";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:9999";
@@ -28,8 +29,7 @@ export function LoginForm() {
 
   async function finishLogin(accessToken: string, data?: unknown) {
     applyAuthSessionForToken(accessToken);
-    const authLocale = parseAppLocale(readLocaleFromAuth(data, accessToken));
-    if (authLocale) setLocale(authLocale);
+    persistAuthPickerLocale(readLocaleFromAuth(data, accessToken), setLocale, readLocaleCookie());
     const next = searchParams.get("next") || "/admin/calendar";
     router.replace(next.startsWith("/") ? next : "/admin/calendar");
   }

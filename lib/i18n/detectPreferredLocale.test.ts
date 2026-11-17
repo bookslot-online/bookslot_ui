@@ -4,6 +4,8 @@ import {
   PLATFORM_PICKER_LOCALES,
   PLATFORM_LOCALE_NATIVE_NAMES,
   detectPreferredLocale,
+  parsePlatformPickerUiLocale,
+  persistAuthPickerLocale,
 } from "./detectPreferredLocale";
 
 describe("PLATFORM_PICKER_LOCALES", () => {
@@ -23,14 +25,26 @@ describe("detectPreferredLocale", () => {
     expect(detectPreferredLocale("en-US,en;q=0.9", "cs")).toBe("cs");
   });
 
-  it("lets userLocale win over the cookie when logged in", () => {
-    expect(detectPreferredLocale("en", "uk", "cs")).toBe("cs");
-    expect(detectPreferredLocale("fr", "en", "de")).toBe("de");
+  it("lets the cookie win over a 2-letter userLocale", () => {
+    expect(detectPreferredLocale("en", "uk", "cs")).toBe("uk");
+    expect(detectPreferredLocale("fr", "en", "de")).toBe("en");
+  });
+
+  it("applies filtered 2-letter userLocale when there is no cookie", () => {
+    expect(detectPreferredLocale("en", undefined, "cs")).toBe("cs");
+    expect(detectPreferredLocale("fr", "", "de")).toBe("de");
   });
 
   it("ignores blank userLocale so the cookie still wins", () => {
     expect(detectPreferredLocale("fr", "en", "")).toBe("en");
     expect(detectPreferredLocale("fr", "en", undefined)).toBe("en");
+  });
+
+  it("does not treat region tags as an account UI locale override", () => {
+    expect(detectPreferredLocale("en", "cs", "uk-UA")).toBe("cs");
+    expect(detectPreferredLocale("de-DE,de;q=0.9", "fr", "en-US")).toBe("fr");
+    expect(detectPreferredLocale("cs-CZ,cs;q=0.9", undefined, "uk-UA")).toBe("cs");
+    expect(detectPreferredLocale("en-US,en;q=0.9", null, "en-US")).toBe("en");
   });
 
   it("maps first-visit Accept-Language to uk/en/cs/de/fr", () => {
@@ -51,6 +65,45 @@ describe("detectPreferredLocale", () => {
     expect(detectPreferredLocale(undefined, undefined)).toBe("uk");
     expect(detectPreferredLocale("", "")).toBe("uk");
     expect(detectPreferredLocale("xx-YY", "not-a-locale")).toBe("uk");
+  });
+});
+
+describe("parsePlatformPickerUiLocale", () => {
+  it("accepts only exact picker UI ids", () => {
+    expect(parsePlatformPickerUiLocale("uk")).toBe("uk");
+    expect(parsePlatformPickerUiLocale("en")).toBe("en");
+    expect(parsePlatformPickerUiLocale("cs")).toBe("cs");
+    expect(parsePlatformPickerUiLocale("de")).toBe("de");
+    expect(parsePlatformPickerUiLocale("fr")).toBe("fr");
+    expect(parsePlatformPickerUiLocale("uk-UA")).toBeNull();
+    expect(parsePlatformPickerUiLocale("en-US")).toBeNull();
+    expect(parsePlatformPickerUiLocale("cs-CZ")).toBeNull();
+    expect(parsePlatformPickerUiLocale("pl")).toBeNull();
+    expect(parsePlatformPickerUiLocale("")).toBeNull();
+  });
+});
+
+describe("persistAuthPickerLocale", () => {
+  it("leaves an existing picker cookie in place", () => {
+    const persisted: string[] = [];
+    persistAuthPickerLocale("uk", (locale) => persisted.push(locale), "cs");
+    persistAuthPickerLocale("uk-UA", (locale) => persisted.push(locale), "de");
+    persistAuthPickerLocale("fr", (locale) => persisted.push(locale), "en");
+    expect(persisted).toEqual([]);
+  });
+
+  it("does not persist region profile tags when the cookie is empty", () => {
+    const persisted: string[] = [];
+    persistAuthPickerLocale("uk-UA", (locale) => persisted.push(locale), null);
+    persistAuthPickerLocale("en-US", (locale) => persisted.push(locale), "");
+    expect(persisted).toEqual([]);
+  });
+
+  it("persists a 2-letter JWT/profile locale when there is no cookie", () => {
+    const persisted: string[] = [];
+    persistAuthPickerLocale("fr", (locale) => persisted.push(locale), null);
+    persistAuthPickerLocale("cs", (locale) => persisted.push(locale), undefined);
+    expect(persisted).toEqual(["fr", "cs"]);
   });
 });
 

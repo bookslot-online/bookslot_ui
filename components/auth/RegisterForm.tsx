@@ -13,7 +13,8 @@ import { loginFromEmail } from "@/lib/auth/loginFromEmail";
 import { AccountMenu } from "@/components/platform/AccountMenu";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { readLocaleFromAuth } from "@/lib/auth/jwtWorkspace";
-import { parseAppLocale } from "@/lib/i18n/locales";
+import { persistAuthPickerLocale } from "@/lib/i18n/detectPreferredLocale";
+import { readLocaleCookie } from "@/lib/i18n/localeCookie";
 import { onboardingStrings } from "@/lib/i18n/onboarding-strings";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:9999";
@@ -89,8 +90,7 @@ export function RegisterForm() {
       if (!data.accessToken) throw new Error("missing_token");
       clearOnboardingUiStep();
       applyAuthSessionForToken(data.accessToken);
-      const authLocale = parseAppLocale(readLocaleFromAuth(data, data.accessToken));
-      if (authLocale) setLocale(authLocale);
+      persistAuthPickerLocale(readLocaleFromAuth(data, data.accessToken), setLocale, readLocaleCookie());
       router.replace(safeNextPath(searchParams.get("next")));
     } catch (err) {
       setError(registerErrorMessage(err, copy));
