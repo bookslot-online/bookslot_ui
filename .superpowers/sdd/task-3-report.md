@@ -3,7 +3,7 @@
 ## Status
 Complete on `bookslot_ui` branch `feat/saas-onboarding`.
 
-SHA: `2646d6c4722e6c160d7b02c4b6b482117109cf91`
+SHA: `2646d6c4722e6c160d7b02c4b6b482117109cf91` (original); follow-up `861ed4591d86e566924829bbcf25fc059d614194`.
 
 ## What shipped
 - Register: `{ login, email, password, firstName, lastName, phone }` with login from sanitized email local-part; `applyAuthSessionForToken`; `next` query or `/onboarding`.
@@ -28,7 +28,7 @@ SHA: `2646d6c4722e6c160d7b02c4b6b482117109cf91`
 - Wizard auth is localStorage; middleware is cookie `at`. Register/workspace token paths set both via `applyAuthSessionForToken`.
 
 ## Important findings follow-up
-Fixed on `feat/saas-onboarding` (SHA filled after commit).
+Fixed on `feat/saas-onboarding`. SHA: `861ed4591d86e566924829bbcf25fc059d614194`.
 
 1. **Availability race:** debounce + `AbortController` + request seq; apply only when `shouldApplyAvailabilityResult` says the label still matches and the request was not aborted. Checking is derived from `resolveAvailabilityView` (never stuck on a stale in-flight label).
 2. **Bound workspace:** if a workspace already exists, Next does not POST a different `hostLabel`; the input is locked to the bound label. `workspace_already_exists` (including Spring `{ error: "Conflict", message: "…" }`) is not mapped to “taken”; the existing workspace is loaded instead.
