@@ -1,0 +1,136 @@
+/**
+ * Sushiboss luxury palette — onyx, ash, dust, brown-red, chestnut
+ */
+
+:root {
+    --onyx: #0a100d;
+    --ash-grey: #b9baa3;
+    --dust-grey: #d6d5c9;
+    --brown-red: #a22c29;
+    --chestnut: #902923;
+
+    /* Primary gradient (accent CTAs, headings) */
+    --color-gradient-primary-start: #a22c29;
+    --color-gradient-primary-end: #902923;
+    --color-gradient-secondary-start: #d6d5c9;
+    --color-gradient-secondary-end: #b9baa3;
+
+    /* Background — light kept for rare fallbacks; app is dark-forced */
+    --color-bg-light-base: #d6d5c9;
+    --color-bg-light-surface: #f0efe8;
+    --color-bg-light-overlay: rgba(214, 213, 201, 0.85);
+    --color-bg-light-overlay-hover: rgba(214, 213, 201, 0.95);
+    --color-bg-light-scrim: rgba(10, 16, 13, 0.06);
+
+    /* Dark surfaces */
+    --color-bg-dark-base: #0a100d;
+    --color-bg-dark-surface: #0f1612;
+    --color-bg-dark-overlay: rgba(185, 186, 163, 0.06);
+    --color-bg-dark-overlay-hover: rgba(185, 186, 163, 0.11);
+    --color-bg-dark-scrim: rgba(0, 0, 0, 0.45);
+
+    /* Text */
+    --color-text-light-primary: #0a100d;
+    --color-text-light-secondary: #3f3f46;
+    --color-text-light-tertiary: #6b7280;
+    --color-text-light-placeholder: #6b7280;
+
+    --color-text-dark-primary: #d6d5c9;
+    --color-text-dark-secondary: #b9baa3;
+    --color-text-dark-tertiary: rgba(185, 186, 163, 0.75);
+    --color-text-dark-placeholder: rgba(185, 186, 163, 0.55);
+
+    /* Borders */
+    --color-border-light-default: rgba(10, 16, 13, 0.08);
+    --color-border-light-hover: rgba(10, 16, 13, 0.12);
+    --color-border-light-focus: rgba(162, 44, 41, 0.35);
+
+    --color-border-dark-default: rgba(185, 186, 163, 0.12);
+    --color-border-dark-hover: rgba(214, 213, 201, 0.18);
+    --color-border-dark-focus: rgba(162, 44, 41, 0.45);
+
+    /* Glass — dark luxury */
+    --color-glass-light-bg: rgba(255, 255, 255, 0.82);
+    --color-glass-light-bg-hover: rgba(255, 255, 255, 0.92);
+    --color-glass-light-border: rgba(10, 16, 13, 0.08);
+    --color-glass-light-shadow: rgba(10, 16, 13, 0.08);
+
+    --color-glass-dark-bg: rgba(15, 22, 18, 0.72);
+    --color-glass-dark-bg-hover: rgba(20, 28, 23, 0.82);
+    --color-glass-dark-border: rgba(185, 186, 163, 0.14);
+    --color-glass-dark-shadow: rgba(0, 0, 0, 0.5);
+
+    --status-bar-empty: white;
+
+    /* Accents mapped to brand */
+    --color-accent-fuchsia-500: #a22c29;
+    --color-accent-fuchsia-600: #902923;
+    --color-accent-sky-400: #b9baa3;
+    --color-accent-sky-500: #d6d5c9;
+    --color-accent-sky-600: #c4c3b5;
+    --color-accent-emerald-500: #6b8f71;
+    --color-accent-emerald-600: #5a7a5f;
+    --color-accent-rose-500: #a22c29;
+    --color-accent-rose-600: #902923;
+    --color-accent-indigo-500: #902923;
+    --color-accent-indigo-400: #a22c29;
+
+    --color-status-success: #6b8f71;
+    --color-status-error: #a22c29;
+    --color-status-warning: #c4a035;
+    --color-status-info: #b9baa3;
+
+    --color-selection-bg: rgba(162, 44, 41, 0.45);
+    --color-selection-text: #d6d5c9;
+
+    --color-modal-overlay: rgba(0, 0, 0, 0.55);
+
+    /* Blobs — subtle warm wash, no neon */
+    --color-blob-light-opacity: 0.35;
+    --color-blob-light-fuchsia: rgba(162, 44, 41, 0.25);
+    --color-blob-light-fuchsia-bright: rgba(144, 41, 35, 0.2);
+    --color-blob-light-sky: rgba(185, 186, 163, 0.2);
+    --color-blob-light-sky-bright: rgba(214, 213, 201, 0.18);
+    --color-blob-light-gradient: rgba(144, 41, 35, 0.22);
+    --color-blob-light-gradient-bright: rgba(162, 44, 41, 0.18);
+
+    --color-blob-dark-opacity: 0.4;
+    --color-blob-dark-fuchsia: rgba(162, 44, 41, 0.22);
+    --color-blob-dark-fuchsia-bright: rgba(144, 41, 35, 0.18);
+    --color-blob-dark-sky: rgba(185, 186, 163, 0.12);
+    --color-blob-dark-sky-bright: rgba(214, 213, 201, 0.08);
+    --color-blob-dark-gradient: rgba(144, 41, 35, 0.2);
+    --color-blob-dark-gradient-bright: rgba(162, 44, 41, 0.15);
+
+    --color-breathe-light-fuchsia: rgba(162, 44, 41, 0.08);
+    --color-breathe-light-sky: rgba(185, 186, 163, 0.1);
+    --color-breathe-light-emerald: rgba(107, 143, 113, 0.06);
+
+    --color-breathe-dark-fuchsia: rgba(162, 44, 41, 0.12);
+    --color-breathe-dark-sky: rgba(185, 186, 163, 0.08);
+    --color-breathe-dark-emerald: rgba(107, 143, 113, 0.06);
+
+    /* Header / profile controls — light default */
+    --header-surface: rgba(255, 255, 255, 0.82);
+    --header-border: rgba(10, 16, 13, 0.1);
+    --header-control-bg: rgba(255, 255, 255, 0.88);
+    --header-control-border: rgba(10, 16, 13, 0.14);
+    --header-control-fg: #0a100d;
+
+    /* Fixed navbar row — keep in sync with logo size in Navbar */
+    --app-header-height: 4rem;
+}
+
+@media (min-width: 640px) {
+    :root {
+        --app-header-height: 4.25rem;
+    }
+}
+
+.dark {
+    --header-surface: rgba(10, 16, 13, 0.85);
+    --header-border: rgba(185, 186, 163, 0.1);
+    --header-control-bg: rgba(255, 255, 255, 0.04);
+    --header-control-border: rgba(185, 186, 163, 0.2);
+    --header-control-fg: #d6d5c9;
+}
