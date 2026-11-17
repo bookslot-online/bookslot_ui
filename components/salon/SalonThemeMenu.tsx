@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { Palette, RotateCcw, Sun, Moon } from "lucide-react";
-import { useTheme } from "next-themes";
+import { useTheme } from "@/lib/theme/AppThemeProvider";
 import {
   SALON_ACCENT_PRESETS,
   readSalonAccentOverride,
