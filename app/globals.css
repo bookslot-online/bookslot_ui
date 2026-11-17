@@ -320,10 +320,30 @@ body {
 
 .niche-marquee-track {
   display: flex;
+  flex-flow: row nowrap;
+  align-items: stretch;
   width: max-content;
-  gap: 1rem;
-  padding-inline: 1rem;
-  animation: niche-marquee 48s linear infinite;
+  gap: 0.75rem;
+  padding-inline: 1.25rem;
+  animation: niche-marquee 42s linear infinite;
+}
+
+.niche-marquee-card {
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 0 8.75rem;
+  width: 8.75rem;
+  min-width: 8.75rem;
+  max-width: 8.75rem;
+  flex-direction: column;
+  gap: 0.75rem;
+  border-radius: 1rem;
+  border: 1px solid var(--surface-border);
+  background: var(--surface);
+  padding: 1rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.25;
 }
 
 .niche-marquee:hover .niche-marquee-track {
@@ -348,11 +368,12 @@ body {
   .niche-marquee {
     overflow-x: auto;
     overflow-y: hidden;
+    mask-image: none;
   }
 
   .niche-marquee-track {
     animation: none;
-    flex-wrap: nowrap;
+    flex-flow: row nowrap;
     width: max-content;
     transform: none;
   }

@@ -1,14 +1,16 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
-import { CalendarDays, Camera, Eye, Hand } from "lucide-react";
+import { CalendarDays, Mail } from "lucide-react";
 import type { AppLocale } from "@/lib/i18n/locales";
 import type { PlatformCopy } from "@/lib/i18n/platform-strings";
 import { AccountMenu } from "@/components/platform/AccountMenu";
+import { HeroSitePreview } from "@/components/platform/HeroSitePreview";
 import { NicheMarquee } from "@/components/platform/NicheMarquee";
 
 const COPYRIGHT_YEAR = 2026;
-const NICHE_ICONS = [Hand, Eye, Camera] as const;
+const CONTACT_EMAIL = "hello@bookslot.online";
 
 const SAMPLE_HOST: Partial<Record<AppLocale, string>> = {
   uk: "vashe-imya.bookslot.online",
@@ -21,16 +23,25 @@ function Wordmark({ label }: { label: string }) {
   return (
     <Link
       href="/"
-      className="focus-ring inline-flex items-center gap-2 rounded-lg text-base font-semibold tracking-tight"
+      className="focus-ring inline-flex items-center gap-2.5 rounded-lg text-base font-semibold tracking-tight"
     >
       <span
-        className="flex size-8 items-center justify-center rounded-lg bg-[var(--accent)] text-[var(--accent-foreground)]"
+        className="flex size-9 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--accent-foreground)]"
         aria-hidden
       >
-        <CalendarDays className="size-4" />
+        <CalendarDays className="size-4" strokeWidth={1.75} />
       </span>
       {label}
     </Link>
+  );
+}
+
+function FooterColumn({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div>
+      <p className="text-sm font-semibold">{title}</p>
+      <ul className="mt-4 flex flex-col gap-2.5 text-sm text-muted-foreground">{children}</ul>
+    </div>
   );
 }
 
@@ -44,6 +55,7 @@ export function PlatformLanding({
   locale: AppLocale;
 }) {
   const sampleHost = SAMPLE_HOST[locale] ?? "your-name.bookslot.online";
+  const audience = copy.niches.slice(0, 8);
 
   return (
     <div className="auth-mesh min-h-screen" lang={locale}>
@@ -79,30 +91,7 @@ export function PlatformLanding({
             </div>
           </div>
 
-          <aside className="glass-panel-strong rounded-[2rem] p-8" aria-hidden="true">
-            <div className="flex items-center gap-2">
-              <span className="size-2 rounded-full bg-[color-mix(in_srgb,var(--accent)_55%,transparent)]" />
-              <span className="size-2 rounded-full bg-[var(--surface-border)]" />
-              <span className="size-2 rounded-full bg-[var(--surface-border)]" />
-              <span className="ml-2 truncate rounded-full border border-[var(--surface-border)] bg-[color-mix(in_srgb,var(--background)_70%,transparent)] px-4 py-2 text-xs text-muted-foreground">
-                {sampleHost}
-              </span>
-            </div>
-            <ul className="mt-8 flex flex-col gap-4">
-              {copy.niches.slice(0, 3).map((name, index) => {
-                const Icon = NICHE_ICONS[index] ?? Hand;
-                return (
-                  <li
-                    key={name}
-                    className="flex items-center gap-4 rounded-2xl border border-[var(--surface-border)] bg-[color-mix(in_srgb,var(--background)_70%,transparent)] px-4 py-4"
-                  >
-                    <Icon className="size-5 text-[var(--accent)]" />
-                    <span className="text-sm font-medium">{name}</span>
-                  </li>
-                );
-              })}
-            </ul>
-          </aside>
+          <HeroSitePreview copy={copy} host={sampleHost} />
         </section>
 
         <NicheMarquee title={copy.nichesTitle} niches={copy.niches} />
@@ -113,7 +102,12 @@ export function PlatformLanding({
             <h2 id="price-title" className="section-title mt-4">
               {copy.priceTitle}
             </h2>
-            <p className="mt-4 text-base leading-relaxed text-muted-foreground">{copy.priceBody}</p>
+            <p className="mt-6 flex items-baseline gap-2">
+              <span className="text-[2.5rem] font-semibold tracking-tight">{copy.priceAmount}</span>
+              <span className="text-base text-muted-foreground">{copy.pricePeriod}</span>
+            </p>
+            <p className="mt-3 text-base leading-relaxed text-muted-foreground">{copy.priceBody}</p>
+            <p className="mt-2 text-sm text-muted-foreground">{copy.priceNote}</p>
             <Link href="/onboarding" className="btn-primary mt-8">
               {copy.heroCta}
             </Link>
@@ -121,28 +115,54 @@ export function PlatformLanding({
         </section>
       </main>
 
-      <footer className="border-t border-[var(--surface-border)] bg-[color-mix(in_srgb,var(--background)_70%,transparent)] backdrop-blur-xl">
-        <div className="mx-auto flex max-w-[70rem] flex-col gap-8 px-4 py-12 md:px-8">
-          <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
-            <div className="max-w-sm">
+      <footer className="border-t border-[var(--surface-border)] bg-[color-mix(in_srgb,var(--background)_88%,transparent)]">
+        <div className="mx-auto max-w-[70rem] px-4 py-14 md:px-8">
+          <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
               <Wordmark label={copy.brandLabel} />
-              <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{copy.footerTagline}</p>
-            </div>
-            <nav className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4" aria-label={copy.brandLabel}>
-              <Link href="/onboarding" className="btn-primary">
-                {copy.navCta}
-              </Link>
-              <Link href="/auth/login" className="btn-ghost">
-                {copy.navLogin}
-              </Link>
-              <a href={demoUrl} className="btn-ghost">
-                {copy.heroSecondary}
+              <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">{copy.footerTagline}</p>
+              <a
+                href={`mailto:${CONTACT_EMAIL}`}
+                className="mt-5 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
+              >
+                <Mail className="size-4 text-[var(--accent)]" strokeWidth={1.7} aria-hidden />
+                {CONTACT_EMAIL}
               </a>
-            </nav>
+            </div>
+            <FooterColumn title={copy.footerColProduct}>
+              <li>
+                <Link href="/onboarding">{copy.navCta}</Link>
+              </li>
+              <li>
+                <a href={demoUrl}>{copy.heroSecondary}</a>
+              </li>
+              <li>
+                <a href="#price-title">{copy.priceTitle}</a>
+              </li>
+            </FooterColumn>
+            <FooterColumn title={copy.footerColAudience}>
+              {audience.map((name) => (
+                <li key={name}>{name}</li>
+              ))}
+            </FooterColumn>
+            <FooterColumn title={copy.footerColAccount}>
+              <li>
+                <Link href="/auth/login">{copy.navLogin}</Link>
+              </li>
+              <li>
+                <Link href="/auth/register">{copy.menuRegister}</Link>
+              </li>
+              <li>
+                <Link href="/admin/calendar">{copy.menuAccount}</Link>
+              </li>
+            </FooterColumn>
           </div>
-          <p className="text-xs text-muted-foreground">
-            © {COPYRIGHT_YEAR} {copy.brandLabel}
-          </p>
+          <div className="mt-12 flex flex-col gap-2 border-t border-[var(--surface-border)] pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+            <p>
+              © {COPYRIGHT_YEAR} {copy.brandLabel}. {copy.footerRights}
+            </p>
+            <p>bookslot.online</p>
+          </div>
         </div>
       </footer>
     </div>

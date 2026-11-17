@@ -70,7 +70,7 @@ export type OnboardingCopy = {
 };
 
 const en: OnboardingCopy = {
-  brandLabel: "bookslot",
+  brandLabel: "Bookslot",
   registerTitle: "Create your account",
   registerSubtitle: "Then you choose the address of your site.",
   firstName: "First name",
@@ -139,7 +139,7 @@ const en: OnboardingCopy = {
 };
 
 const uk: OnboardingCopy = {
-  brandLabel: "bookslot",
+  brandLabel: "Bookslot",
   registerTitle: "Створіть акаунт",
   registerSubtitle: "Далі ви оберете адресу свого сайту.",
   firstName: "Ім’я",

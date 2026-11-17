@@ -1,5 +1,3 @@
-"use client";
-
 import {
   Camera,
   Clapperboard,
@@ -17,7 +15,6 @@ import {
   Sparkles,
   Sun,
   UserRound,
-  Video,
   WandSparkles,
 } from "lucide-react";
 
@@ -41,7 +38,6 @@ const NICHE_ICONS = [
   Salad,
   Music,
   Landmark,
-  Video,
 ] as const;
 
 export function NicheMarquee({
@@ -61,23 +57,23 @@ export function NicheMarquee({
         </h2>
       </div>
       <div className="niche-marquee mt-8">
-        <ul className="niche-marquee-track">
+        <div className="niche-marquee-track">
           {loop.map((name, index) => {
             const Icon = NICHE_ICONS[index % NICHE_ICONS.length] ?? Hand;
             const clone = index >= niches.length;
             return (
-              <li
+              <div
                 key={`${name}-${index}`}
                 data-marquee-clone={clone ? "true" : undefined}
-                className="glass-panel flex min-w-[9.5rem] shrink-0 flex-col gap-4 rounded-2xl p-4"
+                className="niche-marquee-card box-border flex h-[6.75rem] w-[9.25rem] shrink-0 flex-col gap-3 rounded-2xl border border-[var(--surface-border)] bg-[var(--surface)] p-4 text-[0.8125rem] font-semibold leading-snug"
                 aria-hidden={clone || undefined}
               >
-                <Icon className="size-6 text-[var(--accent)]" aria-hidden />
-                <span className="text-sm font-semibold">{name}</span>
-              </li>
+                <Icon className="size-5 text-[var(--accent)]" aria-hidden />
+                <span>{name}</span>
+              </div>
             );
           })}
-        </ul>
+        </div>
       </div>
     </section>
   );

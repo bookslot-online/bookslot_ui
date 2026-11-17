@@ -3,7 +3,7 @@ import { platformStrings } from "./platform-strings";
 
 const CZECH_HERO = /Vytvořit/;
 const CZECH_TITLE = /Rezervační/;
-const FREE_CLAIM = /mvp|безкоштовно|free to use|no payment/i;
+const FREE_CLAIM = /mvp|безкоштовно|free to use|no payment|early access|ранній доступ|raný přístup|früher zugang|accès anticipé/i;
 
 describe("platformStrings", () => {
   it("uk hero is SaaS not a single salon", () => {
@@ -35,6 +35,14 @@ describe("platformStrings", () => {
       expect(copy.priceLabel).not.toMatch(FREE_CLAIM);
     }
   });
+  it("states one monthly plan with local currency", () => {
+    expect(platformStrings("uk").priceAmount).toBe("500 ₴");
+    expect(platformStrings("en").priceAmount).toBe("$10");
+    expect(platformStrings("cs").priceAmount).toBe("250 Kč");
+    expect(platformStrings("de").priceAmount).toBe("10 €");
+    expect(platformStrings("fr").priceAmount).toBe("10 €");
+    expect(platformStrings("en").pricePeriod).toMatch(/month/i);
+  });
   it("uses audience niches titles", () => {
     expect(platformStrings("uk").nichesTitle).toBe("Кому підійде");
     expect(platformStrings("en").nichesTitle).toBe("Who it’s for");
@@ -46,6 +54,21 @@ describe("platformStrings", () => {
     for (const locale of ["uk", "en", "cs", "de", "fr"] as const) {
       expect(platformStrings(locale).niches.length).toBeGreaterThanOrEqual(16);
     }
+  });
+  it("capitalizes the Bookslot wordmark", () => {
+    for (const locale of ["uk", "en", "cs", "de", "fr"] as const) {
+      expect(platformStrings(locale).brandLabel).toBe("Bookslot");
+    }
+  });
+  it("has multi-column footer labels", () => {
+    const en = platformStrings("en");
+    expect(en.footerColProduct).toBe("Product");
+    expect(en.footerColAudience).toBeTruthy();
+    expect(en.footerRights).toMatch(/rights/i);
+  });
+  it("has seven static weekday labels", () => {
+    expect(platformStrings("uk").heroDays).toHaveLength(7);
+    expect(platformStrings("en").heroDays[0]).toBe("Mon");
   });
 });
 
