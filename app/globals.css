@@ -345,12 +345,15 @@ body {
     animation: none;
   }
 
+  .niche-marquee {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
   .niche-marquee-track {
     animation: none;
-    flex-wrap: wrap;
-    width: 100%;
-    max-width: 70rem;
-    margin-inline: auto;
+    flex-wrap: nowrap;
+    width: max-content;
     transform: none;
   }
 

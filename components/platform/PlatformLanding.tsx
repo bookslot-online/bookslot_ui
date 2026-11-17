@@ -3,10 +3,9 @@
 import Link from "next/link";
 import { CalendarDays, Camera, Eye, Hand } from "lucide-react";
 import type { AppLocale } from "@/lib/i18n/locales";
-import { platformStrings, type PlatformCopy } from "@/lib/i18n/platform-strings";
+import type { PlatformCopy } from "@/lib/i18n/platform-strings";
 import { AccountMenu } from "@/components/platform/AccountMenu";
 import { NicheMarquee } from "@/components/platform/NicheMarquee";
-import { useAppLocale } from "@/components/providers/LocaleProvider";
 
 const NICHE_ICONS = [Hand, Eye, Camera] as const;
 
@@ -35,21 +34,20 @@ function Wordmark({ label }: { label: string }) {
 }
 
 export function PlatformLanding({
+  copy,
   demoUrl,
   locale,
+  year,
 }: {
   copy: PlatformCopy;
   demoUrl: string;
   locale: AppLocale;
+  year: number;
 }) {
-  const { locale: liveLocale } = useAppLocale();
-  const effectiveLocale = liveLocale ?? locale;
-  const copy = platformStrings(effectiveLocale);
-  const sampleHost = SAMPLE_HOST[effectiveLocale] ?? "your-name.bookslot.online";
-  const year = new Date().getFullYear();
+  const sampleHost = SAMPLE_HOST[locale] ?? "your-name.bookslot.online";
 
   return (
-    <div className="auth-mesh min-h-screen" lang={effectiveLocale}>
+    <div className="auth-mesh min-h-screen" lang={locale}>
       <header className="sticky top-0 z-20 border-b border-[var(--surface-border)] bg-[color-mix(in_srgb,var(--background)_82%,transparent)] backdrop-blur-xl">
         <div className="mx-auto flex max-w-[70rem] items-center justify-between gap-4 px-4 py-4 md:px-8">
           <Wordmark label={copy.brandLabel} />

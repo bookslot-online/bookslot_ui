@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
-import { Providers } from "@/components/providers";
 import { RootLocaleProviders } from "@/components/layout/RootLocaleProviders";
 import { THEME_BOOTSTRAP_SCRIPT } from "@/lib/theme/themeBootstrapScript";
 
@@ -21,9 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="uk" className={`${brandFont.variable} h-full`} suppressHydrationWarning>
       <body className="min-h-full flex flex-col antialiased">
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP_SCRIPT }} />
-        <Suspense fallback={<Providers initialLocale="uk">{children}</Providers>}>
-          <RootLocaleProviders>{children}</RootLocaleProviders>
-        </Suspense>
+        <RootLocaleProviders>{children}</RootLocaleProviders>
       </body>
     </html>
   );
