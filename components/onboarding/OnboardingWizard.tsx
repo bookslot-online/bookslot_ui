@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, CalendarDays } from "lucide-react";
 import { ApiRequestError } from "@/lib/api";
 import { getBearerToken, applyAuthSessionForToken } from "@/lib/auth/authSession";
@@ -13,7 +13,13 @@ import {
   fetchHostLabelAvailability,
   type HostLabelAvailabilityDto,
 } from "@/lib/bookslot/onboardingApi";
-import { readOnboardingUiStep, writeOnboardingUiStep } from "@/lib/bookslot/onboardingStep";
+import {
+  isAbortError,
+  resolveAvailabilityView,
+  shouldApplyAvailabilityResult,
+} from "@/lib/bookslot/availabilityRequest";
+import { isHostLabelTakenError, isWorkspaceAlreadyExistsError } from "@/lib/bookslot/onboardingErrors";
+import { initialOnboardingStep, readOnboardingUiStep, writeOnboardingUiStep } from "@/lib/bookslot/onboardingStep";
 import { fetchAdminWorkspace, patchAdminWorkspace, type WorkspaceAdminDto } from "@/lib/bookslot/workspaceAdminApi";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { setLocaleCookie } from "@/lib/i18n/localeCookie";
@@ -76,18 +82,24 @@ export function OnboardingWizard() {
     label: string;
     dto: HostLabelAvailabilityDto;
   } | null>(null);
+  const [fetchErrorLabel, setFetchErrorLabel] = useState<string | null>(null);
+  const [retryTick, setRetryTick] = useState(0);
 
   const sanitized = sanitizeHostLabel(rawLabel);
+  const availSeqRef = useRef(0);
   const valid = isValidHostLabel(sanitized);
-  const ownLabel = workspace?.hostLabel === sanitized;
-  const availability = !valid
-    ? null
-    : ownLabel
-      ? { available: true, reason: "ok" as const }
-      : remoteAvailability?.label === sanitized
-        ? remoteAvailability.dto
-        : null;
-  const checking = Boolean(valid && !ownLabel && remoteAvailability?.label !== sanitized);
+  const ownLabel = Boolean(workspace && workspace.hostLabel === sanitized);
+  const availabilityView = resolveAvailabilityView({
+    valid,
+    ownLabel,
+    sanitized,
+    remote: remoteAvailability,
+    fetchErrorLabel,
+  });
+  const availability = availabilityView.kind === "result" ? availabilityView.dto : null;
+  const checking = availabilityView.kind === "checking";
+  const fetchFailed = availabilityView.kind === "fetchError";
+  const labelLocked = Boolean(workspace?.hostLabel);
 
   function applyWorkspace(w: WorkspaceAdminDto) {
     setWorkspace(w);
@@ -113,7 +125,7 @@ export function OnboardingWizard() {
     const finish = (w: WorkspaceAdminDto | null) => {
       if (cancelled) return;
       if (w) applyWorkspace(w);
-      setStep(stored);
+      setStep(initialOnboardingStep(workspaceId, stored));
       setReady(true);
     };
     if (!workspaceId) {
@@ -136,14 +148,51 @@ export function OnboardingWizard() {
   }, [ready, step]);
 
   useEffect(() => {
-    if (!valid || ownLabel) return;
+    if (!valid || ownLabel) {
+      availSeqRef.current += 1;
+      return;
+    }
+    const requestId = ++availSeqRef.current;
+    const controller = new AbortController();
+    const requested = sanitized;
     const handle = window.setTimeout(() => {
-      fetchHostLabelAvailability(sanitized)
-        .then((dto) => setRemoteAvailability({ label: sanitized, dto }))
-        .catch(() => setRemoteAvailability({ label: sanitized, dto: { available: false, reason: "invalid" } }));
+      fetchHostLabelAvailability(requested, { signal: controller.signal })
+        .then((dto) => {
+          const stale = requestId !== availSeqRef.current;
+          if (
+            !shouldApplyAvailabilityResult({
+              requestedLabel: requested,
+              currentLabel: stale ? "" : requested,
+              aborted: controller.signal.aborted || stale,
+            })
+          ) {
+            return;
+          }
+          setFetchErrorLabel(null);
+          setRemoteAvailability({ label: requested, dto });
+        })
+        .catch((err) => {
+          const stale = requestId !== availSeqRef.current;
+          if (
+            isAbortError(err) ||
+            !shouldApplyAvailabilityResult({
+              requestedLabel: requested,
+              currentLabel: stale ? "" : requested,
+              aborted: controller.signal.aborted || stale,
+            })
+          ) {
+            return;
+          }
+          setRemoteAvailability(null);
+          setFetchErrorLabel(requested);
+        });
     }, HOST_DEBOUNCE_MS);
-    return () => window.clearTimeout(handle);
-  }, [ownLabel, sanitized, valid]);
+    return () => {
+      window.clearTimeout(handle);
+      controller.abort();
+      if (availSeqRef.current === requestId) availSeqRef.current += 1;
+    };
+  }, [ownLabel, retryTick, sanitized, valid]);
 
   function go(next: number) {
     setError(null);
@@ -153,11 +202,12 @@ export function OnboardingWizard() {
   async function onNext() {
     setError(null);
     if (step === 1) {
-      if (!valid || !availability?.available) return;
-      if (workspace?.hostLabel === sanitized) {
+      if (workspace) {
+        if (workspace.hostLabel !== sanitized) setRawLabel(workspace.hostLabel);
         go(2);
         return;
       }
+      if (!valid || !availability?.available) return;
       setPending(true);
       try {
         const created = await createOnboardingWorkspace(sanitized);
@@ -165,8 +215,22 @@ export function OnboardingWizard() {
         applyWorkspace(created.workspace);
         go(2);
       } catch (err) {
-        const taken = err instanceof ApiRequestError && (err.status === 409 || err.message.includes("taken"));
-        setError(taken ? copy.availabilityTaken : errorText(err, copy.saveFailed));
+        if (isWorkspaceAlreadyExistsError(err)) {
+          const id = readWorkspaceIdFromToken(getBearerToken());
+          if (id) {
+            try {
+              const existing = await fetchAdminWorkspace(id);
+              applyWorkspace(existing);
+              go(2);
+              return;
+            } catch {
+              /* fall through */
+            }
+          }
+          setError(errorText(err, copy.saveFailed));
+          return;
+        }
+        setError(isHostLabelTakenError(err) ? copy.availabilityTaken : errorText(err, copy.saveFailed));
       } finally {
         setPending(false);
       }
@@ -220,7 +284,7 @@ export function OnboardingWizard() {
 
   const nextDisabled =
     pending ||
-    (step === 1 && (!valid || checking || !availability?.available)) ||
+    (step === 1 && !workspace && (!valid || checking || fetchFailed || !availability?.available)) ||
     (step === 2 && !displayName.trim()) ||
     step > IMPLEMENTED_STEPS;
 
@@ -295,7 +359,13 @@ export function OnboardingWizard() {
             valid={valid}
             availability={availability}
             checking={checking}
+            fetchFailed={fetchFailed}
+            locked={labelLocked}
             onChange={setRawLabel}
+            onRetry={() => {
+              setFetchErrorLabel(null);
+              setRetryTick((n) => n + 1);
+            }}
           />
         ) : null}
         {step === 2 ? (

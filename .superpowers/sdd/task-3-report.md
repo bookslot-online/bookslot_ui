@@ -1,47 +1,44 @@
-# Task 3 report — Storefront polish
+# Task 3 report — Onboarding wizard UI (auth + steps 1–3)
 
-## STATUS
+## Status
+Complete on `bookslot_ui` branch `feat/saas-onboarding`.
 
-**DONE**
+SHA: `2646d6c4722e6c160d7b02c4b6b482117109cf91`
 
-## Summary
+## What shipped
+- Register: `{ login, email, password, firstName, lastName, phone }` with login from sanitized email local-part; `applyAuthSessionForToken`; `next` query or `/onboarding`.
+- `/onboarding`: platform chrome (not salon). Unauthenticated → `/auth/register?next=…` (middleware cookie `at` + client `getBearerToken()`).
+- Step 1: 400ms debounce GET availability; preview `{label}.bookslot.online` and `{label}.localhost:3000`; Next POSTs workspace, stores token (skips POST if this workspace already has the same label).
+- Step 2: display name → `titlesByLocale.uk` and `.en` (same string); tagline; about; PATCH.
+- Step 3: logo URL, hero URL, 5 accent swatches including `#c9a27a`; PATCH.
+- 6-segment progress (uk+en); Back/Next; `aria-busy` on Next. Steps 4–6 are a coming-soon placeholder (Next disabled after step 3).
+- `localStorage` key `bookslot.onboarding.step` is UI step index only.
+- `readWorkspaceIdFromToken` added; `ws_oksananails` fallback **kept** for Task 5.
 
-Public `/salon` matches spec section order **hero → services → about → gallery → contact → footer** (`SALON_SECTION_ORDER` in `lib/bookslot/storefrontSections.ts`, documented on `app/salon/[[...slug]]/page.tsx`, composed in `StorefrontView`).
+## Tests
+`npx vitest run` — 16 files, 42 tests, PASS (includes `hostLabel.test.ts`: `ab` / `admin` / `maria-nails`).
+`npm run lint` — PASS.
 
-**Header:** sticky glass bar, anchor nav aligned to section order, desktop **Rezervovat** CTA, `SalonProfileCluster` (locale + theme/accent menu).
-
-**Mobile:** `SalonMobileBar` sticky bottom CTA; profile cluster on narrow viewports (&lt;480px header cluster hidden).
-
-**Booking invariant preserved:** single `<dialog>` in `SalonBookingMount`, `sessionId` on open, `BookingSheet` keyed by `sessionId` only.
-
-**Build fix (incidental):** root `layout.tsx` wraps cookie locale in `Suspense` + `RootLocaleProviders`; platform `/` sets `instant = false` for `cacheComponents`.
-
-## Files (beautyWeb)
-
-| File | Role |
-|------|------|
-| `components/salon/SalonProfileCluster.tsx` | Shared locale + theme cluster |
-| `components/salon/SalonHeader.tsx` | Nav order, cluster, sticky CTA |
-| `components/salon/SalonMobileBar.tsx` | Sticky book + mobile cluster |
-| `components/salon/SalonThemeMenu.tsx` | `embedded` variant for cluster |
-| `app/salon/salon.css` | Glass cluster + embedded theme trigger |
-| `lib/bookslot/storefrontSections.ts` | Section order constant |
-| `lib/bookslot/storefrontSections.test.ts` | Spec order test |
-| `components/public/StorefrontView.tsx` | Section composition |
-| `app/salon/[[...slug]]/page.tsx` | Section order doc |
-| `components/layout/RootLocaleProviders.tsx` | Cookie locale inside Suspense |
-| `app/layout.tsx` | Suspense boundary |
-| `app/(platform)/page.tsx` | `instant = false` for PPR |
-
-## Verify
-
-| Command | Result |
-|---------|--------|
-| `npm run lint` | PASS |
-| `npm test` | PASS (17/17) |
-| `npm run build` | PASS |
+## Not committed (left dirty)
+`app/layout.tsx`, `components/providers.tsx`, `components/salon/SalonThemeMenu.tsx`, `package.json`, `tsconfig.json`, `lib/theme/AppThemeProvider.tsx`, `lib/theme/themeBootstrapScript.ts`.
 
 ## Concerns
+- Changing hostLabel after POST is not PATCHed; a second POST may 409 (unique unpublished workspace).
+- Availability GET is skipped for reserved labels (client `isValidHostLabel` is false); reserved copy is shown locally.
+- Wizard auth is localStorage; middleware is cookie `at`. Register/workspace token paths set both via `applyAuthSessionForToken`.
 
-- Manual QA per `docs/qa-salon.md` (375px / 1280px, dialog close paths) not run in this session — needs live API on `:9999`.
-- Very narrow phones: header shows logo + theme only until cluster appears in mobile bar.
+## Important findings follow-up
+Fixed on `feat/saas-onboarding` (SHA filled after commit).
+
+1. **Availability race:** debounce + `AbortController` + request seq; apply only when `shouldApplyAvailabilityResult` says the label still matches and the request was not aborted. Checking is derived from `resolveAvailabilityView` (never stuck on a stale in-flight label).
+2. **Bound workspace:** if a workspace already exists, Next does not POST a different `hostLabel`; the input is locked to the bound label. `workspace_already_exists` (including Spring `{ error: "Conflict", message: "…" }`) is not mapped to “taken”; the existing workspace is loaded instead.
+3. **Step restore:** `initialOnboardingStep` restores `localStorage` only when JWT has `workspaceId`; otherwise step 1. Step key is cleared on register success and in `clearAllAuthSessions` (logout / 401).
+4. **Availability fetch failure:** not `reason: invalid`. Retryable copy + Try again; Next stays disabled until a real result.
+5. **Register `next`:** `safeNextPath` allows only `/^\/(?!\/)/`; otherwise `/onboarding`.
+
+### Tests (this follow-up)
+`npx vitest run` — 20 files, 57 tests, PASS (`safeNextPath`, `availabilityRequest`, `onboardingErrors`, `onboardingStep`).
+`npm run lint` — PASS.
+
+### Not committed (still dirty)
+`app/layout.tsx`, `components/providers.tsx`, `components/salon/SalonThemeMenu.tsx`, `package.json`, `tsconfig.json`, `lib/theme/AppThemeProvider.tsx`, `lib/theme/themeBootstrapScript.ts`.

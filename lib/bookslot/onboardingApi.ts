@@ -15,9 +15,10 @@ export type OnboardingWorkspaceResponse = {
   accessToken: string;
 };
 
-export async function fetchHostLabelAvailability(label: string): Promise<HostLabelAvailabilityDto> {
+export async function fetchHostLabelAvailability(label: string, init?: RequestInit): Promise<HostLabelAvailabilityDto> {
   return fetchJSON<HostLabelAvailabilityDto>(
     `${API_BASE}/api/v1/bookslot/public/host-labels/${encodeURIComponent(label)}/available`,
+    init,
   );
 }
 

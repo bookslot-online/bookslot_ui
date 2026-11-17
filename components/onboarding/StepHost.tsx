@@ -12,7 +12,10 @@ export function StepHost({
   valid,
   availability,
   checking,
+  fetchFailed,
+  locked,
   onChange,
+  onRetry,
 }: {
   copy: OnboardingCopy;
   rawLabel: string;
@@ -20,25 +23,30 @@ export function StepHost({
   valid: boolean;
   availability: HostLabelAvailabilityDto | null;
   checking: boolean;
+  fetchFailed: boolean;
+  locked: boolean;
   onChange: (value: string) => void;
+  onRetry: () => void;
 }) {
   const preview = sanitized ? previewHostUrls(sanitized) : null;
   const reason = availability?.reason;
   const reserved = HOST_LABEL_RESERVED.has(sanitized);
   const status = checking
     ? copy.availabilityChecking
-    : reason === "ok"
-      ? copy.availabilityOk
-      : reason === "taken"
-        ? copy.availabilityTaken
-        : reserved || reason === "reserved"
-          ? copy.availabilityReserved
-          : sanitized && !valid
-            ? copy.availabilityInvalid
-            : reason === "invalid"
+    : fetchFailed
+      ? copy.availabilityFetchFailed
+      : reason === "ok"
+        ? copy.availabilityOk
+        : reason === "taken"
+          ? copy.availabilityTaken
+          : reserved || reason === "reserved"
+            ? copy.availabilityReserved
+            : sanitized && !valid
               ? copy.availabilityInvalid
-              : null;
-  const alert = status && reason !== "ok" && !checking;
+              : reason === "invalid"
+                ? copy.availabilityInvalid
+                : null;
+  const alert = Boolean(status && !checking && (fetchFailed || reason !== "ok"));
 
   return (
     <div className="space-y-4">
@@ -54,6 +62,8 @@ export function StepHost({
           value={rawLabel}
           onChange={(ev) => onChange(ev.target.value)}
           placeholder={copy.hostPlaceholder}
+          readOnly={locked}
+          disabled={locked}
           autoCapitalize="none"
           autoCorrect="off"
           spellCheck={false}
@@ -73,6 +83,11 @@ export function StepHost({
         <p className="text-sm" role={alert ? "alert" : undefined}>
           {status}
         </p>
+      ) : null}
+      {fetchFailed && !checking ? (
+        <button type="button" className="btn-secondary focus-ring" onClick={onRetry}>
+          {copy.availabilityRetry}
+        </button>
       ) : null}
     </div>
   );

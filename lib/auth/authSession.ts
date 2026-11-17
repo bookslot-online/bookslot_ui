@@ -1,5 +1,6 @@
 import { isPasswordCredentialsEnabledInToken } from "@/lib/auth/passwordCredentials";
 import { isProfileSetupCompleteInToken } from "@/lib/auth/profileCompletion";
+import { clearOnboardingUiStep } from "@/lib/bookslot/onboardingStep";
 
 export const AUTH_TOKEN_KEY = "auth_token";
 
@@ -25,6 +26,7 @@ export function clearAllAuthSessions() {
   if (typeof window === "undefined") return;
   localStorage.removeItem(AUTH_TOKEN_KEY);
   clearAuthCookie();
+  clearOnboardingUiStep();
 }
 
 export function getBearerToken(): string | null {

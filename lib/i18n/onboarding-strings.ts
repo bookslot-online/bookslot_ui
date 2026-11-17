@@ -29,6 +29,8 @@ export type OnboardingCopy = {
   availabilityReserved: string;
   availabilityTaken: string;
   availabilityChecking: string;
+  availabilityFetchFailed: string;
+  availabilityRetry: string;
   brandTitle: string;
   displayName: string;
   tagline: string;
@@ -72,6 +74,8 @@ const en: OnboardingCopy = {
   availabilityReserved: "This name is reserved.",
   availabilityTaken: "This address is already taken.",
   availabilityChecking: "Checking address…",
+  availabilityFetchFailed: "Could not check this address. Try again.",
+  availabilityRetry: "Try again",
   brandTitle: "Name and short text",
   displayName: "Display name",
   tagline: "Tagline",
@@ -115,6 +119,8 @@ const uk: OnboardingCopy = {
   availabilityReserved: "Ця назва зарезервована.",
   availabilityTaken: "Ця адреса вже зайнята.",
   availabilityChecking: "Перевіряємо адресу…",
+  availabilityFetchFailed: "Не вдалося перевірити адресу. Спробуйте ще раз.",
+  availabilityRetry: "Спробувати знову",
   brandTitle: "Назва і короткий текст",
   displayName: "Назва",
   tagline: "Слоган",

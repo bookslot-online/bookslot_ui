@@ -6,6 +6,8 @@ import { FormEvent, useState } from "react";
 import { UserPlus } from "lucide-react";
 import { ApiRequestError } from "@/lib/api";
 import { applyAuthSessionForToken } from "@/lib/auth/authSession";
+import { safeNextPath } from "@/lib/auth/safeNextPath";
+import { clearOnboardingUiStep } from "@/lib/bookslot/onboardingStep";
 import { isPlausiblePhone } from "@/lib/auth/isPlausiblePhone";
 import { loginFromEmail } from "@/lib/auth/loginFromEmail";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
@@ -111,9 +113,9 @@ export function RegisterForm() {
         throw new ApiRequestError(JSON.stringify(data), res.status);
       }
       if (!data.accessToken) throw new Error("missing_token");
+      clearOnboardingUiStep();
       applyAuthSessionForToken(data.accessToken);
-      const next = searchParams.get("next") || "/onboarding";
-      router.replace(next.startsWith("/") ? next : "/onboarding");
+      router.replace(safeNextPath(searchParams.get("next")));
     } catch (err) {
       setError(registerErrorMessage(err, copy));
     } finally {
