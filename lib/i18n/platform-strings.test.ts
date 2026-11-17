@@ -3,7 +3,7 @@ import { clampLandingLocale, platformStrings } from "./platform-strings";
 
 const CZECH_HERO = /Vytvořit/;
 const CZECH_TITLE = /Rezervační/;
-const FREE_CLAIM = /free|no payment|безкоштов/;
+const FREE_CLAIM = /mvp|безкоштовно|free to use|no payment/i;
 
 describe("platformStrings", () => {
   it("uk hero is SaaS not a single salon", () => {
@@ -30,7 +30,9 @@ describe("platformStrings", () => {
   });
   it("does not claim the product is free", () => {
     for (const locale of ["uk", "en", "cs", "de", "fr"] as const) {
-      expect(platformStrings(locale).priceBody.toLowerCase()).not.toMatch(FREE_CLAIM);
+      const copy = platformStrings(locale);
+      expect(copy.priceBody).not.toMatch(FREE_CLAIM);
+      expect(copy.priceLabel).not.toMatch(FREE_CLAIM);
     }
   });
   it("uses audience niches titles", () => {

@@ -155,7 +155,7 @@ export function PlatformLanding({
 
         <section className="mx-auto max-w-[70rem] px-4 py-16 md:px-8" aria-labelledby="price-title">
           <div className="glass-panel-strong mx-auto flex max-w-xl flex-col items-start rounded-[2rem] p-8 md:p-16">
-            <p className="section-label">MVP</p>
+            <p className="section-label">{copy.priceLabel}</p>
             <h2 id="price-title" className="section-title mt-4">
               {copy.priceTitle}
             </h2>

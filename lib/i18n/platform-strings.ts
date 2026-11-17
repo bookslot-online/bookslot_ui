@@ -11,6 +11,7 @@ export type PlatformCopy = {
   nichesTitle: string;
   niches: readonly string[];
   priceTitle: string;
+  priceLabel: string;
   priceBody: string;
   footerTagline: string;
 };
@@ -49,6 +50,7 @@ const en: PlatformCopy = {
   nichesTitle: "Who it’s for",
   niches: EN_NICHES,
   priceTitle: "What it costs",
+  priceLabel: "Early access",
   priceBody:
     "Tariffs are coming. Early access lets you build and publish a site now. Payment will be introduced later.",
   footerTagline: "A booking site on your own subdomain.",
@@ -86,6 +88,7 @@ const uk: PlatformCopy = {
     "Юридична консультація",
   ],
   priceTitle: "Скільки це коштує",
+  priceLabel: "Ранній доступ",
   priceBody:
     "Тарифи з’являться пізніше. Зараз — ранній доступ: можна зібрати й опублікувати сайт. Оплату запровадимо згодом.",
   footerTagline: "Сайт запису на вашому субдомені.",
@@ -123,6 +126,7 @@ const cs: PlatformCopy = {
     "Právní konzultace",
   ],
   priceTitle: "Kolik to stojí",
+  priceLabel: "Raný přístup",
   priceBody:
     "Tarify přijdou. Teď je raný přístup: můžete si postavit a publikovat web. Platbu zavedeme později.",
   footerTagline: "Rezervační web na vaší subdoméně.",
@@ -160,6 +164,7 @@ const de: PlatformCopy = {
     "Rechtsberatung",
   ],
   priceTitle: "Was es kostet",
+  priceLabel: "Früher Zugang",
   priceBody:
     "Tarife folgen. Im Early Access können Sie jetzt eine Website aufbauen und veröffentlichen. Zahlung wird später eingeführt.",
   footerTagline: "Eine Buchungsseite auf Ihrer Subdomain.",
@@ -197,6 +202,7 @@ const fr: PlatformCopy = {
     "Consultation juridique",
   ],
   priceTitle: "Ce que ça coûte",
+  priceLabel: "Accès anticipé",
   priceBody:
     "Les tarifs arriveront. L’accès anticipé permet de créer et publier un site dès maintenant. Le paiement sera introduit plus tard.",
   footerTagline: "Un site de réservation sur votre sous-domaine.",
