@@ -27,7 +27,6 @@ export default async function PlatformHomePage() {
   );
   const copy = platformStrings(locale);
   const demoUrl = demoSalonAbsoluteUrl(process.env.NODE_ENV ?? "development", requestOrigin(headerList));
-  const year = new Date().getFullYear();
 
-  return <PlatformLanding copy={copy} demoUrl={demoUrl} locale={locale} year={year} />;
+  return <PlatformLanding copy={copy} demoUrl={demoUrl} locale={locale} />;
 }

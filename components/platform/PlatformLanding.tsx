@@ -7,6 +7,7 @@ import type { PlatformCopy } from "@/lib/i18n/platform-strings";
 import { AccountMenu } from "@/components/platform/AccountMenu";
 import { NicheMarquee } from "@/components/platform/NicheMarquee";
 
+const COPYRIGHT_YEAR = 2026;
 const NICHE_ICONS = [Hand, Eye, Camera] as const;
 
 const SAMPLE_HOST: Partial<Record<AppLocale, string>> = {
@@ -37,12 +38,10 @@ export function PlatformLanding({
   copy,
   demoUrl,
   locale,
-  year,
 }: {
   copy: PlatformCopy;
   demoUrl: string;
   locale: AppLocale;
-  year: number;
 }) {
   const sampleHost = SAMPLE_HOST[locale] ?? "your-name.bookslot.online";
 
@@ -142,7 +141,7 @@ export function PlatformLanding({
             </nav>
           </div>
           <p className="text-xs text-muted-foreground">
-            © {year} {copy.brandLabel}
+            © {COPYRIGHT_YEAR} {copy.brandLabel}
           </p>
         </div>
       </footer>
