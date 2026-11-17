@@ -52,6 +52,16 @@ export function middleware(req: NextRequest) {
     return NextResponse.next({ request: { headers: requestHeaders } });
   }
 
+  if (pathname.startsWith("/onboarding")) {
+    const token = req.cookies.get("at")?.value;
+    if (!token) {
+      const url = new URL("/auth/register", req.url);
+      url.searchParams.set("next", pathname);
+      return NextResponse.redirect(url);
+    }
+    return NextResponse.next({ request: { headers: requestHeaders } });
+  }
+
   if (
     label &&
     !pathname.startsWith("/salon") &&

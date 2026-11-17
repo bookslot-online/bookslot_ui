@@ -1,7 +1,7 @@
-import { redirect } from "next/navigation";
+import { OnboardingWizard } from "@/components/onboarding/OnboardingWizard";
 
 export const instant = false;
 
-export default function OnboardingStubPage() {
-  redirect("/auth/register?next=/onboarding");
+export default function OnboardingPage() {
+  return <OnboardingWizard />;
 }

@@ -1,0 +1,355 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { ArrowLeft, ArrowRight, CalendarDays } from "lucide-react";
+import { ApiRequestError } from "@/lib/api";
+import { getBearerToken, applyAuthSessionForToken } from "@/lib/auth/authSession";
+import { readWorkspaceIdFromToken } from "@/lib/auth/jwtWorkspace";
+import { isValidHostLabel, sanitizeHostLabel } from "@/lib/bookslot/hostLabel";
+import {
+  createOnboardingWorkspace,
+  fetchHostLabelAvailability,
+  type HostLabelAvailabilityDto,
+} from "@/lib/bookslot/onboardingApi";
+import { readOnboardingUiStep, writeOnboardingUiStep } from "@/lib/bookslot/onboardingStep";
+import { fetchAdminWorkspace, patchAdminWorkspace, type WorkspaceAdminDto } from "@/lib/bookslot/workspaceAdminApi";
+import { useAppLocale } from "@/components/providers/LocaleProvider";
+import { setLocaleCookie } from "@/lib/i18n/localeCookie";
+import { clampOnboardingLocale, onboardingStrings } from "@/lib/i18n/onboarding-strings";
+import { StepBrand } from "./StepBrand";
+import { StepHost } from "./StepHost";
+import { StepVisual } from "./StepVisual";
+
+const HOST_DEBOUNCE_MS = 400;
+const TOTAL_STEPS = 6;
+const IMPLEMENTED_STEPS = 3;
+
+function hydrateFromWorkspace(w: WorkspaceAdminDto) {
+  const title = w.titlesByLocale?.uk || w.titlesByLocale?.en || "";
+  return {
+    rawLabel: w.hostLabel ?? "",
+    displayName: title,
+    tagline: w.taglineByLocale?.uk || w.taglineByLocale?.en || "",
+    about: w.aboutByLocale?.uk || w.aboutByLocale?.en || "",
+    logoUrl: w.logoAssetPath ?? "",
+    heroUrl: w.heroAssetPath ?? "",
+    accent: w.accentColorHex || "#c9a27a",
+  };
+}
+
+function errorText(err: unknown, fallback: string): string {
+  if (err instanceof ApiRequestError) {
+    const body = err.message;
+    if (body.includes("host_label_taken") || body.includes("taken")) return body;
+    try {
+      const parsed = JSON.parse(body) as { message?: string };
+      return parsed.message || fallback;
+    } catch {
+      return fallback;
+    }
+  }
+  return fallback;
+}
+
+export function OnboardingWizard() {
+  const router = useRouter();
+  const { locale } = useAppLocale();
+  const lang = clampOnboardingLocale(locale);
+  const copy = onboardingStrings(lang);
+
+  const [ready, setReady] = useState(false);
+  const [step, setStep] = useState(1);
+  const [workspace, setWorkspace] = useState<WorkspaceAdminDto | null>(null);
+  const [rawLabel, setRawLabel] = useState("");
+  const [displayName, setDisplayName] = useState("");
+  const [tagline, setTagline] = useState("");
+  const [about, setAbout] = useState("");
+  const [logoUrl, setLogoUrl] = useState("");
+  const [heroUrl, setHeroUrl] = useState("");
+  const [accent, setAccent] = useState("#c9a27a");
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const [remoteAvailability, setRemoteAvailability] = useState<{
+    label: string;
+    dto: HostLabelAvailabilityDto;
+  } | null>(null);
+
+  const sanitized = sanitizeHostLabel(rawLabel);
+  const valid = isValidHostLabel(sanitized);
+  const ownLabel = workspace?.hostLabel === sanitized;
+  const availability = !valid
+    ? null
+    : ownLabel
+      ? { available: true, reason: "ok" as const }
+      : remoteAvailability?.label === sanitized
+        ? remoteAvailability.dto
+        : null;
+  const checking = Boolean(valid && !ownLabel && remoteAvailability?.label !== sanitized);
+
+  function applyWorkspace(w: WorkspaceAdminDto) {
+    setWorkspace(w);
+    const fields = hydrateFromWorkspace(w);
+    setRawLabel(fields.rawLabel);
+    setDisplayName(fields.displayName);
+    setTagline(fields.tagline);
+    setAbout(fields.about);
+    setLogoUrl(fields.logoUrl);
+    setHeroUrl(fields.heroUrl);
+    setAccent(fields.accent);
+  }
+
+  useEffect(() => {
+    let cancelled = false;
+    const token = getBearerToken();
+    if (!token) {
+      router.replace("/auth/register?next=/onboarding");
+      return;
+    }
+    const stored = readOnboardingUiStep();
+    const workspaceId = readWorkspaceIdFromToken(token);
+    const finish = (w: WorkspaceAdminDto | null) => {
+      if (cancelled) return;
+      if (w) applyWorkspace(w);
+      setStep(stored);
+      setReady(true);
+    };
+    if (!workspaceId) {
+      void Promise.resolve().then(() => finish(null));
+      return () => {
+        cancelled = true;
+      };
+    }
+    fetchAdminWorkspace(workspaceId)
+      .then((w) => finish(w))
+      .catch(() => finish(null));
+    return () => {
+      cancelled = true;
+    };
+  }, [router]);
+
+  useEffect(() => {
+    if (!ready) return;
+    writeOnboardingUiStep(step);
+  }, [ready, step]);
+
+  useEffect(() => {
+    if (!valid || ownLabel) return;
+    const handle = window.setTimeout(() => {
+      fetchHostLabelAvailability(sanitized)
+        .then((dto) => setRemoteAvailability({ label: sanitized, dto }))
+        .catch(() => setRemoteAvailability({ label: sanitized, dto: { available: false, reason: "invalid" } }));
+    }, HOST_DEBOUNCE_MS);
+    return () => window.clearTimeout(handle);
+  }, [ownLabel, sanitized, valid]);
+
+  function go(next: number) {
+    setError(null);
+    setStep(Math.min(TOTAL_STEPS, Math.max(1, next)));
+  }
+
+  async function onNext() {
+    setError(null);
+    if (step === 1) {
+      if (!valid || !availability?.available) return;
+      if (workspace?.hostLabel === sanitized) {
+        go(2);
+        return;
+      }
+      setPending(true);
+      try {
+        const created = await createOnboardingWorkspace(sanitized);
+        if (created.accessToken) applyAuthSessionForToken(created.accessToken);
+        applyWorkspace(created.workspace);
+        go(2);
+      } catch (err) {
+        const taken = err instanceof ApiRequestError && (err.status === 409 || err.message.includes("taken"));
+        setError(taken ? copy.availabilityTaken : errorText(err, copy.saveFailed));
+      } finally {
+        setPending(false);
+      }
+      return;
+    }
+    if (step === 2) {
+      if (!workspace) {
+        go(1);
+        return;
+      }
+      setPending(true);
+      try {
+        const name = displayName.trim();
+        const patched = await patchAdminWorkspace(workspace.id, {
+          titlesByLocale: { uk: name, en: name },
+          taglineByLocale: { uk: tagline.trim(), en: tagline.trim() },
+          aboutByLocale: { uk: about.trim(), en: about.trim() },
+        });
+        applyWorkspace(patched);
+        go(3);
+      } catch (err) {
+        setError(errorText(err, copy.saveFailed));
+      } finally {
+        setPending(false);
+      }
+      return;
+    }
+    if (step === 3) {
+      if (!workspace) {
+        go(1);
+        return;
+      }
+      setPending(true);
+      try {
+        const patched = await patchAdminWorkspace(workspace.id, {
+          logoAssetPath: logoUrl.trim(),
+          heroAssetPath: heroUrl.trim(),
+          accentColorHex: accent,
+        });
+        applyWorkspace(patched);
+        go(4);
+      } catch (err) {
+        setError(errorText(err, copy.saveFailed));
+      } finally {
+        setPending(false);
+      }
+      return;
+    }
+    if (step < TOTAL_STEPS) go(step + 1);
+  }
+
+  const nextDisabled =
+    pending ||
+    (step === 1 && (!valid || checking || !availability?.available)) ||
+    (step === 2 && !displayName.trim()) ||
+    step > IMPLEMENTED_STEPS;
+
+  if (!ready) {
+    return (
+      <main className="mx-auto flex min-h-screen max-w-xl items-center justify-center px-4">
+        <p className="text-sm text-muted-foreground">…</p>
+      </main>
+    );
+  }
+
+  return (
+    <div className="mx-auto flex min-h-screen max-w-xl flex-col px-4 py-8">
+      <header className="flex items-center justify-between gap-4">
+        <Link href="/" className="focus-ring inline-flex items-center gap-2 rounded-lg font-semibold">
+          <span className="flex size-8 items-center justify-center rounded-lg bg-[var(--accent)] text-[var(--accent-foreground)]">
+            <CalendarDays className="size-4" aria-hidden />
+          </span>
+          {copy.brandLabel}
+        </Link>
+        <div className="control-pill" role="group" aria-label={lang === "uk" ? "Мова" : "Language"}>
+          {(
+            [
+              { id: "uk" as const, label: "UA" },
+              { id: "en" as const, label: "EN" },
+            ] as const
+          ).map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              className="focus-ring cursor-pointer"
+              data-active={lang === option.id}
+              aria-pressed={lang === option.id}
+              onClick={() => {
+                if (option.id === lang) return;
+                setLocaleCookie(option.id);
+                router.refresh();
+              }}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+      </header>
+
+      <ol className="mt-8 grid grid-cols-6 gap-2" aria-label={copy.progressLabel}>
+        {copy.steps.map((label, index) => {
+          const n = index + 1;
+          const current = n === step;
+          const done = n < step;
+          return (
+            <li key={label} className="min-w-0">
+              <div
+                className="h-2 rounded-full"
+                style={{
+                  background: current || done ? "var(--accent)" : "color-mix(in srgb, var(--accent) 22%, transparent)",
+                  opacity: current || done ? 1 : 0.5,
+                }}
+              />
+              <span className="mt-2 hidden truncate text-[10px] text-muted-foreground sm:block">{label}</span>
+            </li>
+          );
+        })}
+      </ol>
+
+      <section className="glass-panel-strong mt-8 flex-1 rounded-[1.75rem] p-8">
+        {step === 1 ? (
+          <StepHost
+            copy={copy}
+            rawLabel={rawLabel}
+            sanitized={sanitized}
+            valid={valid}
+            availability={availability}
+            checking={checking}
+            onChange={setRawLabel}
+          />
+        ) : null}
+        {step === 2 ? (
+          <StepBrand
+            copy={copy}
+            displayName={displayName}
+            tagline={tagline}
+            about={about}
+            onDisplayName={setDisplayName}
+            onTagline={setTagline}
+            onAbout={setAbout}
+          />
+        ) : null}
+        {step === 3 ? (
+          <StepVisual
+            copy={copy}
+            logoUrl={logoUrl}
+            heroUrl={heroUrl}
+            accent={accent}
+            onLogoUrl={setLogoUrl}
+            onHeroUrl={setHeroUrl}
+            onAccent={setAccent}
+          />
+        ) : null}
+        {step > IMPLEMENTED_STEPS ? <p className="text-sm leading-relaxed text-muted-foreground">{copy.comingSoon}</p> : null}
+
+        {error ? (
+          <p className="mt-4 text-sm text-[var(--danger)]" role="alert">
+            {error}
+          </p>
+        ) : null}
+
+        <div className="mt-8 flex items-center justify-between gap-4">
+          <button
+            type="button"
+            className="btn-secondary focus-ring"
+            disabled={step <= 1 || pending}
+            onClick={() => go(step - 1)}
+          >
+            <ArrowLeft className="size-4" aria-hidden />
+            {copy.back}
+          </button>
+          <button
+            type="button"
+            className="btn-primary focus-ring"
+            disabled={nextDisabled}
+            aria-busy={pending}
+            onClick={() => void onNext()}
+          >
+            {copy.next}
+            <ArrowRight className="size-4" aria-hidden />
+          </button>
+        </div>
+      </section>
+    </div>
+  );
+}
