@@ -26,6 +26,12 @@ export type PlatformCopy = {
   heroDays: readonly string[];
   menuGuest: string;
   menuAccount: string;
+  menuCalendar: string;
+  menuSecurity: string;
+  menuBilling: string;
+  menuStatistics: string;
+  menuViewSite: string;
+  menuOnboarding: string;
   menuLogin: string;
   menuRegister: string;
   menuLogout: string;
@@ -84,6 +90,12 @@ const en: PlatformCopy = {
   heroDays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
   menuGuest: "Guest",
   menuAccount: "Account",
+  menuCalendar: "Calendar",
+  menuSecurity: "Security",
+  menuBilling: "Billing",
+  menuStatistics: "Statistics",
+  menuViewSite: "View my site",
+  menuOnboarding: "Onboarding",
   menuLogin: "Log in",
   menuRegister: "Create account",
   menuLogout: "Log out",
@@ -140,6 +152,12 @@ const uk: PlatformCopy = {
   heroDays: ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Нд"],
   menuGuest: "Гість",
   menuAccount: "Акаунт",
+  menuCalendar: "Календар",
+  menuSecurity: "Безпека",
+  menuBilling: "Оплата",
+  menuStatistics: "Статистика",
+  menuViewSite: "Мій сайт",
+  menuOnboarding: "Онбординг",
   menuLogin: "Увійти",
   menuRegister: "Створити акаунт",
   menuLogout: "Вийти",
@@ -196,6 +214,12 @@ const cs: PlatformCopy = {
   heroDays: ["Po", "Út", "St", "Čt", "Pá", "So", "Ne"],
   menuGuest: "Host",
   menuAccount: "Účet",
+  menuCalendar: "Kalendář",
+  menuSecurity: "Zabezpečení",
+  menuBilling: "Fakturace",
+  menuStatistics: "Statistika",
+  menuViewSite: "Zobrazit můj web",
+  menuOnboarding: "Onboarding",
   menuLogin: "Přihlásit se",
   menuRegister: "Vytvořit účet",
   menuLogout: "Odhlásit se",
@@ -252,6 +276,12 @@ const de: PlatformCopy = {
   heroDays: ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"],
   menuGuest: "Gast",
   menuAccount: "Konto",
+  menuCalendar: "Kalender",
+  menuSecurity: "Sicherheit",
+  menuBilling: "Abrechnung",
+  menuStatistics: "Statistik",
+  menuViewSite: "Meine Website",
+  menuOnboarding: "Onboarding",
   menuLogin: "Anmelden",
   menuRegister: "Konto erstellen",
   menuLogout: "Abmelden",
@@ -308,6 +338,12 @@ const fr: PlatformCopy = {
   heroDays: ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"],
   menuGuest: "Invité",
   menuAccount: "Compte",
+  menuCalendar: "Calendrier",
+  menuSecurity: "Sécurité",
+  menuBilling: "Facturation",
+  menuStatistics: "Statistiques",
+  menuViewSite: "Voir mon site",
+  menuOnboarding: "Onboarding",
   menuLogin: "Connexion",
   menuRegister: "Créer un compte",
   menuLogout: "Déconnexion",

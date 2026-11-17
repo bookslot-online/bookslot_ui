@@ -70,6 +70,16 @@ describe("platformStrings", () => {
     expect(platformStrings("uk").heroDays).toHaveLength(7);
     expect(platformStrings("en").heroDays[0]).toBe("Mon");
   });
+  it("labels workspace admin entries in the account menu", () => {
+    const en = platformStrings("en");
+    expect(en.menuCalendar).toBe("Calendar");
+    expect(en.menuAccount).toBe("Account");
+    expect(en.menuSecurity).toBe("Security");
+    expect(en.menuBilling).toBe("Billing");
+    expect(en.menuStatistics).toBe("Statistics");
+    expect(en.menuViewSite).toBe("View my site");
+    expect(en.menuOnboarding).toBe("Onboarding");
+  });
 });
 
 describe("platformStrings catalogs", () => {

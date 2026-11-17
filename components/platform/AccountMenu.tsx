@@ -2,20 +2,29 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import {
+  BarChart3,
+  CalendarDays,
   Check,
   ChevronDown,
   CircleUserRound,
+  CreditCard,
+  ExternalLink,
   Globe,
   LogIn,
   LogOut,
   Monitor,
   MoonStar,
+  Shield,
+  Sparkles,
   SunMedium,
   UserPlus,
+  type LucideIcon,
 } from "lucide-react";
 import { clearAllAuthSessions, getFullAuthToken } from "@/lib/auth/authSession";
+import { readHostLabelFromToken, readWorkspaceIdFromToken } from "@/lib/auth/jwtWorkspace";
+import { hostStorefrontAbsoluteUrl } from "@/lib/bookslot/demoSalonUrl";
 import type { AppLocale } from "@/lib/i18n/locales";
 import {
   PLATFORM_LOCALE_NATIVE_NAMES,
@@ -33,6 +42,30 @@ function subscribeAuth(onStoreChange: () => void) {
     window.removeEventListener("auth:changed", onStoreChange);
     window.removeEventListener("storage", onStoreChange);
   };
+}
+
+function MenuLink({
+  href,
+  icon: Icon,
+  onClick,
+  children,
+}: {
+  href: string;
+  icon: LucideIcon;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <Link
+      href={href}
+      role="menuitem"
+      className="flex items-center gap-3 px-4 py-2 text-sm outline-none hover:bg-[color-mix(in_srgb,var(--foreground)_6%,transparent)]"
+      onClick={onClick}
+    >
+      <Icon className="size-4 opacity-80" strokeWidth={1.7} aria-hidden />
+      {children}
+    </Link>
+  );
 }
 
 function pickerLocale(locale: AppLocale): PlatformPickerLocale {
@@ -60,6 +93,14 @@ export function AccountMenu() {
 
   const currentLocale = pickerLocale(locale);
   const loggedIn = Boolean(token);
+  const hasWorkspace = Boolean(readWorkspaceIdFromToken(token));
+  const hostLabel = readHostLabelFromToken(token);
+  const origin = useSyncExternalStore(
+    () => () => {},
+    () => window.location.origin,
+    () => "",
+  );
+  const siteUrl = hostStorefrontAbsoluteUrl(hostLabel, origin, process.env.NODE_ENV ?? "development");
 
   useEffect(() => {
     if (!open) return;
@@ -206,15 +247,42 @@ export function AccountMenu() {
           <div className="py-1">
             {loggedIn ? (
               <>
-                <Link
-                  href="/admin/calendar"
-                  role="menuitem"
-                  className="flex items-center gap-3 px-4 py-2 text-sm outline-none hover:bg-[color-mix(in_srgb,var(--foreground)_6%,transparent)]"
-                  onClick={() => setOpen(false)}
-                >
-                  <CircleUserRound className="size-4 opacity-80" strokeWidth={1.7} aria-hidden />
-                  {copy.menuAccount}
-                </Link>
+                {hasWorkspace ? (
+                  <>
+                    <MenuLink href="/admin/calendar" icon={CalendarDays} onClick={() => setOpen(false)}>
+                      {copy.menuCalendar}
+                    </MenuLink>
+                    <MenuLink href="/admin/account" icon={CircleUserRound} onClick={() => setOpen(false)}>
+                      {copy.menuAccount}
+                    </MenuLink>
+                    <MenuLink href="/admin/security" icon={Shield} onClick={() => setOpen(false)}>
+                      {copy.menuSecurity}
+                    </MenuLink>
+                    <MenuLink href="/admin/billing" icon={CreditCard} onClick={() => setOpen(false)}>
+                      {copy.menuBilling}
+                    </MenuLink>
+                    <MenuLink href="/admin/analytics" icon={BarChart3} onClick={() => setOpen(false)}>
+                      {copy.menuStatistics}
+                    </MenuLink>
+                    {siteUrl ? (
+                      <a
+                        href={siteUrl}
+                        role="menuitem"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-3 px-4 py-2 text-sm outline-none hover:bg-[color-mix(in_srgb,var(--foreground)_6%,transparent)]"
+                        onClick={() => setOpen(false)}
+                      >
+                        <ExternalLink className="size-4 opacity-80" strokeWidth={1.7} aria-hidden />
+                        {copy.menuViewSite}
+                      </a>
+                    ) : null}
+                  </>
+                ) : (
+                  <MenuLink href="/onboarding" icon={Sparkles} onClick={() => setOpen(false)}>
+                    {copy.menuOnboarding}
+                  </MenuLink>
+                )}
                 <button
                   type="button"
                   className="flex w-full items-center gap-3 px-4 py-2 text-sm text-[var(--danger)] outline-none hover:bg-[color-mix(in_srgb,var(--danger)_10%,transparent)]"

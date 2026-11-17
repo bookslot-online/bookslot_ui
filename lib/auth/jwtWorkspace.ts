@@ -50,3 +50,21 @@ export function resolveAdminWorkspaceId(token: string | null | undefined): strin
 export function currentAdminWorkspaceId(): string {
   return resolveAdminWorkspaceId(getBearerToken());
 }
+
+export function hostLabelFromWorkspaceId(workspaceId: string | null | undefined): string | null {
+  if (!workspaceId || !workspaceId.startsWith("ws_")) return null;
+  const label = workspaceId.slice(3);
+  return label.length > 0 ? label : null;
+}
+
+export function readHostLabelFromToken(token: string | null | undefined): string | null {
+  if (!token) return null;
+  const payload = decodeJwtPayload(token);
+  const claim = payload?.hostLabel;
+  if (typeof claim === "string" && claim.trim()) return claim.trim();
+  return hostLabelFromWorkspaceId(readWorkspaceIdFromToken(token));
+}
+
+export function currentHostLabel(): string | null {
+  return readHostLabelFromToken(getBearerToken());
+}

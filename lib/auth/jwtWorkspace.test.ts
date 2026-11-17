@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { readLocaleFromAuth, readLocaleFromToken, readWorkspaceIdFromToken, resolveAdminWorkspaceId } from "./jwtWorkspace";
+import {
+  hostLabelFromWorkspaceId,
+  readHostLabelFromToken,
+  readLocaleFromAuth,
+  readLocaleFromToken,
+  readWorkspaceIdFromToken,
+  resolveAdminWorkspaceId,
+} from "./jwtWorkspace";
 
 function tokenWith(payload: Record<string, unknown>): string {
   const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
@@ -44,5 +51,31 @@ describe("resolveAdminWorkspaceId", () => {
         process.env.NEXT_PUBLIC_DEV_WORKSPACE_ID = previous;
       }
     }
+  });
+});
+
+describe("hostLabelFromWorkspaceId", () => {
+  it("strips the ws_ prefix used by onboarding ids", () => {
+    expect(hostLabelFromWorkspaceId("ws_maria-nails")).toBe("maria-nails");
+    expect(hostLabelFromWorkspaceId("ws_oksananails")).toBe("oksananails");
+  });
+
+  it("returns null without a ws_ workspace id", () => {
+    expect(hostLabelFromWorkspaceId("")).toBeNull();
+    expect(hostLabelFromWorkspaceId(null)).toBeNull();
+    expect(hostLabelFromWorkspaceId("ws1")).toBeNull();
+  });
+});
+
+describe("readHostLabelFromToken", () => {
+  it("prefers an explicit hostLabel claim", () => {
+    expect(readHostLabelFromToken(tokenWith({ hostLabel: "studio-lina", workspaceId: "ws_other" }))).toBe(
+      "studio-lina",
+    );
+  });
+
+  it("falls back to the workspaceId prefix", () => {
+    expect(readHostLabelFromToken(tokenWith({ workspaceId: "ws_maria-nails" }))).toBe("maria-nails");
+    expect(readHostLabelFromToken(tokenWith({ sub: "user" }))).toBeNull();
   });
 });
