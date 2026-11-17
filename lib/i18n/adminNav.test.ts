@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { adminNav } from "./adminNav";
+import { ADMIN_NAV, adminNav } from "./adminNav";
+import type { AppLocale } from "./locales";
 
 const MVP_HREFS = [
   "/admin/calendar",
@@ -8,13 +9,42 @@ const MVP_HREFS = [
   "/admin/opening-hours",
   "/admin/settings/site",
   "/admin/clients",
-  "/admin/staff",
   "/admin/settings/security",
 ] as const;
 
-const HIDDEN_HREFS = ["/admin/cashier", "/admin/deposits", "/admin/group-events"] as const;
+const HIDDEN_HREFS = ["/admin/cashier", "/admin/deposits", "/admin/group-events", "/admin/staff"] as const;
 
 describe("adminNav", () => {
+  it("returns English labels for en", () => {
+    const calendar = adminNav("en").find((item) => item.href === "/admin/calendar");
+    expect(calendar?.label).toBe("Calendar");
+    expect(calendar?.group).toBe("Bookings");
+  });
+
+  it("falls back unknown locales to uk, never cs", () => {
+    const unknown = adminNav("xx" as AppLocale);
+    expect(unknown).toEqual(adminNav("uk"));
+    expect(unknown.find((item) => item.href === "/admin/calendar")?.label).toBe("Календар");
+    expect(unknown.find((item) => item.href === "/admin/calendar")?.label).not.toBe("Kalendář");
+  });
+
+  it("maps pl to uk", () => {
+    expect(adminNav("pl")).toEqual(adminNav("uk"));
+  });
+
+  it("does not silently fall de/fr back to Czech", () => {
+    expect(adminNav("de").find((item) => item.href === "/admin/calendar")?.label).not.toBe("Kalendář");
+    expect(adminNav("fr").find((item) => item.href === "/admin/calendar")?.label).not.toBe("Kalendář");
+  });
+
+  it("omits staff from every locale and ADMIN_NAV", () => {
+    const locales = ["uk", "en", "cs", "ru", "de", "fr", "es", "pt-BR", "pl"] as const;
+    for (const locale of locales) {
+      expect(adminNav(locale).map((item) => item.href)).not.toContain("/admin/staff");
+    }
+    expect(ADMIN_NAV.map((item) => item.href)).not.toContain("/admin/staff");
+  });
+
   it.each(["uk", "en"] as const)(
     "%s omits mock sections and includes calendar + services",
     (locale) => {

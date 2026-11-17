@@ -8,9 +8,11 @@ type Props = {
   grouped: Record<string, ReservationPublicDto[]>;
   onConfirm: (id: string) => void;
   onCancel: (id: string) => void;
+  weekdayLabels: readonly string[];
+  timeLocale: string;
 };
 
-export function CalendarWeekGrid({ days, grouped, onConfirm, onCancel }: Props) {
+export function CalendarWeekGrid({ days, grouped, onConfirm, onCancel, weekdayLabels, timeLocale }: Props) {
   return (
     <div className="grid grid-cols-1 gap-3 md:grid-cols-7">
       {days.map((day, index) => {
@@ -19,7 +21,7 @@ export function CalendarWeekGrid({ days, grouped, onConfirm, onCancel }: Props) 
         return (
           <div key={key} className="glass-panel min-h-[140px] rounded-xl p-2">
             <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-foreground/60">
-              {dayLabel(index, day)}
+              {`${weekdayLabels[index] ?? dayLabel(index, day)} ${day.getDate()}.${day.getMonth() + 1}.`}
             </p>
             <ul className="space-y-2">
               {items.map((r) => (
@@ -35,7 +37,7 @@ export function CalendarWeekGrid({ days, grouped, onConfirm, onCancel }: Props) 
                     {r.guestGivenName} {r.guestFamilyName}
                   </p>
                   <p className="text-foreground/60">
-                    {new Date(r.startsAt).toLocaleTimeString("cs-CZ", { hour: "2-digit", minute: "2-digit" })}
+                    {new Date(r.startsAt).toLocaleTimeString(timeLocale, { hour: "2-digit", minute: "2-digit" })}
                   </p>
                   <p className="mt-1 uppercase text-[10px] text-foreground/50">{r.status}</p>
                   <div className="mt-1 flex flex-wrap gap-1">

@@ -9,7 +9,6 @@ const cs: AdminNavItem[] = [
   { group: "Provoz", href: "/admin/opening-hours", label: "Otevírací doba" },
   { group: "Nastavení", href: "/admin/settings/site", label: "Profil salonu" },
   { group: "CRM", href: "/admin/clients", label: "Klienti" },
-  { group: "Provoz", href: "/admin/staff", label: "Tým" },
   { group: "Nastavení", href: "/admin/settings/security", label: "Zabezpečení (MFA)" },
 ];
 
@@ -20,7 +19,6 @@ const en: AdminNavItem[] = [
   { group: "Operations", href: "/admin/opening-hours", label: "Opening hours" },
   { group: "Settings", href: "/admin/settings/site", label: "Salon profile" },
   { group: "CRM", href: "/admin/clients", label: "Clients" },
-  { group: "Operations", href: "/admin/staff", label: "Team" },
   { group: "Settings", href: "/admin/settings/security", label: "Security (MFA)" },
 ];
 
@@ -31,8 +29,27 @@ const uk: AdminNavItem[] = [
   { group: "Операції", href: "/admin/opening-hours", label: "Години роботи" },
   { group: "Налаштування", href: "/admin/settings/site", label: "Профіль салону" },
   { group: "CRM", href: "/admin/clients", label: "Клієнти" },
-  { group: "Операції", href: "/admin/staff", label: "Команда" },
   { group: "Налаштування", href: "/admin/settings/security", label: "Безпека (MFA)" },
+];
+
+const de: AdminNavItem[] = [
+  { group: "Buchungen", href: "/admin/calendar", label: "Kalender" },
+  { group: "Betrieb", href: "/admin/services", label: "Leistungen" },
+  { group: "Betrieb", href: "/admin/gallery", label: "Galerie" },
+  { group: "Betrieb", href: "/admin/opening-hours", label: "Öffnungszeiten" },
+  { group: "Einstellungen", href: "/admin/settings/site", label: "Salonprofil" },
+  { group: "CRM", href: "/admin/clients", label: "Kunden" },
+  { group: "Einstellungen", href: "/admin/settings/security", label: "Sicherheit (MFA)" },
+];
+
+const fr: AdminNavItem[] = [
+  { group: "Réservations", href: "/admin/calendar", label: "Calendrier" },
+  { group: "Exploitation", href: "/admin/services", label: "Prestations" },
+  { group: "Exploitation", href: "/admin/gallery", label: "Galerie" },
+  { group: "Exploitation", href: "/admin/opening-hours", label: "Horaires" },
+  { group: "Paramètres", href: "/admin/settings/site", label: "Profil du salon" },
+  { group: "CRM", href: "/admin/clients", label: "Clients" },
+  { group: "Paramètres", href: "/admin/settings/security", label: "Sécurité (MFA)" },
 ];
 
 const byLocale: Record<AppLocale, AdminNavItem[]> = {
@@ -40,16 +57,16 @@ const byLocale: Record<AppLocale, AdminNavItem[]> = {
   en,
   uk,
   ru: uk,
-  de: en,
-  fr: en,
+  de,
+  fr,
   es: en,
   "pt-BR": en,
-  pl: cs,
+  pl: uk,
 };
 
 export function adminNav(locale: AppLocale): AdminNavItem[] {
-  return byLocale[locale] ?? cs;
+  return byLocale[locale] ?? uk;
 }
 
 /** @deprecated Use adminNav(locale) */
-export const ADMIN_NAV = cs;
+export const ADMIN_NAV = uk;

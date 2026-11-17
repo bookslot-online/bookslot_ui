@@ -4,11 +4,18 @@ import { useEffect, useState } from "react";
 import { currentAdminWorkspaceId } from "@/lib/auth/jwtWorkspace";
 import { fetchAdminWorkspace, patchAdminWorkspace } from "@/lib/bookslot/workspaceAdminApi";
 import { SALON_ACCENT_PRESETS, normalizeHex, salonThemeStyle } from "@/lib/theme/salonAccent";
+import { pickLocalized } from "@/lib/bookslot/localized";
+import { useAppLocale } from "@/components/providers/LocaleProvider";
+import { adminNav } from "@/lib/i18n/adminNav";
+import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 
 export default function AdminSiteSettingsPage() {
   const workspaceId = currentAdminWorkspaceId();
-  const [titleCs, setTitleCs] = useState("");
-  const [aboutCs, setAboutCs] = useState("");
+  const { locale } = useAppLocale();
+  const t = useBookslotTranslation();
+  const heading = adminNav(locale).find((item) => item.href === "/admin/settings/site")?.label ?? t.admin.salonProfile;
+  const [title, setTitle] = useState("");
+  const [about, setAbout] = useState("");
   const [phone, setPhone] = useState("");
   const [instagram, setInstagram] = useState("");
   const [accent, setAccent] = useState("#c9a27a");
@@ -22,15 +29,15 @@ export default function AdminSiteSettingsPage() {
     fetchAdminWorkspace(workspaceId)
       .then((w) => {
         setHostLabel(w.hostLabel);
-        setTitleCs(w.titlesByLocale?.cs ?? w.titlesByLocale?.en ?? "");
-        setAboutCs(w.aboutByLocale?.cs ?? "");
+        setTitle(pickLocalized(w.titlesByLocale, locale));
+        setAbout(pickLocalized(w.aboutByLocale, locale));
         setPhone(w.phoneE164 ?? "");
         setInstagram(w.instagramHandle ?? "");
         setAccent(w.accentColorHex ?? "#c9a27a");
         setHeroPath(w.heroAssetPath ?? "");
       })
       .catch((e: Error) => setError(e.message));
-  }, [workspaceId]);
+  }, [workspaceId, locale]);
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
@@ -38,9 +45,11 @@ export default function AdminSiteSettingsPage() {
     setSaved(false);
     setPending(true);
     try {
+      const name = title.trim();
+      const aboutText = about.trim();
       await patchAdminWorkspace(workspaceId, {
-        titlesByLocale: { cs: titleCs.trim(), en: titleCs.trim(), uk: titleCs.trim() },
-        aboutByLocale: { cs: aboutCs.trim(), en: aboutCs.trim(), uk: aboutCs.trim() },
+        titlesByLocale: { cs: name, en: name, uk: name, de: name, fr: name },
+        aboutByLocale: { cs: aboutText, en: aboutText, uk: aboutText, de: aboutText, fr: aboutText },
         phoneE164: phone.trim(),
         instagramHandle: instagram.replace(/^@/, "").trim(),
         accentColorHex: accent.trim(),
@@ -56,33 +65,33 @@ export default function AdminSiteSettingsPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-4">
-      <h1 className="text-2xl font-semibold">Profil salonu</h1>
+      <h1 className="text-2xl font-semibold">{heading}</h1>
       <p className="text-sm text-foreground/70">
-        Subdoména <strong>{hostLabel || "…"}</strong> · ID {workspaceId}
+        {t.admin.subdomain} <strong>{hostLabel || "…"}</strong> · ID {workspaceId}
       </p>
       {error && <p className="text-sm text-red-600">{error}</p>}
-      {saved && <p className="text-sm text-emerald-600">Uloženo.</p>}
+      {saved && <p className="text-sm text-emerald-600">{t.admin.saved}</p>}
       <form onSubmit={(ev) => void save(ev)} className="glass-panel space-y-4 rounded-2xl p-6">
         <label className="block text-sm">
-          Název (CS)
+          {t.admin.salonName}
           <input
             className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
-            value={titleCs}
-            onChange={(e) => setTitleCs(e.target.value)}
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
             required
           />
         </label>
         <label className="block text-sm">
-          O mně (CS)
+          {t.admin.about}
           <textarea
             className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
             rows={4}
-            value={aboutCs}
-            onChange={(e) => setAboutCs(e.target.value)}
+            value={about}
+            onChange={(e) => setAbout(e.target.value)}
           />
         </label>
         <label className="block text-sm">
-          Telefon (E.164)
+          {t.admin.phone}
           <input
             className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
             value={phone}
@@ -90,20 +99,20 @@ export default function AdminSiteSettingsPage() {
           />
         </label>
         <label className="block text-sm">
-          Instagram
+          {t.admin.instagram}
           <input
             className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
             value={instagram}
             onChange={(e) => setInstagram(e.target.value)}
-            placeholder="handle bez @"
+            placeholder={t.admin.instagramPlaceholder}
           />
         </label>
         <fieldset className="space-y-3">
-          <legend className="text-sm font-medium">Accent barva (brand na storefrontu)</legend>
+          <legend className="text-sm font-medium">{t.admin.accentColor}</legend>
           <div className="flex flex-wrap items-center gap-3">
             <input
               type="color"
-              aria-label="Vlastní hex"
+              aria-label={t.admin.customHex}
               className="h-11 w-14 cursor-pointer rounded-xl border border-[var(--surface-border)]"
               value={normalizeHex(accent)}
               onChange={(e) => setAccent(e.target.value)}
@@ -129,14 +138,14 @@ export default function AdminSiteSettingsPage() {
             className="glass-panel rounded-2xl p-4 text-sm"
             style={salonThemeStyle(normalizeHex(accent))}
           >
-            <p className="section-label">Náhled tlačítka</p>
+            <p className="section-label">{t.admin.buttonPreview}</p>
             <button type="button" className="btn-primary mt-2" tabIndex={-1}>
-              Rezervovat
+              {t.admin.book}
             </button>
           </div>
         </fieldset>
         <label className="block text-sm">
-          Hero obrázek (URL/path)
+          {t.admin.heroImage}
           <input
             className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
             value={heroPath}
@@ -148,7 +157,7 @@ export default function AdminSiteSettingsPage() {
           disabled={pending}
           className="rounded-full bg-[var(--accent,#c9a27a)] px-6 py-2.5 text-sm font-medium text-white disabled:opacity-50"
         >
-          {pending ? "…" : "Uložit profil"}
+          {pending ? "…" : t.admin.saveProfile}
         </button>
       </form>
     </div>
