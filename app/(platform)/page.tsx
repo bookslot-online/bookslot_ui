@@ -2,15 +2,9 @@ import { cookies, headers } from "next/headers";
 import { PlatformLanding } from "@/components/platform/PlatformLanding";
 import { demoSalonAbsoluteUrl } from "@/lib/bookslot/demoSalonUrl";
 import { LOCALE_COOKIE } from "@/lib/i18n/localeCookie";
-import { normalizeAppLocale, type AppLocale } from "@/lib/i18n/locales";
-import { platformStrings } from "@/lib/i18n/platform-strings";
+import { clampLandingLocale, platformStrings } from "@/lib/i18n/platform-strings";
 
 export const instant = false;
-
-function landingLocale(raw: string | undefined): AppLocale {
-  if (!raw) return "uk";
-  return normalizeAppLocale(raw);
-}
 
 function requestOrigin(headerList: Headers): string {
   const forwardedHost = headerList.get("x-forwarded-host")?.split(",")[0]?.trim();
@@ -24,7 +18,7 @@ function requestOrigin(headerList: Headers): string {
 export default async function PlatformHomePage() {
   const jar = await cookies();
   const headerList = await headers();
-  const locale = landingLocale(jar.get(LOCALE_COOKIE)?.value);
+  const locale = clampLandingLocale(jar.get(LOCALE_COOKIE)?.value);
   const copy = platformStrings(locale);
   const demoUrl = demoSalonAbsoluteUrl(process.env.NODE_ENV ?? "development", requestOrigin(headerList));
 

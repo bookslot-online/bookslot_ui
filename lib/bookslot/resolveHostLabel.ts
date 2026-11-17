@@ -1,6 +1,7 @@
 export function resolveHostLabel(
   hostHeader: string,
   platformRootDomain: string,
+  // Kept for call-site compatibility; apex localhost must not become a salon from DEV_HOST_LABEL.
   devHostLabel?: string | null,
 ): string | null {
   void devHostLabel;

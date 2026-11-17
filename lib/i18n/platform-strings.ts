@@ -1,4 +1,4 @@
-import type { AppLocale } from "./locales";
+import { normalizeAppLocale, type AppLocale } from "./locales";
 
 export type PlatformStep = {
   title: string;
@@ -84,47 +84,22 @@ const uk: PlatformCopy = {
   qaNote: "Без вигаданих цифр. Демо — приклад салону, не ваш сайт.",
 };
 
-const cs: PlatformCopy = {
-  brandLabel: "bookslot",
-  navCta: "Vytvořit web",
-  navLogin: "Přihlásit se",
-  title: "Rezervační web, který si zveřejníte sami",
-  subtitle: "Služby, fotky a odkaz pro klienty na vaší subdoméně bookslot.online.",
-  heroCta: "Vytvořit web",
-  heroSecondary: "Podívat se na demo",
-  howTitle: "Tři kroky ke stránce",
-  howSteps: [
-    {
-      title: "Vyberte adresu",
-      body: "Krátké jméno se stane adresou webu: vase-jmeno.bookslot.online.",
-    },
-    {
-      title: "Přidejte služby a fotky",
-      body: "Název, cena a pár snímků stačí na první stránku.",
-    },
-    {
-      title: "Sdílejte odkaz",
-      body: "Pošlete adresu klientům. Otevřou web a požádají o termín.",
-    },
-  ],
-  nichesTitle: "Pro různé praxe",
-  niches: ["Manikúra", "Obočí", "Masáž", "Foto", "Doučování"],
-  priceTitle: "Kolik to stojí",
-  priceBody: "Teď je to MVP zdarma: web vytvoříte a používáte bez platby.",
-  qaNote: "Žádná vymyšlená čísla. Demo je ukázkový salon, ne váš web.",
-};
-
 const byLocale: Partial<Record<AppLocale, PlatformCopy>> = {
   en,
-  cs,
   uk,
   ru: uk,
   de: en,
   fr: en,
   es: en,
   "pt-BR": en,
-  pl: cs,
+  pl: uk,
 };
+
+/** Apex landing only: uk or en. Cookie `cs`/`pl`/unknown → uk. Salon i18n is unchanged. */
+export function clampLandingLocale(raw: string | undefined): "uk" | "en" {
+  if (!raw) return "uk";
+  return normalizeAppLocale(raw) === "en" ? "en" : "uk";
+}
 
 export function platformStrings(locale: AppLocale): PlatformCopy {
   return byLocale[locale] ?? byLocale.uk ?? byLocale.en ?? en;
