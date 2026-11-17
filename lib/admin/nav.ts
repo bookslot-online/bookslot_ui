@@ -1,0 +1,1 @@
+export { ADMIN_NAV, adminNav, type AdminNavItem } from "@/lib/i18n/adminNav";

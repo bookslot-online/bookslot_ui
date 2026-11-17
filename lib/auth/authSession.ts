@@ -1,0 +1,47 @@
+import { isPasswordCredentialsEnabledInToken } from "@/lib/auth/passwordCredentials";
+import { isProfileSetupCompleteInToken } from "@/lib/auth/profileCompletion";
+
+export const AUTH_TOKEN_KEY = "auth_token";
+
+export function clearAuthCookie() {
+  if (typeof document === "undefined") return;
+  document.cookie = "at=; Path=/; Max-Age=0; SameSite=Lax";
+}
+
+export function setAuthCookie(token: string, maxAgeSeconds = 36000) {
+  if (typeof document === "undefined") return;
+  const secure = location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = `at=${token}; Path=/; Max-Age=${maxAgeSeconds}; SameSite=Lax${secure}`;
+}
+
+export function setFullAuthSession(token: string) {
+  if (typeof window === "undefined") return;
+  localStorage.setItem(AUTH_TOKEN_KEY, token);
+  setAuthCookie(token);
+  window.dispatchEvent(new CustomEvent("auth:changed"));
+}
+
+export function clearAllAuthSessions() {
+  if (typeof window === "undefined") return;
+  localStorage.removeItem(AUTH_TOKEN_KEY);
+  clearAuthCookie();
+}
+
+export function getBearerToken(): string | null {
+  if (typeof window === "undefined") return null;
+  return localStorage.getItem(AUTH_TOKEN_KEY);
+}
+
+export function getFullAuthToken(): string | null {
+  return getBearerToken();
+}
+
+export function isFullyAuthenticatedInToken(token: string | null | undefined): boolean {
+  return Boolean(
+    token && isPasswordCredentialsEnabledInToken(token) && isProfileSetupCompleteInToken(token),
+  );
+}
+
+export function applyAuthSessionForToken(token: string) {
+  setFullAuthSession(token);
+}

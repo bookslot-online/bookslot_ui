@@ -1,0 +1,20 @@
+import { describe, expect, it } from "vitest";
+import { resolveHostLabel } from "./resolveHostLabel";
+
+describe("resolveHostLabel", () => {
+  it("extracts label from production subdomain", () => {
+    expect(resolveHostLabel("oksananails.bookslot.online", "bookslot.online")).toBe("oksananails");
+  });
+
+  it("returns null for apex domain", () => {
+    expect(resolveHostLabel("bookslot.online", "bookslot.online")).toBeNull();
+  });
+
+  it("extracts label from localhost dev host", () => {
+    expect(resolveHostLabel("oksananails.localhost:3000", "bookslot.online")).toBe("oksananails");
+  });
+
+  it("uses DEV_HOST_LABEL when host is bare localhost", () => {
+    expect(resolveHostLabel("localhost:3000", "bookslot.online", "oksananails")).toBe("oksananails");
+  });
+});

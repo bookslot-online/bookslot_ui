@@ -1,36 +1,98 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# beautyWeb (bookslot)
 
-## Getting Started
+Next.js 16 storefront + admin for **bookslot.online**. One deployment: apex landing + `{hostLabel}.bookslot.online` salon sites. Business data lives in **MongoDB** via **beauty_server** (Spring Boot API). No tenant JSON in this repo.
 
-First, run the development server:
+## Prerequisites
+
+- Node 20+
+- MongoDB + Redis (see beauty_server dev setup)
+- **beauty_server** running on port `9999` (`/Users/s4mdeveloper/git/beauty_server`)
+
+## IDE run configurations
+
+Open **`bookslot.code-workspace`** (File → Open Workspace) for both repos.
+
+**Run and Debug:** compound **`bookslot: Full stack (Java + Next)`** (VS Code Java debugger + Next) or **`bookslot: Full stack (Maven + Next, workspace)`** (uses `beauty_server/scripts/mvn.sh` — no global `mvn` required).
+
+Single-folder **beautyWeb** only: **`bookslot: Full stack (Maven + Next, single folder)`** (backend in `../beauty_server`).
+
+**Tasks:** `bookslot: Full stack (workspace)` or `bookslot: Full stack (single folder)` — parallel terminals without debugger.
+
+Backend Maven wrapper: in **beauty_server**, run once if needed (see `scripts/mvn.sh`; unpacks Apache Maven under `.tools/`).
+
+## Run locally
+
+1. Start Mongo + Redis, then start **beauty_server** (`cd ../beauty_server && SPRING_PROFILES_ACTIVE=dev MONGODB_DATABASE=beauty ./scripts/mvn.sh spring-boot:run -DskipTests` or an IDE config above).
+2. Copy `.env.example` → `.env.local` in this repo.
+3. `npm install && npm run dev`
+4. **Platform:** `http://localhost:3000`
+5. **Salon demo:** set `DEV_HOST_LABEL=oksananails` in `.env.local`, or use `oksananails.localhost:3000` (middleware rewrites to `/salon`).
+6. **Admin:** `http://localhost:3000/admin/calendar` — login against real API (`/auth/login`, cookie `at`). Dev seed user: `bookslot_owner` / `demo123` (`SPRING_PROFILES_ACTIVE=dev`).
+
+Staff users need `parameters.workspaceId` (or `bookslotWorkspaceId`) = `ws_oksananails` in Mongo unless they are platform `ADMIN`.
+
+Smoke: `bash scripts/prod-smoke.sh` (API on `:9999`, web on `:3000`).
+
+Full gate: `npm run verify` (lint + test + build + smoke). Manual QA: [docs/qa-salon.md](docs/qa-salon.md).
+
+## Feature parity (admin routes)
+
+| Route | Data source |
+|-------|-------------|
+| `/admin/calendar`, `/admin/services`, `/admin/gallery`, `/admin/settings/site`, `/admin/opening-hours` | Spring bookslot API |
+| `/admin/clients`, `/admin/analytics`, `/admin/settings/security` | Spring / MFA API |
+| `/admin/staff` | `GET /api/v1/bookslot/admin/staff` |
+| `/admin/booking-settings`, channels, vouchers, hot-slots, win-back, loyalty, no-show, reminders, notifications, marketing | `bookslot_workspace_settings` Mongo |
+| `/admin/integrations` | workspace host + QR; Google/Meta placeholders |
+| `/admin/cashier`, `/admin/deposits`, `/admin/group-events` | UI mock (no billing in MVP) |
+
+## Environment
+
+| Variable | Purpose |
+|----------|---------|
+| `NEXT_PUBLIC_API_BASE_URL` | Spring API (default `http://localhost:9999`) |
+| `PLATFORM_ROOT_DOMAIN` | Apex domain for subdomain parsing (`bookslot.online`) |
+| `DEV_HOST_LABEL` | Local salon when Host has no subdomain |
+| `NEXT_PUBLIC_DEV_WORKSPACE_ID` | Admin API fallback when JWT has no `workspaceId` |
+
+## API surface (web)
+
+Public: `GET /api/v1/bookslot/public/workspaces/by-host/{hostLabel}`, `storefront`, `treatments`, `POST .../reservations:request`
+
+Admin (JWT): treatments/portfolio CRUD, workspace GET/PATCH, reservations list.
+
+Canonical names: [`docs/superpowers/specs/2026-11-14-bookslot-data-model.md`](docs/superpowers/specs/2026-11-14-bookslot-data-model.md)
+
+## Tests & build
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm test
+npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Docs
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- MVP plan: `docs/superpowers/plans/2026-11-14-beautyweb-mvp.md`
+- Design: `docs/superpowers/specs/2026-11-14-beautyweb-design.md`
+- UI direction: `docs/design-direction.md`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Onboard a new salon
 
-## Learn More
+1. Insert `bookslot_workspaces` + treatments/portfolio per schema v1 (or extend **BookslotSeedRunner**).
+2. Point DNS `newlabel.bookslot.online` to this Next deployment (wildcard).
+3. Create staff user with `parameters.workspaceId` matching workspace `id`.
 
-To learn more about Next.js, take a look at the following resources:
+## Production
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Full runbook: [docs/PRODUCTION.md](docs/PRODUCTION.md) · env template: `.env.production.example` · smoke: `npm run smoke`
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+**Dev staff login** (after Mongo seed, profile `dev`): `bookslot_owner` / `demo123` → `/admin/calendar`
 
-## Deploy on Vercel
+## Next steps (ops)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Wildcard TLS for `*.bookslot.online`
+- Atlas / prod Mongo, Redis HA
+- Real SMS/email providers for MFA and reminders
+- Stripe / deposits (out of MVP scope)
+- Expand locale catalogs in `lib/i18n`
+- Remove unused `shop_*` routes from beauty_server fork when safe

@@ -1,0 +1,535 @@
+/* Premium salon storefront layout — accent via --accent on .salon-page */
+
+.salon-page {
+  --salon-gutter: 1.25rem;
+  --salon-max: 44rem;
+  --salon-max-wide: 72rem;
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  position: relative;
+  isolation: isolate;
+}
+
+.salon-page::before {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.45;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+}
+
+@media (min-width: 768px) {
+  .salon-page {
+    --salon-gutter: 2rem;
+    padding-bottom: 4rem;
+  }
+}
+
+.salon-container {
+  width: 100%;
+  max-width: var(--salon-max);
+  margin-inline: auto;
+  padding-inline: var(--salon-gutter);
+}
+
+@media (min-width: 1024px) {
+  .salon-container {
+    max-width: var(--salon-max-wide);
+  }
+
+  .salon-container--narrow {
+    max-width: 40rem;
+  }
+}
+
+.salon-section {
+  margin-top: clamp(3.5rem, 8vw, 5.5rem);
+}
+
+.salon-section-last {
+  margin-bottom: 2.5rem;
+}
+
+.salon-section-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+@media (min-width: 768px) {
+  .salon-section-head {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+}
+
+.salon-section-title {
+  font-size: clamp(1.75rem, 3vw, 2.35rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+}
+
+.salon-section-lead {
+  margin-top: 0.35rem;
+  max-width: 36ch;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--muted-foreground);
+}
+
+.salon-section-rule {
+  display: block;
+  width: 3rem;
+  height: 2px;
+  margin-bottom: 0.75rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), transparent);
+}
+
+/* Header */
+
+.salon-header {
+  border-bottom-color: color-mix(in srgb, var(--accent) 12%, var(--surface-border));
+  background: color-mix(in srgb, var(--background) 88%, transparent);
+  backdrop-filter: blur(22px) saturate(1.2);
+  -webkit-backdrop-filter: blur(22px) saturate(1.2);
+}
+
+.salon-header::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--accent) 35%, var(--surface-border)),
+    transparent
+  );
+}
+
+.salon-nav-link {
+  color: var(--muted-foreground);
+  transition: color 0.15s ease;
+}
+
+.salon-nav-link:hover {
+  color: var(--foreground);
+}
+
+.salon-logo-ring {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--accent) 25%, var(--surface-border)),
+    0 4px 16px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.salon-profile-cluster {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--surface-border));
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(16px) saturate(1.15);
+  -webkit-backdrop-filter: blur(16px) saturate(1.15);
+  padding: 0.2rem 0.3rem 0.2rem 0.45rem;
+  box-shadow:
+    0 1px 0 color-mix(in srgb, #fff 35%, transparent) inset,
+    0 8px 24px color-mix(in srgb, var(--foreground) 5%, transparent);
+}
+
+.salon-profile-locale {
+  width: auto;
+  min-width: 3.5rem;
+  border: none;
+  background: transparent;
+  padding: 0.35rem 0.4rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  box-shadow: none;
+}
+
+.salon-profile-locale:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: 2px;
+  border-radius: 999px;
+}
+
+.salon-theme-trigger--embedded {
+  border-color: transparent;
+  background: transparent;
+  padding: 0.35rem 0.45rem;
+  box-shadow: none;
+}
+
+.salon-theme-trigger--embedded:hover {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+  box-shadow: none;
+}
+
+/* Theme menu */
+
+.salon-theme-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+  border: 1px solid var(--surface-border);
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  padding: 0.35rem 0.55rem 0.35rem 0.65rem;
+  color: var(--foreground);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.salon-theme-trigger:hover {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--surface-border));
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.salon-theme-swatch {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+.salon-theme-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.5rem);
+  z-index: 50;
+  width: min(17rem, calc(100vw - 2rem));
+  border-radius: var(--radius-xl);
+  padding: 1rem 1.1rem 1.15rem;
+  box-shadow: 0 24px 64px color-mix(in srgb, var(--foreground) 12%, transparent);
+}
+
+.salon-accent-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.45rem;
+}
+
+.salon-accent-chip {
+  aspect-ratio: 1;
+  border-radius: 0.75rem;
+  padding: 0.2rem;
+  border: 2px solid transparent;
+  background: color-mix(in srgb, var(--foreground) 4%, transparent);
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.salon-accent-chip[aria-pressed="true"] {
+  border-color: var(--accent);
+  transform: scale(1.06);
+}
+
+.salon-accent-chip-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 0.55rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+/* Hero */
+
+.salon-hero-shell {
+  position: relative;
+}
+
+.salon-hero-media {
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 8%, var(--surface-border));
+}
+
+@media (min-width: 768px) {
+  .salon-hero-media {
+    margin-inline: var(--salon-gutter);
+    max-width: calc(var(--salon-max-wide) - var(--salon-gutter) * 2);
+    margin-left: auto;
+    margin-right: auto;
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--surface-border);
+    box-shadow:
+      0 1px 0 color-mix(in srgb, #fff 40%, transparent) inset,
+      0 32px 80px color-mix(in srgb, var(--accent) 14%, transparent),
+      0 8px 24px rgba(20, 16, 12, 0.12);
+  }
+}
+
+.salon-hero-scrim {
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    color-mix(in srgb, #14110f 25%, transparent) 45%,
+    color-mix(in srgb, #14110f 88%, transparent) 100%
+  );
+}
+
+@media (min-width: 768px) {
+  .salon-hero-scrim {
+    background: linear-gradient(
+      105deg,
+      color-mix(in srgb, #14110f 75%, transparent) 0%,
+      color-mix(in srgb, #14110f 20%, transparent) 50%,
+      transparent 70%
+    );
+  }
+}
+
+.salon-hero-copy {
+  padding-top: 0.25rem;
+}
+
+.salon-hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--accent) 90%, #ffffff);
+}
+
+.salon-hero-title {
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.salon-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.btn-primary--lux {
+  padding: 0.85rem 1.75rem;
+  font-size: 0.9375rem;
+  box-shadow:
+    0 12px 32px color-mix(in srgb, var(--accent) 38%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--accent) 25%, #ffffff40) inset;
+}
+
+/* Services bento */
+
+.salon-service-grid {
+  display: grid;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+@media (min-width: 640px) {
+  .salon-service-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .salon-service-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.salon-service-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.25rem;
+  min-height: 100%;
+  padding: 1.35rem 1.35rem 1.25rem;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--surface-border);
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--surface-strong) 92%, var(--accent) 4%),
+    color-mix(in srgb, var(--surface) 88%, transparent)
+  );
+  box-shadow:
+    0 1px 0 color-mix(in srgb, #fff 50%, transparent) inset,
+    0 12px 36px color-mix(in srgb, var(--foreground) 5%, transparent);
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.salon-service-card:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--surface-border));
+  box-shadow:
+    0 1px 0 color-mix(in srgb, #fff 55%, transparent) inset,
+    0 20px 48px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.salon-price-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--surface-border));
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  padding: 0.25rem 0.7rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--accent) 88%, var(--foreground));
+}
+
+/* About */
+
+.salon-about-panel {
+  position: relative;
+  overflow: hidden;
+  margin-top: 1.75rem;
+  padding: clamp(1.5rem, 4vw, 2.25rem) clamp(1.5rem, 4vw, 2.5rem);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--surface-border);
+  background: var(--surface);
+}
+
+.salon-about-panel::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 1.25rem;
+  bottom: 1.25rem;
+  width: 3px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 20%, transparent));
+}
+
+.salon-about-quote {
+  font-size: clamp(1.05rem, 2vw, 1.2rem);
+  line-height: 1.7;
+  color: color-mix(in srgb, var(--foreground) 88%, var(--muted-foreground));
+}
+
+/* Gallery */
+
+.salon-gallery-grid {
+  display: grid;
+  gap: 1rem;
+  margin-top: 2rem;
+  grid-template-columns: repeat(2, 1fr);
+}
+
+@media (min-width: 768px) {
+  .salon-gallery-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+  }
+
+  .salon-gallery-grid li:nth-child(1) {
+    grid-row: span 2;
+  }
+}
+
+.salon-gallery-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--surface-border);
+  background: var(--surface);
+  box-shadow: 0 16px 40px color-mix(in srgb, var(--foreground) 6%, transparent);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.salon-gallery-frame:hover {
+  transform: scale(1.02);
+  box-shadow: 0 20px 50px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.salon-gallery-frame img,
+.salon-gallery-frame > span {
+  transition: transform 0.35s ease;
+}
+
+.salon-gallery-frame:hover img,
+.salon-gallery-frame:hover > span {
+  transform: scale(1.04);
+}
+
+/* Contact bento */
+
+.salon-contact-bento {
+  display: grid;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+@media (min-width: 768px) {
+  .salon-contact-bento {
+    grid-template-columns: 1.1fr 0.9fr;
+    align-items: stretch;
+  }
+}
+
+.salon-contact-card {
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--surface-border);
+  background: var(--surface);
+  padding: 1.5rem;
+  height: 100%;
+}
+
+/* Footer */
+
+.salon-footer {
+  margin-top: 3rem;
+  padding: 2rem 0 1rem;
+  border-top: 1px solid var(--surface-border);
+  text-align: center;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--muted-foreground);
+}
+
+/* Mobile bar */
+
+.salon-mobile-bar {
+  border-top-color: color-mix(in srgb, var(--accent) 15%, var(--surface-border));
+  box-shadow: 0 -8px 32px color-mix(in srgb, var(--foreground) 8%, transparent);
+}
+
+/* Booking dialog */
+
+.salon-dialog {
+  pointer-events: auto;
+}
+
+.salon-dialog::backdrop {
+  background: color-mix(in srgb, #14110f 65%, transparent);
+  backdrop-filter: blur(10px);
+  pointer-events: auto;
+}
+
+.salon-dialog-panel {
+  pointer-events: auto;
+  position: relative;
+  z-index: 1;
+  margin-top: auto;
+  border-radius: 1.75rem 1.75rem 0 0;
+  border: 1px solid var(--surface-border);
+  background: var(--surface-strong);
+  box-shadow: 0 -12px 48px color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+@media (min-width: 768px) {
+  .salon-dialog-panel {
+    margin-top: 0;
+    border-radius: var(--radius-xl);
+  }
+}
+
+.salon-service-pick:active {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--surface-border));
+}
