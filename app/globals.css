@@ -168,6 +168,7 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.5rem;
   border-radius: 999px;
   border: 1px solid var(--surface-border);
   background: var(--surface);
@@ -274,7 +275,47 @@ body {
   font-weight: 600;
 }
 
-.focus-ring:focus-visible {
+.focus-ring:focus-visible,
+.btn-primary:focus-visible,
+.btn-secondary:focus-visible,
+.btn-ghost:focus-visible {
   outline: none;
   box-shadow: 0 0 0 3px var(--ring);
+}
+
+.btn-secondary:disabled,
+.btn-ghost:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary[aria-busy="true"],
+.btn-secondary[aria-busy="true"] {
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+.btn-primary[aria-busy="true"]::after,
+.btn-secondary[aria-busy="true"]::after {
+  content: "";
+  width: 0.875rem;
+  height: 0.875rem;
+  flex: none;
+  border-radius: 999px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: btn-busy-spin 0.7s linear infinite;
+}
+
+@keyframes btn-busy-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary[aria-busy="true"]::after,
+  .btn-secondary[aria-busy="true"]::after {
+    animation: none;
+  }
 }

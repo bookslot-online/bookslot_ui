@@ -3,6 +3,7 @@ export function resolveHostLabel(
   platformRootDomain: string,
   devHostLabel?: string | null,
 ): string | null {
+  void devHostLabel;
   const host = hostHeader.split(":")[0]?.toLowerCase() ?? "";
   const root = platformRootDomain.toLowerCase();
 
@@ -17,10 +18,6 @@ export function resolveHostLabel(
 
   if (host.endsWith(".localhost")) {
     return host.replace(/\.localhost$/, "");
-  }
-
-  if ((host === "localhost" || host === "127.0.0.1") && devHostLabel) {
-    return devHostLabel;
   }
 
   return null;

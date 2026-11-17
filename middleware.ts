@@ -5,7 +5,6 @@ import { isFullyAuthenticatedInToken } from "@/lib/auth/authSession";
 import { decodeJwtRoles, hasAnyRole } from "@/lib/auth/jwtRoles";
 
 const PLATFORM_ROOT = process.env.PLATFORM_ROOT_DOMAIN ?? "bookslot.online";
-const DEV_HOST = process.env.DEV_HOST_LABEL;
 
 const SALON_ADMIN_ROLES = ["SALON_OWNER", "SALON_ADMIN", "STAFF", "ADMIN"];
 
@@ -19,7 +18,7 @@ function isPublicAsset(pathname: string) {
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const host = req.headers.get("host") ?? "";
-  const label = resolveHostLabel(host, PLATFORM_ROOT, DEV_HOST);
+  const label = resolveHostLabel(host, PLATFORM_ROOT);
   const requestHeaders = new Headers(req.headers);
 
   if (label) {
@@ -57,7 +56,8 @@ export function middleware(req: NextRequest) {
     label &&
     !pathname.startsWith("/salon") &&
     !pathname.startsWith("/admin") &&
-    !pathname.startsWith("/auth")
+    !pathname.startsWith("/auth") &&
+    !pathname.startsWith("/onboarding")
   ) {
     const url = req.nextUrl.clone();
     url.pathname = `/salon${pathname === "/" ? "" : pathname}`;

@@ -14,7 +14,8 @@ describe("resolveHostLabel", () => {
     expect(resolveHostLabel("oksananails.localhost:3000", "bookslot.online")).toBe("oksananails");
   });
 
-  it("uses DEV_HOST_LABEL when host is bare localhost", () => {
-    expect(resolveHostLabel("localhost:3000", "bookslot.online", "oksananails")).toBe("oksananails");
+  it("ignores DEV_HOST_LABEL on bare localhost", () => {
+    expect(resolveHostLabel("localhost:3000", "bookslot.online", "oksananails")).toBeNull();
+    expect(resolveHostLabel("127.0.0.1:3000", "bookslot.online", "oksananails")).toBeNull();
   });
 });
