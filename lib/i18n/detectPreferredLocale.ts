@@ -1,6 +1,6 @@
 import { parseAppLocale, type AppLocale } from "./locales";
 
-export const PLATFORM_PICKER_LOCALES = ["uk", "en", "cs", "de", "fr"] as const;
+export const PLATFORM_PICKER_LOCALES = ["uk", "en", "cs", "de", "fr", "es", "pl", "pt-BR"] as const;
 export type PlatformPickerLocale = (typeof PLATFORM_PICKER_LOCALES)[number];
 
 export const PLATFORM_LOCALE_NATIVE_NAMES: Record<PlatformPickerLocale, string> = {
@@ -9,13 +9,39 @@ export const PLATFORM_LOCALE_NATIVE_NAMES: Record<PlatformPickerLocale, string> 
   cs: "Čeština",
   de: "Deutsch",
   fr: "Français",
+  es: "Español",
+  pl: "Polski",
+  "pt-BR": "Português (Brasil)",
 };
+
+export const PLATFORM_LOCALE_FLAGS: Record<PlatformPickerLocale, string> = {
+  uk: "🇺🇦",
+  en: "🇬🇧",
+  cs: "🇨🇿",
+  de: "🇩🇪",
+  fr: "🇫🇷",
+  es: "🇪🇸",
+  pl: "🇵🇱",
+  "pt-BR": "🇧🇷",
+};
+
+export function platformPickerOptions(): {
+  id: PlatformPickerLocale;
+  name: string;
+  flag: string;
+}[] {
+  return PLATFORM_PICKER_LOCALES.map((id) => ({
+    id,
+    name: PLATFORM_LOCALE_NATIVE_NAMES[id],
+    flag: PLATFORM_LOCALE_FLAGS[id],
+  }));
+}
 
 function isPickerLocale(locale: AppLocale): locale is PlatformPickerLocale {
   return (PLATFORM_PICKER_LOCALES as readonly string[]).includes(locale);
 }
 
-/** Exact 2-letter picker ids only (`uk|en|cs|de|fr`). Region tags like `uk-UA` are not a UI choice. */
+/** Exact picker UI ids only. Region tags like `uk-UA` are not a UI choice. */
 export function parsePlatformPickerUiLocale(
   raw?: string | null,
 ): PlatformPickerLocale | null {

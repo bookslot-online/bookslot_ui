@@ -3,19 +3,55 @@ import { normalizeAppLocale } from "./locales";
 import {
   PLATFORM_PICKER_LOCALES,
   PLATFORM_LOCALE_NATIVE_NAMES,
+  PLATFORM_LOCALE_FLAGS,
   detectPreferredLocale,
   parsePlatformPickerUiLocale,
   persistAuthPickerLocale,
+  platformPickerOptions,
 } from "./detectPreferredLocale";
 
 describe("PLATFORM_PICKER_LOCALES", () => {
-  it("lists uk, en, cs, de, fr with native names", () => {
-    expect(PLATFORM_PICKER_LOCALES).toEqual(["uk", "en", "cs", "de", "fr"]);
-    expect(PLATFORM_LOCALE_NATIVE_NAMES.uk).toBe("Українська");
-    expect(PLATFORM_LOCALE_NATIVE_NAMES.en).toBe("English");
-    expect(PLATFORM_LOCALE_NATIVE_NAMES.cs).toBe("Čeština");
-    expect(PLATFORM_LOCALE_NATIVE_NAMES.de).toBe("Deutsch");
-    expect(PLATFORM_LOCALE_NATIVE_NAMES.fr).toBe("Français");
+  it("lists eight locales with native names and flags", () => {
+    expect(PLATFORM_PICKER_LOCALES).toEqual([
+      "uk",
+      "en",
+      "cs",
+      "de",
+      "fr",
+      "es",
+      "pl",
+      "pt-BR",
+    ]);
+    expect(PLATFORM_LOCALE_NATIVE_NAMES).toEqual({
+      uk: "Українська",
+      en: "English",
+      cs: "Čeština",
+      de: "Deutsch",
+      fr: "Français",
+      es: "Español",
+      pl: "Polski",
+      "pt-BR": "Português (Brasil)",
+    });
+    expect(PLATFORM_LOCALE_FLAGS).toEqual({
+      uk: "🇺🇦",
+      en: "🇬🇧",
+      cs: "🇨🇿",
+      de: "🇩🇪",
+      fr: "🇫🇷",
+      es: "🇪🇸",
+      pl: "🇵🇱",
+      "pt-BR": "🇧🇷",
+    });
+  });
+
+  it("builds picker options in catalog order", () => {
+    expect(platformPickerOptions()).toEqual(
+      PLATFORM_PICKER_LOCALES.map((id) => ({
+        id,
+        name: PLATFORM_LOCALE_NATIVE_NAMES[id],
+        flag: PLATFORM_LOCALE_FLAGS[id],
+      })),
+    );
   });
 });
 
@@ -30,9 +66,11 @@ describe("detectPreferredLocale", () => {
     expect(detectPreferredLocale("fr", "en", "de")).toBe("en");
   });
 
-  it("applies filtered 2-letter userLocale when there is no cookie", () => {
+  it("applies filtered picker userLocale when there is no cookie", () => {
     expect(detectPreferredLocale("en", undefined, "cs")).toBe("cs");
     expect(detectPreferredLocale("fr", "", "de")).toBe("de");
+    expect(detectPreferredLocale("en", undefined, "pl")).toBe("pl");
+    expect(detectPreferredLocale("en", undefined, "pt-BR")).toBe("pt-BR");
   });
 
   it("ignores blank userLocale so the cookie still wins", () => {
@@ -47,21 +85,25 @@ describe("detectPreferredLocale", () => {
     expect(detectPreferredLocale("en-US,en;q=0.9", null, "en-US")).toBe("en");
   });
 
-  it("maps first-visit Accept-Language to uk/en/cs/de/fr", () => {
+  it("maps first-visit Accept-Language to picker locales", () => {
     expect(detectPreferredLocale("uk-UA,uk;q=0.9", undefined)).toBe("uk");
     expect(detectPreferredLocale("en-GB,en;q=0.8", null)).toBe("en");
     expect(detectPreferredLocale("cs-CZ,cs;q=0.9,en;q=0.8", null)).toBe("cs");
     expect(detectPreferredLocale("de-DE,de;q=0.9", null)).toBe("de");
     expect(detectPreferredLocale("fr-FR,fr;q=0.9", null)).toBe("fr");
+    expect(detectPreferredLocale("es-ES,es;q=0.9", null)).toBe("es");
+    expect(detectPreferredLocale("pl-PL,pl;q=0.9", null)).toBe("pl");
+    expect(detectPreferredLocale("pt-BR,pt;q=0.9", null)).toBe("pt-BR");
+    expect(detectPreferredLocale("pt-PT,pt;q=0.9", null)).toBe("pt-BR");
   });
 
   it("picks the highest-q picker locale from Accept-Language", () => {
-    expect(detectPreferredLocale("pl-PL,pl;q=0.9,cs;q=0.8,en;q=0.7", null)).toBe("cs");
+    expect(detectPreferredLocale("ru-RU,ru;q=0.9,cs;q=0.8,en;q=0.7", null)).toBe("cs");
+    expect(detectPreferredLocale("pl-PL,pl;q=0.9,cs;q=0.8,en;q=0.7", null)).toBe("pl");
   });
 
   it("defaults unknown first visits to uk", () => {
-    expect(detectPreferredLocale("pl-PL,pl;q=0.9", null)).toBe("uk");
-    expect(detectPreferredLocale("es-ES", undefined)).toBe("uk");
+    expect(detectPreferredLocale("ru-RU,ru;q=0.9", null)).toBe("uk");
     expect(detectPreferredLocale(undefined, undefined)).toBe("uk");
     expect(detectPreferredLocale("", "")).toBe("uk");
     expect(detectPreferredLocale("xx-YY", "not-a-locale")).toBe("uk");
@@ -71,14 +113,13 @@ describe("detectPreferredLocale", () => {
 describe("parsePlatformPickerUiLocale", () => {
   it("accepts only exact picker UI ids", () => {
     expect(parsePlatformPickerUiLocale("uk")).toBe("uk");
-    expect(parsePlatformPickerUiLocale("en")).toBe("en");
-    expect(parsePlatformPickerUiLocale("cs")).toBe("cs");
-    expect(parsePlatformPickerUiLocale("de")).toBe("de");
-    expect(parsePlatformPickerUiLocale("fr")).toBe("fr");
+    expect(parsePlatformPickerUiLocale("es")).toBe("es");
+    expect(parsePlatformPickerUiLocale("pl")).toBe("pl");
+    expect(parsePlatformPickerUiLocale("pt-BR")).toBe("pt-BR");
+    expect(parsePlatformPickerUiLocale("pt")).toBeNull();
     expect(parsePlatformPickerUiLocale("uk-UA")).toBeNull();
     expect(parsePlatformPickerUiLocale("en-US")).toBeNull();
-    expect(parsePlatformPickerUiLocale("cs-CZ")).toBeNull();
-    expect(parsePlatformPickerUiLocale("pl")).toBeNull();
+    expect(parsePlatformPickerUiLocale("ru")).toBeNull();
     expect(parsePlatformPickerUiLocale("")).toBeNull();
   });
 });
@@ -99,11 +140,12 @@ describe("persistAuthPickerLocale", () => {
     expect(persisted).toEqual([]);
   });
 
-  it("persists a 2-letter JWT/profile locale when there is no cookie", () => {
+  it("persists a picker JWT/profile locale when there is no cookie", () => {
     const persisted: string[] = [];
     persistAuthPickerLocale("fr", (locale) => persisted.push(locale), null);
-    persistAuthPickerLocale("cs", (locale) => persisted.push(locale), undefined);
-    expect(persisted).toEqual(["fr", "cs"]);
+    persistAuthPickerLocale("pl", (locale) => persisted.push(locale), undefined);
+    persistAuthPickerLocale("pt-BR", (locale) => persisted.push(locale), "");
+    expect(persisted).toEqual(["fr", "pl", "pt-BR"]);
   });
 });
 
