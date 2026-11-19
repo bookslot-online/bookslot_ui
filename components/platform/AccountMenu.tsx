@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import {
   BarChart3,
   CalendarDays,
@@ -11,7 +12,6 @@ import {
   CircleUserRound,
   CreditCard,
   ExternalLink,
-  Globe,
   LogIn,
   LogOut,
   Monitor,
@@ -27,8 +27,10 @@ import { readHostLabelFromToken, readWorkspaceIdFromToken } from "@/lib/auth/jwt
 import { hostStorefrontAbsoluteUrl } from "@/lib/bookslot/demoSalonUrl";
 import type { AppLocale } from "@/lib/i18n/locales";
 import {
+  PLATFORM_LOCALE_FLAGS,
   PLATFORM_LOCALE_NATIVE_NAMES,
   PLATFORM_PICKER_LOCALES,
+  platformPickerOptions,
   type PlatformPickerLocale,
 } from "@/lib/i18n/detectPreferredLocale";
 import { platformStrings } from "@/lib/i18n/platform-strings";
@@ -74,7 +76,7 @@ function pickerLocale(locale: AppLocale): PlatformPickerLocale {
     : "uk";
 }
 
-export function AccountMenu() {
+export function AccountMenu({ showGuestAuth = true }: { showGuestAuth?: boolean }) {
   const { locale, setLocale } = useAppLocale();
   const copy = platformStrings(locale);
   const router = useRouter();
@@ -89,7 +91,9 @@ export function AccountMenu() {
   );
   const token = useSyncExternalStore(subscribeAuth, getFullAuthToken, () => null);
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
   const langRef = useRef<HTMLDivElement | null>(null);
+  const [panelPos, setPanelPos] = useState({ top: 0, right: 16 });
 
   const currentLocale = pickerLocale(locale);
   const loggedIn = Boolean(token);
@@ -104,15 +108,23 @@ export function AccountMenu() {
 
   useEffect(() => {
     if (!open) return;
+    function place() {
+      const el = rootRef.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      setPanelPos({ top: r.bottom + 8, right: Math.max(12, window.innerWidth - r.right) });
+    }
+    place();
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
     function onDoc(e: MouseEvent) {
       const target = e.target as Node;
       if (langOpen && langRef.current && !langRef.current.contains(target)) {
         setLangOpen(false);
-        if (rootRef.current?.contains(target)) return;
       }
-      if (rootRef.current && !rootRef.current.contains(target)) {
-        setOpen(false);
-      }
+      const inside =
+        rootRef.current?.contains(target) || panelRef.current?.contains(target);
+      if (!inside) setOpen(false);
     }
     function onKey(e: KeyboardEvent) {
       if (e.key !== "Escape") return;
@@ -122,6 +134,8 @@ export function AccountMenu() {
     document.addEventListener("mousedown", onDoc);
     document.addEventListener("keydown", onKey);
     return () => {
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
       document.removeEventListener("mousedown", onDoc);
       document.removeEventListener("keydown", onKey);
     };
@@ -160,8 +174,24 @@ export function AccountMenu() {
         <CircleUserRound className="size-5" strokeWidth={1.6} aria-hidden />
       </button>
 
-      {open ? (
-        <div className="glass-panel-strong absolute right-0 z-50 mt-2 w-[min(calc(100vw-2rem),18.5rem)] overflow-visible rounded-2xl shadow-xl">
+      {open && mounted
+        ? createPortal(
+            <div className="fixed inset-0 z-[500]">
+              <button
+                type="button"
+                className="account-menu-scrim absolute inset-0"
+                aria-label="Close"
+                onClick={() => {
+                  setLangOpen(false);
+                  setOpen(false);
+                }}
+              />
+              <div
+                ref={panelRef}
+                className="glass-panel-strong absolute z-[1] w-[min(calc(100vw-2rem),18.5rem)] overflow-visible rounded-2xl shadow-xl"
+                style={{ top: panelPos.top, right: panelPos.right }}
+                role="menu"
+              >
           <div className="border-b border-[var(--surface-border)] px-4 py-3">
             <p className="text-sm font-semibold">{loggedIn ? copy.menuAccount : copy.menuGuest}</p>
             <div className="mt-3 flex items-center gap-2">
@@ -170,15 +200,17 @@ export function AccountMenu() {
                   type="button"
                   className={`flex h-10 w-full items-center gap-2 rounded-full border px-2.5 text-left outline-none transition ${
                     langOpen
-                      ? "border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_12%,transparent)]"
-                      : "border-[var(--surface-border)] bg-[color-mix(in_srgb,var(--background)_35%,transparent)]"
+                      ? "border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_12%,var(--background))]"
+                      : "border-[var(--surface-border)] bg-[var(--background)]"
                   }`}
                   aria-label={copy.language}
                   aria-haspopup="listbox"
                   aria-expanded={langOpen}
                   onClick={() => setLangOpen((v) => !v)}
                 >
-                  <Globe className="size-4 shrink-0 text-[var(--accent)]" strokeWidth={1.75} aria-hidden />
+                  <span className="shrink-0 text-base leading-none" aria-hidden>
+                    {PLATFORM_LOCALE_FLAGS[currentLocale]}
+                  </span>
                   <span className="min-w-0 flex-1 truncate text-xs font-medium">
                     {PLATFORM_LOCALE_NATIVE_NAMES[currentLocale]}
                   </span>
@@ -190,22 +222,23 @@ export function AccountMenu() {
                 </button>
                 {langOpen ? (
                   <ul
-                    className="absolute left-0 right-0 z-20 mt-1.5 overflow-hidden rounded-xl border border-[var(--surface-border)] bg-[var(--surface-strong)] py-1 shadow-lg"
+                    className="account-lang-list absolute left-0 right-0 z-30 mt-1.5 max-h-64 overflow-y-auto rounded-xl border border-[var(--surface-border)] py-1"
                     role="listbox"
                     aria-label={copy.language}
                   >
-                    {PLATFORM_PICKER_LOCALES.map((id) => {
-                      const active = id === currentLocale;
+                    {platformPickerOptions().map((opt) => {
+                      const active = opt.id === currentLocale;
                       return (
-                        <li key={id} role="option" aria-selected={active}>
+                        <li key={opt.id} role="option" aria-selected={active}>
                           <button
                             type="button"
-                            className={`flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-medium outline-none hover:bg-[color-mix(in_srgb,var(--foreground)_6%,transparent)] ${
-                              active ? "text-foreground" : "text-muted-foreground"
-                            }`}
-                            onClick={() => chooseLocale(id)}
+                            className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-medium text-foreground outline-none hover:bg-[color-mix(in_srgb,var(--foreground)_6%,var(--background))]"
+                            onClick={() => chooseLocale(opt.id)}
                           >
-                            <span className="min-w-0 flex-1 truncate">{PLATFORM_LOCALE_NATIVE_NAMES[id]}</span>
+                            <span className="shrink-0 text-base leading-none" aria-hidden>
+                              {opt.flag}
+                            </span>
+                            <span className="min-w-0 flex-1 truncate">{opt.name}</span>
                             {active ? (
                               <Check className="size-3.5 shrink-0 text-[var(--accent)]" strokeWidth={2.25} aria-hidden />
                             ) : null}
@@ -244,6 +277,7 @@ export function AccountMenu() {
               </div>
             </div>
           </div>
+          {loggedIn || showGuestAuth ? (
           <div className="py-1">
             {loggedIn ? (
               <>
@@ -297,7 +331,7 @@ export function AccountMenu() {
                   {copy.menuLogout}
                 </button>
               </>
-            ) : (
+            ) : showGuestAuth ? (
               <>
                 <button
                   type="button"
@@ -323,10 +357,14 @@ export function AccountMenu() {
                   {copy.menuRegister}
                 </button>
               </>
-            )}
+            ) : null}
           </div>
-        </div>
-      ) : null}
+          ) : null}
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }

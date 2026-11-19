@@ -38,12 +38,18 @@
   --font-sans: var(--font-brand);
 }
 
+html {
+  background-color: var(--background);
+}
+
 body {
   background-color: var(--background);
   background-image:
     radial-gradient(ellipse 90% 60% at 50% -20%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
     radial-gradient(ellipse 50% 40% at 100% 0%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 55%),
     linear-gradient(180deg, color-mix(in srgb, var(--background) 96%, #ffffff), var(--background));
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
   color: var(--foreground);
   font-family: var(--font-brand), system-ui, sans-serif;
   min-height: 100%;
@@ -54,6 +60,21 @@ body {
   background-image:
     radial-gradient(ellipse 80% 50% at 50% -10%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 65%),
     linear-gradient(180deg, #161412, var(--background));
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+.account-menu-scrim {
+  border: 0;
+  background: color-mix(in srgb, #120e0c 48%, transparent);
+  backdrop-filter: blur(6px) saturate(0.85);
+  -webkit-backdrop-filter: blur(6px) saturate(0.85);
+}
+
+.dark .account-menu-scrim {
+  background: color-mix(in srgb, #050403 72%, transparent);
+  backdrop-filter: blur(10px) saturate(0.7);
+  -webkit-backdrop-filter: blur(10px) saturate(0.7);
 }
 
 ::selection {
@@ -80,9 +101,28 @@ body {
   background: var(--surface-strong);
   backdrop-filter: blur(24px) saturate(1.2);
   border: 1px solid color-mix(in srgb, var(--surface-border) 80%, var(--surface-glow));
+  color: var(--foreground);
   box-shadow:
     0 1px 0 color-mix(in srgb, #ffffff 60%, transparent) inset,
     0 20px 50px rgba(31, 24, 20, 0.1);
+}
+
+.dark .glass-panel-strong {
+  box-shadow:
+    0 1px 0 color-mix(in srgb, #ffffff 7%, transparent) inset,
+    0 22px 56px rgba(0, 0, 0, 0.5);
+}
+
+.account-lang-list {
+  background: var(--background);
+  color: var(--foreground);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: 0 10px 28px rgba(31, 24, 20, 0.16);
+}
+
+.dark .account-lang-list {
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
 }
 
 .section-label {
@@ -91,6 +131,32 @@ body {
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--muted-foreground);
+}
+
+.about-example p + p {
+  margin-top: 0.7em;
+}
+
+.about-example h3 {
+  margin: 1em 0 0.4em;
+  font-size: 0.95em;
+  font-weight: 650;
+}
+
+.about-example ul {
+  margin: 0.65em 0 0;
+  padding-left: 1.15rem;
+  list-style: disc;
+}
+
+.about-example li + li {
+  margin-top: 0.3em;
+}
+
+.about-example strong,
+.about-example b {
+  font-weight: 650;
+  color: var(--foreground);
 }
 
 .section-title {
@@ -121,12 +187,86 @@ body {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
+.field-control[aria-invalid="true"] {
+  border-color: color-mix(in srgb, var(--danger) 55%, var(--surface-border));
+}
+
 .field-control-select {
   appearance: none;
   padding-right: 2rem;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath stroke='%236b5f56' stroke-width='1.5' d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.85rem center;
+}
+
+.rich-text-editor {
+  margin-top: 0.35rem;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--surface-border);
+  background: color-mix(in srgb, var(--background) 40%, var(--surface));
+}
+
+.rich-text-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  padding: 0.4rem;
+  border-bottom: 1px solid var(--surface-border);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+}
+
+.rich-text-tool {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 0.55rem;
+  background: transparent;
+  color: var(--foreground);
+  cursor: pointer;
+}
+
+.rich-text-tool:hover,
+.rich-text-tool:focus-visible {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  outline: none;
+}
+
+.rich-text-surface {
+  min-height: 10rem;
+  padding: 0.75rem 0.9rem 1rem;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  outline: none;
+}
+
+.rich-text-surface:empty::before {
+  content: attr(data-placeholder);
+  color: var(--muted-foreground);
+}
+
+.rich-text-surface p {
+  margin: 0;
+}
+
+.rich-text-surface p + p {
+  margin-top: 0.75em;
+}
+
+.rich-text-surface ul,
+.rich-text-surface ol {
+  margin: 0.6em 0;
+  padding-left: 1.25rem;
+}
+
+.rich-text-surface ul {
+  list-style: disc;
+}
+
+.rich-text-surface ol {
+  list-style: decimal;
 }
 
 .btn-primary {
@@ -227,10 +367,12 @@ body {
 }
 
 .auth-mesh {
-  background:
+  background-image:
     radial-gradient(circle at 20% 20%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 45%),
     radial-gradient(circle at 80% 10%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 40%),
     radial-gradient(circle at 60% 90%, color-mix(in srgb, var(--foreground) 6%, transparent), transparent 50%);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
 }
 
 .storefront-hero-scrim {
