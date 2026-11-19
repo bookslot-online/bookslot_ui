@@ -64,7 +64,7 @@ export function PlatformLanding({
           <Wordmark label={copy.brandLabel} />
           <div className="flex items-center gap-2">
             <AccountMenu />
-            <Link href="/onboarding" className="btn-primary">
+            <Link href="/onboarding" className="btn-primary btn-primary--invite">
               {copy.navCta}
             </Link>
           </div>
@@ -82,7 +82,7 @@ export function PlatformLanding({
               {copy.subtitle}
             </p>
             <div className="mt-8 flex flex-col gap-4 sm:flex-row">
-              <Link href="/onboarding" className="btn-primary w-full sm:w-auto">
+              <Link href="/onboarding" className="btn-primary btn-primary--invite w-full sm:w-auto">
                 {copy.heroCta}
               </Link>
               <a href={demoUrl} className="btn-secondary w-full sm:w-auto">
@@ -108,7 +108,7 @@ export function PlatformLanding({
             </p>
             <p className="mt-3 text-base leading-relaxed text-muted-foreground">{copy.priceBody}</p>
             <p className="mt-2 text-sm text-muted-foreground">{copy.priceNote}</p>
-            <Link href="/onboarding" className="btn-primary mt-8">
+            <Link href="/onboarding" className="btn-primary btn-primary--invite mt-8">
               {copy.heroCta}
             </Link>
           </div>

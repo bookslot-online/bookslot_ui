@@ -359,6 +359,33 @@ body {
   }
 }
 
+@keyframes btn-primary-invite {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 35%, transparent);
+    filter: brightness(1);
+  }
+  50% {
+    transform: scale(1.03);
+    box-shadow:
+      0 10px 32px color-mix(in srgb, var(--accent) 48%, transparent),
+      0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent);
+    filter: brightness(1.05);
+  }
+}
+
+.btn-primary--invite {
+  animation: btn-primary-invite 2.8s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.btn-primary--invite:hover,
+.btn-primary--invite:focus-visible,
+.btn-primary--invite:active {
+  animation: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .btn-primary[aria-busy="true"]::after,
   .btn-secondary[aria-busy="true"]::after {
@@ -380,5 +407,9 @@ body {
 
   .niche-marquee-track [data-marquee-clone] {
     display: none;
+  }
+
+  .btn-primary--invite {
+    animation: none;
   }
 }
