@@ -1,4 +1,5 @@
 import { fetchJSON } from "@/lib/api";
+import type { RetranslatePolicy } from "./workspaceAdminApi";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:9999";
 
@@ -8,10 +9,17 @@ export type TreatmentAdminDto = {
   titlesByLocale: Record<string, string>;
   descriptionsByLocale: Record<string, string>;
   priceMinorUnits: number;
+  currency?: string | null;
   durationMinutes: number;
   coverAssetPath?: string;
+  resultAssetPaths?: string[];
+  categoriesByLocale?: Record<string, string>;
   sortIndex: number;
   published: boolean;
+  sourceLocale?: string;
+  retranslatePolicy?: RetranslatePolicy;
+  rememberRetranslatePolicy?: boolean;
+  manualLocalesByField?: Record<string, string[]>;
 };
 
 export async function fetchAdminTreatments(workspaceId: string): Promise<TreatmentAdminDto[]> {
@@ -27,8 +35,43 @@ export async function createTreatment(body: Omit<TreatmentAdminDto, "id"> & { id
   });
 }
 
+export async function replaceTreatment(body: TreatmentAdminDto): Promise<TreatmentAdminDto> {
+  return fetchJSON<TreatmentAdminDto>(
+    `${API_BASE}/api/v1/bookslot/admin/treatments/${encodeURIComponent(body.id)}`,
+    {
+      method: "PUT",
+      body: JSON.stringify(body),
+    },
+  );
+}
+
+export async function uploadTreatmentPhoto(id: string, file: File): Promise<TreatmentAdminDto> {
+  const data = new FormData();
+  data.set("file", file);
+  return fetchJSON<TreatmentAdminDto>(
+    `${API_BASE}/api/v1/bookslot/admin/treatments/${encodeURIComponent(id)}/photos`,
+    { method: "POST", body: data },
+  );
+}
+
 export async function deleteTreatment(id: string): Promise<void> {
   await fetchJSON<void>(`${API_BASE}/api/v1/bookslot/admin/treatments/${encodeURIComponent(id)}`, {
     method: "DELETE",
+  });
+}
+
+export async function rewriteTreatmentCategory(
+  workspaceId: string,
+  from: string,
+  to: string,
+  extras?: {
+    sourceLocale?: string;
+    retranslatePolicy?: RetranslatePolicy;
+    rememberRetranslatePolicy?: boolean;
+  },
+): Promise<TreatmentAdminDto[]> {
+  return fetchJSON<TreatmentAdminDto[]>(`${API_BASE}/api/v1/bookslot/admin/treatments/categories`, {
+    method: "POST",
+    body: JSON.stringify({ workspaceId, from, to, ...extras }),
   });
 }
