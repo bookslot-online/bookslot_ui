@@ -181,15 +181,24 @@ export default function AdminSiteSettingsPage() {
     setManualLocalesByField(w.manualLocalesByField ?? {});
   }
 
-  function siteCopyPatch(): Partial<WorkspaceAdminDto> {
+  function siteCopyPatch(maps?: {
+    taglineByLocale: Record<string, string>;
+    heroKickerByLocale: Record<string, string>;
+    heroHintByLocale: Record<string, string>;
+    aboutByLocale: Record<string, string>;
+  }): Partial<WorkspaceAdminDto> {
     const name = title.trim();
+    const taglines = maps?.taglineByLocale ?? taglineByLocale;
+    const kickers = maps?.heroKickerByLocale ?? heroKickerByLocale;
+    const hints = maps?.heroHintByLocale ?? heroHintByLocale;
+    const abouts = maps?.aboutByLocale ?? aboutByLocale;
     return {
       sourceLocale: locale,
       titlesByLocale: broadcastOwnerText(name),
-      taglineByLocale: { ...taglineByLocale, [locale]: tagline.trim() },
-      heroKickerByLocale: { ...heroKickerByLocale, [locale]: heroKicker.trim() },
-      heroHintByLocale: { ...heroHintByLocale, [locale]: heroHint.trim() },
-      aboutByLocale: { ...aboutByLocale, [locale]: about.trim() },
+      taglineByLocale: { ...taglines, [locale]: tagline.trim() },
+      heroKickerByLocale: { ...kickers, [locale]: heroKicker.trim() },
+      heroHintByLocale: { ...hints, [locale]: heroHint.trim() },
+      aboutByLocale: { ...abouts, [locale]: about.trim() },
     };
   }
 
@@ -405,11 +414,7 @@ export default function AdminSiteSettingsPage() {
             setSaved(false);
             setCopyPending(true);
             const patch: Partial<WorkspaceAdminDto> = {
-              sourceLocale: payload.sourceLocale,
-              taglineByLocale: payload.taglineByLocale,
-              heroKickerByLocale: payload.heroKickerByLocale,
-              heroHintByLocale: payload.heroHintByLocale,
-              aboutByLocale: payload.aboutByLocale,
+              ...siteCopyPatch(payload),
               manualLocalesByField: payload.manualLocalesByField,
             };
             try {
