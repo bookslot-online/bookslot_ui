@@ -62,6 +62,7 @@ export default function AdminServicesPage() {
   const [heldSave, setHeldSave] = useState<TreatmentAdminDto | (Omit<TreatmentAdminDto, "id"> & { id?: string }) | null>(
     null,
   );
+  const [heldSaveKeepEditor, setHeldSaveKeepEditor] = useState(false);
   const [heldRewrite, setHeldRewrite] = useState<{ from: string; to: string } | null>(null);
 
   const reload = useCallback(() => {
@@ -204,6 +205,7 @@ export default function AdminServicesPage() {
     } catch (err) {
       if (err instanceof ApiRequestError && err.errorCode === "TRANSLATION_POLICY_REQUIRED") {
         setHeldSave(body);
+        setHeldSaveKeepEditor(false);
         setHeldRewrite(null);
         setPolicyOpen(true);
       } else {
@@ -219,8 +221,15 @@ export default function AdminServicesPage() {
     setError(null);
     try {
       if (heldSave) {
-        await persistTreatment({ ...heldSave, retranslatePolicy: policy, rememberRetranslatePolicy: remember }, queuedFiles);
-        resetEditor();
+        const saved = await persistTreatment(
+          { ...heldSave, retranslatePolicy: policy, rememberRetranslatePolicy: remember },
+          queuedFiles,
+        );
+        if (heldSaveKeepEditor) {
+          setEditing(saved);
+        } else {
+          resetEditor();
+        }
         await reload();
       } else if (heldRewrite) {
         setItems(
@@ -230,9 +239,13 @@ export default function AdminServicesPage() {
             rememberRetranslatePolicy: remember,
           }),
         );
+        if (categoryEquals(form.category, heldRewrite.from)) {
+          setForm((current) => ({ ...current, category: heldRewrite.to }));
+        }
       }
       setPolicyOpen(false);
       setHeldSave(null);
+      setHeldSaveKeepEditor(false);
       setHeldRewrite(null);
     } catch (err) {
       translationError(err);
@@ -277,6 +290,7 @@ export default function AdminServicesPage() {
       if (err instanceof ApiRequestError && err.errorCode === "TRANSLATION_POLICY_REQUIRED") {
         setHeldRewrite({ from, to: next });
         setHeldSave(null);
+        setHeldSaveKeepEditor(false);
         setPolicyOpen(true);
       } else {
         translationError(err);
@@ -300,7 +314,14 @@ export default function AdminServicesPage() {
       }
       setDeleteGroupName(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "delete_failed");
+      if (err instanceof ApiRequestError && err.errorCode === "TRANSLATION_POLICY_REQUIRED") {
+        setHeldRewrite({ from: name, to: "" });
+        setHeldSave(null);
+        setHeldSaveKeepEditor(false);
+        setPolicyOpen(true);
+      } else {
+        translationError(err);
+      }
     } finally {
       setGroupPending(false);
     }
@@ -535,6 +556,7 @@ export default function AdminServicesPage() {
             } catch (err) {
               if (err instanceof ApiRequestError && err.errorCode === "TRANSLATION_POLICY_REQUIRED") {
                 setHeldSave(body);
+                setHeldSaveKeepEditor(true);
                 setHeldRewrite(null);
                 setPolicyOpen(true);
               } else {
