@@ -242,6 +242,7 @@ export default function AdminServicesPage() {
         if (categoryEquals(form.category, heldRewrite.from)) {
           setForm((current) => ({ ...current, category: heldRewrite.to }));
         }
+        setDeleteGroupName(null);
       }
       setPolicyOpen(false);
       setHeldSave(null);
@@ -318,6 +319,7 @@ export default function AdminServicesPage() {
         setHeldRewrite({ from: name, to: "" });
         setHeldSave(null);
         setHeldSaveKeepEditor(false);
+        setDeleteGroupName(null);
         setPolicyOpen(true);
       } else {
         translationError(err);
