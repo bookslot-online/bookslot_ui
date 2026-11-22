@@ -1,5 +1,24 @@
 import { describe, expect, it } from "vitest";
+import { APP_LOCALES } from "./locales";
 import { bookslotTranslations } from "./bookslotTranslations";
+
+describe("bookslotTranslations auth", () => {
+  it("is Bookslot owner login, not leftover beauty staff copy", () => {
+    for (const locale of ["uk", "en", "cs"] as const) {
+      const t = bookslotTranslations(locale);
+      expect(t.auth.loginTitle.toLowerCase()).not.toMatch(/staff/);
+      expect(t.auth.loginSubtitle.toLowerCase()).not.toMatch(/beauty_server|staff/);
+      expect(t.auth.registerLink.toLowerCase()).not.toMatch(/staff/);
+    }
+    expect(bookslotTranslations("uk").auth.loginTitle).toBe("Увійти");
+    expect(bookslotTranslations("en").auth.loginTitle).toBe("Log in");
+    expect(bookslotTranslations("en").auth.identifier.toLowerCase()).toMatch(/email/);
+    expect(bookslotTranslations("en").auth.identifier.toLowerCase()).toMatch(/phone/);
+    expect(bookslotTranslations("en").auth.identifier.toLowerCase()).not.toMatch(/login/);
+    expect(bookslotTranslations("uk").auth.identifier.toLowerCase()).not.toMatch(/логін/);
+    expect(bookslotTranslations("en").auth.forgotPassword.toLowerCase()).toMatch(/forgot/);
+  });
+});
 
 describe("bookslotTranslations account and security", () => {
   it("exposes English account and MFA copy", () => {
@@ -26,5 +45,32 @@ describe("bookslotTranslations account and security", () => {
     const t = bookslotTranslations("uk");
     expect(t.account.userInformation).toMatch(/інформ/i);
     expect(t.security.title).toMatch(/безпек/i);
+  });
+
+  it("uses Ukrainian for clients, not Czech", () => {
+    const t = bookslotTranslations("uk");
+    expect(t.admin.clients).toBe("Клієнти");
+    expect(t.admin.addClient).toBe("Додати клієнта");
+    expect(t.admin.givenName).toMatch(/Ім/);
+    expect(t.admin.salonProfile).toMatch(/студі/i);
+    expect(t.admin.salonProfile).not.toMatch(/салон/i);
+  });
+});
+
+describe("bookslotTranslations owner copy translation", () => {
+  it("exposes translation admin copy in every locale catalog", () => {
+    for (const locale of APP_LOCALES) {
+      const admin = bookslotTranslations(locale).admin;
+      expect(admin.translating.length).toBeGreaterThan(0);
+      expect(admin.translationPolicyTitle.length).toBeGreaterThan(0);
+      expect(admin.translationPolicyBody.length).toBeGreaterThan(0);
+      expect(admin.translationPolicyReplaceAuto.length).toBeGreaterThan(0);
+      expect(admin.translationPolicyKeepManual.length).toBeGreaterThan(0);
+      expect(admin.translationPolicyRemember.length).toBeGreaterThan(0);
+      expect(admin.translations.length).toBeGreaterThan(0);
+      expect(admin.translateAll.length).toBeGreaterThan(0);
+      expect(admin.translationInProgress.length).toBeGreaterThan(0);
+      expect(admin.translationFailed.length).toBeGreaterThan(0);
+    }
   });
 });

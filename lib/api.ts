@@ -9,10 +9,24 @@ async function handleUnauthorized() {
 
 export class ApiRequestError extends Error {
   readonly status: number;
-  constructor(message: string, status: number) {
+  readonly errorCode?: string;
+  constructor(message: string, status: number, errorCode?: string) {
     super(message);
     this.name = "ApiRequestError";
     this.status = status;
+    this.errorCode = errorCode;
+  }
+}
+
+function parseApiError(text: string, status: number): { message: string; errorCode?: string } {
+  const fallback = text || `HTTP ${status}`;
+  try {
+    const parsed = JSON.parse(fallback) as { message?: unknown; errorCode?: unknown };
+    const message = typeof parsed.message === "string" && parsed.message.trim() ? parsed.message : fallback;
+    const errorCode = typeof parsed.errorCode === "string" && parsed.errorCode.trim() ? parsed.errorCode : undefined;
+    return { message, errorCode };
+  } catch {
+    return { message: fallback };
   }
 }
 
@@ -37,7 +51,8 @@ export async function fetchJSON<T>(url: string, init?: RequestInit, skipAuthRedi
 
   if (!res.ok) {
     const text = await res.text().catch(() => `HTTP ${res.status}`);
-    throw new ApiRequestError(text || `HTTP ${res.status}`, res.status);
+    const parsed = parseApiError(text, res.status);
+    throw new ApiRequestError(parsed.message, res.status, parsed.errorCode);
   }
 
   if (res.status === 204) return undefined as unknown as T;
