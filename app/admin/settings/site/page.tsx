@@ -100,7 +100,7 @@ export default function AdminSiteSettingsPage() {
   const [currency, setCurrency] = useState(DEFAULT_SERVICE_CURRENCY);
   const [manualLocalesByField, setManualLocalesByField] = useState<Record<string, string[]>>({});
   const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
+  const [copyPending, setCopyPending] = useState(false);
   const [saved, setSaved] = useState(false);
   const [policyOpen, setPolicyOpen] = useState(false);
   const [heldPatch, setHeldPatch] = useState<Partial<WorkspaceAdminDto> | null>(null);
@@ -234,7 +234,7 @@ export default function AdminSiteSettingsPage() {
     e.preventDefault();
     setError(null);
     setSaved(false);
-    setPending(true);
+    setCopyPending(true);
     const patch = siteCopyPatch();
     try {
       await persist(patch);
@@ -247,13 +247,13 @@ export default function AdminSiteSettingsPage() {
         translationError(err);
       }
     } finally {
-      setPending(false);
+      setCopyPending(false);
     }
   }
 
   async function retryWithPolicy(policy: RetranslatePolicy, remember: boolean) {
     if (!heldPatch) return;
-    setPending(true);
+    setCopyPending(true);
     setError(null);
     try {
       await persist({
@@ -267,7 +267,7 @@ export default function AdminSiteSettingsPage() {
     } catch (err) {
       translationError(err);
     } finally {
-      setPending(false);
+      setCopyPending(false);
     }
   }
 
@@ -308,12 +308,9 @@ export default function AdminSiteSettingsPage() {
           </a>
         ))}
       </nav>
-      <form
-        onSubmit={(ev) => void save(ev)}
-        className="space-y-4"
-        style={salonThemeStyle(normalizeHex(accent))}
-      >
+      <div className="space-y-4" style={salonThemeStyle(normalizeHex(accent))}>
         <SettingsSection id="site-profile" title={t.admin.siteSectionProfile} hint={t.admin.siteSectionProfileHint}>
+        <div className="space-y-4">
         <div className="space-y-2">
           <p className="text-sm">{t.admin.logoImage}</p>
           <div className="flex items-center gap-4">
@@ -345,15 +342,12 @@ export default function AdminSiteSettingsPage() {
                       setError(err instanceof Error ? err.message : "upload_failed");
                       return;
                     }
-                    setPending(true);
                     try {
                       const w = await uploadWorkspaceLogo(workspaceId, file);
                       setLogoPath(w.logoAssetPath ?? "");
                       setSaved(true);
                     } catch (err: unknown) {
                       setError(err instanceof Error ? err.message : "upload_failed");
-                    } finally {
-                      setPending(false);
                     }
                   })();
                 }}
@@ -364,6 +358,7 @@ export default function AdminSiteSettingsPage() {
         <label className="block text-sm">
           {t.admin.salonName}
           <input
+            form="salon-profile-form"
             className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
@@ -385,6 +380,7 @@ export default function AdminSiteSettingsPage() {
             }}
           />
         </label>
+        </div>
         <OwnerCopyTranslationsEditor
           sourceLocale={locale}
           maps={{
@@ -403,11 +399,11 @@ export default function AdminSiteSettingsPage() {
             heroHint: t.admin.heroHint,
             about: t.admin.about,
           }}
-          pending={pending}
+          pending={copyPending}
           onSave={async (payload) => {
             setError(null);
             setSaved(false);
-            setPending(true);
+            setCopyPending(true);
             const patch: Partial<WorkspaceAdminDto> = {
               sourceLocale: payload.sourceLocale,
               taglineByLocale: payload.taglineByLocale,
@@ -427,11 +423,12 @@ export default function AdminSiteSettingsPage() {
                 translationError(err);
               }
             } finally {
-              setPending(false);
+              setCopyPending(false);
             }
           }}
         />
         </SettingsSection>
+        <form id="salon-profile-form" onSubmit={(ev) => void save(ev)} className="space-y-4">
         <SettingsSection id="site-hero" title={t.admin.siteSectionHero} hint={t.admin.siteSectionHeroHint}>
         <div style={salonThemeStyle(normalizeHex(accent))}>
           <p className="sr-only">{t.admin.heroLivePreview}</p>
@@ -550,7 +547,6 @@ export default function AdminSiteSettingsPage() {
                     aria-label={t.admin.delete}
                     onClick={() => {
                       const next = heroPaths.filter((path) => path !== src);
-                      setPending(true);
                       void patchAdminWorkspace(workspaceId, {
                         heroAssetPaths: next,
                         heroAssetPath: next[0] ?? "",
@@ -563,8 +559,7 @@ export default function AdminSiteSettingsPage() {
                         })
                         .catch((err: unknown) => {
                           setError(err instanceof Error ? err.message : "save_failed");
-                        })
-                        .finally(() => setPending(false));
+                        });
                     }}
                   >
                     <Trash2 className="size-3.5" strokeWidth={1.8} />
@@ -592,7 +587,6 @@ export default function AdminSiteSettingsPage() {
                   setError(err instanceof Error ? err.message : "upload_failed");
                   return;
                 }
-                setPending(true);
                 void (async () => {
                   try {
                     let latest = await fetchAdminWorkspace(workspaceId);
@@ -609,8 +603,6 @@ export default function AdminSiteSettingsPage() {
                     setSaved(true);
                   } catch (err: unknown) {
                     setError(err instanceof Error ? err.message : "upload_failed");
-                  } finally {
-                    setPending(false);
                   }
                 })();
               }}
@@ -751,8 +743,8 @@ export default function AdminSiteSettingsPage() {
           </label>
         </SettingsSection>
         <div className="flex flex-wrap items-center gap-2">
-          <button type="submit" disabled={pending} className="btn-primary disabled:opacity-50">
-            {pending ? t.admin.translating : t.admin.saveProfile}
+          <button type="submit" disabled={copyPending} className="btn-primary disabled:opacity-50">
+            {copyPending ? t.admin.translating : t.admin.saveProfile}
           </button>
           <TranslateAllControl
             workspaceId={workspaceId}
@@ -765,6 +757,7 @@ export default function AdminSiteSettingsPage() {
           />
         </div>
       </form>
+      </div>
       <TranslationPolicyDialog
         open={policyOpen}
         title={t.admin.translationPolicyTitle}
@@ -773,10 +766,10 @@ export default function AdminSiteSettingsPage() {
         keepManualLabel={t.admin.translationPolicyKeepManual}
         rememberLabel={t.admin.translationPolicyRemember}
         cancelLabel={t.common.cancel}
-        pending={pending}
+        pending={copyPending}
         onChoose={(policy, remember) => void retryWithPolicy(policy, remember)}
         onCancel={() => {
-          if (!pending) setPolicyOpen(false);
+          if (!copyPending) setPolicyOpen(false);
         }}
       />
     </div>

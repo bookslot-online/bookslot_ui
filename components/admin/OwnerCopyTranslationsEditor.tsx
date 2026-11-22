@@ -77,6 +77,14 @@ export function OwnerCopyTranslationsEditor({
     });
   }
 
+  function submitDrafts() {
+    return onSave({
+      ...drafts,
+      sourceLocale,
+      manualLocalesByField: manuals,
+    });
+  }
+
   return (
     <details
       className="rounded-xl border border-[var(--surface-border)] px-3 py-2"
@@ -85,7 +93,14 @@ export function OwnerCopyTranslationsEditor({
     >
       <summary className="cursor-pointer text-sm font-medium">{labels.title}</summary>
       <p className="mt-1 text-xs text-muted-foreground">{labels.hint}</p>
-      <div className="mt-3 space-y-4">
+      <form
+        className="mt-3 space-y-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          void submitDrafts();
+        }}
+      >
         {otherLocales.map((locale) => (
           <fieldset key={locale} className="space-y-2 rounded-lg border border-[var(--surface-border)] p-3">
             <legend className="px-1 text-xs font-semibold tracking-wide">{LOCALE_LABELS[locale]}</legend>
@@ -116,21 +131,10 @@ export function OwnerCopyTranslationsEditor({
             ))}
           </fieldset>
         ))}
-        <button
-          type="button"
-          className="btn-secondary disabled:opacity-50"
-          disabled={pending}
-          onClick={() =>
-            void onSave({
-              ...drafts,
-              sourceLocale,
-              manualLocalesByField: manuals,
-            })
-          }
-        >
+        <button type="submit" className="btn-secondary disabled:opacity-50" disabled={pending}>
           {pending ? "…" : labels.save}
         </button>
-      </div>
+      </form>
     </details>
   );
 }
