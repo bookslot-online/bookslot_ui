@@ -208,8 +208,12 @@ export default function AdminSiteSettingsPage() {
     setHeroHintEnabled(w.heroHintEnabled !== false);
     setAbout(pickLocalized(w.aboutByLocale, locale));
     setManualLocalesByField(w.manualLocalesByField ?? {});
-    setHeroCopyX(normalizeHeroCopyPercent(w.heroCopyX, HERO_COPY_DEFAULT_X));
-    setHeroCopyY(normalizeHeroCopyPercent(w.heroCopyY, HERO_COPY_DEFAULT_Y));
+    if (typeof w.heroCopyX === "number") {
+      setHeroCopyX(normalizeHeroCopyPercent(w.heroCopyX, HERO_COPY_DEFAULT_X));
+    }
+    if (typeof w.heroCopyY === "number") {
+      setHeroCopyY(normalizeHeroCopyPercent(w.heroCopyY, HERO_COPY_DEFAULT_Y));
+    }
   }
 
   function siteCopyPatch(maps?: {
@@ -583,6 +587,7 @@ export default function AdminSiteSettingsPage() {
               <SalonHero
                 preview
                 layoutEditable
+                copyPositionLabel={t.admin.heroCopyPosition}
                 title={title.trim() || t.admin.salonName}
                 tagline={tagline.trim() || undefined}
                 city={city.trim() || undefined}

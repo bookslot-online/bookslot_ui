@@ -95,6 +95,7 @@ export function SalonHero({
   copyY,
   preview = false,
   layoutEditable = false,
+  copyPositionLabel,
   onCopyPositionChange,
 }: {
   title: string;
@@ -110,6 +111,7 @@ export function SalonHero({
   copyY?: number | null;
   preview?: boolean;
   layoutEditable?: boolean;
+  copyPositionLabel?: string;
   onCopyPositionChange?: (point: { x: number; y: number }) => void;
 }) {
   const mode: HeroTextMode = normalizeHeroTextMode(textMode);
@@ -186,7 +188,6 @@ export function SalonHero({
   return (
     <section
       ref={sectionRef}
-      id={preview ? undefined : "top"}
       className={`salon-hero-cinematic${preview ? " h-full min-h-full" : ""}`}
       data-hero-mode={mode}
       data-hero-size={size}
@@ -271,6 +272,7 @@ export function SalonHero({
           className={`salon-hero-copy-stack${canEditLayout ? " salon-hero-copy-stack--editable" : ""}`}
           style={stackStyle}
           tabIndex={canEditLayout ? 0 : undefined}
+          aria-label={canEditLayout ? copyPositionLabel : undefined}
           aria-grabbed={canEditLayout ? grabbed : undefined}
           onPointerDown={(event) => {
             if (!canEditLayout) return;
