@@ -401,7 +401,9 @@ html.dark:has(.salon-page) body {
 .salon-hero-copy-stack--editable:active {
   cursor: grabbing;
 }
-.salon-hero-copy-stack--editable:focus-visible {
+.salon-hero-copy-stack--editable:focus-visible,
+.salon-hero-cinematic[data-hero-mode="plaque"] .salon-hero-copy-stack--editable:focus-visible,
+.salon-hero-cinematic[data-hero-mode="glass"] .salon-hero-copy-stack--editable:focus-visible {
   outline: 2px solid color-mix(in srgb, #fffdf9 80%, transparent);
   outline-offset: 4px;
 }

@@ -263,8 +263,20 @@ export default function AdminSiteSettingsPage() {
     heroLayoutTimer.current = setTimeout(() => {
       const next = pendingCopyRef.current ?? point;
       pendingCopyRef.current = null;
-      void persist({ heroCopyX: next.x, heroCopyY: next.y })
-        .then(() => setSaved(true))
+      void patchAdminWorkspace(workspaceId, {
+        heroCopyX: next.x,
+        heroCopyY: next.y,
+      })
+        .then((w) => {
+          if (pendingCopyRef.current) return;
+          if (w.heroCopyX != null) {
+            setHeroCopyX(normalizeHeroCopyPercent(w.heroCopyX, next.x));
+          }
+          if (w.heroCopyY != null) {
+            setHeroCopyY(normalizeHeroCopyPercent(w.heroCopyY, next.y));
+          }
+          setSaved(true);
+        })
         .catch((err: unknown) => {
           setError(err instanceof Error ? err.message : "save_failed");
         });
@@ -603,7 +615,7 @@ export default function AdminSiteSettingsPage() {
                 <button
                   key={key}
                   type="button"
-                  aria-label={t.admin.heroCopyPreset}
+                  aria-label={`${t.admin.heroCopyPreset}: ${key}`}
                   aria-pressed={selected}
                   onClick={() => {
                     setHeroCopyX(point.x);
