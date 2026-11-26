@@ -1,61 +1,276 @@
 "use client";
 
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { UiCopy } from "@/lib/i18n/ui-strings";
 import { BookslotImage } from "@/components/public/BookslotImage";
+import { isHeroVideo, resolveBookslotSrc } from "@/lib/bookslot/assetUrl";
+import { heroMediaLayers } from "@/lib/bookslot/heroMediaLayout";
 import { useBooking } from "./booking/BookingContext";
+import {
+  heroTextStyleVars,
+  normalizeHeroTextColor,
+  normalizeHeroTextMode,
+  normalizeHeroTextSize,
+  type HeroTextMode,
+  type HeroTextSize,
+} from "@/lib/bookslot/heroTextStyle";
+
+const IMAGE_MS = 6500;
+
+function HeroSlide({
+  src,
+  active,
+  priority,
+  loop,
+  fit = "contain",
+  onEnded,
+}: {
+  src: string;
+  active: boolean;
+  priority?: boolean;
+  loop?: boolean;
+  fit?: "cover" | "contain";
+  onEnded: () => void;
+}) {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  useEffect(() => {
+    const node = videoRef.current;
+    if (!node) return;
+    if (active) {
+      void node.play().catch(() => undefined);
+    } else {
+      node.pause();
+      node.currentTime = 0;
+    }
+  }, [active]);
+
+  if (isHeroVideo(src)) {
+    return (
+      <video
+        ref={videoRef}
+        src={resolveBookslotSrc(src)}
+        className={`absolute inset-0 size-full ${fit === "contain" ? "object-contain" : "object-cover"}`}
+        muted
+        playsInline
+        loop={loop}
+        preload={active ? "auto" : "metadata"}
+        onEnded={onEnded}
+      />
+    );
+  }
+
+  return (
+    <BookslotImage
+      src={src}
+      alt=""
+      fit={fit}
+      className={fit === "contain" ? "object-contain" : "object-cover"}
+      priority={priority}
+      sizes="100vw"
+    />
+  );
+}
 
 export function SalonHero({
   title,
   tagline,
   city,
   heroSrc,
-  accent,
+  heroSources,
   copy,
+  textMode,
+  textSize,
+  textColor,
+  preview = false,
 }: {
   title: string;
   tagline?: string;
   city?: string;
   heroSrc?: string | null;
-  accent: string;
+  heroSources?: string[] | null;
   copy: UiCopy;
+  textMode?: string | null;
+  textSize?: string | null;
+  textColor?: string | null;
+  preview?: boolean;
 }) {
+  const mode: HeroTextMode = normalizeHeroTextMode(textMode);
+  const size: HeroTextSize = normalizeHeroTextSize(textSize);
+  const color = normalizeHeroTextColor(textColor, mode);
   const { open } = useBooking();
+  const slides = (heroSources?.filter(Boolean) ?? []).length
+    ? heroSources!.filter(Boolean)
+    : heroSrc
+      ? [heroSrc]
+      : [];
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const pointerX = useRef<number | null>(null);
+  const count = slides.length;
+  const current = count ? index % count : 0;
+  const go = useCallback(
+    (delta: number) => {
+      if (count < 2) return;
+      setIndex((value) => (value + delta + count) % count);
+    },
+    [count],
+  );
+
+  useEffect(() => {
+    if (count < 2 || paused) return;
+    const src = slides[current];
+    if (isHeroVideo(src)) return;
+    if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+    const timer = window.setTimeout(() => go(1), IMAGE_MS);
+    return () => window.clearTimeout(timer);
+  }, [count, current, go, paused, slides]);
 
   return (
-    <section id="top" className="salon-hero-shell" aria-labelledby="salon-name">
-      <div className="salon-hero-media relative aspect-[4/5] w-full overflow-hidden md:aspect-[21/8]">
-        {heroSrc ? (
-          <BookslotImage src={heroSrc} alt="" className="object-cover" priority sizes="(max-width:768px) 100vw, 1280px" />
+    <section
+      id={preview ? undefined : "top"}
+      className={`salon-hero-cinematic${preview ? " h-full min-h-full" : ""}`}
+      data-hero-mode={mode}
+      data-hero-size={size}
+      data-preview={preview ? "true" : undefined}
+      style={heroTextStyleVars(mode, size, color)}
+      aria-labelledby={preview ? "salon-name-preview" : "salon-name"}
+      onPointerEnter={() => setPaused(true)}
+      onPointerLeave={() => setPaused(false)}
+      onPointerDown={(event) => {
+        pointerX.current = event.clientX;
+      }}
+      onPointerUp={(event) => {
+        if (pointerX.current == null) return;
+        const delta = event.clientX - pointerX.current;
+        pointerX.current = null;
+        if (delta > 48) go(-1);
+        else if (delta < -48) go(1);
+      }}
+    >
+      <div className="salon-hero-cinematic-media" aria-hidden>
+        {slides.length ? (
+          slides.map((src, i) => {
+            const layers = heroMediaLayers(src, i === current);
+            return (
+            <div
+              key={`${src}:${i}`}
+              className={`absolute inset-0 transition-opacity duration-700 ${i === current ? "opacity-100" : "opacity-0"}`}
+              aria-hidden={i !== current}
+            >
+              {layers.bloom ? (
+                <div className={`salon-hero-bloom${layers.kenBurns ? " salon-hero-bloom--ken" : ""}`} aria-hidden>
+                  <BookslotImage src={src} alt="" fit="cover" className="object-cover" sizes="100vw" />
+                </div>
+              ) : null}
+              <div className="salon-hero-sharp">
+                <HeroSlide
+                  src={src}
+                  active={i === current}
+                  priority={i === 0}
+                  loop={count < 2}
+                  fit="contain"
+                  onEnded={() => {
+                    if (i === current) go(1);
+                  }}
+                />
+              </div>
+            </div>
+            );
+          })
         ) : (
-          <div
-            className="absolute inset-0 bg-gradient-to-br from-[var(--accent)] via-[#2a211c] to-[#0f0d0b]"
-            style={{ ["--accent" as string]: accent }}
-          />
+          <div className="absolute inset-0 bg-gradient-to-br from-[var(--accent)] via-[color-mix(in_srgb,var(--accent)_40%,#1a1410)] to-[#1a1410]" />
         )}
-        <div className="salon-hero-scrim absolute inset-0" aria-hidden />
       </div>
+      <div className="salon-hero-cinematic-scrim" aria-hidden />
 
-      <div className="salon-container salon-hero-copy relative -mt-20 pb-2 md:-mt-28 md:max-w-3xl">
-        <p className="salon-hero-kicker">
-          <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden />
-          {copy.heroKicker}
-        </p>
-        <h1 id="salon-name" className="salon-hero-title text-white md:text-[var(--foreground)]">
+      {count > 1 ? (
+        <>
+          <button
+            type="button"
+            className="salon-hero-nav salon-hero-nav--prev"
+            aria-label={copy.heroPrev}
+            onPointerDown={(event) => event.stopPropagation()}
+            onClick={() => go(-1)}
+          >
+            <ChevronLeft size={22} strokeWidth={1.75} />
+          </button>
+          <button
+            type="button"
+            className="salon-hero-nav salon-hero-nav--next"
+            aria-label={copy.heroNext}
+            onPointerDown={(event) => event.stopPropagation()}
+            onClick={() => go(1)}
+          >
+            <ChevronRight size={22} strokeWidth={1.75} />
+          </button>
+        </>
+      ) : null}
+
+      <div
+        className={`salon-container salon-hero-copy relative z-[1] flex flex-col justify-end pb-14 pt-28 md:pb-20 ${
+          preview ? "h-full min-h-full" : "min-h-[min(92svh,46rem)]"
+        }`}
+        suppressHydrationWarning
+      >
+        <div className="salon-hero-copy-stack">
+        {copy.heroKicker.trim() ? (
+          <p className="salon-hero-kicker salon-hero-kicker--on-media" suppressHydrationWarning>
+            {copy.heroKicker}
+          </p>
+        ) : null}
+        <h1
+          id={preview ? "salon-name-preview" : "salon-name"}
+          className="salon-hero-title salon-hero-title--on-media max-w-3xl"
+          suppressHydrationWarning
+        >
           {title}
         </h1>
-        {tagline ? (
-          <p className="mt-3 max-w-xl text-base leading-relaxed text-white/90 md:text-muted-foreground">{tagline}</p>
-        ) : null}
-        {city ? <p className="mt-2 text-sm text-white/70 md:text-muted-foreground">{city}</p> : null}
+        {tagline ? <p className="salon-hero-tagline">{tagline}</p> : null}
+        {city ? <p className="salon-hero-city">{city}</p> : null}
         <div className="salon-hero-actions">
-          <button type="button" className="btn-primary btn-primary--lux focus-ring" onClick={() => open()}>
+          <button
+            type="button"
+            className="btn-primary btn-primary--lux btn-primary--invite"
+            style={{ "--invite-delay": "0.15s" } as CSSProperties}
+            onClick={() => {
+              if (!preview) open();
+            }}
+            tabIndex={preview ? -1 : undefined}
+          >
             {copy.scrollToBook}
           </button>
-          <a href="#services" className="btn-secondary focus-ring hidden sm:inline-flex">
-            {copy.services}
-          </a>
+          {preview ? (
+            <span className="btn-secondary btn-secondary--on-media">{copy.services}</span>
+          ) : (
+            <a href="#services" className="btn-secondary btn-secondary--on-media">
+              {copy.services}
+            </a>
+          )}
         </div>
-        <p className="mt-4 max-w-md text-sm leading-relaxed text-white/80 md:text-muted-foreground">{copy.flowHint}</p>
+        {copy.flowHint.trim() ? (
+          <p className="salon-hero-hint" suppressHydrationWarning>
+            {copy.flowHint}
+          </p>
+        ) : null}
+        </div>
+        {count > 1 ? (
+          <div className="salon-hero-dots" role="tablist" aria-label={copy.heroNext}>
+            {slides.map((src, i) => (
+              <button
+                key={`${src}-dot-${i}`}
+                type="button"
+                role="tab"
+                aria-selected={i === current}
+                className={`salon-hero-dot ${i === current ? "salon-hero-dot--active" : ""}`}
+                onClick={() => setIndex(i)}
+              />
+            ))}
+          </div>
+        ) : null}
       </div>
     </section>
   );

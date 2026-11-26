@@ -1,28 +1,58 @@
 /* Premium salon storefront layout — accent via --accent on .salon-page */
 
-.salon-page {
-  --salon-gutter: 1.25rem;
-  --salon-max: 44rem;
-  --salon-max-wide: 72rem;
-  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
-  position: relative;
-  isolation: isolate;
+html:has(.salon-page) {
+  scroll-behavior: smooth;
+  scroll-padding-top: 6.25rem;
+  --background: color-mix(in srgb, #f7f3ef 94%, var(--accent));
+  background-color: var(--background);
 }
 
-.salon-page::before {
-  content: "";
-  pointer-events: none;
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  opacity: 0.45;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+html.dark:has(.salon-page) {
+  --background: color-mix(in srgb, #12100e 94%, var(--accent));
+}
+
+html:has(.salon-page) body {
+  background-color: var(--background);
+}
+
+html.dark:has(.salon-page) body {
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -10%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 65%),
+    linear-gradient(180deg, color-mix(in srgb, #12100e 90%, var(--accent)), var(--background));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.salon-page) {
+    scroll-behavior: auto;
+  }
+}
+
+.salon-page {
+  --salon-gutter: 1rem;
+  --salon-max: 70rem;
+  --salon-max-wide: 70rem;
+  --background: color-mix(in srgb, #f7f3ef 94%, var(--accent));
+  background-color: var(--background);
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+}
+
+.dark .salon-page {
+  --background: color-mix(in srgb, #12100e 94%, var(--accent));
+}
+
+.dark .salon-service-editorial,
+.dark .salon-service-card,
+.dark .salon-about-panel,
+.dark .salon-contact-card {
+  box-shadow:
+    0 1px 0 color-mix(in srgb, #ffffff 6%, transparent) inset,
+    0 18px 44px rgba(0, 0, 0, 0.32);
 }
 
 @media (min-width: 768px) {
   .salon-page {
     --salon-gutter: 2rem;
-    padding-bottom: 4rem;
+    padding-bottom: 0;
   }
 }
 
@@ -44,7 +74,8 @@
 }
 
 .salon-section {
-  margin-top: clamp(3.5rem, 8vw, 5.5rem);
+  margin-top: clamp(2rem, 6vw, 4rem);
+  scroll-margin-top: 6.25rem;
 }
 
 .salon-section-last {
@@ -92,24 +123,9 @@
 /* Header */
 
 .salon-header {
-  border-bottom-color: color-mix(in srgb, var(--accent) 12%, var(--surface-border));
-  background: color-mix(in srgb, var(--background) 88%, transparent);
-  backdrop-filter: blur(22px) saturate(1.2);
-  -webkit-backdrop-filter: blur(22px) saturate(1.2);
-}
-
-.salon-header::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    color-mix(in srgb, var(--accent) 35%, var(--surface-border)),
-    transparent
-  );
+  position: sticky;
+  border: none;
+  background: var(--background);
 }
 
 .salon-nav-link {
@@ -240,6 +256,206 @@
 
 /* Hero */
 
+.salon-hero-cinematic {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--hero-text, #fffdf9);
+  --hero-kicker-size: 0.7rem;
+  --hero-title-size: clamp(2rem, 5vw, 3.25rem);
+  --hero-tagline-size: 1.125rem;
+  --hero-city-size: 0.875rem;
+  --hero-hint-size: 0.875rem;
+}
+
+.salon-hero-cinematic[data-hero-size="s"] {
+  --hero-kicker-size: 0.62rem;
+  --hero-title-size: clamp(1.65rem, 4.2vw, 2.55rem);
+  --hero-tagline-size: 1rem;
+  --hero-city-size: 0.8rem;
+  --hero-hint-size: 0.8rem;
+}
+
+.salon-hero-cinematic[data-hero-size="l"] {
+  --hero-kicker-size: 0.78rem;
+  --hero-title-size: clamp(2.35rem, 6vw, 3.85rem);
+  --hero-tagline-size: 1.3rem;
+  --hero-city-size: 1rem;
+  --hero-hint-size: 1rem;
+}
+
+.salon-hero-cinematic:not([data-preview="true"]) {
+  min-height: min(92svh, 46rem);
+}
+
+.salon-hero-cinematic[data-preview="true"],
+.salon-hero-cinematic[data-preview="true"] .salon-hero-copy {
+  min-height: 100%;
+  height: 100%;
+}
+
+.salon-hero-cinematic-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: #14110f;
+  pointer-events: none;
+}
+
+.salon-hero-bloom {
+  position: absolute;
+  inset: -14%;
+  z-index: 0;
+  pointer-events: none;
+  transform: scale(1.12);
+  filter: blur(48px) saturate(1.15);
+  opacity: 0.72;
+}
+
+.salon-hero-bloom--ken {
+  animation: salon-hero-bloom-ken 8s ease-out forwards;
+}
+
+.salon-hero-sharp {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.salon-hero-sharp img,
+.salon-hero-sharp video {
+  object-fit: contain;
+}
+
+@keyframes salon-hero-bloom-ken {
+  from { transform: scale(1.12); }
+  to { transform: scale(1.18); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .salon-hero-bloom--ken {
+    animation: none;
+  }
+}
+
+.salon-hero-cinematic[data-preview="true"] {
+  --hero-title-size: 3.1rem;
+  --hero-kicker-size: 0.7rem;
+  --hero-tagline-size: 1.125rem;
+  --hero-city-size: 0.875rem;
+  --hero-hint-size: 0.875rem;
+}
+
+.salon-hero-cinematic[data-preview="true"][data-hero-size="s"] {
+  --hero-title-size: 2.35rem;
+  --hero-kicker-size: 0.62rem;
+  --hero-tagline-size: 1rem;
+  --hero-city-size: 0.8rem;
+  --hero-hint-size: 0.8rem;
+}
+
+.salon-hero-cinematic[data-preview="true"][data-hero-size="l"] {
+  --hero-title-size: 3.6rem;
+  --hero-kicker-size: 0.78rem;
+  --hero-tagline-size: 1.3rem;
+  --hero-city-size: 1rem;
+  --hero-hint-size: 1rem;
+}
+
+.salon-hero-cinematic-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.salon-hero-cinematic[data-hero-mode="nothing"] .salon-hero-cinematic-scrim {
+  background: none;
+}
+
+.salon-hero-cinematic[data-hero-mode="plaque"] .salon-hero-cinematic-scrim,
+.salon-hero-cinematic[data-hero-mode="glass"] .salon-hero-cinematic-scrim {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, #14110f 12%, transparent) 0%, transparent 28%),
+    linear-gradient(
+      180deg,
+      transparent 58%,
+      color-mix(in srgb, #14110f 18%, transparent) 100%
+    );
+}
+
+.salon-hero-copy-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 48rem;
+}
+
+.salon-hero-cinematic[data-hero-mode="plaque"] .salon-hero-copy-stack,
+.salon-hero-cinematic[data-hero-mode="glass"] .salon-hero-copy-stack {
+  max-width: min(100%, 42rem);
+  padding: 1.15rem 1.4rem 1.3rem;
+  border-radius: 1.4rem;
+  border: 0;
+  outline: none;
+  box-shadow: 0 22px 56px color-mix(in srgb, #14110f 36%, transparent);
+}
+
+.salon-hero-cinematic[data-hero-mode="plaque"] .salon-hero-copy-stack {
+  background: color-mix(in srgb, #14110f 82%, transparent);
+}
+
+.salon-hero-cinematic[data-hero-mode="glass"] .salon-hero-copy-stack {
+  background: color-mix(in srgb, #14110f 38%, transparent);
+  backdrop-filter: blur(24px) saturate(1.4);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+}
+
+.salon-hero-kicker--on-media {
+  color: var(--hero-kicker, color-mix(in srgb, var(--accent) 55%, #ffffff));
+}
+
+.salon-hero-title--on-media {
+  color: var(--hero-text, #fffdf9);
+  text-shadow: var(--hero-title-shadow, 0 12px 40px color-mix(in srgb, #14110f 45%, transparent));
+}
+
+.salon-hero-tagline {
+  margin-top: 1.25rem;
+  max-width: 36rem;
+  font-size: var(--hero-tagline-size, 1.125rem);
+  line-height: 1.55;
+  color: var(--hero-text-muted, color-mix(in srgb, var(--hero-text, #fffdf9) 86%, transparent));
+}
+
+.salon-hero-city {
+  margin-top: 0.5rem;
+  font-size: var(--hero-city-size, 0.875rem);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--hero-text-faint, color-mix(in srgb, var(--hero-text, #fffdf9) 68%, transparent));
+}
+
+.salon-hero-hint {
+  margin-top: 1.25rem;
+  max-width: 28rem;
+  font-size: var(--hero-hint-size, 0.875rem);
+  line-height: 1.55;
+  color: var(--hero-text-faint, color-mix(in srgb, var(--hero-text, #fffdf9) 68%, transparent));
+}
+
+.btn-secondary--on-media {
+  border-color: color-mix(in srgb, #ffffff 35%, transparent);
+  background: color-mix(in srgb, #14110f 22%, transparent);
+  color: #fffdf9;
+  backdrop-filter: blur(12px);
+}
+
+.btn-secondary--on-media:hover:not(:disabled) {
+  border-color: color-mix(in srgb, #ffffff 55%, transparent);
+  background: color-mix(in srgb, #ffffff 14%, transparent);
+}
+
 .salon-hero-shell {
   position: relative;
 }
@@ -292,7 +508,7 @@
   align-items: center;
   gap: 0.5rem;
   margin-bottom: 0.75rem;
-  font-size: 0.7rem;
+  font-size: var(--hero-kicker-size, 0.7rem);
   font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -300,7 +516,7 @@
 }
 
 .salon-hero-title {
-  font-size: clamp(2rem, 5vw, 3.25rem);
+  font-size: var(--hero-title-size, clamp(2rem, 5vw, 3.25rem));
   font-weight: 600;
   letter-spacing: -0.04em;
   line-height: 1.05;
@@ -312,6 +528,54 @@
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-top: 1.25rem;
+}
+
+.salon-hero-nav {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, #ffffff 28%, transparent);
+  background: color-mix(in srgb, #14110f 35%, transparent);
+  color: #fffdf9;
+  backdrop-filter: blur(12px);
+  transform: translateY(-50%);
+}
+
+.salon-hero-nav--prev {
+  left: max(0.75rem, var(--salon-gutter));
+}
+
+.salon-hero-nav--next {
+  right: max(0.75rem, var(--salon-gutter));
+}
+
+.salon-hero-nav:hover {
+  background: color-mix(in srgb, #14110f 55%, transparent);
+}
+
+.salon-hero-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 1.25rem;
+}
+
+.salon-hero-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  border: 0;
+  background: color-mix(in srgb, #ffffff 35%, transparent);
+}
+
+.salon-hero-dot--active {
+  width: 1.35rem;
+  background: #fffdf9;
 }
 
 .btn-primary--lux {
@@ -384,13 +648,430 @@
   color: color-mix(in srgb, var(--accent) 88%, var(--foreground));
 }
 
+.salon-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--surface-border);
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  padding: 0.25rem 0.7rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+
+.salon-page .salon-service-copy {
+  color: color-mix(in srgb, var(--foreground) 78%, var(--muted-foreground));
+}
+
+.salon-page .salon-service-copy p + p {
+  margin-top: 0.75em;
+}
+
+.salon-page .salon-service-copy ul,
+.salon-page .salon-service-copy ol {
+  margin: 0.7em 0;
+  padding-left: 1.2rem;
+}
+
+.salon-page .salon-service-copy ul {
+  list-style: disc;
+}
+
+.salon-page .salon-service-copy ol {
+  list-style: decimal;
+}
+
+.salon-page .salon-service-copy li + li {
+  margin-top: 0.3em;
+}
+
+.salon-page .salon-service-copy h2,
+.salon-page .salon-service-copy h3 {
+  margin: 0.9em 0 0.35em;
+  font-size: 1.02em;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--foreground);
+}
+
+.salon-page .salon-service-copy em,
+.salon-page .salon-service-copy i {
+  color: color-mix(in srgb, var(--foreground) 78%, var(--muted-foreground));
+}
+
+.salon-page .salon-service-copy strong,
+.salon-page .salon-service-copy b {
+  font-weight: 650;
+  color: var(--foreground);
+}
+
+.salon-page .salon-service-copy > *:first-child {
+  margin-top: 0;
+}
+
+.salon-page .salon-service-copy > *:last-child {
+  margin-bottom: 0;
+}
+
+.salon-service-editorial {
+  display: grid;
+  overflow: hidden;
+  border-radius: 1.75rem;
+  border: 1px solid var(--surface-border);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, #fff 50%, transparent) inset,
+    0 18px 48px color-mix(in srgb, var(--foreground) 6%, transparent);
+}
+
+@media (min-width: 768px) {
+  .salon-service-editorial:not(.salon-service-editorial--copy-only) {
+    grid-template-columns: 1.05fr 0.95fr;
+    min-height: 28rem;
+  }
+
+  .salon-service-editorial--flip .salon-service-media {
+    order: 2;
+  }
+}
+
+.salon-service-media {
+  min-height: 16rem;
+  background: color-mix(in srgb, var(--accent) 8%, var(--background));
+}
+
+.salon-service-media > div:first-child,
+.salon-service-media li {
+  overflow: hidden;
+}
+
+.salon-service-media-empty {
+  min-height: 16rem;
+  background:
+    radial-gradient(ellipse at 30% 20%, color-mix(in srgb, var(--accent) 28%, transparent), transparent 55%),
+    linear-gradient(160deg, color-mix(in srgb, var(--accent) 18%, var(--background)), var(--background));
+}
+
+.salon-service-toolbar {
+  position: sticky;
+  top: 4.25rem;
+  z-index: 70;
+  isolation: isolate;
+  display: grid;
+  gap: 0.85rem;
+  margin-top: 1.75rem;
+  padding: 0.7rem 0 0.85rem;
+  pointer-events: none;
+  background: transparent;
+}
+
+.salon-service-toolbar--sheet {
+  position: static;
+  top: auto;
+  z-index: auto;
+  margin-top: 0;
+  padding: 0;
+  pointer-events: auto;
+  background: transparent;
+}
+
+.salon-service-toolbar-pin {
+  position: relative;
+  z-index: 2;
+  padding-bottom: 0.15rem;
+  background: var(--surface-strong);
+}
+
+.salon-service-scroll {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 1.5rem);
+  mask-image: linear-gradient(180deg, transparent 0, #000 1.5rem);
+}
+
+.salon-service-scroll-fade {
+  pointer-events: none;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 1.35rem;
+  margin: 0 -1.25rem 0.15rem;
+  background: linear-gradient(180deg, var(--surface-strong), transparent);
+}
+
+.salon-service-toolbar--sheet .salon-service-search,
+.salon-service-toolbar--sheet .salon-service-chips button {
+  background: color-mix(in srgb, var(--foreground) 5%, var(--surface-strong));
+}
+
+.salon-service-toolbar--sheet .salon-service-chips button.is-active {
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface-strong));
+}
+
+.salon-service-search,
+.salon-service-chips {
+  position: relative;
+  z-index: 1;
+  pointer-events: auto;
+}
+
+.salon-service-results {
+  position: relative;
+  z-index: 0;
+  overflow-anchor: none;
+}
+
+.salon-service-search {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--surface-border);
+  background: color-mix(in srgb, var(--surface) 88%, var(--background));
+  padding: 0.7rem 1rem;
+  color: var(--muted-foreground);
+}
+
+.salon-service-search input {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  outline: none;
+}
+
+.salon-service-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.salon-service-chips button {
+  border: 1px solid var(--surface-border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 88%, var(--background));
+  padding: 0.4rem 0.85rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.salon-service-chips button.is-active {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--surface-border));
+  background: color-mix(in srgb, var(--accent) 16%, var(--background));
+}
+
+.salon-service-group {
+  margin-bottom: 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.salon-service-catalog {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.salon-service-row {
+  display: grid;
+  gap: 0.75rem;
+  border-radius: 1.35rem;
+  border: 1px solid var(--surface-border);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  padding: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .salon-service-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 0.75rem 0.85rem 0.75rem 0.75rem;
+  }
+}
+
+.salon-service-row-main {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.9rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.salon-service-thumb {
+  position: relative;
+  width: 4.25rem;
+  height: 4.25rem;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--accent) 12%, var(--background));
+}
+
+.salon-service-chevron {
+  flex-shrink: 0;
+  color: var(--muted-foreground);
+  transition: transform 0.18s ease;
+}
+
+.salon-service-row.is-open .salon-service-chevron {
+  transform: rotate(180deg);
+}
+
+.salon-service-row-book {
+  width: 100%;
+}
+
+@media (min-width: 640px) {
+  .salon-service-row-book {
+    width: auto;
+  }
+}
+
+.salon-service-row-detail {
+  grid-column: 1 / -1;
+  padding: 0.25rem 0.35rem 0.5rem;
+}
+
+.salon-service-row-detail .salon-service-media,
+.salon-service-row-detail .salon-service-media-empty,
+.salon-service-row-detail .salon-service-carousel {
+  min-height: 14rem;
+  overflow: hidden;
+  border-radius: 1.15rem;
+}
+
+.salon-service-carousel {
+  position: relative;
+  isolation: isolate;
+  min-height: 16rem;
+  height: min(22rem, 58vw);
+  overflow: hidden;
+  background: color-mix(in srgb, var(--accent) 8%, var(--background));
+}
+
+.salon-service-editorial .salon-service-carousel {
+  height: 100%;
+  min-height: 18rem;
+}
+
+.salon-service-carousel-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.7s ease;
+  pointer-events: none;
+}
+
+.salon-service-carousel-slide.is-active {
+  opacity: 1;
+}
+
+.salon-service-carousel-open {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.salon-service-carousel .salon-hero-nav {
+  z-index: 2;
+}
+
+.salon-service-carousel .salon-hero-nav--prev,
+.salon-lightbox .salon-hero-nav--prev {
+  left: 0.75rem;
+}
+
+.salon-service-carousel .salon-hero-nav--next,
+.salon-lightbox .salon-hero-nav--next {
+  right: 0.75rem;
+}
+
+.salon-service-carousel-dots {
+  position: absolute;
+  z-index: 2;
+  left: 0.85rem;
+  bottom: 0.85rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.salon-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: grid;
+  place-items: center;
+}
+
+.salon-lightbox-backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: color-mix(in srgb, #090807 82%, transparent);
+  backdrop-filter: blur(18px);
+  cursor: zoom-out;
+}
+
+.salon-lightbox-stage {
+  position: relative;
+  z-index: 1;
+  width: min(96vw, 92rem);
+  height: min(88svh, 56rem);
+  pointer-events: none;
+}
+
+.salon-lightbox-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.salon-lightbox-slide.is-active {
+  opacity: 1;
+}
+
+.salon-lightbox-close {
+  position: absolute;
+  top: max(0.75rem, env(safe-area-inset-top));
+  left: max(0.75rem, env(safe-area-inset-left));
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, #ffffff 28%, transparent);
+  background: color-mix(in srgb, #14110f 35%, transparent);
+  color: #fffdf9;
+  backdrop-filter: blur(12px);
+}
+
+.salon-lightbox-close:hover {
+  background: color-mix(in srgb, #14110f 55%, transparent);
+}
+
+.salon-lightbox .salon-hero-nav {
+  z-index: 2;
+}
+
 /* About */
 
 .salon-about-panel {
   position: relative;
-  overflow: hidden;
+  width: 100%;
   margin-top: 1.75rem;
-  padding: clamp(1.5rem, 4vw, 2.25rem) clamp(1.5rem, 4vw, 2.5rem);
+  padding: clamp(1.5rem, 3.5vw, 2.35rem) clamp(1.5rem, 4vw, 2.5rem);
   border-radius: var(--radius-xl);
   border: 1px solid var(--surface-border);
   background: var(--surface);
@@ -400,62 +1081,106 @@
   content: "";
   position: absolute;
   left: 0;
-  top: 1.25rem;
-  bottom: 1.25rem;
+  top: 1.1rem;
+  bottom: 1.1rem;
   width: 3px;
   border-radius: 999px;
   background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 20%, transparent));
 }
 
-.salon-about-quote {
-  font-size: clamp(1.05rem, 2vw, 1.2rem);
-  line-height: 1.7;
-  color: color-mix(in srgb, var(--foreground) 88%, var(--muted-foreground));
-}
-
-/* Gallery */
-
-.salon-gallery-grid {
-  display: grid;
-  gap: 1rem;
-  margin-top: 2rem;
-  grid-template-columns: repeat(2, 1fr);
+.salon-about-body {
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  color: color-mix(in srgb, var(--foreground) 90%, var(--muted-foreground));
 }
 
 @media (min-width: 768px) {
-  .salon-gallery-grid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.25rem;
+  .salon-about-body > ul,
+  .salon-about-body > ol {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.7rem 2rem;
+    margin-top: 1.35rem;
+    padding: 1.2rem 1.4rem;
+    list-style: none;
+    border-radius: 1.2rem;
+    border: 1px solid var(--surface-border);
+    background: color-mix(in srgb, var(--background) 55%, transparent);
   }
 
-  .salon-gallery-grid li:nth-child(1) {
-    grid-row: span 2;
+  .salon-about-body > ul > li,
+  .salon-about-body > ol > li {
+    position: relative;
+    padding-left: 1rem;
+  }
+
+  .salon-about-body > ul > li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.6em;
+    width: 0.35rem;
+    height: 0.35rem;
+    border-radius: 999px;
+    background: var(--accent);
   }
 }
 
-.salon-gallery-frame {
-  position: relative;
-  overflow: hidden;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--surface-border);
-  background: var(--surface);
-  box-shadow: 0 16px 40px color-mix(in srgb, var(--foreground) 6%, transparent);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+.salon-about-body > *:first-child {
+  margin-top: 0;
 }
 
-.salon-gallery-frame:hover {
-  transform: scale(1.02);
-  box-shadow: 0 20px 50px color-mix(in srgb, var(--accent) 12%, transparent);
+.salon-about-body > *:last-child {
+  margin-bottom: 0;
 }
 
-.salon-gallery-frame img,
-.salon-gallery-frame > span {
-  transition: transform 0.35s ease;
+.salon-about-body p + p {
+  margin-top: 0.9em;
 }
 
-.salon-gallery-frame:hover img,
-.salon-gallery-frame:hover > span {
-  transform: scale(1.04);
+.salon-about-body h2,
+.salon-about-body h3 {
+  margin: 1.15em 0 0.4em;
+  font-size: 1.05em;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--foreground);
+}
+
+.salon-about-body ul,
+.salon-about-body ol {
+  margin: 0.85em 0;
+  padding-left: 1.25rem;
+}
+
+.salon-about-body ul {
+  list-style: disc;
+}
+
+.salon-about-body ol {
+  list-style: decimal;
+}
+
+@media (min-width: 768px) {
+  .salon-about-body ul {
+    list-style: none;
+  }
+}
+
+.salon-about-body li + li {
+  margin-top: 0.35em;
+}
+
+.salon-about-body a {
+  color: color-mix(in srgb, var(--accent) 75%, var(--foreground));
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.salon-about-body strong,
+.salon-about-body b {
+  font-weight: 650;
+  color: var(--foreground);
 }
 
 /* Contact bento */
@@ -474,11 +1199,116 @@
 }
 
 .salon-contact-card {
-  border-radius: var(--radius-xl);
-  border: 1px solid var(--surface-border);
-  background: var(--surface);
-  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem;
   height: 100%;
+  border-radius: 1.75rem;
+  padding: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .salon-contact-card {
+    padding: 2rem;
+  }
+}
+
+.salon-contact-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  width: 100%;
+}
+
+.salon-contact-facts {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.6rem;
+}
+
+.salon-contact-tile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  min-width: 0;
+  gap: 0.85rem;
+  padding: 0.75rem 0.95rem;
+  border-radius: 1.15rem;
+  border: 1px solid var(--surface-border);
+  background: color-mix(in srgb, var(--background) 55%, transparent);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.salon-contact-tile:hover {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--surface-border));
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+
+.salon-contact-tile-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.salon-contact-tile-label {
+  font-size: 0.65rem;
+  font-weight: 650;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.salon-contact-tile-value {
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.salon-contact-tile-meta {
+  font-size: 0.8rem;
+  line-height: 1.3;
+  color: var(--muted-foreground);
+}
+
+.salon-contact-icon {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  color: color-mix(in srgb, var(--accent) 85%, var(--foreground));
+}
+
+.salon-contact-socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.salon-contact-chip {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--surface-border);
+  background: color-mix(in srgb, var(--background) 55%, transparent);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.salon-contact-chip:hover {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--surface-border));
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  color: color-mix(in srgb, var(--accent) 80%, var(--foreground));
 }
 
 /* Footer */
@@ -504,12 +1334,17 @@
 
 .salon-dialog {
   pointer-events: auto;
+  color: var(--foreground);
 }
 
 .salon-dialog::backdrop {
   background: color-mix(in srgb, #14110f 65%, transparent);
   backdrop-filter: blur(10px);
   pointer-events: auto;
+}
+
+.dark .salon-dialog::backdrop {
+  background: color-mix(in srgb, #050403 78%, transparent);
 }
 
 .salon-dialog-panel {
@@ -528,6 +1363,10 @@
     margin-top: 0;
     border-radius: var(--radius-xl);
   }
+}
+
+.salon-service-pick {
+  color: var(--foreground);
 }
 
 .salon-service-pick:active {
