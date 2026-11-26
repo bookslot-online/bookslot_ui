@@ -11,6 +11,8 @@ import {
   HERO_COPY_DEFAULT_X,
   HERO_COPY_DEFAULT_Y,
   heroCopyStackStyle,
+  nudgeHeroCopyPercent,
+  pointerToHeroCopyPercent,
   normalizeHeroCopyPercent,
 } from "@/lib/bookslot/heroCopyPosition";
 import {
@@ -92,6 +94,8 @@ export function SalonHero({
   copyX,
   copyY,
   preview = false,
+  layoutEditable = false,
+  onCopyPositionChange,
 }: {
   title: string;
   tagline?: string;
@@ -105,6 +109,8 @@ export function SalonHero({
   copyX?: number | null;
   copyY?: number | null;
   preview?: boolean;
+  layoutEditable?: boolean;
+  onCopyPositionChange?: (point: { x: number; y: number }) => void;
 }) {
   const mode: HeroTextMode = normalizeHeroTextMode(textMode);
   const size: HeroTextSize = normalizeHeroTextSize(textSize);
@@ -113,6 +119,14 @@ export function SalonHero({
   const copyTop = normalizeHeroCopyPercent(copyY, HERO_COPY_DEFAULT_Y);
   const stackStyle = heroCopyStackStyle(copyLeft, copyTop);
   const { open } = useBooking();
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const stackRef = useRef<HTMLDivElement | null>(null);
+  const grabOffsetRef = useRef({ x: 0, y: 0 });
+  const draggingRef = useRef(false);
+  const [grabbed, setGrabbed] = useState(false);
+  const livePointRef = useRef({ x: copyLeft, y: copyTop });
+  livePointRef.current = { x: copyLeft, y: copyTop };
+  const canEditLayout = Boolean(preview && layoutEditable);
   const slides = (heroSources?.filter(Boolean) ?? []).length
     ? heroSources!.filter(Boolean)
     : heroSrc
@@ -131,6 +145,33 @@ export function SalonHero({
     [count],
   );
 
+  const emitCopyPoint = useCallback(
+    (point: { x: number; y: number }) => {
+      livePointRef.current = point;
+      onCopyPositionChange?.(point);
+    },
+    [onCopyPositionChange],
+  );
+
+  const pointFromPointer = useCallback(
+    (clientX: number, clientY: number) => {
+      const heroEl = sectionRef.current;
+      const stackEl = stackRef.current;
+      if (!heroEl || !stackEl) return null;
+      const hero = heroEl.getBoundingClientRect();
+      const card = stackEl.getBoundingClientRect();
+      return pointerToHeroCopyPercent({
+        clientX,
+        clientY,
+        hero: { left: hero.left, top: hero.top, width: hero.width, height: hero.height },
+        card: { width: card.width, height: card.height },
+        grabOffsetX: grabOffsetRef.current.x,
+        grabOffsetY: grabOffsetRef.current.y,
+      });
+    },
+    [],
+  );
+
   useEffect(() => {
     if (count < 2 || paused) return;
     const src = slides[current];
@@ -144,6 +185,7 @@ export function SalonHero({
 
   return (
     <section
+      ref={sectionRef}
       id={preview ? undefined : "top"}
       className={`salon-hero-cinematic${preview ? " h-full min-h-full" : ""}`}
       data-hero-mode={mode}
@@ -224,7 +266,69 @@ export function SalonHero({
       ) : null}
 
       <div className="salon-hero-copy" suppressHydrationWarning>
-        <div className="salon-hero-copy-stack" style={stackStyle}>
+        <div
+          ref={stackRef}
+          className={`salon-hero-copy-stack${canEditLayout ? " salon-hero-copy-stack--editable" : ""}`}
+          style={stackStyle}
+          tabIndex={canEditLayout ? 0 : undefined}
+          aria-grabbed={canEditLayout ? grabbed : undefined}
+          onPointerDown={(event) => {
+            if (!canEditLayout) return;
+            event.stopPropagation();
+            const stack = stackRef.current;
+            if (!stack) return;
+            const rect = stack.getBoundingClientRect();
+            grabOffsetRef.current = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+            draggingRef.current = true;
+            setGrabbed(true);
+            stack.setPointerCapture(event.pointerId);
+            const next = pointFromPointer(event.clientX, event.clientY);
+            if (next) emitCopyPoint(next);
+          }}
+          onPointerMove={(event) => {
+            if (!canEditLayout || !draggingRef.current) return;
+            event.stopPropagation();
+            const next = pointFromPointer(event.clientX, event.clientY);
+            if (next) emitCopyPoint(next);
+          }}
+          onPointerUp={(event) => {
+            if (!canEditLayout) return;
+            event.stopPropagation();
+            draggingRef.current = false;
+            setGrabbed(false);
+            try {
+              stackRef.current?.releasePointerCapture(event.pointerId);
+            } catch {
+              /* already released */
+            }
+            const next = pointFromPointer(event.clientX, event.clientY) ?? livePointRef.current;
+            emitCopyPoint(next);
+          }}
+          onPointerCancel={(event) => {
+            if (!canEditLayout) return;
+            event.stopPropagation();
+            draggingRef.current = false;
+            setGrabbed(false);
+            try {
+              stackRef.current?.releasePointerCapture(event.pointerId);
+            } catch {
+              /* already released */
+            }
+            emitCopyPoint(livePointRef.current);
+          }}
+          onKeyDown={(event) => {
+            if (!canEditLayout) return;
+            const step = event.shiftKey ? 8 : 2;
+            let { x, y } = livePointRef.current;
+            if (event.key === "ArrowLeft") x = nudgeHeroCopyPercent(x, -step);
+            else if (event.key === "ArrowRight") x = nudgeHeroCopyPercent(x, step);
+            else if (event.key === "ArrowUp") y = nudgeHeroCopyPercent(y, -step);
+            else if (event.key === "ArrowDown") y = nudgeHeroCopyPercent(y, step);
+            else return;
+            event.preventDefault();
+            emitCopyPoint({ x, y });
+          }}
+        >
         {copy.heroKicker.trim() ? (
           <p className="salon-hero-kicker salon-hero-kicker--on-media" suppressHydrationWarning>
             {copy.heroKicker}
@@ -267,7 +371,7 @@ export function SalonHero({
         </div>
       </div>
       {count > 1 ? (
-        <div className="salon-hero-dots z-[1]" role="tablist" aria-label={copy.heroNext}>
+        <div className="salon-hero-dots" role="tablist" aria-label={copy.heroNext}>
           {slides.map((src, i) => (
             <button
               key={`${src}-dot-${i}`}

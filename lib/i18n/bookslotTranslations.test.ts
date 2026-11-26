@@ -57,6 +57,16 @@ describe("bookslotTranslations account and security", () => {
   });
 });
 
+describe("bookslotTranslations hero optional copy", () => {
+  it("keeps kicker and hint examples without empty-to-hide copy", () => {
+    expect(bookslotTranslations("en").admin.heroKickerHint.toLowerCase()).toMatch(/premium studio/);
+    expect(bookslotTranslations("en").admin.heroHintHint.toLowerCase()).toMatch(/pick a service/);
+    expect(bookslotTranslations("en").admin.heroKickerHint.toLowerCase()).not.toMatch(/empty/);
+    expect(bookslotTranslations("uk").admin.heroKickerHint).toMatch(/преміум/iu);
+    expect(bookslotTranslations("uk").admin.heroKickerHint).not.toMatch(/сховати/u);
+  });
+});
+
 describe("bookslotTranslations owner copy translation", () => {
   it("exposes translation admin copy in every locale catalog", () => {
     for (const locale of APP_LOCALES) {
@@ -71,6 +81,17 @@ describe("bookslotTranslations owner copy translation", () => {
       expect(admin.translateAll.length).toBeGreaterThan(0);
       expect(admin.translationInProgress.length).toBeGreaterThan(0);
       expect(admin.translationFailed.length).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe("bookslotTranslations hero copy position", () => {
+  it("exposes copy-position admin copy in every locale catalog", () => {
+    for (const locale of APP_LOCALES) {
+      const admin = bookslotTranslations(locale).admin;
+      expect(admin.heroCopyPosition.length).toBeGreaterThan(0);
+      expect(admin.heroCopyPositionHint.length).toBeGreaterThan(0);
+      expect(admin.heroCopyPreset.length).toBeGreaterThan(0);
     }
   });
 });

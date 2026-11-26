@@ -394,6 +394,18 @@ html.dark:has(.salon-page) body {
   width: min(42rem, calc(100% - 2rem));
 }
 
+.salon-hero-copy-stack--editable {
+  cursor: grab;
+  touch-action: none;
+}
+.salon-hero-copy-stack--editable:active {
+  cursor: grabbing;
+}
+.salon-hero-copy-stack--editable:focus-visible {
+  outline: 2px solid color-mix(in srgb, #fffdf9 80%, transparent);
+  outline-offset: 4px;
+}
+
 .salon-hero-cinematic[data-hero-mode="plaque"] .salon-hero-copy-stack,
 .salon-hero-cinematic[data-hero-mode="glass"] .salon-hero-copy-stack {
   max-width: min(100%, 42rem);

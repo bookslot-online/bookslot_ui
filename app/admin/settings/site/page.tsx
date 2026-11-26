@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { currentAdminWorkspaceId } from "@/lib/auth/jwtWorkspace";
 import { CurrencySelect } from "@/components/bookslot/CurrencySelect";
 import { DEFAULT_SERVICE_CURRENCY, normalizeCurrency } from "@/lib/bookslot/currency";
-import { Trash2, Upload } from "lucide-react";
+import { Upload } from "lucide-react";
+import { CircularLogoCropDialog } from "@/components/media/CircularLogoCropDialog";
 import { BookslotImage } from "@/components/public/BookslotImage";
+import { SortableMediaEditor } from "@/components/admin/SortableMediaEditor";
 import { ApiRequestError } from "@/lib/api";
 import {
   fetchAdminWorkspace,
@@ -18,10 +20,11 @@ import {
 import { TranslationPolicyDialog } from "@/components/admin/TranslationPolicyDialog";
 import { OwnerCopyTranslationsEditor } from "@/components/admin/OwnerCopyTranslationsEditor";
 import { TranslateAllControl } from "@/components/admin/TranslateAllControl";
-import { assertHeroMediaSize, assertLogoFile } from "@/lib/bookslot/uploadLimits";
-import { isHeroVideo, resolveBookslotSrc } from "@/lib/bookslot/assetUrl";
-import { SALON_ACCENT_PRESETS, normalizeHex, parseFlexibleHex, publishWorkspaceAccent, salonThemeStyle } from "@/lib/theme/salonAccent";
-import { broadcastOwnerText, pickLocalized } from "@/lib/bookslot/localized";
+import { assertHeroMediaSize, assertLogoSourceFile, BOOKSLOT_LOGO_MAX_BYTES } from "@/lib/bookslot/uploadLimits";
+import { isHeroVideo } from "@/lib/bookslot/assetUrl";
+import { AccentColorPicker } from "@/components/theme/AccentColorPicker";
+import { normalizeHex, publishWorkspaceAccent, salonThemeStyle } from "@/lib/theme/salonAccent";
+import { broadcastOwnerText, pickLocaleOverride, pickLocalized } from "@/lib/bookslot/localized";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { adminNav } from "@/lib/i18n/adminNav";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
@@ -32,13 +35,19 @@ import { SalonHero } from "@/components/salon/SalonHero";
 import { HeroLivePreview } from "@/components/admin/HeroLivePreview";
 import { uiStrings } from "@/lib/i18n/ui-strings";
 import {
-  HERO_TEXT_MODES,
   HERO_TEXT_SIZES,
   normalizeHeroTextMode,
   normalizeHeroTextSize,
+  resolveOptionalHeroLine,
   type HeroTextMode,
   type HeroTextSize,
 } from "@/lib/bookslot/heroTextStyle";
+import {
+  HERO_COPY_DEFAULT_X,
+  HERO_COPY_DEFAULT_Y,
+  HERO_COPY_PRESETS,
+  normalizeHeroCopyPercent,
+} from "@/lib/bookslot/heroCopyPosition";
 import "@/app/salon/salon.css";
 
 function SettingsSection({
@@ -73,6 +82,8 @@ export default function AdminSiteSettingsPage() {
   const [tagline, setTagline] = useState("");
   const [heroKicker, setHeroKicker] = useState("");
   const [heroHint, setHeroHint] = useState("");
+  const [heroKickerEnabled, setHeroKickerEnabled] = useState(true);
+  const [heroHintEnabled, setHeroHintEnabled] = useState(true);
   const [about, setAbout] = useState("");
   const [titlesByLocale, setTitlesByLocale] = useState<Record<string, string>>({});
   const [taglineByLocale, setTaglineByLocale] = useState<Record<string, string>>({});
@@ -90,12 +101,21 @@ export default function AdminSiteSettingsPage() {
   const [pinterest, setPinterest] = useState("");
   const [telegram, setTelegram] = useState("");
   const [xHandle, setXHandle] = useState("");
+  const [whatsapp, setWhatsapp] = useState("");
   const [accent, setAccent] = useState("#c9a27a");
-  const [hexDraft, setHexDraft] = useState("#c9a27a");
-  const [heroTextMode, setHeroTextMode] = useState<HeroTextMode>("auto");
+  const [heroTextMode, setHeroTextMode] = useState<HeroTextMode>("glass");
   const [heroTextSize, setHeroTextSize] = useState<HeroTextSize>("m");
+  const [heroCopyX, setHeroCopyX] = useState(HERO_COPY_DEFAULT_X);
+  const [heroCopyY, setHeroCopyY] = useState(HERO_COPY_DEFAULT_Y);
   const [heroPaths, setHeroPaths] = useState<string[]>([]);
+  const [heroBusy, setHeroBusy] = useState(false);
+  const heroSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const heroLayoutTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingHeroRef = useRef<string[] | null>(null);
+  const pendingCopyRef = useRef<{ x: number; y: number } | null>(null);
   const [logoPath, setLogoPath] = useState("");
+  const [logoCropFile, setLogoCropFile] = useState<File | null>(null);
+  const [uploadingLogo, setUploadingLogo] = useState(false);
   const [hostLabel, setHostLabel] = useState("");
   const [currency, setCurrency] = useState(DEFAULT_SERVICE_CURRENCY);
   const [manualLocalesByField, setManualLocalesByField] = useState<Record<string, string[]>>({});
@@ -104,9 +124,12 @@ export default function AdminSiteSettingsPage() {
   const [saved, setSaved] = useState(false);
   const [policyOpen, setPolicyOpen] = useState(false);
   const [heldPatch, setHeldPatch] = useState<Partial<WorkspaceAdminDto> | null>(null);
+  const [jobOpenNonce, setJobOpenNonce] = useState(0);
+
+  function revealTranslationJob(queued?: boolean) {
+    if (queued) setJobOpenNonce((n) => n + 1);
+  }
   const [activeSection, setActiveSection] = useState("site-profile");
-  const heroKickerValue = heroKicker.trim() || publicCopy.heroKicker;
-  const heroHintValue = heroHint.trim() || publicCopy.flowHint;
 
   useEffect(() => {
     fetchAdminWorkspace(workspaceId)
@@ -120,8 +143,10 @@ export default function AdminSiteSettingsPage() {
         setAboutByLocale(w.aboutByLocale ?? {});
         setTitle(pickLocalized(w.titlesByLocale, locale));
         setTagline(pickLocalized(w.taglineByLocale, locale));
-        setHeroKicker(pickLocalized(w.heroKickerByLocale, locale).trim() || publicCopy.heroKicker);
-        setHeroHint(pickLocalized(w.heroHintByLocale, locale).trim() || publicCopy.flowHint);
+        setHeroKicker(pickLocaleOverride(w.heroKickerByLocale, locale) ?? publicCopy.heroKicker);
+        setHeroHint(pickLocaleOverride(w.heroHintByLocale, locale) ?? publicCopy.flowHint);
+        setHeroKickerEnabled(w.heroKickerEnabled !== false);
+        setHeroHintEnabled(w.heroHintEnabled !== false);
         setAbout(pickLocalized(w.aboutByLocale, locale));
         setPhone(w.phoneE164 ?? "");
         setAddressLine(w.addressLine ?? "");
@@ -134,13 +159,15 @@ export default function AdminSiteSettingsPage() {
         setPinterest(w.pinterestHandle ?? "");
         setTelegram(w.telegramHandle ?? "");
         setXHandle(w.xHandle ?? "");
+        setWhatsapp(w.whatsappHandle ?? "");
         const nextAccent = normalizeHex(w.accentColorHex ?? "#c9a27a");
         setAccent(nextAccent);
-        setHexDraft(nextAccent);
         setLogoPath(w.logoAssetPath ?? "");
         setHeroPaths(w.heroAssetPaths?.length ? w.heroAssetPaths : w.heroAssetPath ? [w.heroAssetPath] : []);
         setHeroTextMode(normalizeHeroTextMode(w.heroTextMode));
         setHeroTextSize(normalizeHeroTextSize(w.heroTextSize));
+        setHeroCopyX(normalizeHeroCopyPercent(w.heroCopyX, HERO_COPY_DEFAULT_X));
+        setHeroCopyY(normalizeHeroCopyPercent(w.heroCopyY, HERO_COPY_DEFAULT_Y));
         setManualLocalesByField(w.manualLocalesByField ?? {});
       })
       .catch((e: Error) => setError(e.message));
@@ -175,10 +202,14 @@ export default function AdminSiteSettingsPage() {
     setAboutByLocale(w.aboutByLocale ?? {});
     setTitle(pickLocalized(w.titlesByLocale, locale));
     setTagline(pickLocalized(w.taglineByLocale, locale));
-    setHeroKicker(pickLocalized(w.heroKickerByLocale, locale).trim() || publicCopy.heroKicker);
-    setHeroHint(pickLocalized(w.heroHintByLocale, locale).trim() || publicCopy.flowHint);
+    setHeroKicker(pickLocaleOverride(w.heroKickerByLocale, locale) ?? publicCopy.heroKicker);
+    setHeroHint(pickLocaleOverride(w.heroHintByLocale, locale) ?? publicCopy.flowHint);
+    setHeroKickerEnabled(w.heroKickerEnabled !== false);
+    setHeroHintEnabled(w.heroHintEnabled !== false);
     setAbout(pickLocalized(w.aboutByLocale, locale));
     setManualLocalesByField(w.manualLocalesByField ?? {});
+    setHeroCopyX(normalizeHeroCopyPercent(w.heroCopyX, HERO_COPY_DEFAULT_X));
+    setHeroCopyY(normalizeHeroCopyPercent(w.heroCopyY, HERO_COPY_DEFAULT_Y));
   }
 
   function siteCopyPatch(maps?: {
@@ -202,6 +233,49 @@ export default function AdminSiteSettingsPage() {
     };
   }
 
+  function persistHeroPaths(next: string[]) {
+    setHeroPaths(next);
+    pendingHeroRef.current = next;
+    if (heroSaveTimer.current) window.clearTimeout(heroSaveTimer.current);
+    heroSaveTimer.current = setTimeout(() => {
+      const ordered = pendingHeroRef.current ?? next;
+      pendingHeroRef.current = null;
+      void patchAdminWorkspace(workspaceId, {
+        heroAssetPaths: ordered,
+        heroAssetPath: ordered[0] ?? "",
+      })
+        .then((w) => {
+          if (pendingHeroRef.current) return;
+          setHeroPaths(
+            w.heroAssetPaths?.length ? w.heroAssetPaths : w.heroAssetPath ? [w.heroAssetPath] : [],
+          );
+          setSaved(true);
+        })
+        .catch((err: unknown) => {
+          setError(err instanceof Error ? err.message : "save_failed");
+        });
+    }, 350);
+  }
+
+  function scheduleHeroLayoutSave(point: { x: number; y: number }) {
+    pendingCopyRef.current = point;
+    if (heroLayoutTimer.current) window.clearTimeout(heroLayoutTimer.current);
+    heroLayoutTimer.current = setTimeout(() => {
+      const next = pendingCopyRef.current ?? point;
+      pendingCopyRef.current = null;
+      void persist({ heroCopyX: next.x, heroCopyY: next.y })
+        .then(() => setSaved(true))
+        .catch((err: unknown) => {
+          setError(err instanceof Error ? err.message : "save_failed");
+        });
+    }, 350);
+  }
+
+  useEffect(() => () => {
+    if (heroSaveTimer.current) window.clearTimeout(heroSaveTimer.current);
+    if (heroLayoutTimer.current) window.clearTimeout(heroLayoutTimer.current);
+  }, []);
+
   async function persist(patch: Partial<WorkspaceAdminDto>) {
     const savedAccent = normalizeHex(accent);
     const savedWs = await patchAdminWorkspace(workspaceId, {
@@ -217,14 +291,20 @@ export default function AdminSiteSettingsPage() {
       pinterestHandle: pinterest.replace(/^@/, "").trim(),
       telegramHandle: telegram.replace(/^@/, "").trim(),
       xHandle: xHandle.replace(/^@/, "").trim(),
+      whatsappHandle: whatsapp.trim(),
       accentColorHex: savedAccent,
       heroTextMode,
       heroTextSize,
+      heroCopyX: patch.heroCopyX ?? heroCopyX,
+      heroCopyY: patch.heroCopyY ?? heroCopyY,
+      heroKickerEnabled,
+      heroHintEnabled,
       defaultCurrency: currency,
     });
     setAccent(savedAccent);
     publishWorkspaceAccent(savedAccent);
     applyWorkspace(savedWs);
+    return savedWs;
   }
 
   function translationError(err: unknown): boolean {
@@ -246,8 +326,9 @@ export default function AdminSiteSettingsPage() {
     setCopyPending(true);
     const patch = siteCopyPatch();
     try {
-      await persist(patch);
+      const savedWs = await persist(patch);
       setSaved(true);
+      revealTranslationJob(savedWs.translationQueued);
     } catch (err) {
       if (err instanceof ApiRequestError && err.errorCode === "TRANSLATION_POLICY_REQUIRED") {
         setHeldPatch(patch);
@@ -265,14 +346,16 @@ export default function AdminSiteSettingsPage() {
     setCopyPending(true);
     setError(null);
     try {
-      await persist({
+      const savedWs = await persist({
         ...heldPatch,
         retranslatePolicy: policy,
         rememberRetranslatePolicy: remember,
+        forceTranslate: true,
       });
       setPolicyOpen(false);
       setHeldPatch(null);
       setSaved(true);
+      revealTranslationJob(savedWs.translationQueued);
     } catch (err) {
       translationError(err);
     } finally {
@@ -322,6 +405,7 @@ export default function AdminSiteSettingsPage() {
         <div className="space-y-4">
         <div className="space-y-2">
           <p className="text-sm">{t.admin.logoImage}</p>
+          <p className="text-sm text-muted-foreground">{t.admin.logoHint}</p>
           <div className="flex items-center gap-4">
             <span
               className="salon-logo-ring relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full text-lg font-semibold text-[var(--accent-foreground)]"
@@ -331,11 +415,12 @@ export default function AdminSiteSettingsPage() {
             </span>
             <label className="flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl border border-dashed border-[var(--surface-border)] px-4 py-6 text-sm text-muted-foreground hover:border-[var(--accent)]">
               <Upload className="size-4" strokeWidth={1.75} aria-hidden />
-              {t.admin.choosePhoto}
+              {uploadingLogo ? "…" : t.admin.choosePhoto}
               <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp,image/gif"
                 className="sr-only"
+                disabled={uploadingLogo}
                 onChange={(e) => {
                   const file = e.target.files?.[0];
                   e.target.value = "";
@@ -343,7 +428,7 @@ export default function AdminSiteSettingsPage() {
                   setError(null);
                   void (async () => {
                     try {
-                      await assertLogoFile(file, {
+                      await assertLogoSourceFile(file, {
                         tooLarge: t.admin.logoTooLarge,
                         wrongSize: t.admin.logoWrongSize,
                       });
@@ -351,18 +436,61 @@ export default function AdminSiteSettingsPage() {
                       setError(err instanceof Error ? err.message : "upload_failed");
                       return;
                     }
-                    try {
-                      const w = await uploadWorkspaceLogo(workspaceId, file);
-                      setLogoPath(w.logoAssetPath ?? "");
-                      setSaved(true);
-                    } catch (err: unknown) {
-                      setError(err instanceof Error ? err.message : "upload_failed");
-                    }
+                    setLogoCropFile(file);
                   })();
                 }}
               />
             </label>
           </div>
+          <CircularLogoCropDialog
+            file={logoCropFile}
+            copy={{
+              title: t.admin.logoCropTitle,
+              hint: t.admin.logoCropHint,
+              apply: t.admin.logoCropApply,
+              cancel: t.admin.cancel,
+              zoom: t.admin.logoCropZoom,
+              preview: t.admin.logoCropPreview,
+              replace: t.admin.logoCropReplace,
+            }}
+            accent={accent}
+            previewName={title}
+            previewLetter={title.trim().charAt(0) || "•"}
+            busy={uploadingLogo}
+            onCancel={() => setLogoCropFile(null)}
+            onReplaceFile={(file) => {
+              setError(null);
+              void (async () => {
+                try {
+                  await assertLogoSourceFile(file, {
+                    tooLarge: t.admin.logoTooLarge,
+                    wrongSize: t.admin.logoWrongSize,
+                  });
+                } catch (err: unknown) {
+                  setError(err instanceof Error ? err.message : "upload_failed");
+                  return;
+                }
+                setLogoCropFile(file);
+              })();
+            }}
+            onApply={(cropped) => {
+              setLogoCropFile(null);
+              if (cropped.size > BOOKSLOT_LOGO_MAX_BYTES) {
+                setError(t.admin.logoTooLarge);
+                return;
+              }
+              setUploadingLogo(true);
+              void uploadWorkspaceLogo(workspaceId, cropped)
+                .then((w) => {
+                  setLogoPath(w.logoAssetPath ?? "");
+                  setSaved(true);
+                })
+                .catch((err: unknown) => {
+                  setError(err instanceof Error ? err.message : "upload_failed");
+                })
+                .finally(() => setUploadingLogo(false));
+            }}
+          />
         </div>
         <label className="block text-sm">
           {t.admin.salonName}
@@ -418,8 +546,9 @@ export default function AdminSiteSettingsPage() {
               manualLocalesByField: payload.manualLocalesByField,
             };
             try {
-              await persist(patch);
+              const savedWs = await persist(patch);
               setSaved(true);
+              revealTranslationJob(savedWs.translationQueued);
             } catch (err) {
               if (err instanceof ApiRequestError && err.errorCode === "TRANSLATION_POLICY_REQUIRED") {
                 setHeldPatch(patch);
@@ -441,33 +570,66 @@ export default function AdminSiteSettingsPage() {
             <BookingProvider>
               <SalonHero
                 preview
+                layoutEditable
                 title={title.trim() || t.admin.salonName}
                 tagline={tagline.trim() || undefined}
                 city={city.trim() || undefined}
                 heroSources={heroPaths}
                 copy={{
                   ...publicCopy,
-                  heroKicker: heroKickerValue,
-                  flowHint: heroHintValue,
+                  heroKicker: resolveOptionalHeroLine(heroKickerEnabled, heroKicker, publicCopy.heroKicker),
+                  flowHint: resolveOptionalHeroLine(heroHintEnabled, heroHint, publicCopy.flowHint),
                 }}
                 textMode={heroTextMode}
                 textSize={heroTextSize}
+                copyX={heroCopyX}
+                copyY={heroCopyY}
+                onCopyPositionChange={(p) => {
+                  setHeroCopyX(p.x);
+                  setHeroCopyY(p.y);
+                  scheduleHeroLayoutSave(p);
+                }}
               />
             </BookingProvider>
           </HeroLivePreview>
         </div>
         <fieldset className="space-y-2">
+          <legend className="text-sm font-medium">{t.admin.heroCopyPosition}</legend>
+          <p className="text-sm text-muted-foreground">{t.admin.heroCopyPositionHint}</p>
+          <div className="grid w-28 grid-cols-3 gap-1" role="group" aria-label={t.admin.heroCopyPreset}>
+            {Object.entries(HERO_COPY_PRESETS).map(([key, point]) => {
+              const selected = heroCopyX === point.x && heroCopyY === point.y;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  aria-label={t.admin.heroCopyPreset}
+                  aria-pressed={selected}
+                  onClick={() => {
+                    setHeroCopyX(point.x);
+                    setHeroCopyY(point.y);
+                    scheduleHeroLayoutSave(point);
+                  }}
+                  className={`h-8 rounded-md border ${
+                    selected
+                      ? "border-[var(--accent)] bg-[var(--accent)]"
+                      : "border-[var(--surface-border)] hover:border-[var(--accent)]"
+                  }`}
+                />
+              );
+            })}
+          </div>
+        </fieldset>
+        <fieldset className="space-y-2">
           <legend className="text-sm font-medium">{t.admin.heroReadability}</legend>
           <div className="flex flex-wrap gap-2">
-            {HERO_TEXT_MODES.map((mode) => {
-              const label =
-                mode === "nothing"
-                  ? t.admin.heroModeNothing
-                  : mode === "auto"
-                    ? t.admin.heroModeAuto
-                    : mode === "glass"
-                      ? t.admin.heroModeGlass
-                      : t.admin.heroModePlaque;
+            {(
+              [
+                ["nothing", t.admin.heroModeNothing],
+                ["glass", t.admin.heroModeGlass],
+                ["plaque", t.admin.heroModePlaque],
+              ] as const
+            ).map(([mode, label]) => {
               const selected = heroTextMode === mode;
               return (
                 <button
@@ -506,16 +668,28 @@ export default function AdminSiteSettingsPage() {
             ))}
           </div>
         </fieldset>
-        <label className="block text-sm">
-          {t.admin.heroKicker}
-          <input
-            className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
-            value={heroKickerValue}
-            onChange={(e) => setHeroKicker(e.target.value)}
-            onBlur={() => setHeroKicker((value) => value.trim() || publicCopy.heroKicker)}
-          />
-          <p className="mt-1 text-xs text-muted-foreground">{t.admin.heroKickerHint}</p>
-        </label>
+        <fieldset className="space-y-2">
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={heroKickerEnabled}
+              onChange={(e) => setHeroKickerEnabled(e.target.checked)}
+            />
+            {t.admin.heroKicker}
+          </label>
+          {heroKickerEnabled ? (
+            <>
+              <input
+                className="w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2 text-sm"
+                value={heroKicker}
+                placeholder={publicCopy.heroKicker}
+                onChange={(e) => setHeroKicker(e.target.value)}
+                onBlur={() => setHeroKicker((value) => value.trim())}
+              />
+              <p className="text-xs text-muted-foreground">{t.admin.heroKickerHint}</p>
+            </>
+          ) : null}
+        </fieldset>
         <label className="block text-sm">
           {t.admin.salonTagline}
           <input
@@ -525,95 +699,76 @@ export default function AdminSiteSettingsPage() {
           />
           <p className="mt-1 text-xs text-muted-foreground">{t.admin.salonTaglineHint}</p>
         </label>
-        <label className="block text-sm">
-          {t.admin.heroHint}
-          <textarea
-            className="mt-1 min-h-[4.5rem] w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
-            value={heroHintValue}
-            onChange={(e) => setHeroHint(e.target.value)}
-            onBlur={() => setHeroHint((value) => value.trim() || publicCopy.flowHint)}
-          />
-          <p className="mt-1 text-xs text-muted-foreground">{t.admin.heroHintHint}</p>
-        </label>
-        <div className="space-y-2">
-          <p className="text-sm">{t.admin.heroImage}</p>
-          {heroPaths.length ? (
-            <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {heroPaths.map((src) => (
-                <li key={src} className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-[var(--surface-border)]">
-                  {isHeroVideo(src) ? (
-                    <video src={resolveBookslotSrc(src)} className="absolute inset-0 size-full object-cover" muted playsInline />
-                  ) : (
-                    <BookslotImage src={src} alt="" sizes="(max-width:768px) 50vw, 240px" />
-                  )}
-                  <button
-                    type="button"
-                    className="absolute right-1.5 top-1.5 grid size-8 place-items-center rounded-full bg-[color-mix(in_srgb,var(--background)_82%,transparent)] text-red-600"
-                    aria-label={t.admin.delete}
-                    onClick={() => {
-                      const next = heroPaths.filter((path) => path !== src);
-                      void patchAdminWorkspace(workspaceId, {
-                        heroAssetPaths: next,
-                        heroAssetPath: next[0] ?? "",
-                      })
-                        .then((w) => {
-                          setHeroPaths(
-                            w.heroAssetPaths?.length ? w.heroAssetPaths : w.heroAssetPath ? [w.heroAssetPath] : [],
-                          );
-                          setSaved(true);
-                        })
-                        .catch((err: unknown) => {
-                          setError(err instanceof Error ? err.message : "save_failed");
-                        });
-                    }}
-                  >
-                    <Trash2 className="size-3.5" strokeWidth={1.8} />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          <label className="mt-2 flex cursor-pointer items-center justify-center gap-2 rounded-2xl border border-dashed border-[var(--surface-border)] px-4 py-6 text-sm text-muted-foreground hover:border-[var(--accent)]">
-            <Upload className="size-4" strokeWidth={1.75} aria-hidden />
-            {t.admin.choosePhoto}
+        <fieldset className="space-y-2">
+          <label className="flex items-center gap-2 text-sm">
             <input
-              type="file"
-              multiple
-              accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"
-              className="sr-only"
-              onChange={(e) => {
-                const files = [...(e.target.files ?? [])];
-                e.target.value = "";
-                if (!files.length) return;
-                setError(null);
-                try {
-                  for (const file of files) assertHeroMediaSize(file, t.admin.photoTooLarge);
-                } catch (err: unknown) {
-                  setError(err instanceof Error ? err.message : "upload_failed");
-                  return;
-                }
-                void (async () => {
-                  try {
-                    let latest = await fetchAdminWorkspace(workspaceId);
-                    for (const file of files) {
-                      latest = await uploadWorkspaceHero(workspaceId, file);
-                    }
-                    setHeroPaths(
-                      latest.heroAssetPaths?.length
-                        ? latest.heroAssetPaths
-                        : latest.heroAssetPath
-                          ? [latest.heroAssetPath]
-                          : [],
-                    );
-                    setSaved(true);
-                  } catch (err: unknown) {
-                    setError(err instanceof Error ? err.message : "upload_failed");
-                  }
-                })();
-              }}
+              type="checkbox"
+              checked={heroHintEnabled}
+              onChange={(e) => setHeroHintEnabled(e.target.checked)}
             />
+            {t.admin.heroHint}
           </label>
-        </div>
+          {heroHintEnabled ? (
+            <>
+              <textarea
+                className="min-h-[4.5rem] w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2 text-sm"
+                value={heroHint}
+                placeholder={publicCopy.flowHint}
+                onChange={(e) => setHeroHint(e.target.value)}
+                onBlur={() => setHeroHint((value) => value.trim())}
+              />
+              <p className="text-xs text-muted-foreground">{t.admin.heroHintHint}</p>
+            </>
+          ) : null}
+        </fieldset>
+        <SortableMediaEditor
+          items={heroPaths.map((src) => ({ id: src, src, video: isHeroVideo(src) }))}
+          pending={heroBusy}
+          aspect="wide"
+          uploadPosition="bottom"
+          accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"
+          labels={{
+            title: t.admin.heroImage,
+            hint: t.admin.heroMediaHint,
+            choose: t.admin.choosePhoto,
+            cover: t.admin.resultPhotoCover,
+            makeCover: t.admin.resultPhotoMakeCover,
+            remove: t.admin.delete,
+            moveEarlier: t.admin.resultPhotoMoveEarlier,
+            moveLater: t.admin.resultPhotoMoveLater,
+          }}
+          onChange={(next) => persistHeroPaths(next.map((item) => item.src))}
+          onAddFiles={(files) => {
+            setError(null);
+            try {
+              for (const file of files) assertHeroMediaSize(file, t.admin.photoTooLarge);
+            } catch (err: unknown) {
+              setError(err instanceof Error ? err.message : "upload_failed");
+              return;
+            }
+            void (async () => {
+              setHeroBusy(true);
+              try {
+                let latest = await fetchAdminWorkspace(workspaceId);
+                for (const file of files) {
+                  latest = await uploadWorkspaceHero(workspaceId, file);
+                }
+                setHeroPaths(
+                  latest.heroAssetPaths?.length
+                    ? latest.heroAssetPaths
+                    : latest.heroAssetPath
+                      ? [latest.heroAssetPath]
+                      : [],
+                );
+                setSaved(true);
+              } catch (err: unknown) {
+                setError(err instanceof Error ? err.message : "upload_failed");
+              } finally {
+                setHeroBusy(false);
+              }
+            })();
+          }}
+        />
         </SettingsSection>
         <SettingsSection id="site-contact" title={t.admin.siteSectionContact} hint={t.admin.siteSectionContactHint}>
         <label className="block text-sm">
@@ -656,6 +811,7 @@ export default function AdminSiteSettingsPage() {
               [t.admin.youtube, youtube, setYoutube, t.admin.youtubePlaceholder],
               [t.admin.pinterest, pinterest, setPinterest, t.admin.pinterestPlaceholder],
               [t.admin.telegram, telegram, setTelegram, t.admin.telegramPlaceholder],
+              [t.admin.whatsapp, whatsapp, setWhatsapp, t.admin.whatsappPlaceholder],
               [t.admin.x, xHandle, setXHandle, t.admin.xPlaceholder],
             ] as const
           ).map(([label, value, onChange, placeholder]) => (
@@ -674,58 +830,7 @@ export default function AdminSiteSettingsPage() {
         <SettingsSection id="site-look" title={t.admin.siteSectionLook} hint={t.admin.siteSectionLookHint}>
         <fieldset className="space-y-3">
           <legend className="mx-auto text-sm font-medium">{t.admin.accentColor}</legend>
-          <div className="flex flex-col items-center gap-3">
-            <label className="text-center text-sm">
-              {t.admin.customHex}
-              <span className="mt-1 flex items-center justify-center gap-2">
-                <input
-                  type="color"
-                  aria-label={t.admin.customHex}
-                  className="h-11 w-14 shrink-0 cursor-pointer rounded-xl border border-[var(--surface-border)] bg-transparent p-1"
-                  value={normalizeHex(accent)}
-                  onChange={(e) => {
-                    const next = normalizeHex(e.target.value);
-                    setAccent(next);
-                    setHexDraft(next.toUpperCase());
-                  }}
-                />
-                <input
-                  className="w-[9.75rem] rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2 font-mono text-sm uppercase tracking-wide"
-                  value={hexDraft}
-                  placeholder="#C9A27A"
-                  spellCheck={false}
-                  autoCapitalize="off"
-                  autoCorrect="off"
-                  onChange={(e) => {
-                    const raw = e.target.value;
-                    setHexDraft(raw);
-                    const next = parseFlexibleHex(raw);
-                    if (next) setAccent(next);
-                  }}
-                  onBlur={() => setHexDraft(normalizeHex(accent).toUpperCase())}
-                />
-              </span>
-            </label>
-            <ul className="flex flex-wrap items-center justify-center gap-2">
-              {SALON_ACCENT_PRESETS.map((p) => (
-                <li key={p.id}>
-                  <button
-                    type="button"
-                    title={p.name}
-                    className="h-9 w-9 rounded-lg border-2 border-transparent ring-offset-2 transition hover:scale-105 focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
-                    style={{
-                      background: p.hex,
-                      borderColor: normalizeHex(accent) === normalizeHex(p.hex) ? "var(--accent)" : "transparent",
-                    }}
-                    onClick={() => {
-                      setAccent(p.hex);
-                      setHexDraft(p.hex.toUpperCase());
-                    }}
-                  />
-                </li>
-              ))}
-            </ul>
-          </div>
+          <AccentColorPicker accent={accent} onAccent={setAccent} customHexLabel={t.admin.customHex} />
           <div
             className="glass-panel rounded-2xl p-4 text-sm"
             style={salonThemeStyle(normalizeHex(accent))}
@@ -749,15 +854,23 @@ export default function AdminSiteSettingsPage() {
         </SettingsSection>
         <div className="flex flex-wrap items-center gap-2">
           <button type="submit" disabled={copyPending} className="btn-primary disabled:opacity-50">
-            {copyPending ? t.admin.translating : t.admin.saveProfile}
+            {copyPending ? t.account.saving : t.admin.saveProfile}
           </button>
           <TranslateAllControl
             workspaceId={workspaceId}
+            openNonce={jobOpenNonce}
             labels={{
               translateAll: t.admin.translateAll,
               inProgress: t.admin.translationInProgress,
               failed: t.admin.translationFailed,
               close: t.common.close,
+              starting: t.admin.translationJobStarting,
+              profile: t.admin.translationJobProfile,
+              service: t.admin.translationJobService,
+              count: t.admin.translationJobCount,
+              remaining: t.admin.translationJobRemaining,
+              done: t.admin.translationJobDone,
+              hint: t.admin.translationJobHint,
             }}
           />
         </div>
