@@ -223,12 +223,7 @@ export function SalonHero({
         </>
       ) : null}
 
-      <div
-        className={`salon-container salon-hero-copy relative z-[1] pb-14 pt-28 md:pb-20 ${
-          preview ? "h-full min-h-full" : "min-h-[min(92svh,46rem)]"
-        }`}
-        suppressHydrationWarning
-      >
+      <div className="salon-hero-copy" suppressHydrationWarning>
         <div className="salon-hero-copy-stack" style={stackStyle}>
         {copy.heroKicker.trim() ? (
           <p className="salon-hero-kicker salon-hero-kicker--on-media" suppressHydrationWarning>

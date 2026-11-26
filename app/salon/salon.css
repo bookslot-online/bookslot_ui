@@ -504,9 +504,9 @@ html.dark:has(.salon-page) body {
 }
 
 .salon-hero-copy {
-  position: relative;
-  min-height: inherit;
-  padding-top: 0.25rem;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
 }
 
 .salon-hero-kicker {
