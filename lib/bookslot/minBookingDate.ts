@@ -5,14 +5,20 @@ function formatLocalDate(d: Date): string {
   return `${y}-${m}-${day}`;
 }
 
+function clockNow(now?: Date): Date {
+  if (now) return now;
+  if (typeof window === "undefined") return new Date(0);
+  return new Date();
+}
+
 /** Local calendar min date (YYYY-MM-DD) — no bookings in the past. */
-export function minBookingDateLocal(now: Date = new Date()): string {
-  return formatLocalDate(now);
+export function minBookingDateLocal(now?: Date): string {
+  return formatLocalDate(clockNow(now));
 }
 
 /** Last bookable local calendar day (YYYY-MM-DD), inclusive of today + leadDays. */
-export function maxBookingDateLocal(leadDays: number, now: Date = new Date()): string {
-  const end = new Date(now);
+export function maxBookingDateLocal(leadDays: number, now?: Date): string {
+  const end = new Date(clockNow(now));
   end.setDate(end.getDate() + leadDays);
   return formatLocalDate(end);
 }

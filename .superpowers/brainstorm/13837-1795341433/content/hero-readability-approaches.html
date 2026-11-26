@@ -1,0 +1,196 @@
+<h2>Як виглядатиме редактор хіро</h2>
+<p class="subtitle">Три варіанти одного блоку: текст + фото + стиль + живе прев’ю. Клікни той, що ближче — можна змінити думку.</p>
+
+<style>
+  .hero-shot {
+    position: relative;
+    height: 168px;
+    overflow: hidden;
+    border-radius: 10px 10px 0 0;
+    background:
+      radial-gradient(circle at 22% 55%, #d4b48a 0 18%, transparent 19%),
+      radial-gradient(circle at 38% 58%, #c49a72 0 14%, transparent 15%),
+      radial-gradient(circle at 78% 40%, #8a6a4a 0 16%, transparent 17%),
+      linear-gradient(180deg, #6b5340 0%, #c9b49a 42%, #e8dcc8 100%);
+  }
+  .hero-shot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(-28deg, transparent 0 10px, rgba(255,255,255,.06) 10px 12px);
+    pointer-events: none;
+  }
+  .hero-copy {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 10px;
+    z-index: 1;
+  }
+  .kicker { font-size: 8px; letter-spacing: .16em; text-transform: uppercase; margin: 0 0 4px; }
+  .title { font-size: 18px; font-weight: 650; line-height: 1.1; margin: 0; }
+  .tag { font-size: 10px; margin: 4px 0 0; opacity: .9; }
+  .cta-row { display: flex; gap: 6px; margin-top: 8px; }
+  .cta { font-size: 9px; padding: 5px 10px; border-radius: 999px; border: 0; }
+  .cta-p { background: #b24c4c; color: #fff; }
+  .cta-s { background: transparent; color: inherit; border: 1px solid currentColor !important; }
+  .scrim { position: absolute; inset: 0; background: linear-gradient(to top, rgba(20,12,10,.78) 0%, rgba(20,12,10,.15) 55%, transparent 80%); }
+  .plaque {
+    display: inline-block;
+    max-width: 100%;
+    padding: 10px 12px 12px;
+    border-radius: 12px;
+    background: rgba(18,12,10,.62);
+    backdrop-filter: blur(8px);
+  }
+  .card-block {
+    padding: 12px 14px 14px;
+    border-radius: 14px;
+    background: rgba(18,14,12,.72);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 24px rgba(0,0,0,.25);
+  }
+  .admin-bar {
+    background: var(--bg-secondary);
+    border-top: 1px solid var(--border);
+    padding: 8px 10px 10px;
+    font-size: 11px;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+  .chip {
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg-tertiary);
+  }
+  .chip.on { background: var(--selected-bg); border-color: var(--selected-border); }
+  .rec {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 650;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .swatch { width: 14px; height: 14px; border-radius: 4px; background: #fff; border: 1px solid var(--border); }
+  .slider {
+    flex: 1;
+    height: 4px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #bbb 0%, #333 100%);
+  }
+  .thumb { width: 40%; height: 4px; }
+</style>
+
+<div class="cards">
+  <div class="card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding:0;background:transparent">
+      <div class="hero-shot">
+        <div class="scrim"></div>
+        <div class="hero-copy" style="color:#fff">
+          <p class="kicker">Premium studio</p>
+          <h4 class="title">Valeriia Savitska</h4>
+          <p class="tag">Давайте будемо ловит моменти!</p>
+          <div class="cta-row">
+            <span class="cta cta-p">Book now</span>
+            <span class="cta cta-s">Services</span>
+          </div>
+        </div>
+      </div>
+      <div class="admin-bar">
+        <div class="rec">Рекомендую</div>
+        <strong>Режими читабельності</strong>
+        <div class="chips">
+          <span class="chip">Світлий</span>
+          <span class="chip on">Авто</span>
+          <span class="chip">Темний</span>
+          <span class="chip">Плашка</span>
+        </div>
+        <div class="row">
+          <span>Розмір</span>
+          <span class="chip">S</span>
+          <span class="chip on">M</span>
+          <span class="chip">L</span>
+          <span class="swatch"></span>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A — 4 режими + дрібні крутилки</h3>
+      <p>Власник обирає Світлий / Темний / Плашка / Авто. Розмір S–L і колір тексту — одним блоком. Авто сам підсилює градієнт під фото, щоб білий текст завжди читався.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding:0;background:transparent">
+      <div class="hero-shot">
+        <div class="scrim" style="background:linear-gradient(to top, rgba(10,8,6,.88) 0%, rgba(10,8,6,.35) 50%, transparent 78%)"></div>
+        <div class="hero-copy">
+          <div class="plaque" style="color:#fff">
+            <p class="kicker">Premium studio</p>
+            <h4 class="title">Valeriia Savitska</h4>
+            <p class="tag">Давайте будемо ловит моменти!</p>
+          </div>
+          <div class="cta-row">
+            <span class="cta cta-p">Book now</span>
+            <span class="cta cta-s" style="color:#fff">Services</span>
+          </div>
+        </div>
+      </div>
+      <div class="admin-bar">
+        <strong>Шари контрасту</strong>
+        <div class="row"><span>Затемнення</span><div class="slider"></div></div>
+        <div class="row"><span>Плашка</span><span class="chip on">Увімк</span><span>розмиття</span></div>
+        <div class="row"><span>Текст</span><span class="swatch"></span><span class="chip on">M</span></div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B — Градієнт + плашка як шари</h3>
+      <p>Слайдер затемнення фото, окремий тумблер плашки (прозорість / блюр), плюс колір і розмір. Максимум контролю, більше шансів «налаштувати криво».</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="c" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding:0;background:transparent">
+      <div class="hero-shot">
+        <div class="hero-copy">
+          <div class="card-block" style="color:#fff">
+            <p class="kicker">Premium studio</p>
+            <h4 class="title">Valeriia Savitska</h4>
+            <p class="tag">Давайте будемо ловит моменти!</p>
+            <div class="cta-row">
+              <span class="cta cta-p">Book now</span>
+              <span class="cta cta-s">Services</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="admin-bar">
+        <strong>Картка тексту</strong>
+        <div class="chips">
+          <span class="chip on">Скло</span>
+          <span class="chip">Темна</span>
+          <span class="chip">Світла</span>
+          <span class="chip">Без картки</span>
+        </div>
+        <div class="row">
+          <span>Розмір блоку</span>
+          <span class="chip on">M</span>
+          <span>колір тексту</span>
+          <span class="swatch"></span>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C — Весь текст у картці</h3>
+      <p>Копірайту ніколи не лежить «голим» на фото. Скло / темна / світла картка гарантує контраст. Фото лишається героєм, текст — окремим об’єктом.</p>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top:1.5rem">
+  <p class="subtitle">У всіх трьох варіантах адмінка однакова зверху: живе прев’ю хіро на їхньому фото, під ним поля тексту і завантаження медіа. Різниця лише в тому, <em>чим</em> рятуємо читабельність.</p>
+</div>

@@ -1,44 +1,66 @@
-# Task 3 report — Onboarding wizard UI (auth + steps 1–3)
+# Task 3: Must-have wizard only (host, name, one service, publish)
 
-## Status
-Complete on `bookslot_ui` branch `feat/saas-onboarding`.
-
-SHA: `2646d6c4722e6c160d7b02c4b6b482117109cf91` (original); follow-up `861ed4591d86e566924829bbcf25fc059d614194`.
+**Status:** DONE_WITH_CONCERNS  
+**Commits:** none
 
 ## What shipped
-- Register: `{ login, email, password, firstName, lastName, phone }` with login from sanitized email local-part; `applyAuthSessionForToken`; `next` query or `/onboarding`.
-- `/onboarding`: platform chrome (not salon). Unauthenticated → `/auth/register?next=…` (middleware cookie `at` + client `getBearerToken()`).
-- Step 1: 400ms debounce GET availability; preview `{label}.bookslot.online` and `{label}.localhost:3000`; Next POSTs workspace, stores token (skips POST if this workspace already has the same label).
-- Step 2: display name → `titlesByLocale.uk` and `.en` (same string); tagline; about; PATCH.
-- Step 3: logo URL, hero URL, 5 accent swatches including `#c9a27a`; PATCH.
-- 6-segment progress (uk+en); Back/Next; `aria-busy` on Next. Steps 4–6 are a coming-soon placeholder (Next disabled after step 3).
-- `localStorage` key `bookslot.onboarding.step` is UI step index only.
-- `readWorkspaceIdFromToken` added; `ws_oksananails` fallback **kept** for Task 5.
 
-## Tests
-`npx vitest run` — 16 files, 42 tests, PASS (includes `hostLabel.test.ts`: `ab` / `admin` / `maria-nails`).
-`npm run lint` — PASS.
+Onboarding is four steps: **Address (host+currency) → Brand → Services → Publish**.
 
-## Not committed (left dirty)
-`app/layout.tsx`, `components/providers.tsx`, `components/salon/SalonThemeMenu.tsx`, `package.json`, `tsconfig.json`, `lib/theme/AppThemeProvider.tsx`, `lib/theme/themeBootstrapScript.ts`.
+- `ONBOARDING_TOTAL_STEPS = 4`. `readOnboardingUiStep` clamps stored values above 4.
+- Copy `steps` (en/uk/ru): `["Address", "Brand", "Services", "Publish"]` / `["Адреса", "Бренд", "Послуги", "Публікація"]` / `["Адрес", "Бренд", "Услуги", "Публикация"]`. Progress `<ol>` is `grid-cols-4`.
+- `OnboardingWizard` renders `StepHost`, `StepBrand`, `StepServices`, `StepPublish` only. `StepVisual.tsx`, `StepContact.tsx`, `StepHours.tsx` remain in the repo unused.
+- `onNext`: (1) create/patch workspace and persist `weeklyHours: normalizeWeeklyHours(defaultWeeklyHours())` when the workspace has no hours (Mon–Fri 09:00–18:00); (2) brand patch, `displayName` required, tagline/about may be empty; (3) save treatments, `go(4)`; (4) persist hours if still missing, `publishOnboardingWorkspace`, stay on the step (`publishedOk`). No `window.location.assign` (left for Task 4).
+- `nextDisabled`: no address requirement; services required on step 3; brand required on step 2.
+- `StepBrand.tsx` unchanged (already did not require about/tagline). Brand styling untouched.
+
+## TDD
+
+### Step 1–2 RED
+
+Updated `lib/i18n/onboarding-strings.test.ts` to expect four English labels and uk length 4. Added `readOnboardingUiStep` clamp tests in `lib/bookslot/onboardingStep.test.ts`.
+
+```
+npx vitest run lib/i18n/onboarding-strings.test.ts lib/bookslot/onboardingStep.test.ts
+```
+
+- `onboardingStrings` “splits contacts and hours…”: expected `["Address", "Brand", "Services", "Publish"]`, received 7 including Look/Contacts/Hours.
+- `readOnboardingUiStep` clamp: stored `"7"` returned `7`, expected `4`.
+- Result: 2 files failed, 2 failed / 10 passed.
+
+### Step 3–4 GREEN
+
+Implemented total=4, string tuples, wizard step machine.
+
+Same vitest command: **2 files, 12 tests passed**.
+
+`npx tsc --noEmit --skipLibCheck` has **no errors** in onboarding/wizard files. Repo-wide tsc still reports pre-existing errors in `lib/api.test.ts`, `lib/bookslot/heroCopyPatch.test.ts`, `lib/bookslot/socialLinks.test.ts` (unrelated).
+
+## Files
+
+- `lib/bookslot/onboardingStep.ts`
+- `lib/bookslot/onboardingStep.test.ts`
+- `components/onboarding/OnboardingWizard.tsx`
+- `lib/i18n/onboarding-strings.ts`
+- `lib/i18n/onboarding-strings.test.ts`
+
+Not modified: `StepBrand.tsx`, `StepVisual.tsx`, `StepContact.tsx`, `StepHours.tsx`.
 
 ## Concerns
-- Changing hostLabel after POST is not PATCHed; a second POST may 409 (unique unpublished workspace).
-- Availability GET is skipped for reserved labels (client `isValidHostLabel` is false); reserved copy is shown locally.
-- Wizard auth is localStorage; middleware is cookie `at`. Register/workspace token paths set both via `applyAuthSessionForToken`.
 
-## Important findings follow-up
-Fixed on `feat/saas-onboarding`. SHA: `861ed4591d86e566924829bbcf25fc059d614194`.
+1. **No live-success screen** (Task 4). After publish the owner stays on the existing `StepPublish` summary; the Publish button is disabled via `publishedOk`. Refresh of a published workspace still hits `shouldRedirectPublishedOnboarding` → `/admin/calendar`.
+2. **In-progress localStorage remapping.** Stored step 3 (was Look) is now Services; 4 (was Services) is now Publish; 5–7 clamp to Publish. Owners mid-wizard may skip a screen or land on publish early.
+3. **`persistDefaultWeeklyHours` is a no-op when `weeklyHours` already has length.** Empty `[]` from the API is patched. Non-empty unexpected hours are not overwritten.
+4. **Publish summary still shows address and phone rows** (often "—") because `StepPublish` was not restyled.
+5. **Hours persist can fail independently of create.** If create succeeds and the hours PATCH fails, the owner sees an error and may retry; the workspace already exists.
+6. Tagline/about fields remain visible on Brand; they are optional for Next.
 
-1. **Availability race:** debounce + `AbortController` + request seq; apply only when `shouldApplyAvailabilityResult` says the label still matches and the request was not aborted. Checking is derived from `resolveAvailabilityView` (never stuck on a stale in-flight label).
-2. **Bound workspace:** if a workspace already exists, Next does not POST a different `hostLabel`; the input is locked to the bound label. `workspace_already_exists` (including Spring `{ error: "Conflict", message: "…" }`) is not mapped to “taken”; the existing workspace is loaded instead.
-3. **Step restore:** `initialOnboardingStep` restores `localStorage` only when JWT has `workspaceId`; otherwise step 1. Step key is cleared on register success and in `clearAllAuthSessions` (logout / 401).
-4. **Availability fetch failure:** not `reason: invalid`. Retryable copy + Try again; Next stays disabled until a real result.
-5. **Register `next`:** `safeNextPath` allows only `/^\/(?!\/)/`; otherwise `/onboarding`.
+## Review fix: `publishedOk` vs Next
 
-### Tests (this follow-up)
-`npx vitest run` — 20 files, 57 tests, PASS (`safeNextPath`, `availabilityRequest`, `onboardingErrors`, `onboardingStep`).
-`npm run lint` — PASS.
+**Change:** `nextDisabled` in `components/onboarding/OnboardingWizard.tsx` now uses `(step === 4 && publishedOk)` instead of bare `publishedOk`, so Next stays usable on steps 1–3 after Back from a successful publish.
 
-### Not committed (still dirty)
-`app/layout.tsx`, `components/providers.tsx`, `components/salon/SalonThemeMenu.tsx`, `package.json`, `tsconfig.json`, `lib/theme/AppThemeProvider.tsx`, `lib/theme/themeBootstrapScript.ts`.
+**Tests:** none. No OnboardingWizard component test exists; no existing unit extract for `nextDisabled`. Skipped harness.
+
+**Command:** not run (`npx vitest run` only if tests were added).
+
+**Output:** n/a.

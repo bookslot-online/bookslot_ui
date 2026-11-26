@@ -1,14 +1,17 @@
 "use client";
 
-import { Pencil, Trash2, Upload } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Pencil, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BookslotImage } from "@/components/public/BookslotImage";
+import { ServiceResultPhotosEditor } from "@/components/admin/ServiceResultPhotosEditor";
 import { currentAdminWorkspaceId } from "@/lib/auth/jwtWorkspace";
 import { CurrencySelect } from "@/components/bookslot/CurrencySelect";
 import { DEFAULT_SERVICE_CURRENCY, overrideOrNull, resolveDisplayCurrency } from "@/lib/bookslot/currency";
 import { combineDuration, formatDurationForLocale, splitDuration } from "@/lib/bookslot/formatDuration";
 import { assertImageSize } from "@/lib/bookslot/uploadLimits";
 import { formatMinorUnits, pickLocalized } from "@/lib/bookslot/localized";
+import { aboutToDisplayHtml, isAboutEmpty } from "@/lib/bookslot/richText";
+import { RichTextEditor } from "@/components/admin/RichTextEditor";
 import { ApiRequestError } from "@/lib/api";
 import {
   createTreatment,
@@ -30,6 +33,14 @@ import { TranslationPolicyDialog } from "@/components/admin/TranslationPolicyDia
 import { TranslateAllControl } from "@/components/admin/TranslateAllControl";
 import { ServiceCategoryPicker } from "@/components/admin/ServiceCategoryPicker";
 import { categoryEquals, treatmentsInCategory, uniqueCategories } from "@/lib/bookslot/serviceCatalog";
+import {
+  mergeResultPhotoPaths,
+  photosFromSavedPaths,
+  queuedPhotoFromFile,
+  revokeQueuedPreviews,
+  samePhotoOrder,
+  type ResultPhotoItem,
+} from "@/lib/bookslot/serviceResultPhotos";
 
 const EMPTY_FORM = {
   title: "",
@@ -52,8 +63,9 @@ export default function AdminServicesPage() {
   const [editing, setEditing] = useState<TreatmentAdminDto | null>(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [workspaceCurrency, setWorkspaceCurrency] = useState(DEFAULT_SERVICE_CURRENCY);
-  const [queuedFiles, setQueuedFiles] = useState<File[]>([]);
-  const [removedPhotoPaths, setRemovedPhotoPaths] = useState<string[]>([]);
+  const [editorPhotos, setEditorPhotos] = useState<ResultPhotoItem[]>([]);
+  const editorPhotosRef = useRef(editorPhotos);
+  editorPhotosRef.current = editorPhotos;
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [deletePending, setDeletePending] = useState(false);
   const [deleteGroupName, setDeleteGroupName] = useState<string | null>(null);
@@ -64,6 +76,11 @@ export default function AdminServicesPage() {
   );
   const [heldSaveKeepEditor, setHeldSaveKeepEditor] = useState(false);
   const [heldRewrite, setHeldRewrite] = useState<{ from: string; to: string } | null>(null);
+  const [jobOpenNonce, setJobOpenNonce] = useState(0);
+
+  function revealTranslationJob(queued?: boolean) {
+    if (queued) setJobOpenNonce((n) => n + 1);
+  }
 
   const reload = useCallback(() => {
     return fetchAdminTreatments(workspaceId)
@@ -94,26 +111,41 @@ export default function AdminServicesPage() {
       hours: String(split.hours),
       minutes: String(split.minutes),
     });
-    setQueuedFiles([]);
-    setRemovedPhotoPaths([]);
+    replaceEditorPhotos(photosFromSavedPaths(item.resultAssetPaths ?? []));
     setError(null);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function resetEditor() {
     const lastCategory = form.category;
     setEditing(null);
     setForm({ ...EMPTY_FORM, currency: workspaceCurrency, category: lastCategory });
-    setQueuedFiles([]);
-    setRemovedPhotoPaths([]);
+    replaceEditorPhotos([]);
   }
 
-  async function persistPhotos(id: string, files: File[]) {
+  function replaceEditorPhotos(next: ResultPhotoItem[]) {
+    const keep = new Set(next.map((item) => item.id));
+    for (const item of editorPhotosRef.current) {
+      if (item.kind === "queued" && !keep.has(item.id)) {
+        URL.revokeObjectURL(item.previewUrl);
+      }
+    }
+    setEditorPhotos(next);
+  }
+
+  async function persistPhotos(id: string, files: File[], existingPaths: string[]) {
+    const uploaded: string[] = [];
     let latest: TreatmentAdminDto | null = null;
+    let current = existingPaths;
     for (const file of files) {
       assertImageSize(file, t.admin.photoTooLarge);
+      const before = new Set(current);
       latest = await uploadTreatmentPhoto(id, file);
+      current = latest.resultAssetPaths ?? current;
+      const added = current.find((path) => !before.has(path));
+      if (added) uploaded.push(added);
     }
-    return latest;
+    return { latest, uploaded };
   }
 
   function treatmentCopyPayload(
@@ -151,16 +183,34 @@ export default function AdminServicesPage() {
 
   async function persistTreatment(
     body: TreatmentAdminDto | (Omit<TreatmentAdminDto, "id"> & { id?: string }),
-    files: File[],
+    photos: ResultPhotoItem[],
   ) {
-    if ("id" in body && body.id) {
-      const saved = await replaceTreatment(body as TreatmentAdminDto);
-      if (files.length) await persistPhotos(saved.id, files);
-      return saved;
+    const remaining = photos.filter((item) => item.kind === "saved").map((item) => item.path);
+    const files = photos.filter((item) => item.kind === "queued").map((item) => item.file);
+    const withPhotos = {
+      ...body,
+      resultAssetPaths: remaining,
+      coverAssetPath: remaining[0] ?? "",
+    };
+    let saved =
+      "id" in withPhotos && withPhotos.id
+        ? await replaceTreatment(withPhotos as TreatmentAdminDto)
+        : await createTreatment(withPhotos);
+    if (!files.length) return saved;
+    const { latest, uploaded } = await persistPhotos(saved.id, files, saved.resultAssetPaths ?? []);
+    saved = latest ?? saved;
+    const ordered = mergeResultPhotoPaths(photos, uploaded);
+    if (
+      !samePhotoOrder(ordered, saved.resultAssetPaths ?? []) ||
+      (ordered[0] ?? "") !== (saved.coverAssetPath ?? "")
+    ) {
+      saved = await replaceTreatment({
+        ...saved,
+        resultAssetPaths: ordered,
+        coverAssetPath: ordered[0] ?? "",
+      });
     }
-    const created = await createTreatment(body);
-    if (files.length) await persistPhotos(created.id, files);
-    return created;
+    return saved;
   }
 
   async function handleSave(e: React.FormEvent) {
@@ -175,9 +225,7 @@ export default function AdminServicesPage() {
     }
     const durationMinutes = combineDuration(Number(form.hours), Number(form.minutes));
     const copy = treatmentCopyPayload(editing);
-    const remainingPhotos = editing
-      ? (editing.resultAssetPaths ?? []).filter((path) => !removedPhotoPaths.includes(path))
-      : [];
+    const remainingPhotos = editorPhotos.filter((item) => item.kind === "saved").map((item) => item.path);
     const body = editing
       ? {
           ...editing,
@@ -199,9 +247,10 @@ export default function AdminServicesPage() {
           published: true,
         };
     try {
-      await persistTreatment(body, queuedFiles);
+      const saved = await persistTreatment(body, editorPhotos);
       resetEditor();
       await reload();
+      revealTranslationJob(saved.translationQueued);
     } catch (err) {
       if (err instanceof ApiRequestError && err.errorCode === "TRANSLATION_POLICY_REQUIRED") {
         setHeldSave(body);
@@ -222,23 +271,31 @@ export default function AdminServicesPage() {
     try {
       if (heldSave) {
         const saved = await persistTreatment(
-          { ...heldSave, retranslatePolicy: policy, rememberRetranslatePolicy: remember },
-          queuedFiles,
+          {
+            ...heldSave,
+            retranslatePolicy: policy,
+            rememberRetranslatePolicy: remember,
+            forceTranslate: true,
+          },
+          editorPhotos,
         );
         if (heldSaveKeepEditor) {
           setEditing(saved);
+          replaceEditorPhotos(photosFromSavedPaths(saved.resultAssetPaths ?? []));
         } else {
           resetEditor();
         }
         await reload();
+        revealTranslationJob(saved.translationQueued);
       } else if (heldRewrite) {
-        setItems(
-          await rewriteTreatmentCategory(workspaceId, heldRewrite.from, heldRewrite.to, {
-            sourceLocale: locale,
-            retranslatePolicy: policy,
-            rememberRetranslatePolicy: remember,
-          }),
-        );
+        const nextItems = await rewriteTreatmentCategory(workspaceId, heldRewrite.from, heldRewrite.to, {
+          sourceLocale: locale,
+          retranslatePolicy: policy,
+          rememberRetranslatePolicy: remember,
+          forceTranslate: true,
+        });
+        setItems(nextItems);
+        revealTranslationJob(nextItems.some((item) => item.translationQueued));
         if (categoryEquals(form.category, heldRewrite.from)) {
           setForm((current) => ({ ...current, category: heldRewrite.to }));
         }
@@ -282,7 +339,9 @@ export default function AdminServicesPage() {
     setGroupPending(true);
     try {
       if (treatmentsInCategory(items, from, locale).length) {
-        setItems(await rewriteTreatmentCategory(workspaceId, from, next, { sourceLocale: locale }));
+        const nextItems = await rewriteTreatmentCategory(workspaceId, from, next, { sourceLocale: locale });
+        setItems(nextItems);
+        revealTranslationJob(nextItems.some((item) => item.translationQueued));
       }
       if (categoryEquals(form.category, from)) {
         setForm((current) => ({ ...current, category: next }));
@@ -333,7 +392,7 @@ export default function AdminServicesPage() {
     try {
       files.forEach((file) => assertImageSize(file, t.admin.photoTooLarge));
       setError(null);
-      setQueuedFiles((prev) => [...prev, ...files]);
+      setEditorPhotos((prev) => [...prev, ...files.map(queuedPhotoFromFile)]);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "upload_failed");
     }
@@ -344,12 +403,7 @@ export default function AdminServicesPage() {
     [items, locale],
   );
 
-  const previewUrls = useMemo(
-    () => queuedFiles.map((file) => URL.createObjectURL(file)),
-    [queuedFiles],
-  );
-  useEffect(() => () => previewUrls.forEach((url) => URL.revokeObjectURL(url)), [previewUrls]);
-  const editingPhotos = (editing?.resultAssetPaths ?? []).filter((path) => !removedPhotoPaths.includes(path));
+  useEffect(() => () => revokeQueuedPreviews(editorPhotosRef.current), []);
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -370,16 +424,24 @@ export default function AdminServicesPage() {
               className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
               value={form.title}
               onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
+              suppressHydrationWarning
             />
           </label>
           <label className="text-sm sm:col-span-2">
             {t.admin.serviceDescription}
-            <textarea
-              rows={3}
-              className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
-              value={form.description}
-              onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-            />
+            <div className="mt-1">
+              <RichTextEditor
+                value={form.description}
+                onChange={(description) => setForm((f) => ({ ...f, description }))}
+                labels={{
+                  bold: t.admin.formatBold,
+                  italic: t.admin.formatItalic,
+                  underline: t.admin.formatUnderline,
+                  bullets: t.admin.formatBullets,
+                  numbers: t.admin.formatNumbers,
+                }}
+              />
+            </div>
           </label>
           <ServiceCategoryPicker
             value={form.category}
@@ -406,6 +468,7 @@ export default function AdminServicesPage() {
               value={form.price}
               onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))}
               inputMode="decimal"
+              suppressHydrationWarning
             />
           </label>
           <label className="text-sm">
@@ -425,6 +488,7 @@ export default function AdminServicesPage() {
                 onChange={(e) => setForm((f) => ({ ...f, hours: e.target.value }))}
                 inputMode="numeric"
                 min={0}
+                suppressHydrationWarning
               />
             </label>
             <label className="text-sm">
@@ -436,61 +500,28 @@ export default function AdminServicesPage() {
                 inputMode="numeric"
                 min={0}
                 max={59}
+                suppressHydrationWarning
               />
             </label>
           </div>
         </div>
 
-        <div>
-          <p className="text-sm">{t.admin.resultPhotos}</p>
-          <label className="mt-2 flex cursor-pointer items-center justify-center gap-2 rounded-2xl border border-dashed border-[var(--surface-border)] px-4 py-6 text-sm text-muted-foreground hover:border-[var(--accent)]">
-            <Upload className="size-4" strokeWidth={1.75} aria-hidden />
-            {t.admin.choosePhoto}
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp,image/gif"
-              multiple
-              className="sr-only"
-              onChange={(e) => {
-                const files = Array.from(e.target.files ?? []);
-                e.target.value = "";
-                if (!files.length) return;
-                queueFiles(files);
-              }}
-            />
-          </label>
-          {(editingPhotos.length > 0 || previewUrls.length > 0) && (
-            <ul className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
-              {editingPhotos.map((src) => (
-                <li key={src} className="relative aspect-square overflow-hidden rounded-xl">
-                  <BookslotImage src={src} alt="" />
-                  <button
-                    type="button"
-                    className="absolute right-1 top-1 grid size-7 place-items-center rounded-full bg-[color-mix(in_srgb,var(--background)_80%,transparent)] text-red-600"
-                    aria-label={t.admin.delete}
-                    onClick={() => setRemovedPhotoPaths((prev) => [...prev, src])}
-                  >
-                    <Trash2 className="size-3.5" strokeWidth={1.8} />
-                  </button>
-                </li>
-              ))}
-              {previewUrls.map((src, i) => (
-                <li key={src} className="relative aspect-square overflow-hidden rounded-xl">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={src} alt="" className="size-full object-cover" />
-                  <button
-                    type="button"
-                    className="absolute right-1 top-1 grid size-7 place-items-center rounded-full bg-[color-mix(in_srgb,var(--background)_80%,transparent)] text-red-600"
-                    aria-label={t.admin.delete}
-                    onClick={() => setQueuedFiles((prev) => prev.filter((_, idx) => idx !== i))}
-                  >
-                    <Trash2 className="size-3.5" strokeWidth={1.8} />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+        <ServiceResultPhotosEditor
+          photos={editorPhotos}
+          pending={pending}
+          onChange={replaceEditorPhotos}
+          onAddFiles={queueFiles}
+          labels={{
+            title: t.admin.resultPhotos,
+            hint: t.admin.resultPhotosHint,
+            choose: t.admin.choosePhoto,
+            cover: t.admin.resultPhotoCover,
+            makeCover: t.admin.resultPhotoMakeCover,
+            remove: t.admin.delete,
+            moveEarlier: t.admin.resultPhotoMoveEarlier,
+            moveLater: t.admin.resultPhotoMoveLater,
+          }}
+        />
         </form>
 
         <CopyTranslationsEditor
@@ -528,9 +559,7 @@ export default function AdminServicesPage() {
               categoriesByLocale: maps.categoriesByLocale ?? {},
               manualLocalesByField,
             });
-            const remainingPhotos = editing
-              ? (editing.resultAssetPaths ?? []).filter((path) => !removedPhotoPaths.includes(path))
-              : [];
+            const remainingPhotos = editorPhotos.filter((item) => item.kind === "saved").map((item) => item.path);
             const body = editing
               ? {
                   ...editing,
@@ -552,9 +581,11 @@ export default function AdminServicesPage() {
                   published: true,
                 };
             try {
-              const saved = await persistTreatment(body, queuedFiles);
+              const saved = await persistTreatment(body, editorPhotos);
               setEditing(saved);
+              replaceEditorPhotos(photosFromSavedPaths(saved.resultAssetPaths ?? []));
               await reload();
+              revealTranslationJob(saved.translationQueued);
             } catch (err) {
               if (err instanceof ApiRequestError && err.errorCode === "TRANSLATION_POLICY_REQUIRED") {
                 setHeldSave(body);
@@ -572,7 +603,7 @@ export default function AdminServicesPage() {
 
         <div className="flex flex-wrap gap-2">
           <button type="submit" form="service-editor-form" disabled={pending} className="btn-primary disabled:opacity-50">
-            {pending ? t.admin.translating : editing ? t.admin.saveService : t.admin.addService}
+            {pending ? t.account.saving : editing ? t.admin.saveService : t.admin.addService}
           </button>
           {editing ? (
             <button type="button" className="btn-ghost" onClick={resetEditor}>
@@ -581,11 +612,19 @@ export default function AdminServicesPage() {
           ) : null}
           <TranslateAllControl
             workspaceId={workspaceId}
+            openNonce={jobOpenNonce}
             labels={{
               translateAll: t.admin.translateAll,
               inProgress: t.admin.translationInProgress,
               failed: t.admin.translationFailed,
               close: t.common.close,
+              starting: t.admin.translationJobStarting,
+              profile: t.admin.translationJobProfile,
+              service: t.admin.translationJobService,
+              count: t.admin.translationJobCount,
+              remaining: t.admin.translationJobRemaining,
+              done: t.admin.translationJobDone,
+              hint: t.admin.translationJobHint,
             }}
           />
         </div>
@@ -616,11 +655,14 @@ export default function AdminServicesPage() {
                         <span className="pill-accent">{pickLocalized(item.categoriesByLocale, locale).trim()}</span>
                       </p>
                     ) : null}
-                    {pickLocalized(item.descriptionsByLocale, locale) ? (
-                      <p className="mt-1 text-sm text-muted-foreground">
-                        {pickLocalized(item.descriptionsByLocale, locale)}
-                      </p>
-                    ) : null}
+                    {isAboutEmpty(pickLocalized(item.descriptionsByLocale, locale)) ? null : (
+                      <div
+                        className="salon-service-copy mt-1 text-sm text-muted-foreground"
+                        dangerouslySetInnerHTML={{
+                          __html: aboutToDisplayHtml(pickLocalized(item.descriptionsByLocale, locale)),
+                        }}
+                      />
+                    )}
                     <p className="mt-2 text-sm text-muted-foreground">
                       {formatMinorUnits(
                         item.priceMinorUnits,

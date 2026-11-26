@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import { Globe } from "lucide-react";
 import type { OnboardingCopy } from "@/lib/i18n/onboarding-strings";
 
@@ -9,15 +10,66 @@ export function StepPublish({
   displayName,
   serviceCount,
   city,
+  addressLine,
   phone,
+  liveUrl,
+  adminUrl,
 }: {
   copy: OnboardingCopy;
   hostLabel: string;
   displayName: string;
   serviceCount: number;
   city: string;
+  addressLine: string;
   phone: string;
+  liveUrl?: string | null;
+  adminUrl?: string | null;
 }) {
+  const urlRef = useRef<HTMLParagraphElement>(null);
+
+  async function copyLiveUrl() {
+    if (!liveUrl) return;
+    try {
+      await navigator.clipboard.writeText(liveUrl);
+    } catch {
+      const node = urlRef.current;
+      if (!node) return;
+      const selection = window.getSelection();
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+    }
+  }
+
+  if (liveUrl) {
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center gap-2">
+          <Globe className="size-5 text-[var(--accent)]" aria-hidden />
+          <h2 className="text-xl font-semibold">{copy.liveTitle}</h2>
+        </div>
+        <p className="text-sm text-muted-foreground">{copy.liveCopy}</p>
+        <p ref={urlRef} className="break-all text-2xl font-semibold tracking-tight">
+          {liveUrl}
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <button type="button" className="btn-secondary focus-ring" onClick={() => void copyLiveUrl()}>
+            {copy.liveCopyLink}
+          </button>
+          <a className="btn-primary focus-ring" href={liveUrl} target="_blank" rel="noreferrer">
+            {copy.liveOpenSite}
+          </a>
+          {adminUrl ? (
+            <a className="btn-secondary focus-ring" href={adminUrl} target="_blank" rel="noreferrer">
+              {copy.liveOpenAdmin}
+            </a>
+          ) : null}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
@@ -38,8 +90,8 @@ export function StepPublish({
           <dd className="font-medium">{serviceCount}</dd>
         </div>
         <div>
-          <dt className="text-muted-foreground">{copy.publishSummaryCity}</dt>
-          <dd className="font-medium">{city || "—"}</dd>
+          <dt className="text-muted-foreground">{copy.publishSummaryAddress}</dt>
+          <dd className="font-medium">{[addressLine, city].filter(Boolean).join(", ") || "—"}</dd>
         </div>
         <div>
           <dt className="text-muted-foreground">{copy.publishSummaryPhone}</dt>

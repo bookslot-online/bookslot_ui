@@ -1,2 +1,2 @@
 /** Inline script for root layout — runs before hydration to avoid theme flash (not a Client Component). */
-export const THEME_BOOTSTRAP_SCRIPT = `(function(){try{var k="theme",d=document.documentElement,t=localStorage.getItem(k)||"light";if(t==="system"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}d.classList.remove("light","dark");d.classList.add(t);}catch(e){}})();`;
+export const THEME_BOOTSTRAP_SCRIPT = `(function(){try{var k="theme",d=document.documentElement,t=localStorage.getItem(k)||"system";if(t==="system"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}d.classList.remove("light","dark");d.classList.add(t);}catch(e){}})();`;

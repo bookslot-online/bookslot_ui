@@ -232,7 +232,6 @@ export function AccountContactVerify({ channel, phonePurpose = "CHANGE_PHONE", o
               disabled={pending || code.length !== 6}
               onClick={() => void verifyCode()}
               className="btn-primary focus-ring h-10 px-4 disabled:opacity-60"
-              aria-busy={pending}
             >
               {pending ? <Loader2 size={16} className="animate-spin" aria-hidden /> : null}
               {pending ? copy.phoneVerificationVerifying : copy.mfaVerify}

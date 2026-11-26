@@ -3,16 +3,19 @@ export const HERO_COPY_DEFAULT_Y = 82;
 
 export type HeroCopyPoint = { x: number; y: number };
 
+const INSET_X = HERO_COPY_DEFAULT_X;
+const INSET_Y = 100 - HERO_COPY_DEFAULT_Y;
+
 export const HERO_COPY_PRESETS: Record<string, HeroCopyPoint> = {
-  "top-left": { x: 0, y: 0 },
-  "top-center": { x: 50, y: 0 },
-  "top-right": { x: 100, y: 0 },
-  "middle-left": { x: 0, y: 50 },
+  "top-left": { x: INSET_X, y: INSET_Y },
+  "top-center": { x: 50, y: INSET_Y },
+  "top-right": { x: 100 - INSET_X, y: INSET_Y },
+  "middle-left": { x: INSET_X, y: 50 },
   "middle-center": { x: 50, y: 50 },
-  "middle-right": { x: 100, y: 50 },
-  "bottom-left": { x: HERO_COPY_DEFAULT_X, y: HERO_COPY_DEFAULT_Y },
-  "bottom-center": { x: 50, y: 100 },
-  "bottom-right": { x: 100, y: 100 },
+  "middle-right": { x: 100 - INSET_X, y: 50 },
+  "bottom-left": { x: INSET_X, y: HERO_COPY_DEFAULT_Y },
+  "bottom-center": { x: 50, y: HERO_COPY_DEFAULT_Y },
+  "bottom-right": { x: 100 - INSET_X, y: HERO_COPY_DEFAULT_Y },
 };
 
 export function normalizeHeroCopyPercent(value: number | null | undefined, fallback: number): number {
@@ -20,13 +23,13 @@ export function normalizeHeroCopyPercent(value: number | null | undefined, fallb
   return Math.min(100, Math.max(0, value));
 }
 
-export function heroCopyStackStyle(x: number, y: number): { left: string; top: string; transform: string } {
+export function heroCopyStackStyle(x: number, y: number): { left: string; top: string; translate: string } {
   const nx = normalizeHeroCopyPercent(x, HERO_COPY_DEFAULT_X);
   const ny = normalizeHeroCopyPercent(y, HERO_COPY_DEFAULT_Y);
   return {
     left: `${nx}%`,
     top: `${ny}%`,
-    transform: `translate(-${nx}%, -${ny}%)`,
+    translate: `-${nx}% -${ny}%`,
   };
 }
 

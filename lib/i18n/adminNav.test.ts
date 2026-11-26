@@ -5,14 +5,20 @@ import type { AppLocale } from "./locales";
 const MVP_HREFS = [
   "/admin/calendar",
   "/admin/services",
-  "/admin/gallery",
   "/admin/opening-hours",
   "/admin/settings/site",
+  "/admin/account",
   "/admin/clients",
-  "/admin/settings/security",
 ] as const;
 
-const HIDDEN_HREFS = ["/admin/cashier", "/admin/deposits", "/admin/group-events", "/admin/staff"] as const;
+const HIDDEN_HREFS = [
+  "/admin/cashier",
+  "/admin/deposits",
+  "/admin/group-events",
+  "/admin/staff",
+  "/admin/gallery",
+  "/admin/security",
+] as const;
 
 describe("adminNav", () => {
   it("returns English labels for en", () => {
@@ -30,6 +36,11 @@ describe("adminNav", () => {
 
   it("maps pl to uk", () => {
     expect(adminNav("pl")).toEqual(adminNav("uk"));
+  });
+
+  it("uses Russian labels for ru", () => {
+    expect(adminNav("ru").find((item) => item.href === "/admin/calendar")?.label).toBe("Календарь");
+    expect(adminNav("ru")).not.toEqual(adminNav("uk"));
   });
 
   it("does not silently fall de/fr back to Czech", () => {
@@ -54,6 +65,7 @@ describe("adminNav", () => {
       }
       expect(hrefs).toContain("/admin/calendar");
       expect(hrefs).toContain("/admin/services");
+      expect(hrefs).not.toContain("/admin/gallery");
     },
   );
 
@@ -64,4 +76,11 @@ describe("adminNav", () => {
       expect(hrefs).toEqual([...MVP_HREFS]);
     },
   );
+
+  it("places studio profile immediately above Account", () => {
+    const hrefs = adminNav("uk").map((item) => item.href);
+    expect(hrefs.indexOf("/admin/settings/site")).toBe(hrefs.indexOf("/admin/account") - 1);
+    expect(adminNav("uk").find((item) => item.href === "/admin/settings/site")?.label).toBe("Профіль студії");
+    expect(adminNav("uk").find((item) => item.href === "/admin/settings/site")?.label).not.toMatch(/салон/i);
+  });
 });

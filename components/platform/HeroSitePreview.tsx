@@ -1,5 +1,5 @@
-import { CalendarDays } from "lucide-react";
 import type { PlatformCopy } from "@/lib/i18n/platform-strings";
+import { BrandMark } from "@/components/platform/PlatformHeader";
 
 const DURATIONS = ["45 min", "60 min", "90 min"] as const;
 
@@ -10,7 +10,7 @@ export function HeroSitePreview({
   copy: PlatformCopy;
   host: string;
 }) {
-  const services = copy.niches.slice(0, 3);
+  const services = copy.heroServices;
 
   return (
     <aside className="glass-panel-strong rounded-[1.75rem] p-3" aria-hidden="true">
@@ -26,9 +26,7 @@ export function HeroSitePreview({
 
         <div className="p-4">
           <div className="flex items-center gap-3">
-            <span className="flex size-11 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--accent-foreground)]">
-              <CalendarDays className="size-5" />
-            </span>
+            <BrandMark className="size-11" />
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold">{copy.brandLabel}</p>
               <p className="truncate text-xs text-muted-foreground">{copy.heroToday}</p>

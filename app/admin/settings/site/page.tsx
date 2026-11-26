@@ -32,6 +32,7 @@ import { AddressPlacesFields } from "@/components/bookslot/AddressPlacesFields";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
 import { BookingProvider } from "@/components/salon/booking/BookingContext";
 import { SalonHero } from "@/components/salon/SalonHero";
+import { HeroFitControls } from "@/components/admin/HeroFitControls";
 import { HeroLivePreview } from "@/components/admin/HeroLivePreview";
 import { uiStrings } from "@/lib/i18n/ui-strings";
 import {
@@ -48,6 +49,14 @@ import {
   HERO_COPY_PRESETS,
   normalizeHeroCopyPercent,
 } from "@/lib/bookslot/heroCopyPosition";
+import { heroCopyPatchEchoed } from "@/lib/bookslot/heroCopyPatch";
+import {
+  alignHeroSlideLayouts,
+  defaultHeroSlideLayout,
+  remapHeroSlideLayouts,
+  type HeroFit,
+  type HeroSlideLayout,
+} from "@/lib/bookslot/heroSlideLayout";
 import "@/app/salon/salon.css";
 
 function SettingsSection({
@@ -108,6 +117,8 @@ export default function AdminSiteSettingsPage() {
   const [heroCopyX, setHeroCopyX] = useState(HERO_COPY_DEFAULT_X);
   const [heroCopyY, setHeroCopyY] = useState(HERO_COPY_DEFAULT_Y);
   const [heroPaths, setHeroPaths] = useState<string[]>([]);
+  const [heroSlideLayouts, setHeroSlideLayouts] = useState<HeroSlideLayout[]>([]);
+  const [activeHeroSlide, setActiveHeroSlide] = useState(0);
   const [heroBusy, setHeroBusy] = useState(false);
   const heroSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const heroLayoutTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -163,7 +174,9 @@ export default function AdminSiteSettingsPage() {
         const nextAccent = normalizeHex(w.accentColorHex ?? "#c9a27a");
         setAccent(nextAccent);
         setLogoPath(w.logoAssetPath ?? "");
-        setHeroPaths(w.heroAssetPaths?.length ? w.heroAssetPaths : w.heroAssetPath ? [w.heroAssetPath] : []);
+        const paths = w.heroAssetPaths?.length ? w.heroAssetPaths : w.heroAssetPath ? [w.heroAssetPath] : [];
+        setHeroPaths(paths);
+        setHeroSlideLayouts(alignHeroSlideLayouts(paths.length, w.heroSlideLayouts));
         setHeroTextMode(normalizeHeroTextMode(w.heroTextMode));
         setHeroTextSize(normalizeHeroTextSize(w.heroTextSize));
         setHeroCopyX(normalizeHeroCopyPercent(w.heroCopyX, HERO_COPY_DEFAULT_X));
@@ -214,6 +227,9 @@ export default function AdminSiteSettingsPage() {
     if (typeof w.heroCopyY === "number") {
       setHeroCopyY(normalizeHeroCopyPercent(w.heroCopyY, HERO_COPY_DEFAULT_Y));
     }
+    if (Array.isArray(w.heroSlideLayouts)) {
+      setHeroSlideLayouts(alignHeroSlideLayouts(heroPaths.length, w.heroSlideLayouts));
+    }
   }
 
   function siteCopyPatch(maps?: {
@@ -238,7 +254,9 @@ export default function AdminSiteSettingsPage() {
   }
 
   function persistHeroPaths(next: string[]) {
+    const layouts = remapHeroSlideLayouts(heroPaths, heroSlideLayouts, next);
     setHeroPaths(next);
+    setHeroSlideLayouts(layouts);
     pendingHeroRef.current = next;
     if (heroSaveTimer.current) window.clearTimeout(heroSaveTimer.current);
     heroSaveTimer.current = setTimeout(() => {
@@ -247,12 +265,13 @@ export default function AdminSiteSettingsPage() {
       void patchAdminWorkspace(workspaceId, {
         heroAssetPaths: ordered,
         heroAssetPath: ordered[0] ?? "",
+        heroSlideLayouts: layouts,
       })
         .then((w) => {
           if (pendingHeroRef.current) return;
-          setHeroPaths(
-            w.heroAssetPaths?.length ? w.heroAssetPaths : w.heroAssetPath ? [w.heroAssetPath] : [],
-          );
+          const paths = w.heroAssetPaths?.length ? w.heroAssetPaths : w.heroAssetPath ? [w.heroAssetPath] : [];
+          setHeroPaths(paths);
+          setHeroSlideLayouts(alignHeroSlideLayouts(paths.length, w.heroSlideLayouts));
           setSaved(true);
         })
         .catch((err: unknown) => {
@@ -273,12 +292,13 @@ export default function AdminSiteSettingsPage() {
       })
         .then((w) => {
           if (pendingCopyRef.current) return;
-          if (w.heroCopyX != null) {
-            setHeroCopyX(normalizeHeroCopyPercent(w.heroCopyX, next.x));
+          if (!heroCopyPatchEchoed(w, next)) {
+            setError("save_failed");
+            setSaved(false);
+            return;
           }
-          if (w.heroCopyY != null) {
-            setHeroCopyY(normalizeHeroCopyPercent(w.heroCopyY, next.y));
-          }
+          setHeroCopyX(normalizeHeroCopyPercent(w.heroCopyX, next.x));
+          setHeroCopyY(normalizeHeroCopyPercent(w.heroCopyY, next.y));
           setSaved(true);
         })
         .catch((err: unknown) => {
@@ -286,6 +306,48 @@ export default function AdminSiteSettingsPage() {
         });
     }, 350);
   }
+
+  function scheduleHeroSlideLayoutSave(nextLayouts: HeroSlideLayout[]) {
+    if (heroLayoutTimer.current) window.clearTimeout(heroLayoutTimer.current);
+    heroLayoutTimer.current = setTimeout(() => {
+      void patchAdminWorkspace(workspaceId, { heroSlideLayouts: nextLayouts })
+        .then((w) => {
+          setHeroSlideLayouts(alignHeroSlideLayouts(heroPaths.length, w.heroSlideLayouts));
+          setSaved(true);
+        })
+        .catch((err: unknown) => {
+          setError(err instanceof Error ? err.message : "save_failed");
+        });
+    }, 350);
+  }
+
+  function applyHeroFit(fit: HeroFit) {
+    setHeroSlideLayouts((prev) => {
+      const next = alignHeroSlideLayouts(heroPaths.length, prev).map((item, i) =>
+        i === activeHeroSlide ? { ...item, fit } : item,
+      );
+      scheduleHeroSlideLayoutSave(next);
+      return next;
+    });
+  }
+
+  function applyHeroFocus(point: { x: number; y: number }) {
+    setHeroSlideLayouts((prev) => {
+      const next = alignHeroSlideLayouts(heroPaths.length, prev).map((item, i) =>
+        i === activeHeroSlide ? { ...item, focusX: point.x, focusY: point.y } : item,
+      );
+      scheduleHeroSlideLayoutSave(next);
+      return next;
+    });
+  }
+
+  useEffect(() => {
+    if (!heroPaths.length) {
+      setActiveHeroSlide(0);
+      return;
+    }
+    setActiveHeroSlide((i) => i % heroPaths.length);
+  }, [heroPaths.length]);
 
   useEffect(() => () => {
     if (heroSaveTimer.current) window.clearTimeout(heroSaveTimer.current);
@@ -313,6 +375,7 @@ export default function AdminSiteSettingsPage() {
       heroTextSize,
       heroCopyX: patch.heroCopyX ?? heroCopyX,
       heroCopyY: patch.heroCopyY ?? heroCopyY,
+      heroSlideLayouts: patch.heroSlideLayouts ?? heroSlideLayouts,
       heroKickerEnabled,
       heroHintEnabled,
       defaultCurrency: currency,
@@ -378,6 +441,8 @@ export default function AdminSiteSettingsPage() {
       setCopyPending(false);
     }
   }
+
+  const previewHeroLayout = heroSlideLayouts[activeHeroSlide] ?? defaultHeroSlideLayout();
 
   return (
     <div className="mx-auto max-w-2xl space-y-4 pb-20">
@@ -582,7 +647,18 @@ export default function AdminSiteSettingsPage() {
         <SettingsSection id="site-hero" title={t.admin.siteSectionHero} hint={t.admin.siteSectionHeroHint}>
         <div style={salonThemeStyle(normalizeHex(accent))}>
           <p className="sr-only">{t.admin.heroLivePreview}</p>
-          <HeroLivePreview>
+          <HeroLivePreview
+            pan={
+              heroPaths.length && previewHeroLayout.fit === "cover"
+                ? {
+                    enabled: true,
+                    focusX: previewHeroLayout.focusX,
+                    focusY: previewHeroLayout.focusY,
+                    onChange: applyHeroFocus,
+                  }
+                : undefined
+            }
+          >
             <BookingProvider>
               <SalonHero
                 preview
@@ -592,6 +668,7 @@ export default function AdminSiteSettingsPage() {
                 tagline={tagline.trim() || undefined}
                 city={city.trim() || undefined}
                 heroSources={heroPaths}
+                slideLayouts={heroSlideLayouts}
                 copy={{
                   ...publicCopy,
                   heroKicker: resolveOptionalHeroLine(heroKickerEnabled, heroKicker, publicCopy.heroKicker),
@@ -606,9 +683,30 @@ export default function AdminSiteSettingsPage() {
                   setHeroCopyY(p.y);
                   scheduleHeroLayoutSave(p);
                 }}
+                onSlideLayoutChange={(index, layout) => {
+                  setHeroSlideLayouts((prev) => {
+                    const next = prev.map((item, i) => (i === index ? layout : item));
+                    scheduleHeroSlideLayoutSave(next);
+                    return next;
+                  });
+                }}
+                onActiveSlideChange={setActiveHeroSlide}
               />
             </BookingProvider>
           </HeroLivePreview>
+          {heroPaths.length ? (
+            <div className="mt-3">
+              <HeroFitControls
+                fit={previewHeroLayout.fit}
+                title={t.admin.heroFitTitle}
+                containLabel={t.admin.heroFitContain}
+                coverLabel={t.admin.heroFitCover}
+                containHint={t.admin.heroFitHintContain}
+                coverHint={t.admin.heroFitHintCover}
+                onChange={applyHeroFit}
+              />
+            </div>
+          ) : null}
         </div>
         <fieldset className="space-y-2">
           <legend className="text-sm font-medium">{t.admin.heroCopyPosition}</legend>
@@ -770,13 +868,13 @@ export default function AdminSiteSettingsPage() {
                 for (const file of files) {
                   latest = await uploadWorkspaceHero(workspaceId, file);
                 }
-                setHeroPaths(
-                  latest.heroAssetPaths?.length
-                    ? latest.heroAssetPaths
-                    : latest.heroAssetPath
-                      ? [latest.heroAssetPath]
-                      : [],
-                );
+                const paths = latest.heroAssetPaths?.length
+                  ? latest.heroAssetPaths
+                  : latest.heroAssetPath
+                    ? [latest.heroAssetPath]
+                    : [];
+                setHeroPaths(paths);
+                setHeroSlideLayouts(alignHeroSlideLayouts(paths.length, latest.heroSlideLayouts));
                 setSaved(true);
               } catch (err: unknown) {
                 setError(err instanceof Error ? err.message : "upload_failed");

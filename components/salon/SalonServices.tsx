@@ -7,7 +7,9 @@ import { ServiceCatalogFilter } from "@/components/salon/ServiceCatalogFilter";
 import { ServicePhotoCarousel } from "@/components/salon/ServicePhotoCarousel";
 import type { TreatmentPublicDto } from "@/lib/bookslot/types";
 import { formatDurationForLocale } from "@/lib/bookslot/formatDuration";
-import { formatMinorUnits, pickLocalized } from "@/lib/bookslot/localized";
+import { resolveDisplayCurrency } from "@/lib/bookslot/currency";
+import { formatMinorUnits, pickLocalized, pickLocalizedRichText } from "@/lib/bookslot/localized";
+import { aboutPlainText, aboutToDisplayHtml, isAboutEmpty } from "@/lib/bookslot/richText";
 import { intlLocale } from "@/lib/i18n/bookslotTranslations";
 import {
   groupedTreatments,
@@ -26,6 +28,12 @@ function photosFor(treatment: TreatmentPublicDto): string[] {
   return [];
 }
 
+function ServiceCopy({ text, className }: { text: string; className?: string }) {
+  const html = aboutToDisplayHtml(text);
+  if (isAboutEmpty(html)) return null;
+  return <div className={`salon-service-copy ${className ?? ""}`} dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
 function ServiceMedia({ photos, alt, copy }: { photos: string[]; alt: string; copy: UiCopy }) {
   if (!photos.length) {
     return <div className="salon-service-media-empty" aria-hidden />;
@@ -38,17 +46,20 @@ function EditorialCard({
   index,
   locale,
   copy,
+  defaultCurrency,
   onBook,
 }: {
   treatment: TreatmentPublicDto;
   index: number;
   locale: AppLocale;
   copy: UiCopy;
+  defaultCurrency?: string;
   onBook: () => void;
 }) {
   const name = pickLocalized(treatment.titlesByLocale, locale);
-  const description = pickLocalized(treatment.descriptionsByLocale, locale);
+  const description = pickLocalizedRichText(treatment.descriptionsByLocale, locale);
   const photos = photosFor(treatment);
+  const priceCode = resolveDisplayCurrency(defaultCurrency, treatment.currency);
   return (
     <article
       className={`salon-service-editorial ${photos.length ? "" : "salon-service-editorial--copy-only"} ${index % 2 === 1 ? "salon-service-editorial--flip" : ""}`}
@@ -57,9 +68,9 @@ function EditorialCard({
       <div className="flex flex-col justify-center gap-6 p-6 md:p-10">
         <div>
           <h3 className="text-2xl font-semibold tracking-tight md:text-[1.75rem]">{name}</h3>
-          {description ? <p className="mt-4 text-base leading-relaxed text-muted-foreground">{description}</p> : null}
+          {description ? <ServiceCopy text={description} className="mt-4 text-base leading-relaxed" /> : null}
           <div className="mt-6 flex flex-wrap items-center gap-2">
-            <span className="salon-price-pill">{formatMinorUnits(treatment.priceMinorUnits, treatment.currency, intlLocale(locale))}</span>
+            <span className="salon-price-pill">{formatMinorUnits(treatment.priceMinorUnits, priceCode, intlLocale(locale))}</span>
             <span className="salon-meta-pill">{formatDurationForLocale(treatment.durationMinutes, locale)}</span>
           </div>
         </div>
@@ -75,10 +86,12 @@ export function SalonServices({
   treatments,
   locale,
   copy,
+  defaultCurrency,
 }: {
   treatments: TreatmentPublicDto[];
   locale: AppLocale;
   copy: UiCopy;
+  defaultCurrency?: string;
 }) {
   const { open } = useBooking();
   const catalog = shouldUseServiceCatalog(treatments);
@@ -147,7 +160,7 @@ export function SalonServices({
                     <ul className="salon-service-catalog">
                       {section.items.map((treatment) => {
                         const name = pickLocalized(treatment.titlesByLocale, locale);
-                        const description = pickLocalized(treatment.descriptionsByLocale, locale);
+                        const description = pickLocalizedRichText(treatment.descriptionsByLocale, locale);
                         const photos = photosFor(treatment);
                         const expanded = openId === treatment.id;
                         return (
@@ -168,11 +181,13 @@ export function SalonServices({
                                 )}
                                 <span className="min-w-0 flex-1 text-left">
                                   <span className="block truncate text-base font-semibold tracking-tight">{name}</span>
-                                  {description ? (
-                                    <span className="mt-0.5 block truncate text-sm text-muted-foreground">{description}</span>
+                                  {aboutPlainText(description) ? (
+                                    <span className="mt-0.5 block truncate text-sm text-muted-foreground">
+                                      {aboutPlainText(description)}
+                                    </span>
                                   ) : null}
                                   <span className="mt-2 flex flex-wrap gap-2">
-                                    <span className="salon-price-pill">{formatMinorUnits(treatment.priceMinorUnits, treatment.currency, intlLocale(locale))}</span>
+                                    <span className="salon-price-pill">{formatMinorUnits(treatment.priceMinorUnits, resolveDisplayCurrency(defaultCurrency, treatment.currency), intlLocale(locale))}</span>
                                     <span className="salon-meta-pill">{formatDurationForLocale(treatment.durationMinutes, locale)}</span>
                                   </span>
                                 </span>
@@ -189,7 +204,12 @@ export function SalonServices({
                             {expanded ? (
                               <div className="salon-service-row-detail">
                                 {photos.length ? <ServiceMedia photos={photos} alt={name} copy={copy} /> : null}
-                                {description ? <p className="mt-4 text-sm leading-relaxed text-muted-foreground md:text-base">{description}</p> : null}
+                                {description ? (
+                                  <ServiceCopy
+                                    text={description}
+                                    className="mt-4 text-sm leading-relaxed md:text-base"
+                                  />
+                                ) : null}
                               </div>
                             ) : null}
                           </li>
@@ -210,6 +230,7 @@ export function SalonServices({
                   index={index}
                   locale={locale}
                   copy={copy}
+                  defaultCurrency={defaultCurrency}
                   onBook={() => open({ treatmentId: treatment.id })}
                 />
               </li>

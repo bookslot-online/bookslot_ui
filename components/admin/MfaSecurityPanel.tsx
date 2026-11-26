@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { fetchJSON } from "@/lib/api";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
-
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:9999";
-
-type MfaStatus = { enabled: boolean; method?: string | null; recoveryCodesRemaining?: number | null };
+import {
+  disableMfa as disableMfaRequest,
+  fetchMfaStatus,
+  shouldShowEnableTotp,
+  startTotpSetup,
+  verifyTotpSetup,
+} from "@/lib/users/mfaApi";
 
 export function MfaSecurityPanel() {
   const t = useBookslotTranslation();
@@ -18,7 +20,7 @@ export function MfaSecurityPanel() {
     error: statusError,
   } = useQuery({
     queryKey: ["mfa", "status"],
-    queryFn: () => fetchJSON<MfaStatus>(`${API_BASE}/api/v1/mfa/status`, undefined, true),
+    queryFn: fetchMfaStatus,
   });
   const [error, setError] = useState<string | null>(null);
   const [totpUrl, setTotpUrl] = useState<string | null>(null);
@@ -31,9 +33,7 @@ export function MfaSecurityPanel() {
     setError(null);
     setPending(true);
     try {
-      const data = await fetchJSON<{ secret: string; otpauthUrl: string }>(`${API_BASE}/api/v1/mfa/totp/setup`, {
-        method: "POST",
-      });
+      const data = await startTotpSetup();
       setTotpUrl(data.otpauthUrl);
       setSetupCode("");
       setRecoveryCodes(null);
@@ -48,10 +48,7 @@ export function MfaSecurityPanel() {
     setError(null);
     setPending(true);
     try {
-      const data = await fetchJSON<{ recoveryCodes?: string[] }>(`${API_BASE}/api/v1/mfa/totp/verify`, {
-        method: "POST",
-        body: JSON.stringify({ code: setupCode.trim() }),
-      });
+      const data = await verifyTotpSetup(setupCode.trim());
       setRecoveryCodes(data.recoveryCodes ?? null);
       setTotpUrl(null);
       await queryClient.invalidateQueries({ queryKey: ["mfa", "status"] });
@@ -66,10 +63,7 @@ export function MfaSecurityPanel() {
     setError(null);
     setPending(true);
     try {
-      await fetchJSON(`${API_BASE}/api/v1/mfa/disable`, {
-        method: "POST",
-        body: JSON.stringify({ code: disableCode.trim() }),
-      });
+      await disableMfaRequest(disableCode.trim());
       setDisableCode("");
       await queryClient.invalidateQueries({ queryKey: ["mfa", "status"] });
     } catch (e) {
@@ -108,7 +102,7 @@ export function MfaSecurityPanel() {
         </div>
       )}
 
-      {!status?.enabled && (
+      {shouldShowEnableTotp(status) && (
         <section className="glass-panel space-y-4 rounded-2xl p-5">
           <h2 className="font-medium">{t.security.enableTotp}</h2>
           {!totpUrl ? (

@@ -1,44 +1,4 @@
-import {
-  Camera,
-  Clapperboard,
-  Dumbbell,
-  Eye,
-  Flower2,
-  GraduationCap,
-  Hand,
-  HeartPulse,
-  Landmark,
-  Music,
-  Palette,
-  Salad,
-  Scissors,
-  Sparkles,
-  Sun,
-  UserRound,
-  WandSparkles,
-} from "lucide-react";
-
-const NICHE_ICONS = [
-  Hand,
-  Sparkles,
-  Eye,
-  WandSparkles,
-  Palette,
-  Scissors,
-  Scissors,
-  Flower2,
-  HeartPulse,
-  Sun,
-  Camera,
-  Clapperboard,
-  GraduationCap,
-  UserRound,
-  Dumbbell,
-  HeartPulse,
-  Salad,
-  Music,
-  Landmark,
-] as const;
+import { PLATFORM_PROFESSIONS } from "@/lib/i18n/platform-professions";
 
 export function NicheMarquee({
   title,
@@ -59,16 +19,17 @@ export function NicheMarquee({
       <div className="niche-marquee mt-8">
         <div className="niche-marquee-track">
           {loop.map((name, index) => {
-            const Icon = NICHE_ICONS[index % NICHE_ICONS.length] ?? Hand;
+            const profession = PLATFORM_PROFESSIONS[index % PLATFORM_PROFESSIONS.length];
+            const Icon = profession?.icon;
             const clone = index >= niches.length;
             return (
               <div
                 key={`${name}-${index}`}
                 data-marquee-clone={clone ? "true" : undefined}
-                className="niche-marquee-card box-border flex h-[6.75rem] w-[9.25rem] shrink-0 flex-col gap-3 rounded-2xl border border-[var(--surface-border)] bg-[var(--surface)] p-4 text-[0.8125rem] font-semibold leading-snug"
+                className="niche-marquee-card"
                 aria-hidden={clone || undefined}
               >
-                <Icon className="size-5 text-[var(--accent)]" aria-hidden />
+                {Icon ? <Icon className="size-5 shrink-0 text-[var(--accent)]" aria-hidden /> : null}
                 <span>{name}</span>
               </div>
             );

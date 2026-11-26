@@ -26,7 +26,7 @@ npm run verify   # lint + test + build + prod-smoke
 
 | Width | URL | Checks |
 |-------|-----|--------|
-| 375px | `http://oksananails.localhost:3000` | Header + sticky「Rezervovat」; services list readable; dialog opens and **closes** (×, Esc, backdrop tap); no horizontal scroll |
+| 375px | `http://velvetnails.localhost:3000` | Header + sticky「Rezervovat」; services list readable; dialog opens and **closes** (×, Esc, backdrop tap); no horizontal scroll |
 | 1280px | same | Nav links in header; hero image; book from service row |
 
 ## Booking flow

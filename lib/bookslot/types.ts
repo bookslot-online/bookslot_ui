@@ -1,3 +1,5 @@
+import type { HeroSlideLayout } from "./heroSlideLayout";
+
 export type WeeklyHourBlock = {
   dayOfWeek: number;
   opensAt?: string;
@@ -30,6 +32,7 @@ export type WorkspacePublicDto = {
   logoAssetPath?: string;
   heroAssetPath?: string;
   heroAssetPaths?: string[];
+  heroSlideLayouts?: HeroSlideLayout[];
   accentColorHex?: string;
   heroTextMode?: string;
   heroTextSize?: string;

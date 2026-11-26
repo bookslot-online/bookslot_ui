@@ -18,17 +18,18 @@ describe("heroCopyPosition", () => {
     expect(normalizeHeroCopyPercent(33.5, 8)).toBe(33.5);
   });
 
-  it("maps percents so the stack stays inside the hero", () => {
+  it("maps percents so the stack stays inside the hero without CSS transform", () => {
     expect(heroCopyStackStyle(0, 0)).toEqual({
       left: "0%",
       top: "0%",
-      transform: "translate(-0%, -0%)",
+      translate: "-0% -0%",
     });
     expect(heroCopyStackStyle(100, 82)).toEqual({
       left: "100%",
       top: "82%",
-      transform: "translate(-100%, -82%)",
+      translate: "-100% -82%",
     });
+    expect(heroCopyStackStyle(50, 50)).not.toHaveProperty("transform");
   });
 
   it("inverts pointer movement into percents", () => {
@@ -48,11 +49,19 @@ describe("heroCopyPosition", () => {
     });
   });
 
-  it("nudges and exposes the bottom-left default preset", () => {
+  it("nudges and keeps the same edge inset on every preset", () => {
     expect(nudgeHeroCopyPercent(8, 2)).toBe(10);
     expect(nudgeHeroCopyPercent(99, 8)).toBe(100);
-    expect(HERO_COPY_PRESETS["bottom-left"]).toEqual({ x: 8, y: 82 });
+    const insetX = HERO_COPY_DEFAULT_X;
+    const insetY = 100 - HERO_COPY_DEFAULT_Y;
+    expect(HERO_COPY_PRESETS["top-left"]).toEqual({ x: insetX, y: insetY });
+    expect(HERO_COPY_PRESETS["top-center"]).toEqual({ x: 50, y: insetY });
+    expect(HERO_COPY_PRESETS["top-right"]).toEqual({ x: 100 - insetX, y: insetY });
+    expect(HERO_COPY_PRESETS["middle-left"]).toEqual({ x: insetX, y: 50 });
     expect(HERO_COPY_PRESETS["middle-center"]).toEqual({ x: 50, y: 50 });
-    expect(HERO_COPY_PRESETS["top-right"]).toEqual({ x: 100, y: 0 });
+    expect(HERO_COPY_PRESETS["middle-right"]).toEqual({ x: 100 - insetX, y: 50 });
+    expect(HERO_COPY_PRESETS["bottom-left"]).toEqual({ x: insetX, y: HERO_COPY_DEFAULT_Y });
+    expect(HERO_COPY_PRESETS["bottom-center"]).toEqual({ x: 50, y: HERO_COPY_DEFAULT_Y });
+    expect(HERO_COPY_PRESETS["bottom-right"]).toEqual({ x: 100 - insetX, y: HERO_COPY_DEFAULT_Y });
   });
 });

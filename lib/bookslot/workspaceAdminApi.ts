@@ -1,6 +1,7 @@
 import { fetchJSON } from "@/lib/api";
 import { getApiBase } from "@/lib/apiBase";
 import type { WeeklyHourBlock } from "./types";
+import type { HeroSlideLayout } from "./heroSlideLayout";
 
 const API_BASE = getApiBase();
 
@@ -40,6 +41,7 @@ export type WorkspaceAdminDto = {
   logoAssetPath?: string;
   heroAssetPath?: string;
   heroAssetPaths?: string[];
+  heroSlideLayouts?: HeroSlideLayout[];
   accentColorHex?: string;
   heroTextMode?: string;
   heroTextSize?: string;
@@ -60,15 +62,21 @@ export type WorkspaceAdminDto = {
   contentSourceLocale?: string;
 };
 
-export async function fetchAdminWorkspace(workspaceId: string): Promise<WorkspaceAdminDto> {
+export async function fetchAdminWorkspace(
+  workspaceId: string,
+  skipAuthRedirect?: boolean,
+): Promise<WorkspaceAdminDto> {
   return fetchJSON<WorkspaceAdminDto>(
     `${API_BASE}/api/v1/bookslot/admin/workspaces/${encodeURIComponent(workspaceId)}`,
+    undefined,
+    skipAuthRedirect,
   );
 }
 
 export async function patchAdminWorkspace(
   workspaceId: string,
   patch: Partial<WorkspaceAdminDto>,
+  skipAuthRedirect?: boolean,
 ): Promise<WorkspaceAdminDto> {
   return fetchJSON<WorkspaceAdminDto>(
     `${API_BASE}/api/v1/bookslot/admin/workspaces/${encodeURIComponent(workspaceId)}`,
@@ -76,6 +84,7 @@ export async function patchAdminWorkspace(
       method: "PATCH",
       body: JSON.stringify(patch),
     },
+    skipAuthRedirect,
   );
 }
 

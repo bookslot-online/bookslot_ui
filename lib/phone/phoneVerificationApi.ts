@@ -1,4 +1,6 @@
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:9999";
+import { getApiBase } from "@/lib/apiBase";
+
+const API_BASE = getApiBase();
 
 export type PhoneVerificationPurpose = "REGISTER" | "OAUTH_ONBOARDING" | "CHANGE_PHONE";
 

@@ -17,11 +17,22 @@ describe("uiStrings", () => {
       for (const key of BOOKING_ERROR_KEYS) {
         expect(copy[key]?.length, `${locale}.${key}`).toBeGreaterThan(0);
       }
+      expect(copy.phoneInvalid?.length, `${locale}.phoneInvalid`).toBeGreaterThan(0);
     }
   });
 
   it("has distinct EN and UK beyond-lead messages", () => {
     expect(uiStrings("en").errBeyondLead).toContain("booking window");
     expect(uiStrings("uk").errBeyondLead).toMatch(/запис/u);
+  });
+
+  it("explains that a booking lands in the studio calendar", () => {
+    expect(uiStrings("uk").bookingAppearsInCalendar).toMatch(/студі/iu);
+    expect(uiStrings("uk").bookingAppearsInCalendar).not.toMatch(/салон/u);
+    expect(uiStrings("en").bookingAppearsInCalendar.toLowerCase()).toMatch(/studio/);
+    expect(uiStrings("en").bookingAppearsInCalendar.toLowerCase()).toMatch(/calendar/);
+    expect(uiStrings("uk").thanks).not.toMatch(/прийнято/u);
+    expect(uiStrings("uk").bookingAppearsInCalendar).not.toMatch(/напиш/u);
+    expect(uiStrings("uk").bookingRefLabel.length).toBeGreaterThan(0);
   });
 });

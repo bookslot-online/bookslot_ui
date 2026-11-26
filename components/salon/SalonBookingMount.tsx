@@ -13,18 +13,25 @@ export function SalonBookingMount({
   locale,
   copy,
   bookingLeadDays = 14,
+  defaultCurrency,
 }: {
   treatments: TreatmentPublicDto[];
   workspaceId: string;
   locale: AppLocale;
   copy: UiCopy;
   bookingLeadDays?: number;
+  defaultCurrency?: string;
 }) {
   const { dialogRef, treatmentId, isOpen, sessionId, close } = useBooking();
+
+  const requestClose = useCallback(() => {
+    close();
+  }, [close]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
+    dialog.setAttribute("closedby", "closerequest");
     if (isOpen) {
       if (!dialog.open) dialog.showModal();
     } else if (dialog.open) {
@@ -32,20 +39,24 @@ export function SalonBookingMount({
     }
   }, [isOpen, dialogRef]);
 
-  const requestClose = useCallback(() => {
-    close();
-  }, [close]);
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      requestClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, requestClose]);
 
   return (
     <dialog
       ref={dialogRef}
-      className="salon-dialog fixed inset-0 z-[100] m-0 h-full max-h-full w-full max-w-none border-0 bg-transparent p-0 md:flex md:items-center md:justify-center md:p-6"
+      className="salon-dialog z-[100] m-0 h-full max-h-full w-full max-w-none border-0 bg-transparent p-0 open:fixed open:inset-0 open:md:flex open:md:items-center open:md:justify-center open:md:p-6"
       onCancel={(e) => {
         e.preventDefault();
         requestClose();
-      }}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) requestClose();
       }}
     >
       {isOpen ? (
@@ -57,6 +68,7 @@ export function SalonBookingMount({
           copy={copy}
           initialTreatmentId={treatmentId}
           bookingLeadDays={bookingLeadDays}
+          defaultCurrency={defaultCurrency}
           onClose={requestClose}
         />
       ) : null}

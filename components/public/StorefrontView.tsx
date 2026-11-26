@@ -64,8 +64,8 @@ export function StorefrontView({ storefront }: { storefront: StorefrontPublicDto
   const heroHint = pickLocaleOverride(workspace.heroHintByLocale, locale);
   const copy = {
     ...baseCopy,
-    heroKicker: resolveOptionalHeroLine(workspace.heroKickerEnabled, heroKicker, baseCopy.heroKicker),
-    flowHint: resolveOptionalHeroLine(workspace.heroHintEnabled, heroHint, baseCopy.flowHint),
+    heroKicker: resolveOptionalHeroLine(workspace.heroKickerEnabled, heroKicker, ""),
+    flowHint: resolveOptionalHeroLine(workspace.heroHintEnabled, heroHint, ""),
   };
 
   return (
@@ -86,13 +86,19 @@ export function StorefrontView({ storefront }: { storefront: StorefrontPublicDto
             city={workspace.city}
             heroSrc={workspace.heroAssetPath}
             heroSources={workspace.heroAssetPaths}
+            slideLayouts={workspace.heroSlideLayouts}
             copy={copy}
             textMode={workspace.heroTextMode}
             textSize={workspace.heroTextSize}
             copyX={workspace.heroCopyX}
             copyY={workspace.heroCopyY}
           />
-          <SalonServices treatments={treatments} locale={locale} copy={copy} />
+          <SalonServices
+            treatments={treatments}
+            locale={locale}
+            copy={copy}
+            defaultCurrency={workspace.defaultCurrency}
+          />
           <SalonAbout title={title} about={about} copy={copy} />
           <SalonContact
             hours={workspace.weeklyHours}
@@ -146,6 +152,7 @@ export function StorefrontView({ storefront }: { storefront: StorefrontPublicDto
           locale={locale}
           copy={copy}
           bookingLeadDays={storefront.bookingLeadDays ?? 14}
+          defaultCurrency={workspace.defaultCurrency}
         />
       </div>
     </BookingProvider>

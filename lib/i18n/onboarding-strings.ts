@@ -4,6 +4,7 @@ export type OnboardingCopy = {
   brandLabel: string;
   registerTitle: string;
   registerSubtitle: string;
+  registerReassure: string;
   firstName: string;
   lastName: string;
   email: string;
@@ -25,6 +26,7 @@ export type OnboardingCopy = {
   mfaCodeLabel: string;
   mfaCodePlaceholder: string;
   mfaVerify: string;
+  phoneVerificationSending: string;
   phoneVerificationVerifying: string;
   phoneVerificationResendInline: string;
   phoneVerificationResendInlineWait: string;
@@ -50,10 +52,14 @@ export type OnboardingCopy = {
   emailVerificationSendRateLimited: string;
   emailVerificationAuthRequired: string;
   progressLabel: string;
-  steps: readonly [string, string, string, string, string, string];
+  steps: readonly [string, string, string, string];
   hostTitle: string;
   hostHint: string;
   hostPlaceholder: string;
+  hostTransliterated: string;
+  currencyLabel: string;
+  currencyHint: string;
+  serviceCurrency: string;
   previewTitle: string;
   availabilityOk: string;
   availabilityInvalid: string;
@@ -66,26 +72,93 @@ export type OnboardingCopy = {
   displayName: string;
   tagline: string;
   about: string;
+  aboutHint: string;
+  aboutGuide: string;
+  aboutExampleLabel: string;
+  aboutExampleInsert: string;
+  aboutExampleHtml: string;
   visualTitle: string;
-  logoUrl: string;
-  heroUrl: string;
+  visualSubtitle: string;
+  visualPreviewLabel: string;
+  bookPreview: string;
+  logoLabel: string;
+  logoHint: string;
+  logoLimit: string;
+  logoChoose: string;
+  logoChange: string;
+  logoTooLarge: string;
+  logoWrongSize: string;
+  logoCropTitle: string;
+  logoCropHint: string;
+  logoCropApply: string;
+  logoCropZoom: string;
+  logoCropPreview: string;
+  logoCropReplace: string;
+  logoCropCancel: string;
+  heroLabel: string;
+  heroHint: string;
+  heroLimit: string;
+  heroChoose: string;
+  heroChange: string;
+  heroTooLarge: string;
   accent: string;
+  accentHint: string;
+  customHex: string;
   next: string;
   back: string;
   comingSoon: string;
   saveFailed: string;
   servicesTitle: string;
+  servicesSubtitle: string;
   servicesEmpty: string;
   addService: string;
   removeService: string;
   serviceTitle: string;
+  serviceTitlePlaceholder: string;
   servicePrice: string;
-  serviceDuration: string;
+  servicePriceHint: string;
+  servicePricePlaceholder: string;
+  serviceHours: string;
+  serviceMinutes: string;
+  serviceDurationLabel: string;
   servicesRequired: string;
   contactTitle: string;
+  contactSubtitle: string;
+  phonePlaceholder: string;
+  phoneHint: string;
+  addressLine: string;
+  addressLinePlaceholder: string;
+  addressRequired: string;
   city: string;
+  cityPlaceholder: string;
+  addressHint: string;
+  addressMapsError: string;
+  addressNoResults: string;
+  addressClear: string;
+  addressPinned: string;
+  addressChange: string;
+  addressOpenMaps: string;
+  socialsTitle: string;
+  socialsHint: string;
+  socialsRequired: string;
   instagram: string;
+  facebook: string;
+  tiktok: string;
+  youtube: string;
+  pinterest: string;
+  telegram: string;
+  x: string;
+  whatsapp: string;
+  instagramPlaceholder: string;
+  facebookPlaceholder: string;
+  tiktokPlaceholder: string;
+  youtubePlaceholder: string;
+  pinterestPlaceholder: string;
+  telegramPlaceholder: string;
+  xPlaceholder: string;
+  whatsappPlaceholder: string;
   hoursTitle: string;
+  hoursSubtitle: string;
   closedDay: string;
   opensAt: string;
   closesAt: string;
@@ -95,16 +168,23 @@ export type OnboardingCopy = {
   publishSummaryName: string;
   publishSummaryServices: string;
   publishSummaryCity: string;
+  publishSummaryAddress: string;
   publishSummaryPhone: string;
   publish: string;
   publishFailed: string;
+  liveTitle: string;
+  liveCopy: string;
+  liveCopyLink: string;
+  liveOpenSite: string;
+  liveOpenAdmin: string;
 };
 
 const en: OnboardingCopy = {
   brandLabel: "Bookslot",
-  registerTitle: "Create your account",
-  registerSubtitle: "Then you choose the address of your site.",
-  firstName: "First name",
+  registerTitle: "First, let’s create your account",
+  registerSubtitle: "Then we’ll set up the website.",
+  registerReassure: "Don’t worry — it won’t take much time.",
+  firstName: "Name",
   lastName: "Last name",
   email: "Email",
   phone: "Phone",
@@ -113,8 +193,8 @@ const en: OnboardingCopy = {
   loginLink: "Already have an account? Log in",
   passwordTooShort: "Password must be at least 8 characters.",
   phoneInvalid: "Enter a phone number with 8–15 digits.",
-  nameRequired: "First and last name are required.",
-  emailTaken: "This email is already registered.",
+  nameRequired: "Name is required.",
+  emailTaken: "This email is already in use. Please try another one.",
   loginTaken: "This login is already taken.",
   registerFailed: "Registration failed. Try again.",
   networkError: "No connection. Try again.",
@@ -125,6 +205,7 @@ const en: OnboardingCopy = {
   mfaCodeLabel: "Verification code",
   mfaCodePlaceholder: "Enter code",
   mfaVerify: "Verify",
+  phoneVerificationSending: "Sending…",
   phoneVerificationVerifying: "Verifying…",
   phoneVerificationResendInline: "Resend",
   phoneVerificationResendInlineWait: "Resend in {seconds}s",
@@ -150,10 +231,14 @@ const en: OnboardingCopy = {
   emailVerificationSendRateLimited: "Hourly code limit reached. Try again later.",
   emailVerificationAuthRequired: "Sign in to verify your email.",
   progressLabel: "Onboarding progress",
-  steps: ["Address", "Brand", "Visual", "Services", "Contacts", "Publish"],
+  steps: ["Address", "Brand", "Services", "Publish"],
   hostTitle: "Choose your site address",
   hostHint: "Latin letters, digits, and hyphens. 3–32 characters.",
   hostPlaceholder: "maria-nails",
+  hostTransliterated: "Latin address: {label}",
+  currencyLabel: "Currency for services",
+  currencyHint: "Default for every new service. You can still pick another currency on a single service.",
+  serviceCurrency: "Currency",
   previewTitle: "Your link will look like this",
   availabilityOk: "This address is available.",
   availabilityInvalid: "This address is not valid.",
@@ -166,26 +251,95 @@ const en: OnboardingCopy = {
   displayName: "Display name",
   tagline: "Tagline",
   about: "About",
-  visualTitle: "Logo, cover, and color",
-  logoUrl: "Logo URL",
-  heroUrl: "Cover image URL",
-  accent: "Accent color",
+  aboutHint: "Write a few paragraphs. Bold, lists, and line breaks all show on the site.",
+  aboutGuide:
+    "A real description is better than one line. Paragraphs, bold, and a short list are normal — they look like this on your site.",
+  aboutExampleLabel: "Example",
+  aboutExampleInsert: "Use this text",
+  aboutExampleHtml: `<p>A quiet studio for people who care how their hands look on an ordinary Tuesday — not only on the day they book.</p><p>I work <strong>one guest at a time</strong>. No overlapping dryers, no rushed cuticles, and enough space to get the shape right. Come for a classic manicure or a gel that should still look clean at day ten.</p><p>Pick a time online, I’ll confirm the slot, and you walk in to an hour that is actually yours.</p><h3>In the studio</h3><ul><li>Manicure and gel polish, finished by hand</li><li>Shapes that survive a keyboard, the gym, and real life</li><li>Freshly sterilised tools at every visit</li><li>Booking in about a minute — no phone tag</li></ul>`,
+  visualTitle: "How guests see you",
+  visualSubtitle:
+    "Three things greet people on your site: a round logo next to your name, a large photo at the top, and the color of the Book button. You can skip any of them for now.",
+  visualPreviewLabel: "How it looks on your site",
+  bookPreview: "Book now",
+  logoLabel: "Logo next to your name",
+  logoHint: "A round picture beside your studio name at the top of every page. Skip it and guests see the first letter instead.",
+  logoLimit: "Any photo up to 20 MB — you’ll crop it to a circle.",
+  logoChoose: "Add logo",
+  logoChange: "Change logo",
+  logoTooLarge: "The photo must be 20 MB or smaller.",
+  logoWrongSize: "Use a photo at least 128 pixels on the shortest side.",
+  logoCropTitle: "Frame the round logo",
+  logoCropHint: "Drag to move. Scroll or pinch to zoom. The circle sits next to your name.",
+  logoCropApply: "Use this crop",
+  logoCropZoom: "Zoom",
+  logoCropPreview: "Next to your name",
+  logoCropReplace: "Choose another",
+  logoCropCancel: "Cancel",
+  heroLabel: "Cover at the top of the page",
+  heroHint: "The large photo or short video that guests see first. Optional — the site works without it.",
+  heroLimit: "Photos up to 20 MB, video up to 80 MB.",
+  heroChoose: "Add cover",
+  heroChange: "Change cover",
+  heroTooLarge: "File is too large (photos 20 MB, video 80 MB).",
+  accent: "Color of the Book button",
+  accentHint: "This color is used on the Book button, links, and highlights. Match it to your logo.",
+  customHex: "Your color",
   next: "Next",
   back: "Back",
   comingSoon: "The next steps will be available soon.",
   saveFailed: "Could not save. Try again.",
   servicesTitle: "Your services",
+  servicesSubtitle: "Guests pick from this list when they book. Add at least one — you can edit the rest later in the studio profile.",
   servicesEmpty: "Add your first service",
   addService: "Add service",
   removeService: "Remove",
-  serviceTitle: "Service name",
-  servicePrice: "Price (major units, including kopiyky)",
-  serviceDuration: "Duration (minutes)",
-  servicesRequired: "Add at least one service with a name, price, and duration.",
-  contactTitle: "Contacts and hours",
+  serviceTitle: "Name",
+  serviceTitlePlaceholder: "Gel manicure",
+  servicePrice: "Price",
+  servicePriceHint: "As on your price list — 800 or 12.50.",
+  servicePricePlaceholder: "800",
+  serviceHours: "Hours",
+  serviceMinutes: "Minutes",
+  serviceDurationLabel: "How long it takes",
+  servicesRequired: "Add at least one service with a name, price, and how long it takes.",
+  contactTitle: "Contacts",
+  contactSubtitle: "Phone and address guests use to find you. Social networks are optional.",
+  phonePlaceholder: "+420 555 010 404",
+  phoneHint: "Filled from your account. Change it if guests should call a different number.",
+  addressLine: "Address",
+  addressLinePlaceholder: "Start typing an address",
+  addressRequired: "Pick an address from the suggestions so guests can open it in Maps.",
   city: "City",
+  cityPlaceholder: "Praha",
+  addressHint: "Pick the address from Google suggestions so clients open the exact pin in Maps.",
+  addressMapsError: "Address search is unavailable. Enter the address by hand.",
+  addressNoResults: "No matching addresses",
+  addressClear: "Clear address",
+  addressPinned: "Pinned in Google Maps",
+  addressChange: "Change",
+  addressOpenMaps: "Open in Google Maps",
+  socialsTitle: "Social networks",
+  socialsHint: "Optional. Whatever you fill in appears on the contact card.",
+  socialsRequired: "Add your Instagram handle.",
   instagram: "Instagram",
-  hoursTitle: "Weekly hours",
+  facebook: "Facebook",
+  tiktok: "TikTok",
+  youtube: "YouTube",
+  pinterest: "Pinterest",
+  telegram: "Telegram",
+  x: "X",
+  whatsapp: "WhatsApp",
+  instagramPlaceholder: "handle without @",
+  facebookPlaceholder: "page name or full link",
+  tiktokPlaceholder: "handle without @",
+  youtubePlaceholder: "handle without @",
+  pinterestPlaceholder: "handle without @",
+  telegramPlaceholder: "handle without @",
+  xPlaceholder: "handle without @",
+  whatsappPlaceholder: "number, e.g. +420 555 010 404",
+  hoursTitle: "Opening hours",
+  hoursSubtitle: "When guests can book. Mark a day closed if you don’t work then.",
   closedDay: "Closed",
   opensAt: "Opens",
   closesAt: "Closes",
@@ -195,15 +349,22 @@ const en: OnboardingCopy = {
   publishSummaryName: "Name",
   publishSummaryServices: "Services",
   publishSummaryCity: "City",
+  publishSummaryAddress: "Studio address",
   publishSummaryPhone: "Phone",
   publish: "Publish",
   publishFailed: "Could not publish. Try again.",
+  liveTitle: "Your site is live",
+  liveCopy: "Share this link with guests.",
+  liveCopyLink: "Copy",
+  liveOpenSite: "Open site",
+  liveOpenAdmin: "Open calendar",
 };
 
 const uk: OnboardingCopy = {
   brandLabel: "Bookslot",
-  registerTitle: "Створіть акаунт",
-  registerSubtitle: "Далі ви оберете адресу свого сайту.",
+  registerTitle: "Спочатку створимо вам акаунт",
+  registerSubtitle: "Потім налаштуємо сайт.",
+  registerReassure: "Не хвилюйтесь — це не займе багато часу.",
   firstName: "Ім’я",
   lastName: "Прізвище",
   email: "Email",
@@ -213,8 +374,8 @@ const uk: OnboardingCopy = {
   loginLink: "Уже є акаунт? Увійти",
   passwordTooShort: "Пароль має бути не коротшим за 8 символів.",
   phoneInvalid: "Вкажіть телефон із 8–15 цифрами.",
-  nameRequired: "Ім’я та прізвище обов’язкові.",
-  emailTaken: "Цей email уже зареєстровано.",
+  nameRequired: "Ім’я обов’язкове.",
+  emailTaken: "Цей email уже використовується. Спробуйте інший.",
   loginTaken: "Цей логін уже зайнятий.",
   registerFailed: "Реєстрація не вдалася. Спробуйте ще раз.",
   networkError: "Немає зв’язку. Спробуйте ще раз.",
@@ -225,6 +386,7 @@ const uk: OnboardingCopy = {
   mfaCodeLabel: "Код підтвердження",
   mfaCodePlaceholder: "Введіть код",
   mfaVerify: "Підтвердити",
+  phoneVerificationSending: "Надсилаємо…",
   phoneVerificationVerifying: "Перевіряємо…",
   phoneVerificationResendInline: "Надіслати знову",
   phoneVerificationResendInlineWait: "Надіслати знову через {seconds} с",
@@ -250,10 +412,14 @@ const uk: OnboardingCopy = {
   emailVerificationSendRateLimited: "Вичерпано ліміт кодів за годину. Спробуйте пізніше.",
   emailVerificationAuthRequired: "Увійдіть у акаунт, щоб підтвердити email.",
   progressLabel: "Прогрес онбордингу",
-  steps: ["Адреса", "Бренд", "Вигляд", "Послуги", "Контакти", "Публікація"],
+  steps: ["Адреса", "Бренд", "Послуги", "Публікація"],
   hostTitle: "Оберіть адресу сайту",
   hostHint: "Латинські літери, цифри та дефіс. 3–32 символи.",
   hostPlaceholder: "maria-nails",
+  hostTransliterated: "Латиницею: {label}",
+  currencyLabel: "Валюта послуг",
+  currencyHint: "Стоятиме за замовчуванням у кожній новій послузі. На окремій послузі можна обрати іншу.",
+  serviceCurrency: "Валюта",
   previewTitle: "Так виглядатиме посилання",
   availabilityOk: "Ця адреса вільна.",
   availabilityInvalid: "Некоректна адреса.",
@@ -266,26 +432,95 @@ const uk: OnboardingCopy = {
   displayName: "Назва",
   tagline: "Слоган",
   about: "Про вас",
-  visualTitle: "Логотип, обкладинка і колір",
-  logoUrl: "URL логотипа",
-  heroUrl: "URL обкладинки",
-  accent: "Колір акценту",
+  aboutHint: "Пишіть кількома абзацами. Жирний, списки й переноси рядків будуть на сайті.",
+  aboutGuide:
+    "Нормально писати живий текст, а не один рядок. Абзаци, жирний і короткий список — саме так опис виглядає на сайті.",
+  aboutExampleLabel: "Приклад",
+  aboutExampleInsert: "Вставити цей текст",
+  aboutExampleHtml: `<p>Тиха студія для тих, кому важливо, як виглядають руки у звичайний вівторок, а не лише в день запису.</p><p>Працюю з <strong>однією гостею за раз</strong>. Без сусіднього апарата, без поспіху на кутикулах і з часом, щоб форма сіла як треба. Класичний манікюр або гель, який має виглядати чисто й на десятий день.</p><p>Обираєте час онлайн — я підтверджую слот, і година в студії належить лише вам.</p><h3>У студії</h3><ul><li>Манікюр і гель-лак, які робляться руками, не конвеєром</li><li>Форми під реальне життя — клавіатура, зал, діти</li><li>Стерильні інструменти на кожен візит</li><li>Запис за хвилину, без дзвінків «а є віконце?»</li></ul>`,
+  visualTitle: "Як вас побачать гості",
+  visualSubtitle:
+    "На сайті три речі: круглий логотип біля назви, велике фото зверху і колір кнопки «Записатися». Усе можна додати пізніше.",
+  visualPreviewLabel: "Так це виглядає на сайті",
+  bookPreview: "Записатися",
+  logoLabel: "Логотип біля назви",
+  logoHint: "Кругла картинка зліва від назви студії на кожній сторінці. Якщо не додати — гості побачать першу літеру.",
+  logoLimit: "Будь-яке фото до 20 МБ — далі оберете круглий фрагмент.",
+  logoChoose: "Додати логотип",
+  logoChange: "Змінити логотип",
+  logoTooLarge: "Фото має бути не більше 20 МБ.",
+  logoWrongSize: "Найкоротший бік фото має бути щонайменше 128 пікселів.",
+  logoCropTitle: "Оберіть круглий фрагмент",
+  logoCropHint: "Перетягніть і масштабуйте. У кружку — те, що стоятиме біля назви.",
+  logoCropApply: "Взяти цей фрагмент",
+  logoCropZoom: "Масштаб",
+  logoCropPreview: "Біля назви",
+  logoCropReplace: "Інше фото",
+  logoCropCancel: "Скасувати",
+  heroLabel: "Велике фото зверху сайту",
+  heroHint: "Перше, що бачить гість. Фото або коротке відео. Можна пропустити — сайт працює і без нього.",
+  heroLimit: "Фото до 20 МБ, відео до 80 МБ.",
+  heroChoose: "Додати фото",
+  heroChange: "Змінити фото",
+  heroTooLarge: "Файл завеликий (фото 20 МБ, відео 80 МБ).",
+  accent: "Колір кнопки «Записатися»",
+  accentHint: "Цей колір на кнопці запису, посиланнях і підсвічуванні. Підберіть під логотип.",
+  customHex: "Свій колір",
   next: "Далі",
   back: "Назад",
   comingSoon: "Наступні кроки з’являться незабаром.",
   saveFailed: "Не вдалося зберегти. Спробуйте ще раз.",
   servicesTitle: "Ваші послуги",
-  servicesEmpty: "Додай першу послугу",
+  servicesSubtitle: "З цього списку гості обирають запис. Додайте хоча б одну — решту можна доробити пізніше в профілі студії.",
+  servicesEmpty: "Додайте першу послугу",
   addService: "Додати послугу",
   removeService: "Видалити",
-  serviceTitle: "Назва послуги",
-  servicePrice: "Ціна у грн/валюті, цілі або з копійками",
-  serviceDuration: "Тривалість (хвилини)",
+  serviceTitle: "Назва",
+  serviceTitlePlaceholder: "Манікюр з покриттям",
+  servicePrice: "Ціна",
+  servicePriceHint: "Як у прайсі: 800 або 12,50.",
+  servicePricePlaceholder: "800",
+  serviceHours: "Години",
+  serviceMinutes: "Хвилини",
+  serviceDurationLabel: "Скільки триває",
   servicesRequired: "Додайте щонайменше одну послугу з назвою, ціною та тривалістю.",
-  contactTitle: "Контакти та години",
+  contactTitle: "Контакти",
+  contactSubtitle: "Телефон і адреса, за якими гості вас знайдуть. Соцмережі — за бажанням.",
+  phonePlaceholder: "+420 555 010 404",
+  phoneHint: "Підставлено з вашого акаунту. Змініть, якщо гості мають телефонувати на інший номер.",
+  addressLine: "Адреса",
+  addressLinePlaceholder: "Почніть вводити адресу",
+  addressRequired: "Оберіть адресу з підказок, щоб гості відкрили її в картах.",
   city: "Місто",
+  cityPlaceholder: "Praha",
+  addressHint: "Оберіть адресу з підказок Google, щоб клієнти відкрили точну точку в картах.",
+  addressMapsError: "Пошук адреси зараз недоступний. Введіть її вручну.",
+  addressNoResults: "Немає адрес за цим запитом",
+  addressClear: "Очистити адресу",
+  addressPinned: "Точка збережена в Google Maps",
+  addressChange: "Змінити",
+  addressOpenMaps: "Відкрити в Google Maps",
+  socialsTitle: "Соцмережі",
+  socialsHint: "Необов’язково. Заповнені мережі з’являться в контактах на сайті.",
+  socialsRequired: "Вкажіть нік Instagram.",
   instagram: "Instagram",
-  hoursTitle: "Робочі години",
+  facebook: "Facebook",
+  tiktok: "TikTok",
+  youtube: "YouTube",
+  pinterest: "Pinterest",
+  telegram: "Telegram",
+  x: "X",
+  whatsapp: "WhatsApp",
+  instagramPlaceholder: "нік без @",
+  facebookPlaceholder: "назва сторінки або повне посилання",
+  tiktokPlaceholder: "нік без @",
+  youtubePlaceholder: "нік без @",
+  pinterestPlaceholder: "нік без @",
+  telegramPlaceholder: "нік без @",
+  xPlaceholder: "нік без @",
+  whatsappPlaceholder: "номер, напр. +420 555 010 404",
+  hoursTitle: "Години роботи",
+  hoursSubtitle: "Коли можна записатися. Позначте вихідний, якщо цього дня не працюєте.",
   closedDay: "Вихідний",
   opensAt: "Відкриття",
   closesAt: "Закриття",
@@ -295,15 +530,202 @@ const uk: OnboardingCopy = {
   publishSummaryName: "Назва",
   publishSummaryServices: "Послуги",
   publishSummaryCity: "Місто",
+  publishSummaryAddress: "Адреса студії",
   publishSummaryPhone: "Телефон",
   publish: "Опублікувати",
   publishFailed: "Не вдалося опублікувати. Спробуйте ще раз.",
+  liveTitle: "Ваш сайт опубліковано",
+  liveCopy: "Поділіться цим посиланням із гостями.",
+  liveCopyLink: "Копіювати",
+  liveOpenSite: "Відкрити сайт",
+  liveOpenAdmin: "Відкрити календар",
+};
+
+const ru: OnboardingCopy = {
+  brandLabel: "Bookslot",
+  registerTitle: "Сначала создадим вам аккаунт",
+  registerSubtitle: "Потом настроим сайт.",
+  registerReassure: "Не волнуйтесь — это не займёт много времени.",
+  firstName: "Имя",
+  lastName: "Фамилия",
+  email: "Email",
+  phone: "Телефон",
+  password: "Пароль (мин. 8 символов)",
+  registerSubmit: "Зарегистрироваться",
+  loginLink: "Уже есть аккаунт? Войти",
+  passwordTooShort: "Пароль должен быть не короче 8 символов.",
+  phoneInvalid: "Укажите телефон из 8–15 цифр.",
+  nameRequired: "Имя обязательно.",
+  emailTaken: "Этот email уже используется. Попробуйте другой.",
+  loginTaken: "Этот логин уже занят.",
+  registerFailed: "Регистрация не удалась. Попробуйте ещё раз.",
+  networkError: "Нет связи. Попробуйте ещё раз.",
+  profileVerificationStepEmail: "Шаг 1 из 2: код на email",
+  profileVerificationStepPhone: "Шаг 2 из 2: код на телефон",
+  emailVerificationCodeSent: "Код отправлен на {email}. Введите его ниже.",
+  phoneVerificationCodeSent: "Код отправлен на {phone}. Введите его ниже.",
+  mfaCodeLabel: "Код подтверждения",
+  mfaCodePlaceholder: "Введите код",
+  mfaVerify: "Подтвердить",
+  phoneVerificationSending: "Отправляем…",
+  phoneVerificationVerifying: "Проверяем…",
+  phoneVerificationResendInline: "Отправить снова",
+  phoneVerificationResendInlineWait: "Отправить снова через {seconds} с",
+  phoneInvalidFormat: "Неверный формат номера. Используйте международный формат, напр. +380501112233",
+  phoneVerificationSendFailed: "Не удалось отправить код.",
+  phoneVerificationVerifyFailed: "Не удалось подтвердить код.",
+  phoneVerificationInvalidCode: "Похоже, код не подошёл. Проверьте SMS и попробуйте ещё раз.",
+  phoneVerificationCodeExpired: "Код устарел. Нажмите «Отправить снова», чтобы получить новый.",
+  phoneVerificationTooManyAttempts: "Слишком много попыток. Нажмите «Отправить снова» рядом с полем кода.",
+  phoneVerificationPhoneTaken: "Этот номер уже используется. Попробуйте другой.",
+  phoneVerificationAuthRequired: "Войдите в аккаунт, чтобы подтвердить номер телефона.",
+  phoneVerificationChallengeExpired: "Код больше не действителен. Отправьте новый SMS-код.",
+  phoneVerificationSendRateLimited: "Слишком много запросов на SMS. Попробуйте позже.",
+  phoneUnchanged: "Новый номер телефона должен отличаться от текущего.",
+  emailUnchanged: "Новый email должен отличаться от текущего.",
+  invalidEmail: "Укажите корректный email-адрес.",
+  emailVerificationSendFailed: "Не удалось отправить код — произошла техническая ошибка. Попробуйте позже.",
+  emailVerificationInvalidCode: "Похоже, код не подошёл. Проверьте письмо и попробуйте ещё раз.",
+  emailVerificationVerifyFailed: "Не удалось подтвердить код из email.",
+  emailVerificationChallengeExpired: "Код больше не действителен. Отправьте новый код на email.",
+  emailVerificationCodeExpired: "Код устарел. Нажмите «Отправить снова», чтобы получить новое письмо.",
+  emailVerificationTooManyAttempts: "Слишком много попыток. Нажмите «Отправить снова» рядом с полем кода.",
+  emailVerificationSendRateLimited: "Исчерпан лимит кодов за час. Попробуйте позже.",
+  emailVerificationAuthRequired: "Войдите в аккаунт, чтобы подтвердить email.",
+  progressLabel: "Прогресс онбординга",
+  steps: ["Адрес", "Бренд", "Услуги", "Публикация"],
+  hostTitle: "Выберите адрес сайта",
+  hostHint: "Латинские буквы, цифры и дефис. 3–32 символа.",
+  hostPlaceholder: "maria-nails",
+  hostTransliterated: "Латиницей: {label}",
+  currencyLabel: "Валюта услуг",
+  currencyHint: "Будет по умолчанию у каждой новой услуги. На отдельной услуге можно выбрать другую.",
+  serviceCurrency: "Валюта",
+  previewTitle: "Так будет выглядеть ссылка",
+  availabilityOk: "Этот адрес свободен.",
+  availabilityInvalid: "Некорректный адрес.",
+  availabilityReserved: "Это название зарезервировано.",
+  availabilityTaken: "Этот адрес уже занят.",
+  availabilityChecking: "Проверяем адрес…",
+  availabilityFetchFailed: "Не удалось проверить адрес. Попробуйте ещё раз.",
+  availabilityRetry: "Попробовать снова",
+  brandTitle: "Название и короткий текст",
+  displayName: "Название",
+  tagline: "Слоган",
+  about: "О вас",
+  aboutHint: "Пишите несколькими абзацами. Жирный, списки и переносы строк будут на сайте.",
+  aboutGuide:
+    "Нормально писать живой текст, а не одну строку. Абзацы, жирный и короткий список — именно так описание выглядит на сайте.",
+  aboutExampleLabel: "Пример",
+  aboutExampleInsert: "Вставить этот текст",
+  aboutExampleHtml: `<p>Тихая студия для тех, кому важно, как выглядят руки в обычный вторник, а не только в день записи.</p><p>Работаю с <strong>одной гостьей за раз</strong>. Без соседнего аппарата, без спешки на кутикуле и со временем, чтобы форма села как надо. Классический маникюр или гель, который должен выглядеть чисто и на десятый день.</p><p>Выбираете время онлайн — я подтверждаю слот, и час в студии принадлежит только вам.</p><h3>В студии</h3><ul><li>Маникюр и гель-лак, которые делаются руками, не конвейером</li><li>Формы под реальную жизнь — клавиатура, зал, дети</li><li>Стерильные инструменты на каждый визит</li><li>Запись за минуту, без звонков «а есть окошко?»</li></ul>`,
+  visualTitle: "Как вас увидят гости",
+  visualSubtitle:
+    "На сайте три вещи: круглый логотип рядом с названием, большое фото сверху и цвет кнопки «Записаться». Всё можно добавить позже.",
+  visualPreviewLabel: "Так это выглядит на сайте",
+  bookPreview: "Записаться",
+  logoLabel: "Логотип рядом с названием",
+  logoHint: "Круглая картинка слева от названия студии на каждой странице. Если не добавить — гости увидят первую букву.",
+  logoLimit: "Любое фото до 20 МБ — дальше выберете круглый фрагмент.",
+  logoChoose: "Добавить логотип",
+  logoChange: "Изменить логотип",
+  logoTooLarge: "Фото должно быть не больше 20 МБ.",
+  logoWrongSize: "Короткая сторона фото должна быть не меньше 128 пикселей.",
+  logoCropTitle: "Выберите круглый фрагмент",
+  logoCropHint: "Перетащите и масштабируйте. В круге — то, что будет рядом с названием.",
+  logoCropApply: "Взять этот фрагмент",
+  logoCropZoom: "Масштаб",
+  logoCropPreview: "Рядом с названием",
+  logoCropReplace: "Другое фото",
+  logoCropCancel: "Отмена",
+  heroLabel: "Большое фото сверху сайта",
+  heroHint: "Первое, что видит гость. Фото или короткое видео. Можно пропустить — сайт работает и без него.",
+  heroLimit: "Фото до 20 МБ, видео до 80 МБ.",
+  heroChoose: "Добавить фото",
+  heroChange: "Изменить фото",
+  heroTooLarge: "Файл слишком большой (фото 20 МБ, видео 80 МБ).",
+  accent: "Цвет кнопки «Записаться»",
+  accentHint: "Этот цвет на кнопке записи, ссылках и подсветке. Подберите под логотип.",
+  customHex: "Свой цвет",
+  next: "Далее",
+  back: "Назад",
+  comingSoon: "Следующие шаги появятся скоро.",
+  saveFailed: "Не удалось сохранить. Попробуйте ещё раз.",
+  servicesTitle: "Ваши услуги",
+  servicesSubtitle: "Из этого списка гости выбирают запись. Добавьте хотя бы одну — остальное можно доделать позже в профиле студии.",
+  servicesEmpty: "Добавьте первую услугу",
+  addService: "Добавить услугу",
+  removeService: "Удалить",
+  serviceTitle: "Название",
+  serviceTitlePlaceholder: "Маникюр с покрытием",
+  servicePrice: "Цена",
+  servicePriceHint: "Как в прайсе: 800 или 12,50.",
+  servicePricePlaceholder: "800",
+  serviceHours: "Часы",
+  serviceMinutes: "Минуты",
+  serviceDurationLabel: "Сколько длится",
+  servicesRequired: "Добавьте хотя бы одну услугу с названием, ценой и длительностью.",
+  contactTitle: "Контакты",
+  contactSubtitle: "Телефон и адрес, по которым гости вас найдут. Соцсети — по желанию.",
+  phonePlaceholder: "+420 555 010 404",
+  phoneHint: "Подставлено из вашего аккаунта. Измените, если гости должны звонить на другой номер.",
+  addressLine: "Адрес",
+  addressLinePlaceholder: "Начните вводить адрес",
+  addressRequired: "Выберите адрес из подсказок, чтобы гости открыли его в картах.",
+  city: "Город",
+  cityPlaceholder: "Praha",
+  addressHint: "Выберите адрес из подсказок Google, чтобы клиенты открыли точную точку в картах.",
+  addressMapsError: "Поиск адреса сейчас недоступен. Введите его вручную.",
+  addressNoResults: "Нет адресов по этому запросу",
+  addressClear: "Очистить адрес",
+  addressPinned: "Точка сохранена в Google Maps",
+  addressChange: "Изменить",
+  addressOpenMaps: "Открыть в Google Maps",
+  socialsTitle: "Соцсети",
+  socialsHint: "Необязательно. Заполненные сети появятся в контактах на сайте.",
+  socialsRequired: "Укажите ник Instagram.",
+  instagram: "Instagram",
+  facebook: "Facebook",
+  tiktok: "TikTok",
+  youtube: "YouTube",
+  pinterest: "Pinterest",
+  telegram: "Telegram",
+  x: "X",
+  whatsapp: "WhatsApp",
+  instagramPlaceholder: "ник без @",
+  facebookPlaceholder: "название страницы или полная ссылка",
+  tiktokPlaceholder: "ник без @",
+  youtubePlaceholder: "ник без @",
+  pinterestPlaceholder: "ник без @",
+  telegramPlaceholder: "ник без @",
+  xPlaceholder: "ник без @",
+  whatsappPlaceholder: "номер, напр. +420 555 010 404",
+  hoursTitle: "Часы работы",
+  hoursSubtitle: "Когда можно записаться. Отметьте выходной, если в этот день не работаете.",
+  closedDay: "Выходной",
+  opensAt: "Открытие",
+  closesAt: "Закрытие",
+  weekdays: ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"],
+  publishTitle: "Опубликуйте сайт",
+  publishSummaryHost: "Адрес",
+  publishSummaryName: "Название",
+  publishSummaryServices: "Услуги",
+  publishSummaryCity: "Город",
+  publishSummaryAddress: "Адрес студии",
+  publishSummaryPhone: "Телефон",
+  publish: "Опубликовать",
+  publishFailed: "Не удалось опубликовать. Попробуйте ещё раз.",
+  liveTitle: "Ваш сайт опубликован",
+  liveCopy: "Поделитесь этой ссылкой с гостями.",
+  liveCopyLink: "Копировать",
+  liveOpenSite: "Открыть сайт",
+  liveOpenAdmin: "Открыть календарь",
 };
 
 const byLocale: Partial<Record<AppLocale, OnboardingCopy>> = {
   en,
   uk,
-  ru: uk,
+  ru,
   de: en,
   fr: en,
   es: en,

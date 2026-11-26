@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { Palette, RotateCcw, Sun, Moon } from "lucide-react";
+import { Palette, RotateCcw, Sun, Moon, Monitor } from "lucide-react";
 import { useTheme } from "@/lib/theme/AppThemeProvider";
 import {
   SALON_ACCENT_PRESETS,
@@ -81,16 +81,25 @@ export function SalonThemeMenu({
           <div className="mt-3 flex gap-2">
             <button
               type="button"
-              className="btn-secondary focus-ring flex-1 px-3 py-2 text-xs"
+              className="btn-secondary focus-ring flex-1 px-2 py-2 text-xs"
+              onClick={() => setTheme("system")}
+              data-active={!theme || theme === "system" ? "true" : undefined}
+            >
+              <Monitor size={14} className="inline mr-1.5" aria-hidden />
+              {copy.themeSystem}
+            </button>
+            <button
+              type="button"
+              className="btn-secondary focus-ring flex-1 px-2 py-2 text-xs"
               onClick={() => setTheme("light")}
-              data-active={theme !== "dark" ? "true" : undefined}
+              data-active={theme === "light" ? "true" : undefined}
             >
               <Sun size={14} className="inline mr-1.5" aria-hidden />
               {copy.themeLight}
             </button>
             <button
               type="button"
-              className="btn-secondary focus-ring flex-1 px-3 py-2 text-xs"
+              className="btn-secondary focus-ring flex-1 px-2 py-2 text-xs"
               onClick={() => setTheme("dark")}
               data-active={theme === "dark" ? "true" : undefined}
             >

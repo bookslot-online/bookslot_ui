@@ -1,6 +1,7 @@
 import { fetchJSON } from "@/lib/api";
+import { apiUrl, getApiBase } from "@/lib/apiBase";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:9999";
+const API_BASE = getApiBase();
 
 export type StaffMemberDto = {
   id: string;
@@ -11,7 +12,7 @@ export type StaffMemberDto = {
 };
 
 export async function fetchStaff(workspaceId: string): Promise<StaffMemberDto[]> {
-  const u = new URL(`${API_BASE}/api/v1/bookslot/admin/staff`);
+  const u = apiUrl("/api/v1/bookslot/admin/staff");
   u.searchParams.set("workspaceId", workspaceId);
   return fetchJSON<StaffMemberDto[]>(u.toString());
 }

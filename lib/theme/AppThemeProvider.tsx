@@ -48,17 +48,21 @@ function applyThemeClass(resolved: "light" | "dark") {
 
 export function AppThemeProvider({
   children,
-  defaultTheme = "light",
+  defaultTheme = "system",
 }: {
   children: ReactNode;
   defaultTheme?: Theme;
 }) {
-  const [theme, setThemeState] = useState<string | undefined>(() =>
-    typeof window === "undefined" ? undefined : readStoredTheme(defaultTheme),
-  );
-  const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark" | undefined>(() =>
-    typeof window === "undefined" ? undefined : resolveTheme(readStoredTheme(defaultTheme)),
-  );
+  const [theme, setThemeState] = useState<string | undefined>(undefined);
+  const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark" | undefined>(undefined);
+
+  useEffect(() => {
+    const stored = readStoredTheme(defaultTheme);
+    const resolved = resolveTheme(stored);
+    setThemeState(stored);
+    setResolvedTheme(resolved);
+    applyThemeClass(resolved);
+  }, [defaultTheme]);
 
   const setTheme = useCallback((next: Theme) => {
     setThemeState(next);

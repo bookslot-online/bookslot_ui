@@ -6,17 +6,33 @@ import {
   runWorkspaceTranslations,
   type TranslationJobDto,
 } from "@/lib/bookslot/workspaceAdminApi";
+import {
+  readTranslationJobDismissed,
+  shouldAttachTranslationJobDialog,
+  writeTranslationJobDismissed,
+} from "@/lib/bookslot/translationJobUi";
 
 export function TranslateAllControl({
   workspaceId,
   labels,
+  openNonce = 0,
+  attachOnMount = false,
 }: {
   workspaceId: string;
+  openNonce?: number;
+  attachOnMount?: boolean;
   labels: {
     translateAll: string;
     inProgress: string;
     failed: string;
     close: string;
+    starting: string;
+    profile: string;
+    service: string;
+    count: string;
+    remaining: string;
+    done: string;
+    hint: string;
   };
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -25,6 +41,15 @@ export function TranslateAllControl({
   const [job, setJob] = useState<TranslationJobDto | null>(null);
   const [error, setError] = useState<string | null>(null);
   const running = job?.status === "RUNNING";
+
+  function dismiss() {
+    if (job?.status === "RUNNING") writeTranslationJobDismissed(workspaceId, true);
+    setOpen(false);
+    if (job?.status === "DONE" || job?.status === "FAILED" || error) {
+      postedRef.current = false;
+    }
+    if (job?.status === "DONE") setJob(null);
+  }
 
   useEffect(() => {
     const dialog = ref.current;
@@ -37,7 +62,29 @@ export function TranslateAllControl({
   }, [open]);
 
   useEffect(() => {
-    if (!open || error) return;
+    if (!openNonce) return;
+    writeTranslationJobDismissed(workspaceId, false);
+    setOpen(true);
+  }, [openNonce, workspaceId]);
+
+  useEffect(() => {
+    if (!attachOnMount) return;
+    let cancelled = false;
+    void fetchTranslationJob(workspaceId)
+      .then((next) => {
+        if (cancelled) return;
+        if (!shouldAttachTranslationJobDialog(next.status, readTranslationJobDismissed(workspaceId))) return;
+        setJob(next);
+        setOpen(true);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [attachOnMount, workspaceId]);
+
+  useEffect(() => {
+    if (!open) return;
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -48,41 +95,64 @@ export function TranslateAllControl({
         if (cancelled) return;
         setJob(next);
         if (next.status === "RUNNING") {
-          timer = setTimeout(() => void poll(), 1000);
+          timer = setTimeout(() => void poll(), 400);
         }
       } catch {
         if (cancelled) return;
-        timer = setTimeout(() => void poll(), 1000);
+        if (running) timer = setTimeout(() => void poll(), 400);
       }
     };
 
-    timer = setTimeout(() => void poll(), running ? 1000 : 0);
+    timer = setTimeout(() => void poll(), running ? 400 : 0);
     return () => {
       cancelled = true;
       if (timer) clearTimeout(timer);
     };
-  }, [open, workspaceId, running, error]);
+  }, [open, workspaceId, running]);
 
   async function startOrAttach() {
     setError(null);
+    writeTranslationJobDismissed(workspaceId, false);
     setOpen(true);
-    if (job?.status === "RUNNING") {
-      return;
-    }
     if (postedRef.current) return;
     postedRef.current = true;
     try {
       const started = await runWorkspaceTranslations(workspaceId);
       setJob(started);
-      if (started.status !== "RUNNING") postedRef.current = false;
     } catch (err) {
-      postedRef.current = false;
       setError(err instanceof Error ? err.message : labels.failed);
+    } finally {
+      postedRef.current = false;
     }
   }
 
-  const failed = job?.status === "FAILED";
-  const finished = job?.status === "DONE" || failed;
+  const failed = job?.status === "FAILED" || Boolean(error);
+  const finished = job?.status === "DONE";
+  const total = job?.total ?? 0;
+  const done = job?.done ?? 0;
+  const remaining = Math.max(0, total - done);
+  const percent = total > 0 ? Math.round((done / total) * 100) : 0;
+  const kindLabel =
+    job?.currentKind === "service"
+      ? labels.service
+      : job?.currentKind === "profile"
+        ? labels.profile
+        : null;
+  const statusLine = failed
+    ? labels.failed
+    : finished
+      ? labels.done
+      : job
+        ? labels.inProgress
+        : labels.starting;
+  const currentDetail =
+    job?.currentLabel && job.currentKind === "service"
+      ? job.currentLabel
+      : job?.currentLabel && job.currentKind === "profile"
+        ? job.currentLabel
+        : null;
+  const countLabel = labels.count.replace("{done}", String(done)).replace("{total}", String(total));
+  const remainingLabel = labels.remaining.replace("{count}", String(remaining));
 
   return (
     <>
@@ -94,40 +164,63 @@ export function TranslateAllControl({
         className="app-confirm-dialog"
         onCancel={(event) => {
           event.preventDefault();
-          if (!running) setOpen(false);
+          dismiss();
         }}
         onClick={(event) => {
-          if (event.target === event.currentTarget && !running) setOpen(false);
+          if (event.target === event.currentTarget) dismiss();
         }}
       >
         {open ? (
-          <div className="app-confirm-dialog-panel space-y-4">
-            <p className="text-base font-semibold tracking-tight">
-              {failed ? labels.failed : labels.inProgress}
-            </p>
-            {job ? (
-              <p className="text-sm text-muted-foreground">
-                {job.done}/{job.total}
-                {job.message ? ` — ${job.message}` : ""}
-              </p>
+          <div className="app-confirm-dialog-panel translate-job-dialog-panel">
+            <button type="button" className="translate-job-close" onClick={dismiss} aria-label={labels.close}>
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path
+                  d="M5 5l10 10M15 5 5 15"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </button>
+            <div className="translate-job-hero">
+              <div
+                className={`translate-job-orb${running || !job ? " is-live" : ""}${finished ? " is-done" : ""}${failed ? " is-failed" : ""}`}
+                aria-hidden="true"
+              >
+                <span className="translate-job-orb-ring" />
+                <span className="translate-job-orb-core" />
+              </div>
+              <div className="min-w-0 flex-1 space-y-1 pr-8">
+                <p className="text-base font-semibold tracking-tight">{statusLine}</p>
+                {kindLabel && !finished && !failed ? (
+                  <p className="text-sm text-muted-foreground">
+                    {kindLabel}
+                    {currentDetail ? ` · ${currentDetail}` : ""}
+                  </p>
+                ) : null}
+              </div>
+            </div>
+            <div className="translate-job-progress" aria-hidden="true">
+              <div className="translate-job-progress-fill" style={{ width: `${percent}%` }} />
+            </div>
+            <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
+              <span className="font-medium tabular-nums">{total > 0 ? countLabel : "—"}</span>
+              <span className="text-muted-foreground tabular-nums">
+                {failed ? error || job?.message || labels.failed : finished ? "100%" : remainingLabel}
+              </span>
+            </div>
+            {failed && job?.message && !error ? (
+              <p className="text-sm text-red-600">{job.message}</p>
             ) : null}
             {error ? <p className="text-sm text-red-600">{error}</p> : null}
-            {failed && !error ? <p className="text-sm text-red-600">{job?.message || labels.failed}</p> : null}
-            {finished || error ? (
-              <div className="flex justify-end">
-                <button
-                  type="button"
-                  className="btn-secondary"
-                  onClick={() => {
-                    setOpen(false);
-                    postedRef.current = false;
-                    if (job?.status === "DONE") setJob(null);
-                  }}
-                >
-                  {labels.close}
-                </button>
-              </div>
+            {running || (!job && !error) ? (
+              <p className="text-xs text-muted-foreground">{labels.hint}</p>
             ) : null}
+            <div className="flex justify-end pt-1">
+              <button type="button" className="btn-secondary" onClick={dismiss}>
+                {labels.close}
+              </button>
+            </div>
           </div>
         ) : null}
       </dialog>

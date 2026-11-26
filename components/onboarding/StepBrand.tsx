@@ -1,6 +1,8 @@
 "use client";
 
 import { Type } from "lucide-react";
+import { RichTextEditor } from "@/components/admin/RichTextEditor";
+import { aboutToDisplayHtml } from "@/lib/bookslot/richText";
 import type { OnboardingCopy } from "@/lib/i18n/onboarding-strings";
 
 export function StepBrand({
@@ -44,13 +46,25 @@ export function StepBrand({
       </label>
       <label className="block text-sm font-medium">
         {copy.about}
-        <textarea
-          className="field-control focus-ring mt-2 min-h-32"
-          value={about}
-          onChange={(ev) => onAbout(ev.target.value)}
-          rows={5}
-        />
+        <RichTextEditor value={about} onChange={onAbout} hint={copy.aboutHint} />
       </label>
+      <p className="text-sm leading-relaxed text-muted-foreground">{copy.aboutGuide}</p>
+      <details className="glass-panel overflow-hidden rounded-2xl p-4 md:p-5">
+        <summary className="section-label cursor-pointer !m-0">{copy.aboutExampleLabel}</summary>
+        <div className="mt-3 flex justify-end">
+          <button
+            type="button"
+            className="text-xs font-semibold text-[var(--accent)] underline-offset-2 hover:underline"
+            onClick={() => onAbout(copy.aboutExampleHtml)}
+          >
+            {copy.aboutExampleInsert}
+          </button>
+        </div>
+        <div
+          className="about-example mt-3 text-[0.925rem] leading-relaxed text-[color-mix(in_srgb,var(--foreground)_88%,var(--muted-foreground))]"
+          dangerouslySetInnerHTML={{ __html: aboutToDisplayHtml(copy.aboutExampleHtml) }}
+        />
+      </details>
     </div>
   );
 }

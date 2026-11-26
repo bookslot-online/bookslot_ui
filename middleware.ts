@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { resolveHostLabel } from "@/lib/bookslot/resolveHostLabel";
+import { salonHostBlockedPath } from "@/lib/bookslot/salonHostPaths";
 import { isFullyAuthenticatedInToken } from "@/lib/auth/authSession";
 import { decodeJwtRoles, hasAnyRole } from "@/lib/auth/jwtRoles";
 
@@ -8,8 +9,8 @@ const PLATFORM_ROOT = process.env.PLATFORM_ROOT_DOMAIN ?? "bookslot.online";
 
 const SALON_ADMIN_ROLES = ["SALON_OWNER", "SALON_ADMIN", "STAFF", "ADMIN"];
 
-const PUBLIC_PREFIXES = ["/_next", "/favicon", "/assets", "/.well-known"];
-const PUBLIC_AUTH = new Set(["/auth/login", "/auth/register"]);
+const PUBLIC_PREFIXES = ["/_next", "/favicon", "/assets", "/.well-known", "/api"];
+const PUBLIC_AUTH = new Set(["/auth/login", "/auth/register", "/auth/forgot", "/auth/reset"]);
 
 function isPublicAsset(pathname: string) {
   return PUBLIC_PREFIXES.some((p) => pathname.startsWith(p));
@@ -18,15 +19,28 @@ function isPublicAsset(pathname: string) {
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const host = req.headers.get("host") ?? "";
-  const label = resolveHostLabel(host, PLATFORM_ROOT);
+  const label = resolveHostLabel(host, PLATFORM_ROOT, process.env.DEV_HOST_LABEL);
   const requestHeaders = new Headers(req.headers);
 
   if (label) {
     requestHeaders.set("x-bookslot-host-label", label);
   }
 
+  if (label && pathname === "/favicon.ico") {
+    const url = req.nextUrl.clone();
+    url.pathname = "/salon/mark";
+    return NextResponse.rewrite(url, { request: { headers: requestHeaders } });
+  }
+
   if (isPublicAsset(pathname)) {
     return NextResponse.next({ request: { headers: requestHeaders } });
+  }
+
+  if (label && salonHostBlockedPath(pathname)) {
+    const home = req.nextUrl.clone();
+    home.pathname = "/";
+    home.search = "";
+    return NextResponse.redirect(home);
   }
 
   if (pathname.startsWith("/admin")) {
@@ -67,7 +81,8 @@ export function middleware(req: NextRequest) {
     !pathname.startsWith("/salon") &&
     !pathname.startsWith("/admin") &&
     !pathname.startsWith("/auth") &&
-    !pathname.startsWith("/onboarding")
+    !pathname.startsWith("/onboarding") &&
+    !pathname.startsWith("/api")
   ) {
     const url = req.nextUrl.clone();
     url.pathname = `/salon${pathname === "/" ? "" : pathname}`;
@@ -78,5 +93,5 @@ export function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  matcher: ["/((?!_next/static|_next/image).*)"],
 };

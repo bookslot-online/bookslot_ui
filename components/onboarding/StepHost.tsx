@@ -1,6 +1,7 @@
 "use client";
 
 import { Globe, Link2 } from "lucide-react";
+import { CurrencySelect } from "@/components/bookslot/CurrencySelect";
 import { HOST_LABEL_RESERVED, previewHostUrls } from "@/lib/bookslot/hostLabel";
 import type { HostLabelAvailabilityDto } from "@/lib/bookslot/onboardingApi";
 import type { OnboardingCopy } from "@/lib/i18n/onboarding-strings";
@@ -14,7 +15,9 @@ export function StepHost({
   checking,
   fetchFailed,
   locked,
+  currency,
   onChange,
+  onCurrency,
   onRetry,
 }: {
   copy: OnboardingCopy;
@@ -25,10 +28,13 @@ export function StepHost({
   checking: boolean;
   fetchFailed: boolean;
   locked: boolean;
+  currency: string;
   onChange: (value: string) => void;
+  onCurrency: (value: string) => void;
   onRetry: () => void;
 }) {
   const preview = sanitized ? previewHostUrls(sanitized) : null;
+  const showTransliterationHint = /[^\u0000-\u007f]/.test(rawLabel) && Boolean(sanitized);
   const reason = availability?.reason;
   const reserved = HOST_LABEL_RESERVED.has(sanitized);
   const status = checking
@@ -68,6 +74,16 @@ export function StepHost({
           autoCorrect="off"
           spellCheck={false}
         />
+      </label>
+      {showTransliterationHint ? (
+        <p className="text-sm text-muted-foreground">
+          {copy.hostTransliterated.replace("{label}", sanitized)}
+        </p>
+      ) : null}
+      <label className="block text-sm font-medium">
+        {copy.currencyLabel}
+        <CurrencySelect value={currency} onChange={onCurrency} />
+        <span className="mt-1 block text-xs font-normal text-muted-foreground">{copy.currencyHint}</span>
       </label>
       {preview ? (
         <div className="rounded-2xl border border-[var(--surface-border)] bg-[color-mix(in_srgb,var(--background)_70%,transparent)] p-4">

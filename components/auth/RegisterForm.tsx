@@ -1,16 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { FormEvent, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { FormEvent, useEffect, useState } from "react";
 import { UserPlus } from "lucide-react";
 import { ApiRequestError } from "@/lib/api";
 import { applyAuthSessionForToken } from "@/lib/auth/authSession";
 import { buildRegisterPayload } from "@/lib/auth/buildRegisterPayload";
+import {
+  canSubmitRegisterWithoutVerification,
+  registerEmailFieldError,
+} from "@/lib/auth/registerFieldErrors";
 import { safeNextPath } from "@/lib/auth/safeNextPath";
+import { clearOnboardingDraft } from "@/lib/bookslot/onboardingDraft";
 import { clearOnboardingUiStep } from "@/lib/bookslot/onboardingStep";
-import { isValidPhoneNumber } from "@/lib/phone/phoneVerificationApi";
-import { AccountMenu } from "@/components/platform/AccountMenu";
+import { checkEmailAvailability, isValidEmailAddress } from "@/lib/email/emailVerificationApi";
 import {
   SequentialAccountVerification,
   type AccountVerificationResult,
@@ -20,8 +24,14 @@ import { readLocaleFromAuth } from "@/lib/auth/jwtWorkspace";
 import { persistAuthPickerLocale } from "@/lib/i18n/detectPreferredLocale";
 import { readLocaleCookie } from "@/lib/i18n/localeCookie";
 import { onboardingStrings } from "@/lib/i18n/onboarding-strings";
+import { getApiBase } from "@/lib/apiBase";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:9999";
+const API_BASE = getApiBase();
+
+function responseNeedsEmailVerification(data: { error?: string; message?: string }): boolean {
+  const code = String(data.error || data.message || "");
+  return code.includes("EMAIL_VERIFICATION_REQUIRED");
+}
 
 function registerErrorMessage(err: unknown, copy: ReturnType<typeof onboardingStrings>): string {
   if (err instanceof ApiRequestError) {
@@ -33,6 +43,10 @@ function registerErrorMessage(err: unknown, copy: ReturnType<typeof onboardingSt
       code = err.message;
     }
     if (code.includes("EMAIL_TAKEN")) return copy.emailTaken;
+    if (code.includes("PHONE_TAKEN") || code.includes("Phone number is already in use")) {
+      return copy.phoneVerificationPhoneTaken;
+    }
+    if (code.includes("PHONE_REQUIRED")) return copy.registerFailed;
     if (code.includes("LOGIN_TAKEN")) return copy.loginTaken;
     return copy.registerFailed;
   }
@@ -42,21 +56,106 @@ function registerErrorMessage(err: unknown, copy: ReturnType<typeof onboardingSt
 export function RegisterForm() {
   const { locale, setLocale } = useAppLocale();
   const copy = onboardingStrings(locale);
-  const router = useRouter();
   const searchParams = useSearchParams();
   const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [phase, setPhase] = useState<"form" | "verify">("form");
+  const [emailAvailable, setEmailAvailable] = useState<boolean | null>(null);
+  const [checkingEmail, setCheckingEmail] = useState(false);
 
-  function onSubmit(e: FormEvent) {
+  const availabilityCopy = {
+    phoneInvalidFormat: copy.phoneInvalidFormat,
+    phoneVerificationPhoneTaken: copy.phoneVerificationPhoneTaken,
+    emailTaken: copy.emailTaken,
+    invalidEmail: copy.invalidEmail,
+  };
+  const emailError = registerEmailFieldError(email, emailAvailable, availabilityCopy);
+  const canSubmit = canSubmitRegisterWithoutVerification({
+    phone: "",
+    email,
+    phoneAvailable: null,
+    emailAvailable,
+    checkingPhone: false,
+    checkingEmail,
+    copy: availabilityCopy,
+  });
+
+  useEffect(() => {
+    const ac = new AbortController();
+    setEmailAvailable(null);
+    if (!isValidEmailAddress(email)) {
+      setCheckingEmail(false);
+      return () => ac.abort();
+    }
+    const timer = window.setTimeout(() => {
+      setCheckingEmail(true);
+      void checkEmailAvailability(email)
+        .then((available) => {
+          if (!ac.signal.aborted) setEmailAvailable(available);
+        })
+        .catch(() => {
+          if (!ac.signal.aborted) setEmailAvailable(null);
+        })
+        .finally(() => {
+          if (!ac.signal.aborted) setCheckingEmail(false);
+        });
+    }, 400);
+    return () => {
+      ac.abort();
+      window.clearTimeout(timer);
+    };
+  }, [email]);
+
+  async function postRegister(tokens: {
+    verifiedPhone?: string;
+    emailVerificationToken: string;
+    phoneVerificationToken: string;
+  }) {
+    const res = await fetch(`${API_BASE}/api/auth/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(
+        buildRegisterPayload({
+          email,
+          password,
+          firstName,
+          lastName: "",
+          phone: "",
+          verifiedPhone: tokens.verifiedPhone,
+          emailVerificationToken: tokens.emailVerificationToken,
+          phoneVerificationToken: tokens.phoneVerificationToken,
+        }),
+      ),
+    });
+    const data = (await res.json().catch(() => ({}))) as {
+      accessToken?: string;
+      locale?: string;
+      user?: { locale?: string };
+      error?: string;
+      message?: string;
+    };
+    if (responseNeedsEmailVerification(data)) {
+      setPhase("verify");
+      return;
+    }
+    if (!res.ok) {
+      throw new ApiRequestError(JSON.stringify(data), res.status);
+    }
+    if (!data.accessToken) throw new Error("missing_token");
+    clearOnboardingUiStep();
+    clearOnboardingDraft();
+    applyAuthSessionForToken(data.accessToken);
+    persistAuthPickerLocale(readLocaleFromAuth(data, data.accessToken), setLocale, readLocaleCookie());
+    window.location.replace(safeNextPath(searchParams.get("next")));
+  }
+
+  async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
-    if (!firstName.trim() || !lastName.trim()) {
+    if (!firstName.trim()) {
       setError(copy.nameRequired);
       return;
     }
@@ -64,52 +163,51 @@ export function RegisterForm() {
       setError(copy.passwordTooShort);
       return;
     }
-    if (!isValidPhoneNumber(phone)) {
-      setError(copy.phoneInvalidFormat);
+    if (!isValidEmailAddress(email)) {
+      setError(copy.invalidEmail);
       return;
     }
-    setPhase("verify");
+    setPending(true);
+    try {
+      const emailFree = await checkEmailAvailability(email);
+      setEmailAvailable(emailFree);
+      if (
+        !canSubmitRegisterWithoutVerification({
+          phone: "",
+          email,
+          phoneAvailable: null,
+          emailAvailable: emailFree,
+          checkingPhone: false,
+          checkingEmail: false,
+          copy: availabilityCopy,
+        })
+      ) {
+        setError(registerEmailFieldError(email, emailFree, availabilityCopy));
+        return;
+      }
+      await postRegister({
+        emailVerificationToken: "",
+        phoneVerificationToken: "",
+      });
+    } catch (err) {
+      setError(registerErrorMessage(err, copy));
+    } finally {
+      setPending(false);
+    }
   }
 
   async function completeRegistration({
-    phone: verifiedPhone,
     phoneVerificationToken,
     emailVerificationToken,
   }: AccountVerificationResult) {
     setError(null);
     setPending(true);
     try {
-      const res = await fetch(`${API_BASE}/api/auth/register`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(
-          buildRegisterPayload({
-            email,
-            password,
-            firstName,
-            lastName,
-            phone,
-            verifiedPhone,
-            emailVerificationToken,
-            phoneVerificationToken,
-          }),
-        ),
+      await postRegister({
+        verifiedPhone: "",
+        emailVerificationToken,
+        phoneVerificationToken,
       });
-      const data = (await res.json().catch(() => ({}))) as {
-        accessToken?: string;
-        locale?: string;
-        user?: { locale?: string };
-        error?: string;
-        message?: string;
-      };
-      if (!res.ok) {
-        throw new ApiRequestError(JSON.stringify(data), res.status);
-      }
-      if (!data.accessToken) throw new Error("missing_token");
-      clearOnboardingUiStep();
-      applyAuthSessionForToken(data.accessToken);
-      persistAuthPickerLocale(readLocaleFromAuth(data, data.accessToken), setLocale, readLocaleCookie());
-      router.replace(safeNextPath(searchParams.get("next")));
     } catch (err) {
       setError(registerErrorMessage(err, copy));
     } finally {
@@ -119,18 +217,20 @@ export function RegisterForm() {
 
   return (
     <section className="glass-panel-strong w-full rounded-[1.75rem] p-8 shadow-xl md:p-10">
-      <div className="flex items-start justify-between gap-4">
+      <header>
         <p className="section-label">bookslot.online</p>
-        <AccountMenu />
-      </div>
-      <h1 className="section-title mt-2">{copy.registerTitle}</h1>
-      <p className="mt-2 text-sm text-muted-foreground">{copy.registerSubtitle}</p>
+        <h1 className="mt-3 text-[1.5rem] font-semibold leading-none tracking-tight md:text-[1.7rem]">
+          {copy.registerTitle}
+        </h1>
+        <p className="mt-3 text-[0.9375rem] leading-snug text-foreground/80">{copy.registerSubtitle}</p>
+        <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-muted-foreground">{copy.registerReassure}</p>
+      </header>
 
       {phase === "verify" ? (
         <div className="mt-8 space-y-4">
           <SequentialAccountVerification
             email={email.trim()}
-            phone={phone}
+            phone=""
             purpose="REGISTER"
             onComplete={completeRegistration}
             onBack={() => {
@@ -147,30 +247,17 @@ export function RegisterForm() {
         </div>
       ) : (
       <form className="mt-8 space-y-4" onSubmit={onSubmit} suppressHydrationWarning>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className="block text-sm font-medium">
-            {copy.firstName}
-            <input
-              className="field-control focus-ring mt-2"
-              value={firstName}
-              onChange={(ev) => setFirstName(ev.target.value)}
-              autoComplete="given-name"
-              required
-              suppressHydrationWarning
-            />
-          </label>
-          <label className="block text-sm font-medium">
-            {copy.lastName}
-            <input
-              className="field-control focus-ring mt-2"
-              value={lastName}
-              onChange={(ev) => setLastName(ev.target.value)}
-              autoComplete="family-name"
-              required
-              suppressHydrationWarning
-            />
-          </label>
-        </div>
+        <label className="block text-sm font-medium">
+          {copy.firstName}
+          <input
+            className="field-control focus-ring mt-2"
+            value={firstName}
+            onChange={(ev) => setFirstName(ev.target.value)}
+            autoComplete="name"
+            required
+            suppressHydrationWarning
+          />
+        </label>
         <label className="block text-sm font-medium">
           {copy.email}
           <input
@@ -180,21 +267,15 @@ export function RegisterForm() {
             onChange={(ev) => setEmail(ev.target.value)}
             autoComplete="email"
             required
+            aria-invalid={emailError ? true : undefined}
             suppressHydrationWarning
           />
         </label>
-        <label className="block text-sm font-medium">
-          {copy.phone}
-          <input
-            type="tel"
-            className="field-control focus-ring mt-2"
-            value={phone}
-            onChange={(ev) => setPhone(ev.target.value)}
-            autoComplete="tel"
-            required
-            suppressHydrationWarning
-          />
-        </label>
+        {emailError ? (
+          <p className="text-sm text-[var(--danger)]" role="alert">
+            {emailError}
+          </p>
+        ) : null}
         <label className="block text-sm font-medium">
           {copy.password}
           <input
@@ -213,12 +294,20 @@ export function RegisterForm() {
             {error}
           </p>
         ) : null}
-        <button type="submit" className="btn-primary focus-ring w-full" disabled={pending} aria-busy={pending}>
+        <button
+          type="submit"
+          className="btn-primary focus-ring w-full"
+          disabled={pending || !canSubmit}
+          aria-busy={pending}
+        >
           <UserPlus className="size-4" aria-hidden />
           {copy.registerSubmit}
         </button>
         <p className="text-center text-sm text-muted-foreground">
-          <Link href="/auth/login" className="font-medium text-[var(--accent)] underline-offset-4 hover:underline">
+          <Link
+            href={`/auth/login?next=${encodeURIComponent(safeNextPath(searchParams.get("next")))}`}
+            className="font-medium text-[var(--accent)] underline-offset-4 hover:underline"
+          >
             {copy.loginLink}
           </Link>
         </p>

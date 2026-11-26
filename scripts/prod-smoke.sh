@@ -3,7 +3,7 @@ set -euo pipefail
 
 API="${API:-http://localhost:9999}"
 WEB="${WEB:-http://localhost:3000}"
-HOST_LABEL="${HOST_LABEL:-oksananails}"
+HOST_LABEL="${HOST_LABEL:-velvetnails}"
 
 echo "== api readiness (bookslot public) =="
 curl -sf "${API}/api/v1/bookslot/public/workspaces/by-host/${HOST_LABEL}" | head -c 200

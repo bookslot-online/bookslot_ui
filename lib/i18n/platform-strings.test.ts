@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { PLATFORM_PROFESSIONS } from "./platform-professions";
 import { platformStrings } from "./platform-strings";
 
 const CZECH_HERO = /Vytvořit/;
-const CZECH_TITLE = /Rezervační/;
+const CZECH_TITLE = /Profesionální web s vaším/;
 const FREE_CLAIM = /mvp|безкоштовно|free to use|no payment|early access|ранній доступ|raný přístup|früher zugang|accès anticipé/i;
 
 describe("platformStrings", () => {
@@ -14,6 +15,8 @@ describe("platformStrings", () => {
   it("en CTA creates a site", () => {
     const c = platformStrings("en");
     expect(c.heroCta.toLowerCase()).toMatch(/create|site|website/);
+    expect(c.title.toLowerCase()).toMatch(/professional website/);
+    expect(c.title.toLowerCase()).toMatch(/your name/);
     expect(c.title.toLowerCase()).not.toMatch(/oksana/);
   });
   it("falls back to uk then en, never Czech", () => {
@@ -29,9 +32,10 @@ describe("platformStrings", () => {
     expect(c.title).not.toMatch(CZECH_TITLE);
   });
   it("does not claim the product is free", () => {
-    for (const locale of ["uk", "en", "cs", "de", "fr"] as const) {
+    for (const locale of ["uk", "ru", "en", "cs", "de", "fr"] as const) {
       const copy = platformStrings(locale);
       expect(copy.priceBody).not.toMatch(FREE_CLAIM);
+      expect(copy.priceIncluded).not.toMatch(FREE_CLAIM);
       expect(copy.priceLabel).not.toMatch(FREE_CLAIM);
     }
   });
@@ -42,6 +46,19 @@ describe("platformStrings", () => {
     expect(platformStrings("de").priceAmount).toBe("10 €");
     expect(platformStrings("fr").priceAmount).toBe("10 €");
     expect(platformStrings("en").pricePeriod).toMatch(/month/i);
+    expect(platformStrings("en").priceBody).toMatch(/business live/i);
+    expect(platformStrings("en").priceIncluded).toMatch(/every feature/i);
+    expect(platformStrings("uk").priceBody).toMatch(/бізнес/);
+    expect(platformStrings("uk").priceIncluded).toMatch(/усі функції/i);
+    for (const locale of ["uk", "ru", "en", "cs", "de", "fr"] as const) {
+      const copy = platformStrings(locale);
+      expect(copy.priceBody).not.toMatch(/[.。]$/);
+      expect(copy.priceIncluded).not.toMatch(/[.。]$/);
+      expect(copy.subtitle).not.toMatch(/[.。]$/);
+      expect(copy.footerTagline).not.toMatch(/[.。]$/);
+      expect(copy.footerAudienceBlurb).not.toMatch(/[.。]$/);
+      expect(copy.footerTagline).not.toMatch(/сайт запису|booking site|rezervační web|buchungsseite|site de réservation/i);
+    }
   });
   it("uses audience niches titles", () => {
     expect(platformStrings("uk").nichesTitle).toBe("Кому підійде");
@@ -51,12 +68,29 @@ describe("platformStrings", () => {
     expect(platformStrings("fr").nichesTitle).toBe("Pour qui");
   });
   it("lists at least 16 niches", () => {
-    for (const locale of ["uk", "en", "cs", "de", "fr"] as const) {
+    for (const locale of ["uk", "ru", "en", "cs", "de", "fr"] as const) {
       expect(platformStrings(locale).niches.length).toBeGreaterThanOrEqual(16);
+      expect(platformStrings(locale).niches).toHaveLength(PLATFORM_PROFESSIONS.length);
     }
   });
+  it("names people in the audience marquee, not service categories", () => {
+    expect(platformStrings("uk").niches).toContain("Перукар");
+    expect(platformStrings("uk").niches).toContain("Фотограф");
+    expect(platformStrings("uk").niches).toContain("Юрист");
+    expect(platformStrings("uk").niches).not.toContain("Волосся");
+    expect(platformStrings("uk").niches).not.toContain("Фото");
+    expect(platformStrings("uk").niches).not.toContain("Юридична консультація");
+    expect(platformStrings("en").niches).toContain("Hairdresser");
+    expect(platformStrings("en").niches).toContain("Photographer");
+    expect(platformStrings("en").niches).not.toContain("Hair");
+    expect(platformStrings("en").niches).not.toContain("Photo");
+  });
+  it("keeps three booking services in the hero mock", () => {
+    expect(platformStrings("uk").heroServices).toEqual(["Стрижка", "Фарбування", "Укладка"]);
+    expect(platformStrings("en").heroServices).toHaveLength(3);
+  });
   it("capitalizes the Bookslot wordmark", () => {
-    for (const locale of ["uk", "en", "cs", "de", "fr"] as const) {
+    for (const locale of ["uk", "ru", "en", "cs", "de", "fr"] as const) {
       expect(platformStrings(locale).brandLabel).toBe("Bookslot");
     }
   });
@@ -64,16 +98,33 @@ describe("platformStrings", () => {
     const en = platformStrings("en");
     expect(en.footerColProduct).toBe("Product");
     expect(en.footerColAudience).toBeTruthy();
+    expect(en.footerAudienceBlurb.toLowerCase()).toBe("anyone who offers services");
+    expect(platformStrings("uk").footerAudienceBlurb).toMatch(/надає послуги/);
     expect(en.footerRights).toMatch(/rights/i);
   });
   it("has seven static weekday labels", () => {
     expect(platformStrings("uk").heroDays).toHaveLength(7);
     expect(platformStrings("en").heroDays[0]).toBe("Mon");
   });
+  it("says a card is not required to publish (uk and en)", () => {
+    const note = (locale: "uk" | "en") => {
+      const copy = platformStrings(locale);
+      return `${copy.priceNoCard ?? ""} ${copy.priceNote}`;
+    };
+    expect(note("en")).toMatch(/card is not required to publish/i);
+    expect(note("uk")).toMatch(/картк/i);
+    expect(note("uk")).toMatch(/не потрібн/i);
+    expect(note("uk")).toMatch(/опублік/i);
+  });
+
   it("labels workspace admin entries in the account menu", () => {
     const en = platformStrings("en");
     expect(en.menuCalendar).toBe("Calendar");
+    expect(en.menuServices).toBe("Services");
+    expect(en.menuOpeningHours).toBe("Opening hours");
+    expect(en.menuStudioProfile).toBe("Studio profile");
     expect(en.menuAccount).toBe("Account");
+    expect(en.menuClients).toBe("Clients");
     expect(en.menuSecurity).toBe("Security");
     expect(en.menuBilling).toBe("Billing");
     expect(en.menuStatistics).toBe("Statistics");

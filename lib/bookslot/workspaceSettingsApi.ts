@@ -1,7 +1,8 @@
 import { fetchJSON } from "@/lib/api";
+import { getApiBase } from "@/lib/apiBase";
 import type { WorkspacePrefs } from "@/lib/admin/workspacePrefs";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:9999";
+const API_BASE = getApiBase();
 
 export type WorkspaceSettingsDto = WorkspacePrefs & {
   workspaceId?: string;

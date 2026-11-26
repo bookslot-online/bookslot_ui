@@ -30,7 +30,7 @@ Sibling API: `/Users/s4mdeveloper/git/bookslot_server` (not `beauty_server`).
 | **SaaS landing** | `http://localhost:3000` — platform marketing, **Create a site** CTA |
 | **Onboarding** | `http://localhost:3000/onboarding` (unauthenticated visitors go through register first) |
 | **Register + wizard** | `/auth/register?next=/onboarding` then the 6-step wizard (address, brand, visual, contact, services, publish) |
-| **Demo salon** | `http://oksananails.localhost:3000` — middleware rewrites that **subdomain** to `/salon`. Seeded demo data, not the platform. |
+| **Demo salon** | `http://velvetnails.localhost:3000` — middleware rewrites that **subdomain** to `/salon`. Seeded demo data, not the platform. |
 | **Admin** | `http://localhost:3000/admin/calendar` — login (`/auth/login`, cookie `at`). Dev seed: `bookslot_owner` / `demo123` (`SPRING_PROFILES_ACTIVE=dev`). |
 
 Apex `localhost:3000` is the **platform**. Do **not** set `DEV_HOST_LABEL` to turn apex into a salon. The demo is always `{label}.localhost:3000`.
@@ -93,7 +93,7 @@ npm run build
 4. Live site: `https://{hostLabel}.bookslot.online` (local: `http://{hostLabel}.localhost:3000`).
 5. Production DNS: wildcard `*.bookslot.online` on this Next deployment (see [docs/PRODUCTION.md](docs/PRODUCTION.md)).
 
-Seeded demo `oksananails` remains for QA; new salons do not copy that workspace.
+Seeded demo `velvetnails` remains for QA; new salons do not copy that workspace.
 
 ## Production
 

@@ -161,6 +161,11 @@ export type BookslotAdminTranslations = {
   heroCopyPosition: string;
   heroCopyPositionHint: string;
   heroCopyPreset: string;
+  heroFitTitle: string;
+  heroFitContain: string;
+  heroFitCover: string;
+  heroFitHintContain: string;
+  heroFitHintCover: string;
   siteSectionBooking: string;
   accentColor: string;
   customHex: string;
@@ -482,6 +487,11 @@ const adminCs: BookslotAdminTranslations = {
   heroCopyPosition: "Pozice bloku",
   heroCopyPositionHint: "Přetáhněte blok po fotce nebo vyberte roh. Vždy zůstane v záběru.",
   heroCopyPreset: "Předvolba pozice",
+  heroFitTitle: "Záběr tohoto snímku",
+  heroFitContain: "Celé foto",
+  heroFitCover: "Vyplnit",
+  heroFitHintContain: "Hosté vidí snímek celý.",
+  heroFitHintCover: "Přetáhněte foto a vyberte, co zůstane v záběru.",
   siteSectionBooking: "Rezervace",
   accentColor: "Accent barva (značka na webu)",
   customHex: "Vlastní hex",
@@ -712,6 +722,11 @@ const adminEn: BookslotAdminTranslations = {
   heroCopyPosition: "Block position",
   heroCopyPositionHint: "Drag the block on the photo or pick a corner. It always stays in frame.",
   heroCopyPreset: "Position preset",
+  heroFitTitle: "This photo’s crop",
+  heroFitContain: "Whole photo",
+  heroFitCover: "Fill frame",
+  heroFitHintContain: "Guests see the full photograph.",
+  heroFitHintCover: "Drag the photo to choose what stays in frame.",
   siteSectionBooking: "Booking",
   accentColor: "Accent color (brand on the site)",
   customHex: "Custom hex",
@@ -942,6 +957,11 @@ const adminUk: BookslotAdminTranslations = {
   heroCopyPosition: "Позиція блоку",
   heroCopyPositionHint: "Перетягніть блок на фото або оберіть кут. Він завжди лишається в кадрі.",
   heroCopyPreset: "Пресет позиції",
+  heroFitTitle: "Кадр цього фото",
+  heroFitContain: "Ціле фото",
+  heroFitCover: "Заповнити",
+  heroFitHintContain: "Гості бачать знімок повністю.",
+  heroFitHintCover: "Посунь фото, щоб обрати, що лишається в кадрі.",
   siteSectionBooking: "Бронювання",
   accentColor: "Колір акценту (бренд на сайті)",
   customHex: "Власний hex",
@@ -1172,6 +1192,11 @@ const adminRu: BookslotAdminTranslations = {
   heroCopyPosition: "Позиция блока",
   heroCopyPositionHint: "Перетащите блок по фото или выберите угол. Он всегда остаётся в кадре.",
   heroCopyPreset: "Пресет позиции",
+  heroFitTitle: "Кадр этого фото",
+  heroFitContain: "Всё фото",
+  heroFitCover: "Заполнить",
+  heroFitHintContain: "Гости видят снимок целиком.",
+  heroFitHintCover: "Подвиньте фото, чтобы выбрать кадр.",
   siteSectionBooking: "Бронирование",
   accentColor: "Цвет акцента (бренд на сайте)",
   customHex: "Свой hex",
@@ -1402,6 +1427,11 @@ const adminDe: BookslotAdminTranslations = {
   heroCopyPosition: "Position des Blocks",
   heroCopyPositionHint: "Ziehen Sie den Block auf das Foto oder wählen Sie eine Ecke. Er bleibt immer im Bild.",
   heroCopyPreset: "Positionsvorlage",
+  heroFitTitle: "Ausschnitt dieses Fotos",
+  heroFitContain: "Ganzes Foto",
+  heroFitCover: "Füllen",
+  heroFitHintContain: "Gäste sehen das komplette Foto.",
+  heroFitHintCover: "Ziehen Sie das Foto, um den Ausschnitt zu wählen.",
   siteSectionBooking: "Buchung",
   accentColor: "Akzentfarbe (Marke auf der Website)",
   customHex: "Eigenes Hex",
@@ -1632,6 +1662,11 @@ const adminFr: BookslotAdminTranslations = {
   heroCopyPosition: "Position du bloc",
   heroCopyPositionHint: "Glissez le bloc sur la photo ou choisissez un coin. Il reste toujours dans le cadre.",
   heroCopyPreset: "Préréglage de position",
+  heroFitTitle: "Cadrage de cette photo",
+  heroFitContain: "Photo entière",
+  heroFitCover: "Remplir",
+  heroFitHintContain: "Les visiteurs voient la photo entière.",
+  heroFitHintCover: "Glissez la photo pour choisir le cadrage.",
   siteSectionBooking: "Réservation",
   accentColor: "Couleur d’accent (marque sur le site)",
   customHex: "Hex personnalisé",

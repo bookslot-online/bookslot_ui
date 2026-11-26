@@ -1,7 +1,8 @@
 import { fetchJSON } from "@/lib/api";
+import { apiUrl, getApiBase } from "@/lib/apiBase";
 import type { RetranslatePolicy } from "./workspaceAdminApi";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:9999";
+const API_BASE = getApiBase();
 
 export type TreatmentAdminDto = {
   id: string;
@@ -19,11 +20,13 @@ export type TreatmentAdminDto = {
   sourceLocale?: string;
   retranslatePolicy?: RetranslatePolicy;
   rememberRetranslatePolicy?: boolean;
+  forceTranslate?: boolean;
+  translationQueued?: boolean;
   manualLocalesByField?: Record<string, string[]>;
 };
 
 export async function fetchAdminTreatments(workspaceId: string): Promise<TreatmentAdminDto[]> {
-  const u = new URL(`${API_BASE}/api/v1/bookslot/admin/treatments`);
+  const u = apiUrl("/api/v1/bookslot/admin/treatments");
   u.searchParams.set("workspaceId", workspaceId);
   return fetchJSON<TreatmentAdminDto[]>(u.toString());
 }
@@ -68,6 +71,7 @@ export async function rewriteTreatmentCategory(
     sourceLocale?: string;
     retranslatePolicy?: RetranslatePolicy;
     rememberRetranslatePolicy?: boolean;
+    forceTranslate?: boolean;
   },
 ): Promise<TreatmentAdminDto[]> {
   return fetchJSON<TreatmentAdminDto[]>(`${API_BASE}/api/v1/bookslot/admin/treatments/categories`, {

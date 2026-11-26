@@ -9,7 +9,9 @@ describe("weeklyHours", () => {
     expect(rows[1].closed).toBe(true);
   });
 
-  it("formats closed day", () => {
-    expect(formatHourLine({ dayOfWeek: 6, closed: true })).toContain("zavřeno");
+  it("formats a closed day in the supplied locale labels", () => {
+    expect(formatHourLine({ dayOfWeek: 6, closed: true }, ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Нд"], "зачинено")).toBe(
+      "Сб: зачинено",
+    );
   });
 });

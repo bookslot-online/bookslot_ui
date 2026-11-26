@@ -111,12 +111,14 @@ export function CopyTranslationsEditor({
                     className="mt-1 min-h-[4.5rem] w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
                     value={drafts[field.mapKey]?.[locale] ?? ""}
                     onChange={(e) => updateField(field, locale, e.target.value)}
+                    suppressHydrationWarning
                   />
                 ) : (
                   <input
                     className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
                     value={drafts[field.mapKey]?.[locale] ?? ""}
                     onChange={(e) => updateField(field, locale, e.target.value)}
+                    suppressHydrationWarning
                   />
                 )}
               </label>

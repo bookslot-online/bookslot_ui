@@ -2,31 +2,34 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
-  BarChart3,
   CalendarDays,
   Check,
   ChevronDown,
   CircleUserRound,
-  CreditCard,
+  Clock,
+  List,
   ExternalLink,
+  Store,
+  Users,
   LogIn,
   LogOut,
   Monitor,
   MoonStar,
-  Shield,
   Sparkles,
   SunMedium,
   UserPlus,
   type LucideIcon,
 } from "lucide-react";
-import { clearAllAuthSessions, getFullAuthToken } from "@/lib/auth/authSession";
+import { clearAllAuthSessions, discardExpiredAuthSession, getFullAuthToken } from "@/lib/auth/authSession";
+import { clearOnboardingDraft } from "@/lib/bookslot/onboardingDraft";
 import { readHostLabelFromToken, readWorkspaceIdFromToken } from "@/lib/auth/jwtWorkspace";
 import { hostStorefrontAbsoluteUrl } from "@/lib/bookslot/demoSalonUrl";
 import type { AppLocale } from "@/lib/i18n/locales";
 import {
+  PLATFORM_LOCALE_FLAG_MUTED,
   PLATFORM_LOCALE_FLAGS,
   PLATFORM_LOCALE_NATIVE_NAMES,
   PLATFORM_PICKER_LOCALES,
@@ -70,6 +73,17 @@ function MenuLink({
   );
 }
 
+function LocaleFlag({ flag, muted }: { flag: string; muted?: boolean }) {
+  if (muted) {
+    return <span className="inline-block size-[1em] shrink-0" aria-hidden />;
+  }
+  return (
+    <span className="shrink-0 text-base leading-none" aria-hidden>
+      {flag}
+    </span>
+  );
+}
+
 function pickerLocale(locale: AppLocale): PlatformPickerLocale {
   return (PLATFORM_PICKER_LOCALES as readonly string[]).includes(locale)
     ? (locale as PlatformPickerLocale)
@@ -93,11 +107,18 @@ export function AccountMenu({ showGuestAuth = true }: { showGuestAuth?: boolean 
   const rootRef = useRef<HTMLDivElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const langRef = useRef<HTMLDivElement | null>(null);
+  const langListRef = useRef<HTMLUListElement | null>(null);
   const [panelPos, setPanelPos] = useState({ top: 0, right: 16 });
+  const [langPos, setLangPos] = useState({ top: 0, left: 0, width: 0, maxHeight: 160 });
 
   const currentLocale = pickerLocale(locale);
   const loggedIn = Boolean(token);
   const hasWorkspace = Boolean(readWorkspaceIdFromToken(token));
+
+  useEffect(() => {
+    if (!discardExpiredAuthSession()) return;
+    window.dispatchEvent(new CustomEvent("auth:changed", { detail: { reason: "expired" } }));
+  }, []);
   const hostLabel = readHostLabelFromToken(token);
   const origin = useSyncExternalStore(
     () => () => {},
@@ -106,24 +127,37 @@ export function AccountMenu({ showGuestAuth = true }: { showGuestAuth?: boolean 
   );
   const siteUrl = hostStorefrontAbsoluteUrl(hostLabel, origin, process.env.NODE_ENV ?? "development");
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return;
     function place() {
       const el = rootRef.current;
       if (!el) return;
       const r = el.getBoundingClientRect();
       setPanelPos({ top: r.bottom + 8, right: Math.max(12, window.innerWidth - r.right) });
+      const trigger = langRef.current;
+      if (!trigger) return;
+      const t = trigger.getBoundingClientRect();
+      const spaceBelow = window.innerHeight - t.bottom - 12;
+      const cap = Math.min(window.innerHeight * 0.4, 224);
+      setLangPos({
+        top: t.bottom + 6,
+        left: t.left,
+        width: t.width,
+        maxHeight: Math.max(88, Math.min(cap, spaceBelow)),
+      });
     }
     place();
     window.addEventListener("resize", place);
     window.addEventListener("scroll", place, true);
     function onDoc(e: MouseEvent) {
       const target = e.target as Node;
-      if (langOpen && langRef.current && !langRef.current.contains(target)) {
-        setLangOpen(false);
-      }
+      const inLang =
+        langRef.current?.contains(target) || langListRef.current?.contains(target);
+      if (langOpen && !inLang) setLangOpen(false);
       const inside =
-        rootRef.current?.contains(target) || panelRef.current?.contains(target);
+        rootRef.current?.contains(target) ||
+        panelRef.current?.contains(target) ||
+        langListRef.current?.contains(target);
       if (!inside) setOpen(false);
     }
     function onKey(e: KeyboardEvent) {
@@ -162,12 +196,15 @@ export function AccountMenu({ showGuestAuth = true }: { showGuestAuth?: boolean 
     <div className="relative" ref={rootRef} suppressHydrationWarning>
       <button
         type="button"
-        className="flex size-10 shrink-0 items-center justify-center rounded-full border border-[var(--surface-border)] bg-[color-mix(in_srgb,var(--surface)_88%,transparent)] shadow-sm outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]"
+        className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--surface-border)] bg-[color-mix(in_srgb,var(--surface)_88%,transparent)] shadow-sm outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)]"
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={loggedIn ? copy.menuAccount : copy.menuGuest}
         onClick={() => {
           setLangOpen(false);
+          if (discardExpiredAuthSession()) {
+            window.dispatchEvent(new CustomEvent("auth:changed", { detail: { reason: "expired" } }));
+          }
           setOpen((v) => !v);
         }}
       >
@@ -208,9 +245,10 @@ export function AccountMenu({ showGuestAuth = true }: { showGuestAuth?: boolean 
                   aria-expanded={langOpen}
                   onClick={() => setLangOpen((v) => !v)}
                 >
-                  <span className="shrink-0 text-base leading-none" aria-hidden>
-                    {PLATFORM_LOCALE_FLAGS[currentLocale]}
-                  </span>
+                  <LocaleFlag
+                    flag={PLATFORM_LOCALE_FLAGS[currentLocale]}
+                    muted={PLATFORM_LOCALE_FLAG_MUTED[currentLocale]}
+                  />
                   <span className="min-w-0 flex-1 truncate text-xs font-medium">
                     {PLATFORM_LOCALE_NATIVE_NAMES[currentLocale]}
                   </span>
@@ -220,34 +258,6 @@ export function AccountMenu({ showGuestAuth = true }: { showGuestAuth?: boolean 
                     aria-hidden
                   />
                 </button>
-                {langOpen ? (
-                  <ul
-                    className="account-lang-list absolute left-0 right-0 z-30 mt-1.5 max-h-64 overflow-y-auto rounded-xl border border-[var(--surface-border)] py-1"
-                    role="listbox"
-                    aria-label={copy.language}
-                  >
-                    {platformPickerOptions().map((opt) => {
-                      const active = opt.id === currentLocale;
-                      return (
-                        <li key={opt.id} role="option" aria-selected={active}>
-                          <button
-                            type="button"
-                            className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-medium text-foreground outline-none hover:bg-[color-mix(in_srgb,var(--foreground)_6%,var(--background))]"
-                            onClick={() => chooseLocale(opt.id)}
-                          >
-                            <span className="shrink-0 text-base leading-none" aria-hidden>
-                              {opt.flag}
-                            </span>
-                            <span className="min-w-0 flex-1 truncate">{opt.name}</span>
-                            {active ? (
-                              <Check className="size-3.5 shrink-0 text-[var(--accent)]" strokeWidth={2.25} aria-hidden />
-                            ) : null}
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                ) : null}
               </div>
               <div className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-[var(--surface-border)] bg-[color-mix(in_srgb,var(--background)_35%,transparent)] p-1">
                 {themeOptions.map((opt) => {
@@ -286,17 +296,20 @@ export function AccountMenu({ showGuestAuth = true }: { showGuestAuth?: boolean 
                     <MenuLink href="/admin/calendar" icon={CalendarDays} onClick={() => setOpen(false)}>
                       {copy.menuCalendar}
                     </MenuLink>
+                    <MenuLink href="/admin/services" icon={List} onClick={() => setOpen(false)}>
+                      {copy.menuServices}
+                    </MenuLink>
+                    <MenuLink href="/admin/opening-hours" icon={Clock} onClick={() => setOpen(false)}>
+                      {copy.menuOpeningHours}
+                    </MenuLink>
+                    <MenuLink href="/admin/settings/site" icon={Store} onClick={() => setOpen(false)}>
+                      {copy.menuStudioProfile}
+                    </MenuLink>
                     <MenuLink href="/admin/account" icon={CircleUserRound} onClick={() => setOpen(false)}>
                       {copy.menuAccount}
                     </MenuLink>
-                    <MenuLink href="/admin/security" icon={Shield} onClick={() => setOpen(false)}>
-                      {copy.menuSecurity}
-                    </MenuLink>
-                    <MenuLink href="/admin/billing" icon={CreditCard} onClick={() => setOpen(false)}>
-                      {copy.menuBilling}
-                    </MenuLink>
-                    <MenuLink href="/admin/analytics" icon={BarChart3} onClick={() => setOpen(false)}>
-                      {copy.menuStatistics}
+                    <MenuLink href="/admin/clients" icon={Users} onClick={() => setOpen(false)}>
+                      {copy.menuClients}
                     </MenuLink>
                     {siteUrl ? (
                       <a
@@ -322,6 +335,7 @@ export function AccountMenu({ showGuestAuth = true }: { showGuestAuth?: boolean 
                   className="flex w-full items-center gap-3 px-4 py-2 text-sm text-[var(--danger)] outline-none hover:bg-[color-mix(in_srgb,var(--danger)_10%,transparent)]"
                   onClick={() => {
                     setOpen(false);
+                    clearOnboardingDraft();
                     clearAllAuthSessions();
                     window.dispatchEvent(new CustomEvent("auth:changed", { detail: { reason: "logout" } }));
                     router.replace("/");
@@ -361,6 +375,39 @@ export function AccountMenu({ showGuestAuth = true }: { showGuestAuth?: boolean 
           </div>
           ) : null}
               </div>
+              {langOpen ? (
+                <ul
+                  ref={langListRef}
+                  className="account-lang-list"
+                  role="listbox"
+                  aria-label={copy.language}
+                  style={{
+                    top: langPos.top,
+                    left: langPos.left,
+                    width: langPos.width,
+                    maxHeight: langPos.maxHeight,
+                  }}
+                >
+                  {platformPickerOptions().map((opt) => {
+                    const active = opt.id === currentLocale;
+                    return (
+                      <li key={opt.id} role="option" aria-selected={active}>
+                        <button
+                          type="button"
+                          className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-medium text-foreground outline-none"
+                          onClick={() => chooseLocale(opt.id)}
+                        >
+                          <LocaleFlag flag={opt.flag} muted={opt.mutedFlag} />
+                          <span className="min-w-0 flex-1 truncate">{opt.name}</span>
+                          {active ? (
+                            <Check className="size-3.5 shrink-0 text-[var(--accent)]" strokeWidth={2.25} aria-hidden />
+                          ) : null}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : null}
             </div>,
             document.body,
           )

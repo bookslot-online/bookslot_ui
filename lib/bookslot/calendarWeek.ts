@@ -25,7 +25,10 @@ export function weekRangeIso(base = new Date()): { from: string; to: string; day
 }
 
 export function dayKey(d: Date): string {
-  return d.toISOString().slice(0, 10);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
 }
 
 export function groupByDay(
@@ -37,7 +40,8 @@ export function groupByDay(
     map[dayKey(d)] = [];
   }
   for (const r of items) {
-    const k = r.startsAt.slice(0, 10);
+    const starts = new Date(r.startsAt);
+    const k = Number.isNaN(starts.getTime()) ? r.startsAt.slice(0, 10) : dayKey(starts);
     if (map[k]) {
       map[k].push(r);
     }

@@ -52,11 +52,14 @@ export function summarizeReservations(rows: ReservationPublicDto[]): Reservation
   };
 }
 
-export function statusChartData(stats: ReservationStats): { name: string; value: number }[] {
+export function statusChartData(
+  stats: ReservationStats,
+  labels: { confirmed: string; pending: string; cancelled: string; noShow: string },
+): { name: string; value: number }[] {
   return [
-    { name: "Potvrzeno", value: stats.confirmed },
-    { name: "Čeká", value: stats.pending },
-    { name: "Zrušeno", value: stats.cancelled },
-    { name: "No-show", value: stats.noShow },
+    { name: labels.confirmed, value: stats.confirmed },
+    { name: labels.pending, value: stats.pending },
+    { name: labels.cancelled, value: stats.cancelled },
+    { name: labels.noShow, value: stats.noShow },
   ].filter((d) => d.value > 0);
 }

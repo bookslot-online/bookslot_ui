@@ -1,20 +1,24 @@
 import { fetchJSON } from "@/lib/api";
+import { apiUrl, getApiBase } from "@/lib/apiBase";
 import type { ReservationPublicDto } from "./types";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:9999";
+const API_BASE = getApiBase();
 
 export type PatronAdminDto = {
   id: string;
   workspaceId: string;
   givenName: string;
-  familyName: string;
+  familyName?: string;
   phoneE164: string;
   email?: string;
   note?: string;
+  visitCount?: number;
+  lastVisitAt?: string | null;
+  nextVisitAt?: string | null;
 };
 
 export async function fetchPatrons(workspaceId: string): Promise<PatronAdminDto[]> {
-  const u = new URL(`${API_BASE}/api/v1/bookslot/admin/patrons`);
+  const u = apiUrl("/api/v1/bookslot/admin/patrons");
   u.searchParams.set("workspaceId", workspaceId);
   return fetchJSON<PatronAdminDto[]>(u.toString());
 }
@@ -40,5 +44,11 @@ export async function patchPatron(id: string, patch: Partial<PatronAdminDto>): P
   return fetchJSON<PatronAdminDto>(`${API_BASE}/api/v1/bookslot/admin/patrons/${encodeURIComponent(id)}`, {
     method: "PATCH",
     body: JSON.stringify(patch),
+  });
+}
+
+export async function deletePatron(id: string): Promise<void> {
+  await fetchJSON<void>(`${API_BASE}/api/v1/bookslot/admin/patrons/${encodeURIComponent(id)}`, {
+    method: "DELETE",
   });
 }

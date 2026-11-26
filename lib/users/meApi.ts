@@ -1,6 +1,7 @@
 import { fetchJSON } from "@/lib/api";
+import { getApiBase } from "@/lib/apiBase";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:9999";
+const API_BASE = getApiBase();
 
 export const USERS_ME_PATH = "/api/v1/users/me";
 
@@ -32,14 +33,27 @@ function usersMeUrl(): string {
   return `${API_BASE}${USERS_ME_PATH}`;
 }
 
+/** Save stays disabled until GET /users/me succeeds. */
+export function isAccountSaveEnabled(opts: {
+  profileLoaded: boolean;
+  saving: boolean;
+  contactSaving: boolean;
+}): boolean {
+  return opts.profileLoaded && !opts.saving && !opts.contactSaving;
+}
+
 export async function fetchCurrentUser(): Promise<SanitizedUser> {
   return fetchJSON<SanitizedUser>(usersMeUrl(), undefined, true);
 }
 
 /** Server maps this as PUT `/api/v1/users/me` (same as SushiBoss). */
 export async function updateCurrentUser(body: UserMeUpdateBody): Promise<SanitizedUser> {
-  return fetchJSON<SanitizedUser>(usersMeUrl(), {
-    method: "PUT",
-    body: JSON.stringify(body),
-  });
+  return fetchJSON<SanitizedUser>(
+    usersMeUrl(),
+    {
+      method: "PUT",
+      body: JSON.stringify(body),
+    },
+    true,
+  );
 }

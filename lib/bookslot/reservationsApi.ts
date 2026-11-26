@@ -1,6 +1,7 @@
+import { getApiBase } from "@/lib/apiBase";
 import type { ReservationPublicDto } from "./types";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:9999";
+const API_BASE = getApiBase();
 
 export type CreateReservationBody = {
   workspaceId: string;
@@ -26,6 +27,9 @@ export async function requestReservation(body: CreateReservationBody): Promise<R
       reason = json.reason ?? json.message ?? text;
     } catch {
       /* plain text from Spring */
+    }
+    if (res.status === 409 || /slot_conflict/i.test(reason)) {
+      throw new Error("slot_conflict");
     }
     throw new Error(reason || `reservation_failed:${res.status}`);
   }

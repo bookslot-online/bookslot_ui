@@ -1,0 +1,23 @@
+.brand-lockup,
+.brand-mark {
+  display: inline-block;
+  flex-shrink: 0;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+}
+
+.brand-lockup {
+  aspect-ratio: 998 / 254;
+  width: auto;
+  background-image: url("/brand/bookslot-logo.png");
+}
+
+.brand-mark {
+  aspect-ratio: 1 / 1;
+  background-image: url("/brand/bookslot-mark.png?v=5");
+}
+
+html.dark .brand-lockup {
+  background-image: url("/brand/bookslot-logo-dark.png?v=4");
+}

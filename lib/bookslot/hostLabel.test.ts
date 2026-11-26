@@ -59,6 +59,17 @@ describe("sanitizeHostLabel", () => {
   it("strips characters that are not letters, digits, or hyphens", () => {
     expect(sanitizeHostLabel("Maria_Nails!")).toBe("maria-nails");
   });
+
+  it("transliterates Ukrainian and Russian letters before stripping", () => {
+    expect(sanitizeHostLabel("Оксана")).toBe("oksana");
+    expect(sanitizeHostLabel("Оксана-nails")).toBe("oksana-nails");
+    expect(sanitizeHostLabel("Київ")).toBe("kyiv");
+    expect(isValidHostLabel(sanitizeHostLabel("Оксана"))).toBe(true);
+  });
+
+  it("does not keep a latin fragment when the cyrillic name transliterates", () => {
+    expect(sanitizeHostLabel("Оксана-nails")).not.toBe("nails");
+  });
 });
 
 describe("previewHostUrls", () => {

@@ -9,5 +9,6 @@ describe("mapReservationError", () => {
     expect(mapReservationError("booking_beyond_lead_days", en)).toBe(en.errBeyondLead);
     expect(mapReservationError("slot_conflict: foo", en)).toBe(en.errSlotConflict);
     expect(mapReservationError("booking_beyond_lead_days", uk)).toBe(uk.errBeyondLead);
+    expect(mapReservationError("guest_phone_invalid", en)).toBe(en.phoneInvalid);
   });
 });

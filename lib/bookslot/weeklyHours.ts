@@ -1,6 +1,6 @@
 import type { WeeklyHourBlock } from "./types";
 
-const DAY_LABELS_CS = ["Po", "Út", "St", "Čt", "Pá", "So", "Ne"];
+const DAY_LABELS_FALLBACK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 export function defaultWeeklyHours(): WeeklyHourBlock[] {
   return [1, 2, 3, 4, 5, 6, 7].map((dayOfWeek) => ({
@@ -19,9 +19,13 @@ export function normalizeWeeklyHours(blocks?: WeeklyHourBlock[]): WeeklyHourBloc
   return [1, 2, 3, 4, 5, 6, 7].map((day) => byDay.get(day) ?? { dayOfWeek: day, closed: true });
 }
 
-export function formatHourLine(block: WeeklyHourBlock): string {
-  const label = DAY_LABELS_CS[(block.dayOfWeek - 1 + 7) % 7] ?? String(block.dayOfWeek);
-  if (block.closed) return `${label}: zavřeno`;
+export function formatHourLine(
+  block: WeeklyHourBlock,
+  dayLabels: readonly string[] = DAY_LABELS_FALLBACK,
+  closedLabel = "closed",
+): string {
+  const label = dayLabels[(block.dayOfWeek - 1 + 7) % 7] ?? String(block.dayOfWeek);
+  if (block.closed) return `${label}: ${closedLabel}`;
   if (block.opensAt && block.closesAt) return `${label}: ${block.opensAt}–${block.closesAt}`;
   return `${label}: —`;
 }

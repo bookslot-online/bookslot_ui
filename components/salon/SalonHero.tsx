@@ -16,6 +16,15 @@ import {
   normalizeHeroCopyPercent,
 } from "@/lib/bookslot/heroCopyPosition";
 import {
+  alignHeroSlideLayouts,
+  coverOverflow,
+  defaultHeroSlideLayout,
+  heroFocusStyle,
+  pointerToHeroFocusPercent,
+  type HeroFit,
+  type HeroSlideLayout,
+} from "@/lib/bookslot/heroSlideLayout";
+import {
   heroTextStyleVars,
   normalizeHeroTextColor,
   normalizeHeroTextMode,
@@ -32,16 +41,23 @@ function HeroSlide({
   priority,
   loop,
   fit = "contain",
+  focusX,
+  focusY,
   onEnded,
+  onMediaSize,
 }: {
   src: string;
   active: boolean;
   priority?: boolean;
   loop?: boolean;
-  fit?: "cover" | "contain";
+  fit?: HeroFit;
+  focusX?: number;
+  focusY?: number;
   onEnded: () => void;
+  onMediaSize?: (size: { width: number; height: number }) => void;
 }) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const position = fit === "cover" ? heroFocusStyle(focusX ?? 50, focusY ?? 50) : undefined;
 
   useEffect(() => {
     const node = videoRef.current;
@@ -60,11 +76,18 @@ function HeroSlide({
         ref={videoRef}
         src={resolveBookslotSrc(src)}
         className={`absolute inset-0 size-full ${fit === "contain" ? "object-contain" : "object-cover"}`}
+        style={position}
         muted
         playsInline
         loop={loop}
         preload={active ? "auto" : "metadata"}
         onEnded={onEnded}
+        onLoadedMetadata={(event) => {
+          onMediaSize?.({
+            width: event.currentTarget.videoWidth,
+            height: event.currentTarget.videoHeight,
+          });
+        }}
       />
     );
   }
@@ -74,9 +97,11 @@ function HeroSlide({
       src={src}
       alt=""
       fit={fit}
+      style={position}
       className={fit === "contain" ? "object-contain" : "object-cover"}
       priority={priority}
       sizes="100vw"
+      onLoad={onMediaSize}
     />
   );
 }
@@ -87,6 +112,7 @@ export function SalonHero({
   city,
   heroSrc,
   heroSources,
+  slideLayouts,
   copy,
   textMode,
   textSize,
@@ -97,12 +123,15 @@ export function SalonHero({
   layoutEditable = false,
   copyPositionLabel,
   onCopyPositionChange,
+  onSlideLayoutChange,
+  onActiveSlideChange,
 }: {
   title: string;
   tagline?: string;
   city?: string;
   heroSrc?: string | null;
   heroSources?: string[] | null;
+  slideLayouts?: HeroSlideLayout[] | null;
   copy: UiCopy;
   textMode?: string | null;
   textSize?: string | null;
@@ -113,6 +142,8 @@ export function SalonHero({
   layoutEditable?: boolean;
   copyPositionLabel?: string;
   onCopyPositionChange?: (point: { x: number; y: number }) => void;
+  onSlideLayoutChange?: (index: number, layout: HeroSlideLayout) => void;
+  onActiveSlideChange?: (index: number) => void;
 }) {
   const mode: HeroTextMode = normalizeHeroTextMode(textMode);
   const size: HeroTextSize = normalizeHeroTextSize(textSize);
@@ -122,9 +153,19 @@ export function SalonHero({
   const stackStyle = heroCopyStackStyle(copyLeft, copyTop);
   const { open } = useBooking();
   const sectionRef = useRef<HTMLElement | null>(null);
+  const copyRef = useRef<HTMLDivElement | null>(null);
   const stackRef = useRef<HTMLDivElement | null>(null);
   const grabOffsetRef = useRef({ x: 0, y: 0 });
   const draggingRef = useRef(false);
+  const panningRef = useRef(false);
+  const panStartRef = useRef({
+    focusX: 50,
+    focusY: 50,
+    clientX: 0,
+    clientY: 0,
+    extraW: 0,
+    extraH: 0,
+  });
   const [grabbed, setGrabbed] = useState(false);
   const livePointRef = useRef({ x: copyLeft, y: copyTop });
   livePointRef.current = { x: copyLeft, y: copyTop };
@@ -134,11 +175,15 @@ export function SalonHero({
     : heroSrc
       ? [heroSrc]
       : [];
+  const layouts = alignHeroSlideLayouts(slides.length, slideLayouts);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const pointerX = useRef<number | null>(null);
+  const naturalSizeRef = useRef<Record<number, { width: number; height: number }>>({});
   const count = slides.length;
   const current = count ? index % count : 0;
+  const currentLayout = layouts[current] ?? defaultHeroSlideLayout();
+  const canPan = canEditLayout && currentLayout.fit === "cover";
   const go = useCallback(
     (delta: number) => {
       if (count < 2) return;
@@ -146,6 +191,10 @@ export function SalonHero({
     },
     [count],
   );
+
+  useEffect(() => {
+    onActiveSlideChange?.(current);
+  }, [current, onActiveSlideChange]);
 
   const emitCopyPoint = useCallback(
     (point: { x: number; y: number }) => {
@@ -155,9 +204,16 @@ export function SalonHero({
     [onCopyPositionChange],
   );
 
+  const emitSlideLayout = useCallback(
+    (next: HeroSlideLayout) => {
+      onSlideLayoutChange?.(current, next);
+    },
+    [current, onSlideLayoutChange],
+  );
+
   const pointFromPointer = useCallback(
     (clientX: number, clientY: number) => {
-      const heroEl = sectionRef.current;
+      const heroEl = copyRef.current ?? sectionRef.current;
       const stackEl = stackRef.current;
       if (!heroEl || !stackEl) return null;
       const hero = heroEl.getBoundingClientRect();
@@ -200,6 +256,7 @@ export function SalonHero({
         pointerX.current = event.clientX;
       }}
       onPointerUp={(event) => {
+        if (panningRef.current) return;
         if (pointerX.current == null) return;
         const delta = event.clientX - pointerX.current;
         pointerX.current = null;
@@ -207,14 +264,64 @@ export function SalonHero({
         else if (delta < -48) go(1);
       }}
     >
-      <div className="salon-hero-cinematic-media" aria-hidden>
+      <div
+        className={`salon-hero-cinematic-media${canPan ? " salon-hero-cinematic-media--pan" : ""}`}
+        aria-hidden={!canPan}
+        onPointerDown={(event) => {
+          if (!canPan || !sectionRef.current) return;
+          event.stopPropagation();
+          const box = sectionRef.current.getBoundingClientRect();
+          const natural = naturalSizeRef.current[current] ?? { width: box.width, height: box.height };
+          const overflow = coverOverflow(box, natural);
+          panStartRef.current = {
+            focusX: currentLayout.focusX,
+            focusY: currentLayout.focusY,
+            clientX: event.clientX,
+            clientY: event.clientY,
+            extraW: overflow.extraW,
+            extraH: overflow.extraH,
+          };
+          panningRef.current = true;
+          (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+        }}
+        onPointerMove={(event) => {
+          if (!canPan || !panningRef.current) return;
+          event.stopPropagation();
+          const next = pointerToHeroFocusPercent({
+            startFocusX: panStartRef.current.focusX,
+            startFocusY: panStartRef.current.focusY,
+            startClientX: panStartRef.current.clientX,
+            startClientY: panStartRef.current.clientY,
+            clientX: event.clientX,
+            clientY: event.clientY,
+            extraW: panStartRef.current.extraW,
+            extraH: panStartRef.current.extraH,
+          });
+          emitSlideLayout({ ...currentLayout, ...next });
+        }}
+        onPointerUp={(event) => {
+          if (!canPan) return;
+          event.stopPropagation();
+          panningRef.current = false;
+          pointerX.current = null;
+          try {
+            (event.currentTarget as HTMLElement).releasePointerCapture(event.pointerId);
+          } catch {
+            /* already released */
+          }
+        }}
+        onPointerCancel={() => {
+          panningRef.current = false;
+        }}
+      >
         {slides.length ? (
           slides.map((src, i) => {
-            const layers = heroMediaLayers(src, i === current);
+            const layout = layouts[i] ?? defaultHeroSlideLayout();
+            const layers = heroMediaLayers(src, i === current, layout.fit);
             return (
             <div
               key={`${src}:${i}`}
-              className={`absolute inset-0 transition-opacity duration-700 ${i === current ? "opacity-100" : "opacity-0"}`}
+              className={`absolute inset-0 transition-opacity duration-700 ${i === current ? "opacity-100" : "pointer-events-none opacity-0"}`}
               aria-hidden={i !== current}
             >
               {layers.bloom ? (
@@ -222,13 +329,18 @@ export function SalonHero({
                   <BookslotImage src={src} alt="" fit="cover" className="object-cover" sizes="100vw" />
                 </div>
               ) : null}
-              <div className="salon-hero-sharp">
+              <div className="salon-hero-sharp" data-fit={layers.sharpFit}>
                 <HeroSlide
                   src={src}
                   active={i === current}
                   priority={i === 0}
                   loop={count < 2}
-                  fit="contain"
+                  fit={layers.sharpFit}
+                  focusX={layout.focusX}
+                  focusY={layout.focusY}
+                  onMediaSize={(size) => {
+                    naturalSizeRef.current[i] = size;
+                  }}
                   onEnded={() => {
                     if (i === current) go(1);
                   }}
@@ -266,7 +378,7 @@ export function SalonHero({
         </>
       ) : null}
 
-      <div className="salon-hero-copy" suppressHydrationWarning>
+      <div ref={copyRef} className="salon-hero-copy" suppressHydrationWarning>
         <div
           ref={stackRef}
           className={`salon-hero-copy-stack${canEditLayout ? " salon-hero-copy-stack--editable" : ""}`}

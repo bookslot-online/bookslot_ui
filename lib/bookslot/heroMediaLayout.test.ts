@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { heroMediaLayers } from "./heroMediaLayout";
 
 describe("heroMediaLayers", () => {
-  it("blooms stills and never covers the sharp layer", () => {
+  it("blooms contained stills and never covers the sharp layer", () => {
     expect(heroMediaLayers("photo.jpg", true)).toEqual({
       bloom: true,
       sharpFit: "contain",
@@ -16,6 +16,14 @@ describe("heroMediaLayers", () => {
     expect(heroMediaLayers("photo.jpg", false)).toEqual({
       bloom: true,
       sharpFit: "contain",
+      kenBurns: false,
+    });
+  });
+
+  it("drops bloom when the slide fills the frame", () => {
+    expect(heroMediaLayers("photo.jpg", true, "cover")).toEqual({
+      bloom: false,
+      sharpFit: "cover",
       kenBurns: false,
     });
   });

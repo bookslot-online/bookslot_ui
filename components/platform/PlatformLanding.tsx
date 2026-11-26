@@ -1,16 +1,16 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
-import { CalendarDays, Mail } from "lucide-react";
+import { Mail } from "lucide-react";
 import type { AppLocale } from "@/lib/i18n/locales";
 import type { PlatformCopy } from "@/lib/i18n/platform-strings";
-import { AccountMenu } from "@/components/platform/AccountMenu";
+import { PlatformHeader, PlatformWordmark } from "@/components/platform/PlatformHeader";
 import { HeroSitePreview } from "@/components/platform/HeroSitePreview";
 import { NicheMarquee } from "@/components/platform/NicheMarquee";
 
 const COPYRIGHT_YEAR = 2026;
-const CONTACT_EMAIL = "hello@bookslot.online";
+const CONTACT_EMAIL = "support@bookslot.online";
 
 const SAMPLE_HOST: Partial<Record<AppLocale, string>> = {
   uk: "vashe-imya.bookslot.online",
@@ -18,23 +18,6 @@ const SAMPLE_HOST: Partial<Record<AppLocale, string>> = {
   cs: "vase-jmeno.bookslot.online",
   pl: "vase-jmeno.bookslot.online",
 };
-
-function Wordmark({ label }: { label: string }) {
-  return (
-    <Link
-      href="/"
-      className="focus-ring inline-flex items-center gap-2.5 rounded-lg text-base font-semibold tracking-tight"
-    >
-      <span
-        className="flex size-9 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--accent-foreground)]"
-        aria-hidden
-      >
-        <CalendarDays className="size-4" strokeWidth={1.75} />
-      </span>
-      {label}
-    </Link>
-  );
-}
 
 function FooterColumn({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -55,21 +38,16 @@ export function PlatformLanding({
   locale: AppLocale;
 }) {
   const sampleHost = SAMPLE_HOST[locale] ?? "your-name.bookslot.online";
-  const audience = copy.niches.slice(0, 8);
 
   return (
     <div className="auth-mesh min-h-screen" lang={locale}>
-      <header className="sticky top-0 z-20 border-b border-[var(--surface-border)] bg-[color-mix(in_srgb,var(--background)_82%,transparent)] backdrop-blur-xl">
-        <div className="mx-auto flex max-w-[70rem] items-center justify-between gap-4 px-4 py-4 md:px-8">
-          <Wordmark label={copy.brandLabel} />
-          <div className="flex items-center gap-2">
-            <AccountMenu />
-            <Link href="/onboarding" className="btn-primary">
-              {copy.navCta}
-            </Link>
-          </div>
-        </div>
-      </header>
+      <PlatformHeader
+        actions={
+          <Link href="/onboarding" className="btn-primary btn-primary--invite" style={{ "--invite-delay": "0.8s" } as CSSProperties}>
+            {copy.navCta}
+          </Link>
+        }
+      />
 
       <main>
         <section className="mx-auto grid max-w-[70rem] items-center gap-8 px-4 py-16 md:grid-cols-2 md:px-8 md:py-24">
@@ -82,7 +60,7 @@ export function PlatformLanding({
               {copy.subtitle}
             </p>
             <div className="mt-8 flex flex-col gap-4 sm:flex-row">
-              <Link href="/onboarding" className="btn-primary w-full sm:w-auto">
+              <Link href="/onboarding" className="btn-primary btn-primary--invite w-full sm:w-auto" style={{ "--invite-delay": "0.15s" } as CSSProperties}>
                 {copy.heroCta}
               </Link>
               <a href={demoUrl} className="btn-secondary w-full sm:w-auto">
@@ -106,9 +84,13 @@ export function PlatformLanding({
               <span className="text-[2.5rem] font-semibold tracking-tight">{copy.priceAmount}</span>
               <span className="text-base text-muted-foreground">{copy.pricePeriod}</span>
             </p>
-            <p className="mt-3 text-base leading-relaxed text-muted-foreground">{copy.priceBody}</p>
+            <p className="mt-3 max-w-sm text-base leading-relaxed text-muted-foreground">
+              <span className="font-medium tracking-tight text-foreground">{copy.priceIncluded}</span>
+              <span className="mt-1.5 block">{copy.priceBody}</span>
+            </p>
             <p className="mt-2 text-sm text-muted-foreground">{copy.priceNote}</p>
-            <Link href="/onboarding" className="btn-primary mt-8">
+            <p className="mt-1 text-sm text-muted-foreground">{copy.priceNoCard}</p>
+            <Link href="/onboarding" className="btn-primary btn-primary--invite mt-8" style={{ "--invite-delay": "1.6s" } as CSSProperties}>
               {copy.heroCta}
             </Link>
           </div>
@@ -117,9 +99,9 @@ export function PlatformLanding({
 
       <footer className="border-t border-[var(--surface-border)] bg-[color-mix(in_srgb,var(--background)_88%,transparent)]">
         <div className="mx-auto max-w-[70rem] px-4 py-14 md:px-8">
-          <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-10 sm:grid-cols-3">
             <div>
-              <Wordmark label={copy.brandLabel} />
+              <PlatformWordmark label={copy.brandLabel} />
               <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">{copy.footerTagline}</p>
               <a
                 href={`mailto:${CONTACT_EMAIL}`}
@@ -140,20 +122,12 @@ export function PlatformLanding({
                 <a href="#price-title">{copy.priceTitle}</a>
               </li>
             </FooterColumn>
-            <FooterColumn title={copy.footerColAudience}>
-              {audience.map((name) => (
-                <li key={name}>{name}</li>
-              ))}
-            </FooterColumn>
             <FooterColumn title={copy.footerColAccount}>
               <li>
                 <Link href="/auth/login">{copy.navLogin}</Link>
               </li>
               <li>
                 <Link href="/auth/register">{copy.menuRegister}</Link>
-              </li>
-              <li>
-                <Link href="/admin/calendar">{copy.menuAccount}</Link>
               </li>
             </FooterColumn>
           </div>

@@ -4,6 +4,7 @@ import {
   PLATFORM_PICKER_LOCALES,
   PLATFORM_LOCALE_NATIVE_NAMES,
   PLATFORM_LOCALE_FLAGS,
+  PLATFORM_LOCALE_FLAG_MUTED,
   detectPreferredLocale,
   parsePlatformPickerUiLocale,
   persistAuthPickerLocale,
@@ -11,7 +12,7 @@ import {
 } from "./detectPreferredLocale";
 
 describe("PLATFORM_PICKER_LOCALES", () => {
-  it("lists eight locales with native names and flags", () => {
+  it("lists picker locales with native names and flags", () => {
     expect(PLATFORM_PICKER_LOCALES).toEqual([
       "uk",
       "en",
@@ -21,19 +22,22 @@ describe("PLATFORM_PICKER_LOCALES", () => {
       "es",
       "pl",
       "pt-BR",
+      "ru",
     ]);
     expect(PLATFORM_LOCALE_NATIVE_NAMES).toEqual({
       uk: "Українська",
+      ru: "Русский",
       en: "English",
       cs: "Čeština",
       de: "Deutsch",
       fr: "Français",
       es: "Español",
       pl: "Polski",
-      "pt-BR": "Português (Brasil)",
+      "pt-BR": "Português",
     });
     expect(PLATFORM_LOCALE_FLAGS).toEqual({
       uk: "🇺🇦",
+      ru: "🇷🇺",
       en: "🇬🇧",
       cs: "🇨🇿",
       de: "🇩🇪",
@@ -50,8 +54,11 @@ describe("PLATFORM_PICKER_LOCALES", () => {
         id,
         name: PLATFORM_LOCALE_NATIVE_NAMES[id],
         flag: PLATFORM_LOCALE_FLAGS[id],
+        ...(PLATFORM_LOCALE_FLAG_MUTED[id] ? { mutedFlag: true } : {}),
       })),
     );
+    expect(platformPickerOptions().at(-1)?.id).toBe("ru");
+    expect(platformPickerOptions().find((opt) => opt.id === "ru")?.mutedFlag).toBe(true);
   });
 });
 
@@ -93,17 +100,18 @@ describe("detectPreferredLocale", () => {
     expect(detectPreferredLocale("fr-FR,fr;q=0.9", null)).toBe("fr");
     expect(detectPreferredLocale("es-ES,es;q=0.9", null)).toBe("es");
     expect(detectPreferredLocale("pl-PL,pl;q=0.9", null)).toBe("pl");
+    expect(detectPreferredLocale("ru-RU,ru;q=0.9", null)).toBe("ru");
     expect(detectPreferredLocale("pt-BR,pt;q=0.9", null)).toBe("pt-BR");
     expect(detectPreferredLocale("pt-PT,pt;q=0.9", null)).toBe("pt-BR");
   });
 
   it("picks the highest-q picker locale from Accept-Language", () => {
-    expect(detectPreferredLocale("ru-RU,ru;q=0.9,cs;q=0.8,en;q=0.7", null)).toBe("cs");
+    expect(detectPreferredLocale("ru-RU,ru;q=0.9,cs;q=0.8,en;q=0.7", null)).toBe("ru");
     expect(detectPreferredLocale("pl-PL,pl;q=0.9,cs;q=0.8,en;q=0.7", null)).toBe("pl");
   });
 
   it("defaults unknown first visits to uk", () => {
-    expect(detectPreferredLocale("ru-RU,ru;q=0.9", null)).toBe("uk");
+    expect(detectPreferredLocale("ru-RU,ru;q=0.9", null)).toBe("ru");
     expect(detectPreferredLocale(undefined, undefined)).toBe("uk");
     expect(detectPreferredLocale("", "")).toBe("uk");
     expect(detectPreferredLocale("xx-YY", "not-a-locale")).toBe("uk");
@@ -119,7 +127,7 @@ describe("parsePlatformPickerUiLocale", () => {
     expect(parsePlatformPickerUiLocale("pt")).toBeNull();
     expect(parsePlatformPickerUiLocale("uk-UA")).toBeNull();
     expect(parsePlatformPickerUiLocale("en-US")).toBeNull();
-    expect(parsePlatformPickerUiLocale("ru")).toBeNull();
+    expect(parsePlatformPickerUiLocale("ru")).toBe("ru");
     expect(parsePlatformPickerUiLocale("")).toBeNull();
   });
 });
@@ -145,7 +153,8 @@ describe("persistAuthPickerLocale", () => {
     persistAuthPickerLocale("fr", (locale) => persisted.push(locale), null);
     persistAuthPickerLocale("pl", (locale) => persisted.push(locale), undefined);
     persistAuthPickerLocale("pt-BR", (locale) => persisted.push(locale), "");
-    expect(persisted).toEqual(["fr", "pl", "pt-BR"]);
+    persistAuthPickerLocale("ru", (locale) => persisted.push(locale), null);
+    expect(persisted).toEqual(["fr", "pl", "pt-BR", "ru"]);
   });
 });
 

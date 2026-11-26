@@ -1,4 +1,5 @@
 export const ONBOARDING_STEP_KEY = "bookslot.onboarding.step";
+export const ONBOARDING_TOTAL_STEPS = 4;
 
 export function initialOnboardingStep(workspaceId: string | null | undefined, storedStep: number): number {
   if (!workspaceId) return 1;
@@ -6,7 +7,8 @@ export function initialOnboardingStep(workspaceId: string | null | undefined, st
 }
 
 export function shouldRedirectPublishedOnboarding(workspace: { published?: boolean } | null | undefined): boolean {
-  return Boolean(workspace?.published);
+  void workspace;
+  return false;
 }
 
 export function readOnboardingUiStep(): number {
@@ -14,7 +16,7 @@ export function readOnboardingUiStep(): number {
   const raw = window.localStorage.getItem(ONBOARDING_STEP_KEY);
   const n = raw ? Number.parseInt(raw, 10) : 1;
   if (!Number.isFinite(n) || n < 1) return 1;
-  return Math.min(6, n);
+  return Math.min(ONBOARDING_TOTAL_STEPS, n);
 }
 
 export function writeOnboardingUiStep(step: number) {

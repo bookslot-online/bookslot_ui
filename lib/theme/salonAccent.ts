@@ -8,14 +8,14 @@ export type SalonAccentPreset = {
   hex: string;
 };
 
-/** Luxury palette — visitor override or admin inspiration. */
+/** Timeless accents — visitor override or admin inspiration. */
 export const SALON_ACCENT_PRESETS: SalonAccentPreset[] = [
   { id: "champagne", name: "Champagne", hex: "#c9a27a" },
-  { id: "rose", name: "Rose quartz", hex: "#e8b4b8" },
-  { id: "noir-gold", name: "Noir gold", hex: "#d4af37" },
-  { id: "emerald", name: "Emerald", hex: "#2d6a5a" },
-  { id: "plum", name: "Plum", hex: "#8b6b9e" },
-  { id: "pearl", name: "Pearl", hex: "#7d8c96" },
+  { id: "rose", name: "Dusty rose", hex: "#c9a0a4" },
+  { id: "wine", name: "Wine", hex: "#a33d4a" },
+  { id: "emerald", name: "Emerald", hex: "#2a7564" },
+  { id: "plum", name: "Plum", hex: "#6a5088" },
+  { id: "slate", name: "Slate", hex: "#54748c" },
 ];
 
 export function readSalonAccentOverride(): string | null {
@@ -34,10 +34,21 @@ export function writeSalonAccentOverride(hex: string | null) {
   else localStorage.removeItem(STORAGE_KEY);
 }
 
+/** Accepts #RGB, #RRGGBB, RRGGBB, or 8-digit hex (alpha ignored). */
+export function parseFlexibleHex(raw: string): string | null {
+  const s = raw.trim().replace(/^#/, "");
+  if (/^[0-9a-fA-F]{3}$/.test(s)) {
+    return `#${[...s].map((ch) => ch + ch).join("")}`.toLowerCase();
+  }
+  if (/^[0-9a-fA-F]{6}$/.test(s)) return `#${s.toLowerCase()}`;
+  if (/^[0-9a-fA-F]{8}$/.test(s)) return `#${s.slice(0, 6).toLowerCase()}`;
+  return null;
+}
+
 function parseHex(hex: string): { r: number; g: number; b: number } | null {
-  const m = /^#?([0-9a-fA-F]{6})$/.exec(hex.trim());
-  if (!m) return null;
-  const n = parseInt(m[1], 16);
+  const normalized = parseFlexibleHex(hex);
+  if (!normalized) return null;
+  const n = parseInt(normalized.slice(1), 16);
   return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
 }
 
@@ -57,7 +68,29 @@ export function salonThemeStyle(accentHex: string): CSSProperties {
   };
 }
 
+const WORKSPACE_ACCENT_EVENT = "bookslot:workspace-accent";
+
+function browserWindow(): Window | undefined {
+  if (typeof globalThis === "undefined") return undefined;
+  return (globalThis as { window?: Window }).window;
+}
+
+/** Push a saved workspace accent so AdminShell can apply it without a reload. */
+export function publishWorkspaceAccent(hex: string) {
+  browserWindow()?.dispatchEvent(new CustomEvent(WORKSPACE_ACCENT_EVENT, { detail: normalizeHex(hex) }));
+}
+
+export function subscribeWorkspaceAccent(onAccent: (hex: string) => void): () => void {
+  const win = browserWindow();
+  if (!win) return () => {};
+  const handler = (event: Event) => {
+    const hex = (event as CustomEvent<string>).detail;
+    if (typeof hex === "string") onAccent(normalizeHex(hex));
+  };
+  win.addEventListener(WORKSPACE_ACCENT_EVENT, handler);
+  return () => win.removeEventListener(WORKSPACE_ACCENT_EVENT, handler);
+}
+
 export function normalizeHex(hex: string, fallback = "#c9a27a"): string {
-  const c = parseHex(hex);
-  return c ? `#${hex.replace(/^#/, "").toLowerCase()}` : fallback;
+  return parseFlexibleHex(hex) ?? fallback;
 }

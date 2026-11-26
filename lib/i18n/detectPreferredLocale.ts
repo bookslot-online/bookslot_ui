@@ -1,21 +1,23 @@
 import { parseAppLocale, type AppLocale } from "./locales";
 
-export const PLATFORM_PICKER_LOCALES = ["uk", "en", "cs", "de", "fr", "es", "pl", "pt-BR"] as const;
+export const PLATFORM_PICKER_LOCALES = ["uk", "en", "cs", "de", "fr", "es", "pl", "pt-BR", "ru"] as const;
 export type PlatformPickerLocale = (typeof PLATFORM_PICKER_LOCALES)[number];
 
 export const PLATFORM_LOCALE_NATIVE_NAMES: Record<PlatformPickerLocale, string> = {
   uk: "Українська",
+  ru: "Русский",
   en: "English",
   cs: "Čeština",
   de: "Deutsch",
   fr: "Français",
   es: "Español",
   pl: "Polski",
-  "pt-BR": "Português (Brasil)",
+  "pt-BR": "Português",
 };
 
 export const PLATFORM_LOCALE_FLAGS: Record<PlatformPickerLocale, string> = {
   uk: "🇺🇦",
+  ru: "🇷🇺",
   en: "🇬🇧",
   cs: "🇨🇿",
   de: "🇩🇪",
@@ -25,15 +27,21 @@ export const PLATFORM_LOCALE_FLAGS: Record<PlatformPickerLocale, string> = {
   "pt-BR": "🇧🇷",
 };
 
+export const PLATFORM_LOCALE_FLAG_MUTED: Partial<Record<PlatformPickerLocale, boolean>> = {
+  ru: true,
+};
+
 export function platformPickerOptions(): {
   id: PlatformPickerLocale;
   name: string;
   flag: string;
+  mutedFlag?: boolean;
 }[] {
   return PLATFORM_PICKER_LOCALES.map((id) => ({
     id,
     name: PLATFORM_LOCALE_NATIVE_NAMES[id],
     flag: PLATFORM_LOCALE_FLAGS[id],
+    ...(PLATFORM_LOCALE_FLAG_MUTED[id] ? { mutedFlag: true } : {}),
   }));
 }
 

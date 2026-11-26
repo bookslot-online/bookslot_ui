@@ -92,6 +92,11 @@ describe("bookslotTranslations hero copy position", () => {
       expect(admin.heroCopyPosition.length).toBeGreaterThan(0);
       expect(admin.heroCopyPositionHint.length).toBeGreaterThan(0);
       expect(admin.heroCopyPreset.length).toBeGreaterThan(0);
+      expect(admin.heroFitTitle.length).toBeGreaterThan(0);
+      expect(admin.heroFitContain.length).toBeGreaterThan(0);
+      expect(admin.heroFitCover.length).toBeGreaterThan(0);
+      expect(admin.heroFitHintContain.length).toBeGreaterThan(0);
+      expect(admin.heroFitHintCover.length).toBeGreaterThan(0);
     }
   });
 });

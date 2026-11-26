@@ -21,5 +21,10 @@ export function resolveHostLabel(
     return host.replace(/\.localhost$/, "");
   }
 
+  if (host.endsWith(".trycloudflare.com")) {
+    const fallback = devHostLabel?.trim();
+    return fallback ? fallback.toLowerCase() : null;
+  }
+
   return null;
 }

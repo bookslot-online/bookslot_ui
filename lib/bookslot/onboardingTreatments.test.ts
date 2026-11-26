@@ -16,21 +16,41 @@ describe("priceMajorToMinorUnits", () => {
 });
 
 describe("toOnboardingTreatments", () => {
-  it("maps titles to uk+en and omits foreign ids", () => {
-    const payload = toOnboardingTreatments([
-      { id: "trt_foreign", title: "Манікюр", priceMajor: "450", durationMinutes: "60" },
-    ]);
+  it("inherits workspace default currency when the row has no override (services step no longer picks per row)", () => {
+    const payload = toOnboardingTreatments(
+      [{ title: "Манікюр", priceMajor: "450", durationMinutes: "60" }],
+      "CZK",
+      "uk",
+    );
+    expect(payload[0].currency).toBeNull();
+  });
+
+  it("maps titles to the source locale only and omits foreign ids", () => {
+    const payload = toOnboardingTreatments(
+      [{ id: "trt_foreign", title: "Манікюр", priceMajor: "450", durationMinutes: "60" }],
+      "CZK",
+      "uk",
+    );
     expect(payload).toEqual([
       {
-        titlesByLocale: { uk: "Манікюр", en: "Манікюр" },
-        descriptionsByLocale: { uk: "", en: "" },
+        titlesByLocale: { uk: "Манікюр" },
+        descriptionsByLocale: { uk: "" },
         priceMinorUnits: 45000,
         durationMinutes: 60,
         sortIndex: 1,
+        currency: null,
       },
     ]);
     expect(payload[0]).not.toHaveProperty("id");
     expect(payload[0]).not.toHaveProperty("workspaceId");
+  });
+
+  it("stores a service override when it differs from the workspace default", () => {
+    const payload = toOnboardingTreatments(
+      [{ title: "Gel", priceMajor: "40", durationMinutes: "45", currency: "EUR" }],
+      "UAH",
+    );
+    expect(payload[0].currency).toBe("EUR");
   });
 });
 
@@ -50,7 +70,7 @@ describe("draftsFromAdminTreatments", () => {
     const drafts = draftsFromAdminTreatments([
       { titlesByLocale: { uk: "Манікюр" }, priceMinorUnits: 45000, durationMinutes: 60 },
     ]);
-    expect(drafts[0]).toEqual({ title: "Манікюр", priceMajor: "450", durationMinutes: "60" });
+    expect(drafts[0]).toEqual({ title: "Манікюр", priceMajor: "450", durationMinutes: "60", currency: undefined });
     expect(drafts[0]).not.toHaveProperty("id");
   });
 });

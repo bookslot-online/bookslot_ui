@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ExternalLink, Menu, Sparkles, X } from "lucide-react";
+import { ExternalLink, Menu, X } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { adminNav } from "@/lib/i18n/adminNav";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
@@ -11,8 +11,12 @@ import { platformStrings } from "@/lib/i18n/platform-strings";
 import { getFullAuthToken } from "@/lib/auth/authSession";
 import { readHostLabelFromToken, readWorkspaceIdFromToken } from "@/lib/auth/jwtWorkspace";
 import { hostStorefrontAbsoluteUrl } from "@/lib/bookslot/demoSalonUrl";
+import { platformApexUrl } from "@/lib/bookslot/platformOrigin";
 import { fetchAdminWorkspace } from "@/lib/bookslot/workspaceAdminApi";
 import { AccountMenu } from "@/components/platform/AccountMenu";
+import { BrandLockup, BrandMark } from "@/components/platform/PlatformHeader";
+import { shouldRedirectAdminToOnboarding } from "@/lib/admin/adminGate";
+import { normalizeHex, salonThemeStyle, subscribeWorkspaceAccent } from "@/lib/theme/salonAccent";
 
 function subscribeAuth(onStoreChange: () => void) {
   window.addEventListener("auth:changed", onStoreChange);
@@ -50,13 +54,27 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 768px)");
+    const sync = () => setOpen(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
   const [fetchedHostLabel, setFetchedHostLabel] = useState<string | null>(null);
+  const [accent, setAccent] = useState("#c9a27a");
   const { locale } = useAppLocale();
   const t = useBookslotTranslation();
   const copy = platformStrings(locale);
   const navItems = adminNav(locale);
   const groups = [...new Set(navItems.map((i) => i.group))];
   const token = useSyncExternalStore(subscribeAuth, getFullAuthToken, () => null);
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
   const workspaceId = readWorkspaceIdFromToken(token);
   const hostLabel = fetchedHostLabel ?? readHostLabelFromToken(token);
   const origin = useSyncExternalStore(
@@ -64,20 +82,24 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     () => window.location.origin,
     () => "",
   );
-  const siteUrl = hostStorefrontAbsoluteUrl(hostLabel, origin, process.env.NODE_ENV ?? "development");
+  const siteUrl = mounted
+    ? hostStorefrontAbsoluteUrl(hostLabel, origin, process.env.NODE_ENV ?? "development")
+    : null;
 
   useEffect(() => {
-    if (!workspaceId) {
+    if (shouldRedirectAdminToOnboarding(mounted, workspaceId)) {
       router.replace("/onboarding");
     }
-  }, [router, workspaceId]);
+  }, [mounted, router, workspaceId]);
 
   useEffect(() => {
     if (!workspaceId) return;
     let cancelled = false;
     fetchAdminWorkspace(workspaceId)
       .then((w) => {
-        if (!cancelled && w.hostLabel) setFetchedHostLabel(w.hostLabel);
+        if (cancelled) return;
+        if (w.hostLabel) setFetchedHostLabel(w.hostLabel);
+        if (w.accentColorHex) setAccent(normalizeHex(w.accentColorHex));
       })
       .catch(() => {
         /* keep JWT-derived label */
@@ -87,15 +109,15 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     };
   }, [workspaceId]);
 
-  const wordmarkHref = siteUrl || "/";
+  useEffect(() => subscribeWorkspaceAccent(setAccent), []);
+
+  const wordmarkHref = mounted && origin ? platformApexUrl(origin) : "/";
 
   const nav = (
     <nav className="flex flex-col gap-6 p-5">
-      <div className="mb-2 hidden items-center gap-2 px-1 md:flex">
+      <div className="mb-2 flex items-center gap-2 px-1">
         <ChromeLink href={wordmarkHref} className="flex items-center gap-2 rounded-lg outline-none focus-ring">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--accent)_18%,transparent)] text-[var(--accent)]">
-            <Sparkles size={18} />
-          </span>
+          <BrandMark className="size-9" />
           <div>
             <p className="text-sm font-semibold tracking-tight">{copy.brandLabel}</p>
             <p className="text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground">{t.common.adminTitle}</p>
@@ -114,7 +136,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                     href={item.href}
                     data-active={active ? "true" : "false"}
                     className="admin-nav-link focus-ring"
-                    onClick={() => setOpen(false)}
+                    onClick={() => {
+                      if (window.matchMedia("(max-width: 767px)").matches) setOpen(false);
+                    }}
                   >
                     {item.label}
                   </Link>
@@ -145,27 +169,43 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="flex min-h-screen">
-      <aside className="glass-panel hidden w-64 shrink-0 border-r md:block">{nav}</aside>
+    <div className="flex min-h-screen" style={salonThemeStyle(accent)}>
+      {open ? (
+        <button
+          type="button"
+          className="fixed inset-0 top-[57px] z-[85] bg-[color-mix(in_srgb,var(--foreground)_28%,transparent)] md:hidden"
+          aria-label={t.common.cancel}
+          onClick={() => setOpen(false)}
+        />
+      ) : null}
+      <aside
+        className={`glass-panel z-[90] w-64 shrink-0 overflow-hidden border-r ${
+          open ? "fixed inset-y-0 left-0 md:sticky md:top-0 md:h-dvh md:self-start" : "hidden"
+        }`}
+      >
+        {nav}
+      </aside>
 
-      <div className="flex min-h-screen flex-1 flex-col">
-        <header className="glass-panel flex items-center justify-between gap-3 border-b px-4 py-3">
+      <div className="flex min-h-screen min-w-0 flex-1 flex-col">
+        <header className="glass-panel sticky top-0 z-[95] flex items-center justify-between gap-3 overflow-visible border-0 px-4 py-3">
           <div className="flex items-center gap-2">
             <button
               type="button"
-              aria-label="Menu"
-              className="btn-ghost focus-ring p-2 md:hidden"
-              onClick={() => setOpen(!open)}
+              aria-label={open ? t.common.cancel : copy.brandLabel}
+              aria-expanded={open}
+              className="btn-ghost focus-ring p-2"
+              onClick={() => setOpen((value) => !value)}
             >
               {open ? <X size={20} /> : <Menu size={20} />}
             </button>
-            <ChromeLink href={wordmarkHref} className="font-semibold tracking-tight md:hidden">
-              {copy.brandLabel}
-            </ChromeLink>
+            {!open ? (
+              <ChromeLink href={wordmarkHref} aria-label={copy.brandLabel} className="focus-ring inline-flex items-center rounded-lg">
+                <BrandLockup className="h-8" />
+              </ChromeLink>
+            ) : null}
           </div>
           {chromeActions}
         </header>
-        {open && <aside className="glass-panel border-b md:hidden">{nav}</aside>}
         <main className="flex-1 bg-[color-mix(in_srgb,var(--background)_94%,var(--accent))] p-4 md:p-8">{children}</main>
       </div>
     </div>

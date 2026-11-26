@@ -5,13 +5,14 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { applyAuthSessionForToken } from "@/lib/auth/authSession";
 import { readLocaleFromAuth } from "@/lib/auth/jwtWorkspace";
-import { AccountMenu } from "@/components/platform/AccountMenu";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { persistAuthPickerLocale } from "@/lib/i18n/detectPreferredLocale";
 import { readLocaleCookie } from "@/lib/i18n/localeCookie";
+import { loginRequestBody } from "@/lib/auth/loginIdentifier";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
+import { getApiBase } from "@/lib/apiBase";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:9999";
+const API_BASE = getApiBase();
 
 type MfaChallenge = { challengeId: string; method: string };
 
@@ -37,11 +38,13 @@ export function LoginForm() {
   async function onLogin(e: FormEvent) {
     e.preventDefault();
     setError(null);
+    const body = loginRequestBody(identifier, password);
+    if (!body) {
+      setError(t.auth.identifierInvalid);
+      return;
+    }
     setPending(true);
     try {
-      const body = identifier.includes("@")
-        ? { email: identifier.trim(), password }
-        : { login: identifier.trim(), password };
       const res = await fetch(`${API_BASE}/api/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -57,16 +60,16 @@ export function LoginForm() {
         message?: string;
       };
       if (!res.ok) {
-        throw new Error(data.message || "Neplatné přihlašovací údaje");
+        throw new Error(t.auth.loginFailed);
       }
       if ((data.mfaRequired || data.challengeId) && data.challengeId && data.method) {
         setMfa({ challengeId: data.challengeId, method: data.method });
         return;
       }
-      if (!data.accessToken) throw new Error("Chybí access token");
+      if (!data.accessToken) throw new Error(t.auth.loginFailed);
       await finishLogin(data.accessToken, data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Chyba přihlášení");
+      setError(err instanceof Error ? err.message : t.auth.loginFailed);
     } finally {
       setPending(false);
     }
@@ -89,11 +92,11 @@ export function LoginForm() {
         user?: { locale?: string };
         message?: string;
       };
-      if (!res.ok) throw new Error(data.message || "Neplatný MFA kód");
-      if (!data.accessToken) throw new Error("Chybí access token");
+      if (!res.ok) throw new Error(t.auth.mfaFailed);
+      if (!data.accessToken) throw new Error(t.auth.loginFailed);
       await finishLogin(data.accessToken, data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "MFA selhalo");
+      setError(err instanceof Error ? err.message : t.auth.mfaFailed);
     } finally {
       setPending(false);
     }
@@ -101,15 +104,12 @@ export function LoginForm() {
 
   return (
     <section className="glass-panel-strong w-full rounded-[1.75rem] p-8 shadow-xl md:p-10">
-      <div className="flex items-start justify-between gap-4">
-        <p className="section-label">bookslot.online</p>
-        <AccountMenu />
-      </div>
+      <p className="section-label">bookslot.online</p>
       <h1 className="section-title mt-2">{t.auth.loginTitle}</h1>
       <p className="mt-2 text-sm text-muted-foreground">{t.auth.loginSubtitle}</p>
 
       {!mfa ? (
-        <form className="mt-8 space-y-5" onSubmit={onLogin}>
+        <form className="mt-8 space-y-5" onSubmit={onLogin} suppressHydrationWarning>
           <label className="block text-sm font-medium">
             {t.auth.identifier}
             <input
@@ -117,6 +117,8 @@ export function LoginForm() {
               value={identifier}
               onChange={(ev) => setIdentifier(ev.target.value)}
               autoComplete="username"
+              inputMode="email"
+              suppressHydrationWarning
             />
           </label>
           <label className="block text-sm font-medium">
@@ -127,12 +129,18 @@ export function LoginForm() {
               value={password}
               onChange={(ev) => setPassword(ev.target.value)}
               autoComplete="current-password"
+              suppressHydrationWarning
             />
           </label>
           {error && <p className="text-sm text-[var(--danger)]">{error}</p>}
           <button type="submit" disabled={pending} className="btn-primary focus-ring w-full">
             {pending ? "…" : t.auth.submit}
           </button>
+          <p className="text-center text-sm">
+            <Link href="/auth/forgot" className="font-medium text-[var(--accent)] underline-offset-4 hover:underline">
+              {t.auth.forgotPassword}
+            </Link>
+          </p>
           <p className="text-center text-sm text-muted-foreground">
             <Link href="/auth/register" className="font-medium text-[var(--accent)] underline-offset-4 hover:underline">
               {t.auth.registerLink}
@@ -141,15 +149,14 @@ export function LoginForm() {
         </form>
       ) : (
         <form className="mt-8 space-y-5" onSubmit={onMfa}>
-          <p className="text-sm text-muted-foreground">
-            MFA ({mfa.method}) — zadejte kód
-          </p>
+          <p className="text-sm text-muted-foreground">{t.auth.mfaTitle}</p>
           <input
             className="field-control focus-ring tracking-[0.35em]"
             value={mfaCode}
             onChange={(ev) => setMfaCode(ev.target.value)}
             inputMode="numeric"
             autoComplete="one-time-code"
+            suppressHydrationWarning
           />
           {error && <p className="text-sm text-[var(--danger)]">{error}</p>}
           <button type="submit" disabled={pending} className="btn-primary focus-ring w-full">

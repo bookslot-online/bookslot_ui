@@ -9,9 +9,9 @@ One Next.js app (`bookslot_ui`) serves the **apex SaaS landing** and every **sal
 | `bookslot.online`, `www.bookslot.online` | Platform: marketing, login, register, `/onboarding`. Never a salon storefront. |
 | `{hostLabel}.bookslot.online` | Published salon storefront (`/salon` rewrite). Public `GET .../workspaces/by-host/{hostLabel}` returns **published** workspaces only. |
 | `localhost:3000` / `127.0.0.1:3000` | Same as apex: platform. |
-| `{hostLabel}.localhost:3000` | Local salon (e.g. demo `http://oksananails.localhost:3000`). |
+| `{hostLabel}.localhost:3000` | Local salon (e.g. demo `http://velvetnails.localhost:3000`). |
 
-Do **not** set `DEV_HOST_LABEL` on apex. That variable is ignored for `localhost`, `127.0.0.1`, `bookslot.online`, and `www.bookslot.online`. Demo data is the seeded `oksananails` workspace, opened on its **subdomain**, not as the hero of the platform.
+Do **not** set `DEV_HOST_LABEL` on apex. That variable is ignored for `localhost`, `127.0.0.1`, `bookslot.online`, and `www.bookslot.online`. Demo data is the seeded `velvetnails` workspace, opened on its **subdomain**, not as the hero of the platform.
 
 `PLATFORM_ROOT_DOMAIN` must be `bookslot.online` in production so middleware can parse `{hostLabel}` from the Host header.
 
@@ -39,7 +39,7 @@ Copy `.env.example` and set production values. Do not commit secrets.
 | `PLATFORM_ROOT_DOMAIN` | `bookslot.online` |
 | `DEV_HOST_LABEL` | **Unset.** Never rewrite apex into a salon. |
 
-Optional Node `NODE_ENV=production` (Next `next start` / host default). Demo link on the landing becomes `https://oksananails.bookslot.online`.
+Optional Node `NODE_ENV=production` (Next `next start` / host default). Demo link on the landing becomes `https://velvetnails.bookslot.online`.
 
 ## Environment (API)
 
@@ -71,14 +71,14 @@ MVP is unpaid: copy must not imply billing.
 
 ## Demo salon vs new sites
 
-| | Demo `oksananails` | New workspace |
+| | Demo `velvetnails` | New workspace |
 |--|-------------------|---------------|
 | How | Seed (`BookslotSeedRunner`) | Onboarding wizard |
-| Local | `http://oksananails.localhost:3000` | `http://{hostLabel}.localhost:3000` |
-| Prod | `https://oksananails.bookslot.online` | `https://{hostLabel}.bookslot.online` |
+| Local | `http://velvetnails.localhost:3000` | `http://{hostLabel}.localhost:3000` |
+| Prod | `https://velvetnails.bookslot.online` | `https://{hostLabel}.bookslot.online` |
 | Apex `/` | Must **not** render this salon as the product hero | N/A |
 
-Smoke (`scripts/prod-smoke.sh`) still calls public **by-host** for `oksananails` as demo API data, and asserts `GET /` is the SaaS landing (create-site / onboarding), not Oksana-as-platform.
+Smoke (`scripts/prod-smoke.sh`) still calls public **by-host** for `velvetnails` as demo API data, and asserts `GET /` is the SaaS landing (create-site / onboarding), not the demo salon as the platform hero.
 
 ## Smoke and verify
 

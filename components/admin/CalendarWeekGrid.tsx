@@ -1,5 +1,6 @@
 "use client";
 
+import { eventBlockStyle } from "@/lib/bookslot/eventStatus";
 import type { ReservationPublicDto } from "@/lib/bookslot/types";
 import { dayKey, dayLabel } from "@/lib/bookslot/calendarWeek";
 
@@ -27,11 +28,8 @@ export function CalendarWeekGrid({ days, grouped, onConfirm, onCancel, weekdayLa
               {items.map((r) => (
                 <li
                   key={r.id}
-                  className={`rounded-lg border p-2 text-xs ${
-                    r.status === "PENDING"
-                      ? "border-[color-mix(in_srgb,var(--accent)_50%,var(--surface-border))] bg-[color-mix(in_srgb,var(--accent)_12%,transparent)]"
-                      : "border-[var(--surface-border)] bg-foreground/[0.03]"
-                  }`}
+                  className="rounded-lg p-2 text-xs"
+                  style={eventBlockStyle(r.status)}
                 >
                   <p className="font-medium">
                     {r.guestGivenName} {r.guestFamilyName}

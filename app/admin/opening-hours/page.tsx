@@ -29,6 +29,14 @@ export default function AdminOpeningHoursPage() {
     setHours((prev) => prev.map((row, i) => (i === index ? { ...row, ...patch } : row)));
   }
 
+  function copyWeekdays() {
+    const source = hours[0];
+    if (!source) return;
+    setHours((prev) =>
+      prev.map((row, i) => (i >= 1 && i <= 4 ? { ...row, closed: source.closed, opensAt: source.opensAt, closesAt: source.closesAt } : row)),
+    );
+  }
+
   async function save(e: React.FormEvent) {
     e.preventDefault();
     setPending(true);
@@ -45,22 +53,22 @@ export default function AdminOpeningHoursPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4">
-      <h1 className="text-2xl font-semibold">{title}</h1>
+    <div className="mx-auto max-w-3xl space-y-4 pb-16">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold">{title}</h1>
+        <button type="button" className="btn-ghost text-sm" onClick={copyWeekdays}>
+          {t.admin.copyWeekdays}
+        </button>
+      </div>
       {error && <p className="text-sm text-red-600">{error}</p>}
       {saved && <p className="text-sm text-emerald-600">{t.admin.saved}</p>}
-      <form onSubmit={(ev) => void save(ev)} className="glass-panel space-y-4 rounded-2xl p-6">
+      <form onSubmit={(ev) => void save(ev)} className="glass-panel overflow-visible space-y-2 rounded-2xl p-4 md:p-6">
         {hours.map((row, index) => {
           const dayName = t.admin.weekdays[index];
-          const summary = row.closed
-            ? `${dayName}: ${t.admin.hourLineClosed}`
-            : row.opensAt && row.closesAt
-              ? `${dayName}: ${row.opensAt}–${row.closesAt}`
-              : `${dayName}: —`;
           return (
-            <div key={row.dayOfWeek} className="grid gap-2 border-b border-[var(--surface-border)] pb-4 sm:grid-cols-4">
-              <p className="text-sm font-medium sm:col-span-4">{dayName}</p>
-              <label className="flex items-center gap-2 text-sm sm:col-span-4">
+            <div key={row.dayOfWeek} className="grid grid-cols-[7rem_auto_1fr_1fr] items-center gap-3 py-2">
+              <p className="text-sm font-medium">{dayName}</p>
+              <label className="flex items-center gap-2 text-sm">
                 <input
                   type="checkbox"
                   checked={Boolean(row.closed)}
@@ -68,39 +76,30 @@ export default function AdminOpeningHoursPage() {
                 />
                 {t.admin.closed}
               </label>
-              {!row.closed && (
-                <>
-                  <label className="text-xs">
-                    {t.admin.from}
-                    <input
-                      type="time"
-                      className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-2 py-1"
-                      value={row.opensAt ?? ""}
-                      onChange={(e) => updateDay(index, { opensAt: e.target.value })}
-                    />
-                  </label>
-                  <label className="text-xs">
-                    {t.admin.to}
-                    <input
-                      type="time"
-                      className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-2 py-1"
-                      value={row.closesAt ?? ""}
-                      onChange={(e) => updateDay(index, { closesAt: e.target.value })}
-                    />
-                  </label>
-                </>
-              )}
-              <p className="text-xs text-foreground/60 sm:col-span-2">{summary}</p>
+              <input
+                type="time"
+                disabled={Boolean(row.closed)}
+                className="field-control py-1 text-sm disabled:opacity-40"
+                value={row.opensAt ?? ""}
+                onChange={(e) => updateDay(index, { opensAt: e.target.value })}
+                aria-label={`${dayName} ${t.admin.from}`}
+              />
+              <input
+                type="time"
+                disabled={Boolean(row.closed)}
+                className="field-control py-1 text-sm disabled:opacity-40"
+                value={row.closesAt ?? ""}
+                onChange={(e) => updateDay(index, { closesAt: e.target.value })}
+                aria-label={`${dayName} ${t.admin.to}`}
+              />
             </div>
           );
         })}
-        <button
-          type="submit"
-          disabled={pending}
-          className="rounded-full bg-[var(--accent,#c9a27a)] px-6 py-2.5 text-sm font-medium text-white disabled:opacity-50"
-        >
-          {pending ? "…" : t.admin.saveHours}
-        </button>
+        <div className="sticky bottom-0 pt-4">
+          <button type="submit" disabled={pending} className="btn-primary disabled:opacity-50">
+            {pending ? "…" : t.admin.saveHours}
+          </button>
+        </div>
       </form>
     </div>
   );

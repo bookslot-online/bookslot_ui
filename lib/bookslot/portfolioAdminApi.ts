@@ -1,6 +1,7 @@
 import { fetchJSON } from "@/lib/api";
+import { apiUrl, getApiBase } from "@/lib/apiBase";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:9999";
+const API_BASE = getApiBase();
 
 export type PortfolioAssetAdminDto = {
   id: string;
@@ -12,7 +13,7 @@ export type PortfolioAssetAdminDto = {
 };
 
 export async function fetchAdminPortfolio(workspaceId: string): Promise<PortfolioAssetAdminDto[]> {
-  const u = new URL(`${API_BASE}/api/v1/bookslot/admin/portfolio`);
+  const u = apiUrl("/api/v1/bookslot/admin/portfolio");
   u.searchParams.set("workspaceId", workspaceId);
   return fetchJSON<PortfolioAssetAdminDto[]>(u.toString());
 }
@@ -23,6 +24,21 @@ export async function createPortfolioAsset(
   return fetchJSON<PortfolioAssetAdminDto>(`${API_BASE}/api/v1/bookslot/admin/portfolio`, {
     method: "POST",
     body: JSON.stringify(body),
+  });
+}
+
+export async function uploadPortfolioAsset(
+  workspaceId: string,
+  file: File,
+  caption: string,
+): Promise<PortfolioAssetAdminDto> {
+  const data = new FormData();
+  data.set("workspaceId", workspaceId);
+  data.set("file", file);
+  if (caption.trim()) data.set("caption", caption.trim());
+  return fetchJSON<PortfolioAssetAdminDto>(`${API_BASE}/api/v1/bookslot/admin/portfolio/upload`, {
+    method: "POST",
+    body: data,
   });
 }
 

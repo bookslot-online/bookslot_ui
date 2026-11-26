@@ -3,7 +3,6 @@ export const SALON_SECTION_ORDER = [
   "hero",
   "services",
   "about",
-  "gallery",
   "contact",
   "footer",
 ] as const;

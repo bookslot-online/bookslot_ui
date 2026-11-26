@@ -75,7 +75,8 @@ export function SequentialAccountVerification({
   const [step, setStep] = useState<VerifyStep>("email");
   const [challengeId, setChallengeId] = useState<string | null>(null);
   const [code, setCode] = useState("");
-  const [pending, setPending] = useState(false);
+  const [pendingAction, setPendingAction] = useState<"send" | "verify" | null>(null);
+  const pending = pendingAction !== null;
   const [error, setError] = useState<string | null>(null);
   const [resendSecondsLeft, setResendSecondsLeft] = useState(0);
   const [emailToken, setEmailToken] = useState<string | null>(null);
@@ -92,7 +93,7 @@ export function SequentialAccountVerification({
 
   const sendEmailCode = useCallback(async () => {
     setError(null);
-    setPending(true);
+    setPendingAction("send");
     try {
       const data = await sendEmailVerificationCode(normalizedEmail, purpose, smsLocale, authToken);
       setChallengeId(data.challengeId);
@@ -111,7 +112,7 @@ export function SequentialAccountVerification({
         ),
       );
     } finally {
-      setPending(false);
+      setPendingAction(null);
     }
   }, [authToken, copy, normalizedEmail, purpose, smsLocale]);
 
@@ -121,7 +122,7 @@ export function SequentialAccountVerification({
       return;
     }
     setError(null);
-    setPending(true);
+    setPendingAction("send");
     try {
       const data = await sendPhoneVerificationCode(
         normalizedPhone,
@@ -145,7 +146,7 @@ export function SequentialAccountVerification({
         ),
       );
     } finally {
-      setPending(false);
+      setPendingAction(null);
     }
   }, [authToken, copy, normalizedPhone, purpose, smsLocale]);
 
@@ -177,12 +178,22 @@ export function SequentialAccountVerification({
       return;
     }
     verifyInFlightRef.current = true;
-    setPending(true);
+    setPendingAction("verify");
     setError(null);
     try {
       if (step === "email") {
         const data = await verifyEmailVerificationCode(challengeId, normalizedEmail, trimmedCode);
         setEmailToken(data.verificationToken);
+        if (!phone.trim()) {
+          await Promise.resolve(
+            onComplete({
+              emailVerificationToken: data.verificationToken,
+              phoneVerificationToken: "",
+              phone: "",
+            }),
+          );
+          return;
+        }
         setStep("phone");
         setChallengeId(null);
         setCode("");
@@ -231,7 +242,7 @@ export function SequentialAccountVerification({
       }
     } finally {
       verifyInFlightRef.current = false;
-      setPending(false);
+      setPendingAction(null);
     }
   }, [
     challengeId,
@@ -242,6 +253,7 @@ export function SequentialAccountVerification({
     normalizedPhone,
     onComplete,
     pending,
+    phone,
     sendPhoneCode,
     step,
   ]);
@@ -284,10 +296,13 @@ export function SequentialAccountVerification({
           disabled={pending || code.length !== 6}
           onClick={() => void verifyCode()}
           className="btn-primary focus-ring h-10 px-4 disabled:opacity-60"
-          aria-busy={pending}
         >
           {pending ? <Loader2 size={16} className="animate-spin" aria-hidden /> : null}
-          {pending ? copy.phoneVerificationVerifying : copy.mfaVerify}
+          {pendingAction === "send"
+            ? copy.phoneVerificationSending
+            : pendingAction === "verify"
+              ? copy.phoneVerificationVerifying
+              : copy.mfaVerify}
         </button>
         <button
           type="button"

@@ -1,0 +1,11 @@
+/**
+ * Browser extensions (DuckDuckGo autofill, Grammarly, LastPass, Firefox) inject
+ * attributes onto inputs before React hydrates. MutationObserver is too late:
+ * its callback is async, so React already compared the DOM and logs a mismatch
+ * (`data-ddg-inputtype`, `fdprocessedid`, …).
+ *
+ * Patch Element.prototype.setAttribute synchronously from an inline <script>
+ * in the root layout (beforeInteractive / <head>) so the attr never lands.
+ * Restored after hydrate so autofill still works.
+ */
+export const EXTENSION_ATTR_STRIP_SCRIPT = `(function(){try{if(window.__bookslotExtAttrStripInstalled)return;window.__bookslotExtAttrStripInstalled=true;var re=/^(data-ddg-|data-new-gr-c-s-|data-gr-ext|data-lpignore|data-1p-)/;function junk(n){n=String(n);return n==="fdprocessedid"||re.test(n)}var proto=Element.prototype;var origSet=proto.setAttribute;var origSetNS=proto.setAttributeNS;var origSetNode=proto.setAttributeNode;proto.setAttribute=function(name){if(junk(name))return;return origSet.apply(this,arguments)};if(origSetNS){proto.setAttributeNS=function(ns,name){if(junk(name))return;return origSetNS.apply(this,arguments)}}if(origSetNode){proto.setAttributeNode=function(attr){if(attr&&junk(attr.name))return attr;return origSetNode.apply(this,arguments)}}function clean(el){if(!el||el.nodeType!==1||!el.getAttributeNames)return;var names=el.getAttributeNames();for(var i=0;i<names.length;i++){if(junk(names[i]))el.removeAttribute(names[i])}}function walk(root){clean(root);if(!root||!root.querySelectorAll)return;var list=root.querySelectorAll("input,textarea,select,button");for(var i=0;i<list.length;i++)clean(list[i])}var obs=new MutationObserver(function(muts){for(var i=0;i<muts.length;i++){var m=muts[i];if(m.type==="attributes"&&m.attributeName&&junk(m.attributeName)&&m.target.removeAttribute)m.target.removeAttribute(m.attributeName);var nodes=m.addedNodes;for(var j=0;j<nodes.length;j++)walk(nodes[j])}});var root=document.documentElement||document;obs.observe(root,{subtree:true,childList:true,attributes:true});walk(root);window.__bookslotDisconnectExtAttrStrip=function(){obs.disconnect();proto.setAttribute=origSet;if(origSetNS)proto.setAttributeNS=origSetNS;if(origSetNode)proto.setAttributeNode=origSetNode;window.__bookslotExtAttrStripInstalled=false;try{delete window.__bookslotDisconnectExtAttrStrip}catch(e){}}}catch(e){}})();`;

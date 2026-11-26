@@ -4,17 +4,17 @@ import { demoSalonAbsoluteUrl, hostStorefrontAbsoluteUrl } from "./demoSalonUrl"
 describe("demoSalonAbsoluteUrl", () => {
   it("uses subdomain localhost in development", () => {
     expect(demoSalonAbsoluteUrl("development", "http://localhost:3000")).toBe(
-      "http://oksananails.localhost:3000",
+      "http://velvetnails.localhost:3000",
     );
   });
   it("uses bookslot.online in production", () => {
     expect(demoSalonAbsoluteUrl("production", "https://bookslot.online")).toBe(
-      "https://oksananails.bookslot.online",
+      "https://velvetnails.bookslot.online",
     );
   });
   it("uses the production demo when the apex host is bookslot.online", () => {
     expect(demoSalonAbsoluteUrl("development", "https://www.bookslot.online")).toBe(
-      "https://oksananails.bookslot.online",
+      "https://velvetnails.bookslot.online",
     );
   });
 });
@@ -33,7 +33,7 @@ describe("hostStorefrontAbsoluteUrl", () => {
     expect(hostStorefrontAbsoluteUrl("maria-nails", "http://127.0.0.1:3000", "development")).toBe(
       "http://maria-nails.localhost:3000",
     );
-    expect(hostStorefrontAbsoluteUrl("maria-nails", "http://oksananails.localhost:3001", "development")).toBe(
+    expect(hostStorefrontAbsoluteUrl("maria-nails", "http://velvetnails.localhost:3001", "development")).toBe(
       "http://maria-nails.localhost:3001",
     );
   });

@@ -1,3 +1,4 @@
+import { isJwtExpired } from "@/lib/auth/jwtPayload";
 import { isPasswordCredentialsEnabledInToken } from "@/lib/auth/passwordCredentials";
 import { isProfileSetupCompleteInToken } from "@/lib/auth/profileCompletion";
 import { clearOnboardingUiStep } from "@/lib/bookslot/onboardingStep";
@@ -29,18 +30,35 @@ export function clearAllAuthSessions() {
   clearOnboardingUiStep();
 }
 
-export function getBearerToken(): string | null {
+export function peekStoredAuthToken(): string | null {
   if (typeof window === "undefined") return null;
   return localStorage.getItem(AUTH_TOKEN_KEY);
+}
+
+export function getBearerToken(): string | null {
+  const token = peekStoredAuthToken();
+  if (!token || isJwtExpired(token)) return null;
+  return token;
 }
 
 export function getFullAuthToken(): string | null {
   return getBearerToken();
 }
 
+export function discardExpiredAuthSession(): boolean {
+  if (typeof window === "undefined") return false;
+  const token = localStorage.getItem(AUTH_TOKEN_KEY);
+  if (!token || !isJwtExpired(token)) return false;
+  clearAllAuthSessions();
+  return true;
+}
+
 export function isFullyAuthenticatedInToken(token: string | null | undefined): boolean {
   return Boolean(
-    token && isPasswordCredentialsEnabledInToken(token) && isProfileSetupCompleteInToken(token),
+    token &&
+      !isJwtExpired(token) &&
+      isPasswordCredentialsEnabledInToken(token) &&
+      isProfileSetupCompleteInToken(token),
   );
 }
 

@@ -30,6 +30,22 @@ describe("buildRegisterPayload", () => {
     expect(payload).toHaveProperty("phoneVerificationToken", "phone-tok");
   });
 
+  it("omits blank phone and blank verification tokens", () => {
+    const payload = buildRegisterPayload({
+      email: "oksana@studio.com",
+      password: "secret123",
+      firstName: "Оксана Коваль",
+      lastName: "",
+      phone: "",
+      emailVerificationToken: "",
+      phoneVerificationToken: "",
+    });
+    expect(payload.phone).toBe("");
+    expect(payload.emailVerificationToken).toBe("");
+    expect(payload.phoneVerificationToken).toBe("");
+    expect(payload.firstName).toBe("Оксана Коваль");
+  });
+
   it("uses the verified phone from sequential codes when present", () => {
     const payload = buildRegisterPayload({
       email: "a@b.com",

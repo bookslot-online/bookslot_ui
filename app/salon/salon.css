@@ -290,8 +290,19 @@ html.dark:has(.salon-page) body {
 
 .salon-hero-cinematic[data-preview="true"],
 .salon-hero-cinematic[data-preview="true"] .salon-hero-copy {
+  width: 100%;
   min-height: 100%;
   height: 100%;
+}
+
+.salon-hero-cinematic[data-preview="true"] {
+  --salon-gutter: 1rem;
+}
+
+@media (min-width: 768px) {
+  .salon-hero-cinematic[data-preview="true"] {
+    --salon-gutter: 2rem;
+  }
 }
 
 .salon-hero-cinematic-media {
@@ -303,14 +314,22 @@ html.dark:has(.salon-page) body {
   pointer-events: none;
 }
 
+.salon-hero-cinematic-media--pan {
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.salon-hero-cinematic-media--pan:active {
+  cursor: grabbing;
+}
+
 .salon-hero-bloom {
   position: absolute;
-  inset: -14%;
+  inset: -18%;
   z-index: 0;
   pointer-events: none;
-  transform: scale(1.12);
-  filter: blur(48px) saturate(1.15);
-  opacity: 0.72;
+  filter: blur(52px) saturate(1.2);
+  opacity: 0.85;
 }
 
 .salon-hero-bloom--ken {
@@ -328,39 +347,20 @@ html.dark:has(.salon-page) body {
   object-fit: contain;
 }
 
+.salon-hero-sharp[data-fit="cover"] img,
+.salon-hero-sharp[data-fit="cover"] video {
+  object-fit: cover;
+}
+
 @keyframes salon-hero-bloom-ken {
-  from { transform: scale(1.12); }
-  to { transform: scale(1.18); }
+  from { transform: scale(1); }
+  to { transform: scale(1.08); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .salon-hero-bloom--ken {
     animation: none;
   }
-}
-
-.salon-hero-cinematic[data-preview="true"] {
-  --hero-title-size: 3.1rem;
-  --hero-kicker-size: 0.7rem;
-  --hero-tagline-size: 1.125rem;
-  --hero-city-size: 0.875rem;
-  --hero-hint-size: 0.875rem;
-}
-
-.salon-hero-cinematic[data-preview="true"][data-hero-size="s"] {
-  --hero-title-size: 2.35rem;
-  --hero-kicker-size: 0.62rem;
-  --hero-tagline-size: 1rem;
-  --hero-city-size: 0.8rem;
-  --hero-hint-size: 0.8rem;
-}
-
-.salon-hero-cinematic[data-preview="true"][data-hero-size="l"] {
-  --hero-title-size: 3.6rem;
-  --hero-kicker-size: 0.78rem;
-  --hero-tagline-size: 1.3rem;
-  --hero-city-size: 1rem;
-  --hero-hint-size: 1rem;
 }
 
 .salon-hero-cinematic-scrim {
@@ -392,6 +392,7 @@ html.dark:has(.salon-page) body {
   align-items: flex-start;
   max-width: min(100%, 42rem);
   width: min(42rem, calc(100% - 2rem));
+  pointer-events: auto;
 }
 
 .salon-hero-copy-stack--editable {
@@ -518,9 +519,14 @@ html.dark:has(.salon-page) body {
 }
 
 .salon-hero-copy {
+  --hero-nav-clearance: calc(max(0.75rem, var(--salon-gutter, 0.75rem)) + 2.75rem + 0.5rem);
   position: absolute;
-  inset: 0;
-  z-index: 1;
+  top: 0;
+  bottom: 0;
+  left: var(--hero-nav-clearance);
+  right: var(--hero-nav-clearance);
+  z-index: 3;
+  pointer-events: none;
 }
 
 .salon-hero-kicker {
@@ -567,11 +573,11 @@ html.dark:has(.salon-page) body {
 }
 
 .salon-hero-nav--prev {
-  left: max(0.75rem, var(--salon-gutter));
+  left: max(0.75rem, var(--salon-gutter, 0.75rem));
 }
 
 .salon-hero-nav--next {
-  right: max(0.75rem, var(--salon-gutter));
+  right: max(0.75rem, var(--salon-gutter, 0.75rem));
 }
 
 .salon-hero-nav:hover {
@@ -580,7 +586,7 @@ html.dark:has(.salon-page) body {
 
 .salon-hero-dots {
   position: absolute;
-  left: max(1rem, var(--salon-gutter));
+  left: max(1rem, var(--salon-gutter, 1rem));
   bottom: 1.25rem;
   z-index: 2;
   display: flex;

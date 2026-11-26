@@ -1,39 +1,69 @@
 "use client";
 
-import { Clock, MapPin } from "lucide-react";
+import { MapPin, Share2 } from "lucide-react";
+import { AddressPlacesFields } from "@/components/bookslot/AddressPlacesFields";
 import type { OnboardingCopy } from "@/lib/i18n/onboarding-strings";
-import type { WeeklyHourBlock } from "@/lib/bookslot/types";
+import { useAppLocale } from "@/components/providers/LocaleProvider";
 
 export function StepContact({
   copy,
   phone,
+  addressLine,
   city,
+  mapsPlaceId,
   instagram,
-  hours,
+  facebook,
+  tiktok,
+  youtube,
+  pinterest,
+  telegram,
+  x,
+  whatsapp,
   onPhone,
-  onCity,
+  onAddress,
   onInstagram,
-  onHours,
+  onFacebook,
+  onTiktok,
+  onYoutube,
+  onPinterest,
+  onTelegram,
+  onX,
+  onWhatsapp,
 }: {
   copy: OnboardingCopy;
   phone: string;
+  addressLine: string;
   city: string;
+  mapsPlaceId: string;
   instagram: string;
-  hours: WeeklyHourBlock[];
+  facebook: string;
+  tiktok: string;
+  youtube: string;
+  pinterest: string;
+  telegram: string;
+  x: string;
+  whatsapp: string;
   onPhone: (value: string) => void;
-  onCity: (value: string) => void;
+  onAddress: (next: { addressLine: string; city: string; mapsPlaceId: string }) => void;
   onInstagram: (value: string) => void;
-  onHours: (next: WeeklyHourBlock[]) => void;
+  onFacebook: (value: string) => void;
+  onTiktok: (value: string) => void;
+  onYoutube: (value: string) => void;
+  onPinterest: (value: string) => void;
+  onTelegram: (value: string) => void;
+  onX: (value: string) => void;
+  onWhatsapp: (value: string) => void;
 }) {
-  function updateDay(index: number, patch: Partial<WeeklyHourBlock>) {
-    onHours(hours.map((row, i) => (i === index ? { ...row, ...patch } : row)));
-  }
+  const { locale } = useAppLocale();
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2">
-        <MapPin className="size-5 text-[var(--accent)]" aria-hidden />
-        <h2 className="text-xl font-semibold">{copy.contactTitle}</h2>
+      <div>
+        <div className="flex items-center gap-2">
+          <MapPin className="size-5 text-[var(--accent)]" aria-hidden />
+          <h2 className="text-xl font-semibold">{copy.contactTitle}</h2>
+        </div>
+        <p className="mt-2 max-w-prose text-sm leading-relaxed text-muted-foreground">{copy.contactSubtitle}</p>
       </div>
       <label className="block text-sm font-medium">
         {copy.phone}
@@ -41,63 +71,58 @@ export function StepContact({
           className="field-control focus-ring mt-2"
           value={phone}
           onChange={(ev) => onPhone(ev.target.value)}
+          placeholder={copy.phonePlaceholder}
           inputMode="tel"
+          autoComplete="tel"
         />
+        <span className="mt-1 block text-xs font-normal text-muted-foreground">{copy.phoneHint}</span>
       </label>
-      <label className="block text-sm font-medium">
-        {copy.city}
-        <input className="field-control focus-ring mt-2" value={city} onChange={(ev) => onCity(ev.target.value)} />
-      </label>
-      <label className="block text-sm font-medium">
-        {copy.instagram}
-        <input
-          className="field-control focus-ring mt-2"
-          value={instagram}
-          onChange={(ev) => onInstagram(ev.target.value)}
-        />
-      </label>
+      <AddressPlacesFields
+        value={{ addressLine, city, mapsPlaceId }}
+        onChange={onAddress}
+        addressLabel={copy.addressLine}
+        addressPlaceholder={copy.addressLinePlaceholder}
+        hint={copy.addressHint}
+        loadErrorLabel={copy.addressMapsError}
+        noResultsLabel={copy.addressNoResults}
+        clearLabel={copy.addressClear}
+        pinnedLabel={copy.addressPinned}
+        changeLabel={copy.addressChange}
+        openMapsLabel={copy.addressOpenMaps}
+        language={locale}
+        required
+      />
 
       <div className="flex items-center gap-2 pt-2">
-        <Clock className="size-5 text-[var(--accent)]" aria-hidden />
-        <h3 className="text-base font-semibold">{copy.hoursTitle}</h3>
+        <Share2 className="size-5 text-[var(--accent)]" aria-hidden />
+        <h3 className="text-base font-semibold">{copy.socialsTitle}</h3>
       </div>
-      <ul className="space-y-3">
-        {hours.map((row, index) => (
-          <li key={row.dayOfWeek} className="rounded-2xl border border-[var(--surface-border)] p-3">
-            <p className="text-sm font-medium">{copy.weekdays[index]}</p>
-            <label className="mt-2 flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={Boolean(row.closed)}
-                onChange={(ev) => updateDay(index, { closed: ev.target.checked })}
-              />
-              {copy.closedDay}
-            </label>
-            {row.closed ? null : (
-              <div className="mt-2 grid gap-3 sm:grid-cols-2">
-                <label className="block text-xs font-medium">
-                  {copy.opensAt}
-                  <input
-                    type="time"
-                    className="field-control focus-ring mt-1"
-                    value={row.opensAt ?? ""}
-                    onChange={(ev) => updateDay(index, { opensAt: ev.target.value })}
-                  />
-                </label>
-                <label className="block text-xs font-medium">
-                  {copy.closesAt}
-                  <input
-                    type="time"
-                    className="field-control focus-ring mt-1"
-                    value={row.closesAt ?? ""}
-                    onChange={(ev) => updateDay(index, { closesAt: ev.target.value })}
-                  />
-                </label>
-              </div>
-            )}
-          </li>
+      <p className="text-sm text-muted-foreground">{copy.socialsHint}</p>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {(
+          [
+            [copy.instagram, instagram, onInstagram, copy.instagramPlaceholder],
+            [copy.facebook, facebook, onFacebook, copy.facebookPlaceholder],
+            [copy.tiktok, tiktok, onTiktok, copy.tiktokPlaceholder],
+            [copy.youtube, youtube, onYoutube, copy.youtubePlaceholder],
+            [copy.pinterest, pinterest, onPinterest, copy.pinterestPlaceholder],
+            [copy.telegram, telegram, onTelegram, copy.telegramPlaceholder],
+            [copy.whatsapp, whatsapp, onWhatsapp, copy.whatsappPlaceholder],
+            [copy.x, x, onX, copy.xPlaceholder],
+          ] as const
+        ).map(([label, value, onChange, placeholder]) => (
+          <label key={label} className="block text-sm font-medium">
+            {label}
+            <input
+              className="field-control focus-ring mt-2"
+              value={value}
+              onChange={(ev) => onChange(ev.target.value)}
+              placeholder={placeholder}
+              autoComplete="off"
+            />
+          </label>
         ))}
-      </ul>
+      </div>
     </div>
   );
 }

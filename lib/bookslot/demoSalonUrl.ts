@@ -1,4 +1,4 @@
-const DEMO_DEVELOPMENT = "http://oksananails.localhost:3000";
+const DEMO_DEVELOPMENT = "http://velvetnails.localhost:3000";
 
 function originUrl(origin: string): URL | null {
   const candidates = [origin, origin.includes("://") ? "" : `http://${origin}`];
@@ -35,5 +35,5 @@ export function hostStorefrontAbsoluteUrl(
 }
 
 export function demoSalonAbsoluteUrl(nodeEnv: string, origin: string): string {
-  return hostStorefrontAbsoluteUrl("oksananails", origin, nodeEnv) ?? DEMO_DEVELOPMENT;
+  return hostStorefrontAbsoluteUrl("velvetnails", origin, nodeEnv) ?? DEMO_DEVELOPMENT;
 }

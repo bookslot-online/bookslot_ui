@@ -7,6 +7,7 @@ import type { TreatmentPublicDto } from "@/lib/bookslot/types";
 import { fetchPublicAvailability, type PublicSlot } from "@/lib/bookslot/availabilityApi";
 import { afterAvailabilityRefresh, slotStillOpen } from "@/lib/bookslot/slotStillOpen";
 import { formatDurationForLocale } from "@/lib/bookslot/formatDuration";
+import { resolveDisplayCurrency } from "@/lib/bookslot/currency";
 import { formatMinorUnits, pickLocalized } from "@/lib/bookslot/localized";
 import {
   groupedTreatments,
@@ -38,6 +39,7 @@ export function BookingSheet({
   copy,
   initialTreatmentId,
   bookingLeadDays = 14,
+  defaultCurrency,
   onClose,
 }: {
   treatments: TreatmentPublicDto[];
@@ -46,6 +48,7 @@ export function BookingSheet({
   copy: UiCopy;
   initialTreatmentId: string | null;
   bookingLeadDays?: number;
+  defaultCurrency?: string;
   onClose: () => void;
 }) {
   const [step, setStep] = useState<Step>(() => (initialTreatmentId ? "datetime" : "service"));
@@ -223,6 +226,48 @@ export function BookingSheet({
   ];
 
   const stepIndex = step === "done" ? 3 : steps.findIndex((s) => s.id === step);
+  const pinServiceFilter = step === "service" && catalog;
+
+  const servicePicker =
+    step === "service" ? (
+      <div className="space-y-4">
+        {catalog && visibleTreatments.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{copy.servicesNoMatch}</p>
+        ) : (
+          <div className="space-y-5">
+            {(catalog ? serviceSections : [{ key: "all", label: "", items: treatments }]).map((section) => (
+              <div key={section.key}>
+                {catalog && serviceSections.length > 1 ? (
+                  <h3 className="salon-service-group">{section.label}</h3>
+                ) : null}
+                <ul className="space-y-2">
+                  {section.items.map((t) => (
+                    <li key={t.id}>
+                      <button
+                        type="button"
+                        className="salon-service-pick focus-ring w-full rounded-2xl border border-[var(--surface-border)] bg-[var(--surface)] px-4 py-4 text-left text-[var(--foreground)]"
+                        onClick={() => {
+                          setTreatmentId(t.id);
+                          setDate("");
+                          setSlot(null);
+                          setStep("datetime");
+                        }}
+                      >
+                        <span className="font-semibold">{pickLocalized(t.titlesByLocale, visitorLocale)}</span>
+                        <span className="mt-1 block text-sm text-muted-foreground">
+                          {formatMinorUnits(t.priceMinorUnits, resolveDisplayCurrency(defaultCurrency, t.currency), intlLocale(locale))} ·{" "}
+                          {formatDurationForLocale(t.durationMinutes, locale)}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    ) : null;
 
   return (
     <div
@@ -268,56 +313,28 @@ export function BookingSheet({
         </nav>
       )}
 
+      {pinServiceFilter ? (
+        <div className="salon-service-toolbar-pin shrink-0 px-5 pt-6">
+          <ServiceCatalogFilter
+            query={serviceQuery}
+            onQueryChange={setServiceQuery}
+            group={serviceGroup}
+            onGroupChange={setServiceGroup}
+            categories={categories}
+            copy={copy}
+            compact
+          />
+        </div>
+      ) : null}
+
+      {pinServiceFilter ? (
+        <div className="salon-service-scroll relative min-h-0 flex-1 overflow-y-auto px-5 pb-6">
+          <div className="salon-service-scroll-fade" aria-hidden />
+          {servicePicker}
+        </div>
+      ) : (
       <div className="min-h-0 flex-1 overflow-y-auto px-5 py-6">
-        {step === "service" && (
-          <div className="space-y-4">
-            {catalog ? (
-              <ServiceCatalogFilter
-                query={serviceQuery}
-                onQueryChange={setServiceQuery}
-                group={serviceGroup}
-                onGroupChange={setServiceGroup}
-                categories={categories}
-                copy={copy}
-                compact
-              />
-            ) : null}
-            {catalog && visibleTreatments.length === 0 ? (
-              <p className="text-sm text-muted-foreground">{copy.servicesNoMatch}</p>
-            ) : (
-              <div className="space-y-5">
-                {(catalog ? serviceSections : [{ key: "all", label: "", items: treatments }]).map((section) => (
-                  <div key={section.key}>
-                    {catalog && serviceSections.length > 1 ? (
-                      <h3 className="salon-service-group">{section.label}</h3>
-                    ) : null}
-                    <ul className="space-y-2">
-                      {section.items.map((t) => (
-                        <li key={t.id}>
-                          <button
-                            type="button"
-                            className="salon-service-pick focus-ring w-full rounded-2xl border border-[var(--surface-border)] bg-[var(--surface)] px-4 py-4 text-left text-[var(--foreground)]"
-                            onClick={() => {
-                              setTreatmentId(t.id);
-                              setDate("");
-                              setSlot(null);
-                              setStep("datetime");
-                            }}
-                          >
-                            <span className="font-semibold">{pickLocalized(t.titlesByLocale, visitorLocale)}</span>
-                            <span className="mt-1 block text-sm text-muted-foreground">
-                              {formatMinorUnits(t.priceMinorUnits, t.currency, intlLocale(locale))} · {formatDurationForLocale(t.durationMinutes, locale)}
-                            </span>
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
+        {servicePicker}
 
         {step === "datetime" && selected && (
           <div className="space-y-5">
@@ -495,6 +512,7 @@ export function BookingSheet({
           </div>
         )}
       </div>
+      )}
     </div>
   );
 }

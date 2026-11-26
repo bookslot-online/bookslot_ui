@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Mail, Phone } from "lucide-react";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 import { buildUserProfileUpdate, phoneChangePurpose } from "@/lib/users/buildUserProfileUpdate";
-import { fetchCurrentUser, updateCurrentUser } from "@/lib/users/meApi";
+import { fetchCurrentUser, isAccountSaveEnabled, updateCurrentUser } from "@/lib/users/meApi";
 import { AccountContactVerify, type AccountContactChannel } from "./AccountContactVerify";
 
 export function AccountUserInfoForm() {
@@ -14,6 +14,7 @@ export function AccountUserInfoForm() {
   const [savedEmail, setSavedEmail] = useState("");
   const [savedPhone, setSavedPhone] = useState("");
   const [loading, setLoading] = useState(true);
+  const [profileLoaded, setProfileLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
   const [contactSaving, setContactSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -29,6 +30,7 @@ export function AccountUserInfoForm() {
         setLastName(u.lastName || "");
         setSavedEmail(u.email || "");
         setSavedPhone(u.phone || "");
+        setProfileLoaded(true);
       })
       .catch((e: unknown) => {
         if (cancelled) return;
@@ -43,6 +45,7 @@ export function AccountUserInfoForm() {
   }, [t.account.loadFailed]);
 
   const saveNames = async () => {
+    if (!profileLoaded) return;
     setSaving(true);
     setError(null);
     setOk(null);
@@ -103,6 +106,8 @@ export function AccountUserInfoForm() {
     return <p className="text-sm text-foreground/70">{t.account.loading}</p>;
   }
 
+  const actionsEnabled = isAccountSaveEnabled({ profileLoaded, saving, contactSaving });
+
   return (
     <div className="glass-panel mx-auto max-w-xl space-y-5 rounded-2xl p-6">
       <h2 className="text-xl font-semibold">{t.account.userInformation}</h2>
@@ -134,7 +139,7 @@ export function AccountUserInfoForm() {
         value={savedEmail}
         addLabel={t.account.addEmail}
         changeLabel={t.account.changeEmail}
-        disabled={contactSaving || saving}
+        disabled={!actionsEnabled}
         onChange={() => setVerifyChannel("email")}
       />
       <ContactRow
@@ -143,7 +148,7 @@ export function AccountUserInfoForm() {
         value={savedPhone}
         addLabel={t.account.addPhone}
         changeLabel={t.account.changePhone}
-        disabled={contactSaving || saving}
+        disabled={!actionsEnabled}
         onChange={() => setVerifyChannel("phone")}
       />
 
@@ -162,7 +167,7 @@ export function AccountUserInfoForm() {
         <button
           type="button"
           className="btn-primary focus-ring min-w-[7rem] px-5 disabled:opacity-60"
-          disabled={saving || contactSaving}
+          disabled={!actionsEnabled}
           onClick={() => void saveNames()}
         >
           {saving ? t.account.saving : t.common.save}
