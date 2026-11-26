@@ -8,6 +8,12 @@ import { isHeroVideo, resolveBookslotSrc } from "@/lib/bookslot/assetUrl";
 import { heroMediaLayers } from "@/lib/bookslot/heroMediaLayout";
 import { useBooking } from "./booking/BookingContext";
 import {
+  HERO_COPY_DEFAULT_X,
+  HERO_COPY_DEFAULT_Y,
+  heroCopyStackStyle,
+  normalizeHeroCopyPercent,
+} from "@/lib/bookslot/heroCopyPosition";
+import {
   heroTextStyleVars,
   normalizeHeroTextColor,
   normalizeHeroTextMode,
@@ -83,6 +89,8 @@ export function SalonHero({
   textMode,
   textSize,
   textColor,
+  copyX,
+  copyY,
   preview = false,
 }: {
   title: string;
@@ -94,11 +102,16 @@ export function SalonHero({
   textMode?: string | null;
   textSize?: string | null;
   textColor?: string | null;
+  copyX?: number | null;
+  copyY?: number | null;
   preview?: boolean;
 }) {
   const mode: HeroTextMode = normalizeHeroTextMode(textMode);
   const size: HeroTextSize = normalizeHeroTextSize(textSize);
   const color = normalizeHeroTextColor(textColor, mode);
+  const copyLeft = normalizeHeroCopyPercent(copyX, HERO_COPY_DEFAULT_X);
+  const copyTop = normalizeHeroCopyPercent(copyY, HERO_COPY_DEFAULT_Y);
+  const stackStyle = heroCopyStackStyle(copyLeft, copyTop);
   const { open } = useBooking();
   const slides = (heroSources?.filter(Boolean) ?? []).length
     ? heroSources!.filter(Boolean)
@@ -211,12 +224,12 @@ export function SalonHero({
       ) : null}
 
       <div
-        className={`salon-container salon-hero-copy relative z-[1] flex flex-col justify-end pb-14 pt-28 md:pb-20 ${
+        className={`salon-container salon-hero-copy relative z-[1] pb-14 pt-28 md:pb-20 ${
           preview ? "h-full min-h-full" : "min-h-[min(92svh,46rem)]"
         }`}
         suppressHydrationWarning
       >
-        <div className="salon-hero-copy-stack">
+        <div className="salon-hero-copy-stack" style={stackStyle}>
         {copy.heroKicker.trim() ? (
           <p className="salon-hero-kicker salon-hero-kicker--on-media" suppressHydrationWarning>
             {copy.heroKicker}
@@ -257,21 +270,21 @@ export function SalonHero({
           </p>
         ) : null}
         </div>
-        {count > 1 ? (
-          <div className="salon-hero-dots" role="tablist" aria-label={copy.heroNext}>
-            {slides.map((src, i) => (
-              <button
-                key={`${src}-dot-${i}`}
-                type="button"
-                role="tab"
-                aria-selected={i === current}
-                className={`salon-hero-dot ${i === current ? "salon-hero-dot--active" : ""}`}
-                onClick={() => setIndex(i)}
-              />
-            ))}
-          </div>
-        ) : null}
       </div>
+      {count > 1 ? (
+        <div className="salon-hero-dots z-[1]" role="tablist" aria-label={copy.heroNext}>
+          {slides.map((src, i) => (
+            <button
+              key={`${src}-dot-${i}`}
+              type="button"
+              role="tab"
+              aria-selected={i === current}
+              className={`salon-hero-dot ${i === current ? "salon-hero-dot--active" : ""}`}
+              onClick={() => setIndex(i)}
+            />
+          ))}
+        </div>
+      ) : null}
     </section>
   );
 }

@@ -385,10 +385,13 @@ html.dark:has(.salon-page) body {
 }
 
 .salon-hero-copy-stack {
+  position: absolute;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  max-width: 48rem;
+  max-width: min(100%, 42rem);
+  width: min(42rem, calc(100% - 2rem));
 }
 
 .salon-hero-cinematic[data-hero-mode="plaque"] .salon-hero-copy-stack,
@@ -409,6 +412,7 @@ html.dark:has(.salon-page) body {
   background: color-mix(in srgb, #14110f 38%, transparent);
   backdrop-filter: blur(24px) saturate(1.4);
   -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  border: 1px solid color-mix(in srgb, #ffffff 22%, transparent);
 }
 
 .salon-hero-kicker--on-media {
@@ -500,6 +504,8 @@ html.dark:has(.salon-page) body {
 }
 
 .salon-hero-copy {
+  position: relative;
+  min-height: inherit;
   padding-top: 0.25rem;
 }
 
@@ -559,10 +565,14 @@ html.dark:has(.salon-page) body {
 }
 
 .salon-hero-dots {
+  position: absolute;
+  left: max(1rem, var(--salon-gutter));
+  bottom: 1.25rem;
+  z-index: 2;
   display: flex;
   flex-wrap: wrap;
   gap: 0.45rem;
-  margin-top: 1.25rem;
+  margin-top: 0;
 }
 
 .salon-hero-dot {

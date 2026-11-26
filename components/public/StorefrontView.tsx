@@ -1,95 +1,145 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { normalizeHex, salonThemeStyle } from "@/lib/theme/salonAccent";
-import type { StorefrontPublicDto } from "@/lib/bookslot/types";
-import { pickLocalized } from "@/lib/bookslot/localized";
-import { APP_LOCALES, type AppLocale } from "@/lib/i18n/locales";
+import { useEffect, useMemo } from "react";
+import { CalendarDays } from "lucide-react";
+import { accentForeground, normalizeHex, salonThemeStyle } from "@/lib/theme/salonAccent";
+import type { StorefrontPublicDto, TreatmentPublicDto } from "@/lib/bookslot/types";
+import { pickLocaleOverride, pickLocalized } from "@/lib/bookslot/localized";
+import { isAboutEmpty } from "@/lib/bookslot/richText";
+import { resolveOptionalHeroLine } from "@/lib/bookslot/heroTextStyle";
 import { uiStrings } from "@/lib/i18n/ui-strings";
-import { setLocaleCookie } from "@/lib/i18n/localeCookie";
+import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { BookingProvider } from "@/components/salon/booking/BookingContext";
+import { salonIconVersion, salonMarkLetter } from "@/lib/bookslot/salonTab";
 import { SalonHeader } from "@/components/salon/SalonHeader";
+import { SalonTabBrand } from "@/components/salon/SalonTabBrand";
 import { SalonHero } from "@/components/salon/SalonHero";
 import { SalonServices } from "@/components/salon/SalonServices";
-import { SalonGallery } from "@/components/salon/SalonGallery";
 import { SalonContact } from "@/components/salon/SalonContact";
 import { SalonAbout } from "@/components/salon/SalonAbout";
 import { SalonMobileBar } from "@/components/salon/SalonMobileBar";
+import { SalonSocialLinks } from "@/components/salon/SalonSocialLinks";
 import { SalonBookingMount } from "@/components/salon/SalonBookingMount";
 import "@/app/salon/salon.css";
 
-export function StorefrontView({
-  storefront,
-  initialLocale = "cs",
-}: {
-  storefront: StorefrontPublicDto;
-  initialLocale?: AppLocale;
-}) {
-  const { workspace, treatments, portfolio } = storefront;
-  const [locale, setLocale] = useState<AppLocale>(initialLocale);
-  const copy = uiStrings(locale);
+const COPYRIGHT_YEAR = 2026;
+
+function treatmentsWithPhotos(
+  treatments: TreatmentPublicDto[],
+  portfolio: StorefrontPublicDto["portfolio"],
+): TreatmentPublicDto[] {
+  const pool = (portfolio ?? [])
+    .map((item) => item.assetPath)
+    .filter((path): path is string => Boolean(path));
+  return treatments.map((treatment, index) => {
+    if (treatment.resultAssetPaths?.length || treatment.coverAssetPath) return treatment;
+    if (!pool.length) return treatment;
+    const take = [pool[index % pool.length], pool[(index + 1) % pool.length]];
+    return { ...treatment, coverAssetPath: take[0], resultAssetPaths: take };
+  });
+}
+
+export function StorefrontView({ storefront }: { storefront: StorefrontPublicDto }) {
+  const { workspace, treatments: rawTreatments, portfolio } = storefront;
+  const treatments = treatmentsWithPhotos(rawTreatments, portfolio);
+  const { locale } = useAppLocale();
+  const baseCopy = uiStrings(locale);
   const brandAccent = normalizeHex(workspace.accentColorHex ?? "#c9a27a");
-  const [accent, setAccent] = useState(brandAccent);
-  const themeStyle = useMemo(() => salonThemeStyle(accent), [accent]);
+  const themeStyle = useMemo(() => salonThemeStyle(brandAccent), [brandAccent]);
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty("--accent", brandAccent);
+    root.style.setProperty("--accent-foreground", accentForeground(brandAccent));
+    return () => {
+      root.style.removeProperty("--accent");
+      root.style.removeProperty("--accent-foreground");
+    };
+  }, [brandAccent]);
   const title = pickLocalized(workspace.titlesByLocale, locale);
+  const tabTitle = title.trim() || workspace.hostLabel;
+  const iconVersion = salonIconVersion(workspace.logoAssetPath, brandAccent, salonMarkLetter(tabTitle));
   const tagline = pickLocalized(workspace.taglineByLocale, locale);
   const about = pickLocalized(workspace.aboutByLocale, locale);
-
-  function onLocale(next: AppLocale) {
-    if (!APP_LOCALES.includes(next)) return;
-    setLocale(next);
-    setLocaleCookie(next);
-  }
+  const heroKicker = pickLocaleOverride(workspace.heroKickerByLocale, locale);
+  const heroHint = pickLocaleOverride(workspace.heroHintByLocale, locale);
+  const copy = {
+    ...baseCopy,
+    heroKicker: resolveOptionalHeroLine(workspace.heroKickerEnabled, heroKicker, baseCopy.heroKicker),
+    flowHint: resolveOptionalHeroLine(workspace.heroHintEnabled, heroHint, baseCopy.flowHint),
+  };
 
   return (
     <BookingProvider>
-      <div style={themeStyle} className="salon-page min-h-screen bg-[var(--background)]">
+      <div id="top" style={themeStyle} className="salon-page min-h-screen" lang={locale}>
+        <SalonTabBrand title={tabTitle} iconVersion={iconVersion} />
         <SalonHeader
           title={title}
           logoUrl={workspace.logoAssetPath}
-          locale={locale}
-          setLocale={onLocale}
           copy={copy}
-          brandAccent={brandAccent}
-          accent={accent}
-          onAccentChange={setAccent}
+          showAbout={!isAboutEmpty(about)}
         />
 
-        {/* hero */}
-        <SalonHero
-          title={title}
-          tagline={tagline || undefined}
-          city={workspace.city}
-          heroSrc={workspace.heroAssetPath}
-          accent={accent}
-          copy={copy}
-        />
-        {/* services → about → gallery → contact → footer */}
-        <SalonServices treatments={treatments} locale={locale} copy={copy} />
-        <SalonAbout title={title} about={about} copy={copy} />
-        <SalonGallery portfolio={portfolio} locale={locale} copy={copy} />
-        <SalonContact
-          hours={workspace.weeklyHours}
-          phone={workspace.phoneE164}
-          instagram={workspace.instagramHandle}
-          copy={copy}
-        />
+        <main>
+          <SalonHero
+            title={title}
+            tagline={tagline || undefined}
+            city={workspace.city}
+            heroSrc={workspace.heroAssetPath}
+            heroSources={workspace.heroAssetPaths}
+            copy={copy}
+            textMode={workspace.heroTextMode}
+            textSize={workspace.heroTextSize}
+            copyX={workspace.heroCopyX}
+            copyY={workspace.heroCopyY}
+          />
+          <SalonServices treatments={treatments} locale={locale} copy={copy} />
+          <SalonAbout title={title} about={about} copy={copy} />
+          <SalonContact
+            hours={workspace.weeklyHours}
+            phone={workspace.phoneE164}
+            addressLine={workspace.addressLine}
+            city={workspace.city}
+            mapsPlaceId={workspace.mapsPlaceId}
+            instagram={workspace.instagramHandle}
+            facebook={workspace.facebookHandle}
+            tiktok={workspace.tiktokHandle}
+            youtube={workspace.youtubeHandle}
+            pinterest={workspace.pinterestHandle}
+            telegram={workspace.telegramHandle}
+            x={workspace.xHandle}
+            whatsapp={workspace.whatsappHandle}
+            copy={copy}
+          />
+        </main>
 
-        <footer className="salon-footer salon-container">
-          <span className="pill-accent">{title}</span>
-          <p className="mt-2 opacity-80">
-            bookslot.online · {copy.footerTagline}
-          </p>
+        <footer className="mt-4 border-t border-[var(--surface-border)]">
+          <div className="salon-container flex flex-col gap-6 py-12 md:flex-row md:items-end md:justify-between md:py-16">
+            <div>
+              <p className="inline-flex items-center gap-2.5 text-base font-semibold tracking-tight">
+                <span
+                  className="flex size-9 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--accent-foreground)]"
+                  aria-hidden
+                >
+                  <CalendarDays className="size-4" strokeWidth={1.75} />
+                </span>
+                {title}
+              </p>
+              <SalonSocialLinks
+                instagram={workspace.instagramHandle}
+                facebook={workspace.facebookHandle}
+                tiktok={workspace.tiktokHandle}
+                youtube={workspace.youtubeHandle}
+                pinterest={workspace.pinterestHandle}
+                telegram={workspace.telegramHandle}
+                x={workspace.xHandle}
+                whatsapp={workspace.whatsappHandle}
+              />
+            </div>
+            <p className="text-sm text-muted-foreground">© {COPYRIGHT_YEAR} Bookslot · bookslot.online</p>
+          </div>
         </footer>
 
-        <SalonMobileBar
-          copy={copy}
-          locale={locale}
-          setLocale={onLocale}
-          brandAccent={brandAccent}
-          accent={accent}
-          onAccentChange={setAccent}
-        />
+        <SalonMobileBar copy={copy} />
         <SalonBookingMount
           treatments={treatments}
           workspaceId={workspace.id}
