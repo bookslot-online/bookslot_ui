@@ -10,15 +10,35 @@ export type WorkspacePublicDto = {
   hostLabel: string;
   titlesByLocale: Record<string, string>;
   taglineByLocale?: Record<string, string>;
+  heroKickerByLocale?: Record<string, string>;
+  heroHintByLocale?: Record<string, string>;
+  heroKickerEnabled?: boolean;
+  heroHintEnabled?: boolean;
   aboutByLocale: Record<string, string>;
   city?: string;
+  addressLine?: string;
+  mapsPlaceId?: string;
   phoneE164?: string;
   instagramHandle?: string;
+  facebookHandle?: string;
+  tiktokHandle?: string;
+  youtubeHandle?: string;
+  pinterestHandle?: string;
+  telegramHandle?: string;
+  xHandle?: string;
+  whatsappHandle?: string;
   logoAssetPath?: string;
   heroAssetPath?: string;
+  heroAssetPaths?: string[];
   accentColorHex?: string;
+  heroTextMode?: string;
+  heroTextSize?: string;
+  heroTextColor?: string;
+  heroCopyX?: number;
+  heroCopyY?: number;
   ianaTimeZone?: string;
   weeklyHours?: WeeklyHourBlock[];
+  defaultCurrency?: string;
 };
 
 export type TreatmentPublicDto = {
@@ -27,8 +47,11 @@ export type TreatmentPublicDto = {
   titlesByLocale: Record<string, string>;
   descriptionsByLocale: Record<string, string>;
   priceMinorUnits: number;
+  currency?: string;
   durationMinutes: number;
   coverAssetPath?: string;
+  resultAssetPaths?: string[];
+  categoriesByLocale?: Record<string, string>;
   sortIndex: number;
 };
 
@@ -51,6 +74,7 @@ export type ReservationTreatmentSnapshotDto = {
   treatmentId?: string;
   titlesByLocale?: Record<string, string>;
   priceMinorUnits?: number;
+  currency?: string;
   durationMinutes?: number;
 };
 
@@ -58,8 +82,9 @@ export type ReservationPublicDto = {
   id: string;
   workspaceId: string;
   startsAt: string;
-  status: "PENDING" | "CONFIRMED" | "CANCELLED" | "NO_SHOW";
+  status: "PENDING" | "CONFIRMED" | "CANCELLED" | "NO_SHOW" | "BLOCKED";
   guestGivenName?: string;
   guestFamilyName?: string;
+  guestPhone?: string;
   treatmentSnapshot?: ReservationTreatmentSnapshotDto;
 };

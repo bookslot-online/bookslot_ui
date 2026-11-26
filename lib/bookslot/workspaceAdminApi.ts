@@ -1,7 +1,8 @@
 import { fetchJSON } from "@/lib/api";
+import { getApiBase } from "@/lib/apiBase";
 import type { WeeklyHourBlock } from "./types";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:9999";
+const API_BASE = getApiBase();
 
 export type RetranslatePolicy = "REPLACE_AUTO" | "KEEP_MANUAL";
 
@@ -10,6 +11,8 @@ export type TranslationJobDto = {
   done: number;
   total: number;
   message?: string;
+  currentKind?: string | null;
+  currentLabel?: string | null;
 };
 
 export type WorkspaceAdminDto = {
@@ -19,6 +22,8 @@ export type WorkspaceAdminDto = {
   taglineByLocale?: Record<string, string>;
   heroKickerByLocale?: Record<string, string>;
   heroHintByLocale?: Record<string, string>;
+  heroKickerEnabled?: boolean;
+  heroHintEnabled?: boolean;
   aboutByLocale: Record<string, string>;
   city?: string;
   addressLine?: string;
@@ -31,6 +36,7 @@ export type WorkspaceAdminDto = {
   pinterestHandle?: string;
   telegramHandle?: string;
   xHandle?: string;
+  whatsappHandle?: string;
   logoAssetPath?: string;
   heroAssetPath?: string;
   heroAssetPaths?: string[];
@@ -38,6 +44,8 @@ export type WorkspaceAdminDto = {
   heroTextMode?: string;
   heroTextSize?: string;
   heroTextColor?: string;
+  heroCopyX?: number;
+  heroCopyY?: number;
   ianaTimeZone?: string;
   weeklyHours?: WeeklyHourBlock[];
   published?: boolean;
@@ -45,6 +53,8 @@ export type WorkspaceAdminDto = {
   sourceLocale?: string;
   retranslatePolicy?: RetranslatePolicy;
   rememberRetranslatePolicy?: boolean;
+  forceTranslate?: boolean;
+  translationQueued?: boolean;
   manualLocalesByField?: Record<string, string[]>;
   contentRetranslatePolicy?: string;
   contentSourceLocale?: string;
