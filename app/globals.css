@@ -1110,7 +1110,6 @@ body {
   pointer-events: none;
   z-index: 1;
 }
-
 .btn-primary--invite:hover,
 .btn-primary--invite:focus-visible,
 .btn-primary--invite:active {
@@ -1123,7 +1122,6 @@ body {
   animation: none;
   opacity: 0;
 }
-
 @media (prefers-reduced-motion: reduce) {
   .btn-primary[aria-busy="true"]::before,
   .btn-secondary[aria-busy="true"]::before {
