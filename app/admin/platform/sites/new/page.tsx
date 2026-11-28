@@ -18,6 +18,7 @@ import {
   type HostLabelAvailabilityReason,
 } from "@/lib/bookslot/onboardingApi";
 import { isHostLabelTakenError } from "@/lib/bookslot/onboardingErrors";
+import { platformStudioHref } from "@/lib/bookslot/platformSupportWorkspace";
 import { createPlatformWorkspace } from "@/lib/bookslot/platformWorkspaceApi";
 import { platformClaimStrings } from "@/lib/i18n/platform-claim-strings";
 
@@ -130,7 +131,7 @@ export default function NewPlatformSitePage() {
         displayName: name.trim() || undefined,
         city: city.trim() || undefined,
       });
-      router.replace(`/admin/platform/sites/${created.workspace.id}`);
+      router.replace(platformStudioHref(created.workspace.id));
     } catch (err) {
       if (isHostLabelTakenError(err)) {
         setRemoteAvailability({ label, dto: { available: false, reason: "taken" } });

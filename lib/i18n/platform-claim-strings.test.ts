@@ -27,14 +27,14 @@ describe("platformClaimStrings", () => {
     expect(uk.copied).toBe("Скопійовано. Вставте туди, де пишете клієнту.");
     expect(en.listSubtitle).toBe("Build the site, send two links. The client claims it.");
     expect(uk.listSubtitle).toBe("Зберіть сайт, надішліть дві ссилки. Клієнт забирає його собі.");
-    expect(en.actionFinish).toBe("Finish site");
+    expect(en.actionFinish).toBe("Continue");
     expect(en.actionCopy).toBe("Copy message");
     expect(en.actionRenew).toBe("New link");
     expect(en.actionOpen).toBe("Open site");
     expect(en.backToList).toBe("All sites");
     expect(en.loadingList).toBe("Loading sites…");
     expect(en.closePack).toBe("Close");
-    expect(uk.actionFinish).toBe("Дописати сайт");
+    expect(uk.actionFinish).toBe("Продовжити");
     expect(uk.actionCopy).toBe("Скопіювати повідомлення");
     expect(uk.actionRenew).toBe("Новий лінк");
     expect(uk.actionOpen).toBe("Відкрити сайт");

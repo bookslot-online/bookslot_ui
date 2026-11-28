@@ -12,6 +12,10 @@ function paramsFromSearch(search: string | URLSearchParams | null | undefined): 
   return new URLSearchParams(search.startsWith("?") ? search.slice(1) : search);
 }
 
+export function platformStudioHref(workspaceId: string): string {
+  return `/admin/calendar?workspaceId=${encodeURIComponent(workspaceId)}`;
+}
+
 export function parseSupportWorkspaceQuery(
   search: string | URLSearchParams | null | undefined,
 ): string | null {

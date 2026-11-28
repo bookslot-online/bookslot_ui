@@ -3,6 +3,7 @@ import {
   PLATFORM_SUPPORT_WS_KEY,
   clearSupportWorkspaceId,
   parseSupportWorkspaceQuery,
+  platformStudioHref,
   readSupportWorkspaceId,
   resolveSupportWorkspaceId,
   writeSupportWorkspaceId,
@@ -51,5 +52,11 @@ describe("resolveSupportWorkspaceId", () => {
     clearSupportWorkspaceId(kv);
     expect(readSupportWorkspaceId(kv)).toBe(null);
     expect(PLATFORM_SUPPORT_WS_KEY).toBe("bookslot.platformSupportWorkspaceId");
+  });
+});
+
+describe("platformStudioHref", () => {
+  it("opens calendar with encoded workspaceId", () => {
+    expect(platformStudioHref("ws_maria")).toBe("/admin/calendar?workspaceId=ws_maria");
   });
 });

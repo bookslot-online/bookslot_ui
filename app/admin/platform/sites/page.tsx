@@ -17,6 +17,7 @@ import {
   shouldIssueClaimToken,
   visiblePlatformSites,
 } from "@/lib/bookslot/platformSiteQueue";
+import { platformStudioHref } from "@/lib/bookslot/platformSupportWorkspace";
 import { formatClaimDate, platformClaimStrings, whatsappPack } from "@/lib/i18n/platform-claim-strings";
 
 function titleOf(row: PlatformWorkspaceDto): string {
@@ -114,7 +115,9 @@ function SitesPageInner() {
   }
 
   const tabClass = (on: boolean) =>
-    `rounded-full px-3 py-1 text-sm ${on ? "bg-[var(--accent)] text-[var(--accent-foreground)]" : "btn-ghost"}`;
+    `inline-flex items-center justify-center rounded-full px-3 py-1.5 text-sm font-medium leading-none ${
+      on ? "bg-[var(--accent)] text-[var(--accent-foreground)]" : "btn-ghost"
+    }`;
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -194,7 +197,7 @@ function SitesPageInner() {
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {primary === "finish" ? (
-                      <Link href={`/admin/platform/sites/${row.workspace.id}`} className="btn-primary text-sm">
+                      <Link href={platformStudioHref(row.workspace.id)} className="btn-primary text-sm">
                         {copy.actionFinish}
                       </Link>
                     ) : null}
