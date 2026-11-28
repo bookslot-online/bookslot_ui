@@ -13,6 +13,7 @@ export type BillingCopy = {
   statusComped: string;
   daysLeft: string;
   payNow: string;
+  updatePayment: string;
   manage: string;
   checkoutMissing: string;
   publishFirst: string;
@@ -22,6 +23,8 @@ export type BillingCopy = {
   bannerTrial: string;
   bannerUnpaid: string;
   bannerPastDue: string;
+  pastDueHelp: string;
+  bookingsPaused: string;
 };
 
 const en: BillingCopy = {
@@ -36,6 +39,7 @@ const en: BillingCopy = {
   statusComped: "Complimentary",
   daysLeft: "{n} days left",
   payNow: "Pay now",
+  updatePayment: "Update payment",
   manage: "Manage billing",
   checkoutMissing: "Checkout is not configured yet. Try again later.",
   publishFirst: "Publish your site first to start the trial.",
@@ -45,6 +49,8 @@ const en: BillingCopy = {
   bannerTrial: "Trial: {n} days left to keep guest bookings.",
   bannerUnpaid: "Guest bookings are paused until you subscribe.",
   bannerPastDue: "Payment failed. Update the card to keep bookings.",
+  pastDueHelp: "Payment failed. Update the card during the grace period to keep guest bookings.",
+  bookingsPaused: "Guest bookings are paused until you subscribe.",
 };
 
 const uk: BillingCopy = {
@@ -59,6 +65,7 @@ const uk: BillingCopy = {
   statusComped: "Компліментарно",
   daysLeft: "Залишилось {n} дн.",
   payNow: "Оплатити",
+  updatePayment: "Оновити оплату",
   manage: "Керувати підпискою",
   checkoutMissing: "Оплату ще не налаштовано. Спробуйте пізніше.",
   publishFirst: "Спочатку опублікуйте сайт, щоб почати пробний період.",
@@ -68,6 +75,8 @@ const uk: BillingCopy = {
   bannerTrial: "Пробний період: ще {n} дн., щоб гості могли записуватись.",
   bannerUnpaid: "Записи гостей зупинені, поки немає підписки.",
   bannerPastDue: "Оплата не пройшла. Оновіть картку, щоб записи лишилися.",
+  pastDueHelp: "Оплата не пройшла. Оновіть картку в пільговий період, щоб гості могли записуватись.",
+  bookingsPaused: "Записи гостей зупинені, поки немає підписки.",
 };
 
 const ru: BillingCopy = {
@@ -82,6 +91,7 @@ const ru: BillingCopy = {
   statusComped: "Комплиментарно",
   daysLeft: "Осталось {n} дн.",
   payNow: "Оплатить",
+  updatePayment: "Обновить оплату",
   manage: "Управлять подпиской",
   checkoutMissing: "Оплата ещё не настроена. Попробуйте позже.",
   publishFirst: "Сначала опубликуйте сайт, чтобы начать пробный период.",
@@ -91,6 +101,8 @@ const ru: BillingCopy = {
   bannerTrial: "Пробный период: ещё {n} дн., чтобы гости могли записываться.",
   bannerUnpaid: "Записи гостей остановлены, пока нет подписки.",
   bannerPastDue: "Оплата не прошла. Обновите карту, чтобы записи остались.",
+  pastDueHelp: "Оплата не прошла. Обновите карту в льготный период, чтобы гости могли записываться.",
+  bookingsPaused: "Записи гостей остановлены, пока нет подписки.",
 };
 
 const cs: BillingCopy = {
@@ -105,6 +117,7 @@ const cs: BillingCopy = {
   statusComped: "Kompliment",
   daysLeft: "Zbývá {n} dní",
   payNow: "Zaplatit",
+  updatePayment: "Aktualizovat platbu",
   manage: "Spravovat předplatné",
   checkoutMissing: "Platba ještě není nastavená. Zkuste to později.",
   publishFirst: "Nejdřív publikujte web, aby začalo zkušební období.",
@@ -114,6 +127,8 @@ const cs: BillingCopy = {
   bannerTrial: "Zkušební období: zbývá {n} dní, aby hosté mohli rezervovat.",
   bannerUnpaid: "Rezervace hostů jsou pozastaveny, dokud se nepředplatíte.",
   bannerPastDue: "Platba selhala. Aktualizujte kartu, aby rezervace zůstaly.",
+  pastDueHelp: "Platba selhala. Aktualizujte kartu v odkladné lhůtě, aby hosté mohli rezervovat.",
+  bookingsPaused: "Rezervace hostů jsou pozastaveny, dokud se nepředplatíte.",
 };
 
 const de: BillingCopy = {
@@ -128,6 +143,7 @@ const de: BillingCopy = {
   statusComped: "Demo, nicht berechnet",
   daysLeft: "Noch {n} Tage",
   payNow: "Jetzt bezahlen",
+  updatePayment: "Zahlung aktualisieren",
   manage: "Abo verwalten",
   checkoutMissing: "Checkout ist noch nicht eingerichtet. Bitte später erneut versuchen.",
   publishFirst: "Veröffentlichen Sie zuerst Ihre Seite, um die Testphase zu starten.",
@@ -137,6 +153,8 @@ const de: BillingCopy = {
   bannerTrial: "Testzeitraum: noch {n} Tage, damit Gäste buchen können.",
   bannerUnpaid: "Gästebuchungen sind pausiert, bis Sie ein Abo abschließen.",
   bannerPastDue: "Zahlung fehlgeschlagen. Karte aktualisieren, damit Buchungen bleiben.",
+  pastDueHelp: "Zahlung fehlgeschlagen. Karte in der Nachfrist aktualisieren, damit Gäste buchen können.",
+  bookingsPaused: "Gästebuchungen sind pausiert, bis Sie ein Abo abschließen.",
 };
 
 const fr: BillingCopy = {
@@ -151,6 +169,7 @@ const fr: BillingCopy = {
   statusComped: "Offert",
   daysLeft: "{n} jours restants",
   payNow: "Payer maintenant",
+  updatePayment: "Mettre à jour le paiement",
   manage: "Gérer l’abonnement",
   checkoutMissing: "Le paiement n’est pas encore configuré. Réessayez plus tard.",
   publishFirst: "Publiez d’abord votre site pour démarrer l’essai.",
@@ -160,6 +179,8 @@ const fr: BillingCopy = {
   bannerTrial: "Essai : {n} jours restants pour garder les réservations.",
   bannerUnpaid: "Les réservations clients sont en pause jusqu’à l’abonnement.",
   bannerPastDue: "Paiement échoué. Mettez à jour la carte pour garder les réservations.",
+  pastDueHelp: "Paiement échoué. Mettez à jour la carte pendant le délai de grâce pour garder les réservations.",
+  bookingsPaused: "Les réservations clients sont en pause jusqu’à l’abonnement.",
 };
 
 const byLocale: Partial<Record<AppLocale, BillingCopy>> = {

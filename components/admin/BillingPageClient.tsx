@@ -122,6 +122,12 @@ export function BillingPageClient() {
           {periodEnd && (status === "ACTIVE" || status === "PAST_DUE") ? (
             <p className="text-sm text-muted-foreground">{periodEnd}</p>
           ) : null}
+          {status === "PAST_DUE" ? (
+            <p className="text-sm text-muted-foreground">{copy.pastDueHelp}</p>
+          ) : null}
+          {status === "UNPAID" || status === "CANCELED" ? (
+            <p className="text-sm text-muted-foreground">{copy.bookingsPaused}</p>
+          ) : null}
         </div>
       ) : null}
 
@@ -156,7 +162,7 @@ export function BillingPageClient() {
             disabled={managing}
             onClick={() => void manage()}
           >
-            {managing ? "…" : copy.manage}
+            {managing ? "…" : status === "PAST_DUE" ? copy.updatePayment : copy.manage}
           </button>
         ) : null}
       </div>

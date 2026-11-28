@@ -127,7 +127,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [workspaceId]);
+  }, [workspaceId, pathname]);
 
   const wordmarkHref = mounted && origin ? platformApexUrl(origin) : "/";
 

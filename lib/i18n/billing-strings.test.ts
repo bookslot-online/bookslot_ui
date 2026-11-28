@@ -10,6 +10,14 @@ describe("billingStrings", () => {
     expect(billingStrings("en").payNow).toMatch(/pay/i);
   });
 
+  it("past-due uses update-payment CTA and unpaid/canceled pause bookings copy", () => {
+    expect(billingStrings("en").updatePayment).toMatch(/update|card|payment/i);
+    expect(billingStrings("uk").updatePayment).toMatch(/карт|оплат/i);
+    expect(billingStrings("en").bookingsPaused).toMatch(/paused|guest/i);
+    expect(billingStrings("uk").bookingsPaused).toMatch(/запис/i);
+    expect(billingStrings("en").pastDueHelp).toMatch(/grace|card|update/i);
+  });
+
   it("has trial, unpaid, and past-due banners with a days placeholder", () => {
     expect(billingStrings("en").bannerTrial).toContain("{n}");
     expect(billingStrings("en").bannerTrial).toMatch(/trial/i);

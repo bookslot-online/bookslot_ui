@@ -54,6 +54,19 @@ Profile `prod`. Typical vars (see `bookslot_server` `application-prod.yml`):
 
 Do **not** run `BookslotStaffSeedRunner` in prod. Seed user `bookslot_owner` / `demo123` is **dev-only**.
 
+### Bookslot SaaS Stripe prices
+
+Monthly SaaS Checkout uses Stripe Price IDs from the API process environment (not live IDs in git). Set the matching currency; leave unused currencies empty so checkout returns `checkout_not_configured` for that workspace:
+
+| Variable | Currency |
+|----------|----------|
+| `BOOKSLOT_STRIPE_PRICE_USD` | USD |
+| `BOOKSLOT_STRIPE_PRICE_EUR` | EUR |
+| `BOOKSLOT_STRIPE_PRICE_CZK` | CZK |
+| `BOOKSLOT_STRIPE_PRICE_UAH` | UAH |
+
+Also set `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` on the API. Create the prices in Stripe Dashboard (test vs live) and paste the `price_…` IDs into these vars.
+
 ## Onboarding in production
 
 1. Visitor opens `https://bookslot.online` (SaaS landing, CTA **Create a site** → `/onboarding`).
