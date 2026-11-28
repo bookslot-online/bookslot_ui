@@ -8,6 +8,7 @@ const cs: AdminNavItem[] = [
   { group: "Provoz", href: "/admin/opening-hours", label: "Otevírací doba" },
   { group: "Nastavení", href: "/admin/settings/site", label: "Profil studia" },
   { group: "Nastavení", href: "/admin/account", label: "Účet" },
+  { group: "Nastavení", href: "/admin/billing", label: "Fakturace" },
   { group: "CRM", href: "/admin/clients", label: "Klienti" },
 ];
 
@@ -17,6 +18,7 @@ const en: AdminNavItem[] = [
   { group: "Operations", href: "/admin/opening-hours", label: "Opening hours" },
   { group: "Settings", href: "/admin/settings/site", label: "Studio profile" },
   { group: "Settings", href: "/admin/account", label: "Account" },
+  { group: "Settings", href: "/admin/billing", label: "Billing" },
   { group: "CRM", href: "/admin/clients", label: "Clients" },
 ];
 
@@ -26,6 +28,7 @@ const uk: AdminNavItem[] = [
   { group: "Операції", href: "/admin/opening-hours", label: "Години роботи" },
   { group: "Налаштування", href: "/admin/settings/site", label: "Профіль студії" },
   { group: "Налаштування", href: "/admin/account", label: "Акаунт" },
+  { group: "Налаштування", href: "/admin/billing", label: "Оплата" },
   { group: "CRM", href: "/admin/clients", label: "Клієнти" },
 ];
 
@@ -35,6 +38,7 @@ const ru: AdminNavItem[] = [
   { group: "Операции", href: "/admin/opening-hours", label: "Часы работы" },
   { group: "Настройки", href: "/admin/settings/site", label: "Профиль студии" },
   { group: "Настройки", href: "/admin/account", label: "Аккаунт" },
+  { group: "Настройки", href: "/admin/billing", label: "Оплата" },
   { group: "CRM", href: "/admin/clients", label: "Клиенты" },
 ];
 
@@ -44,6 +48,7 @@ const de: AdminNavItem[] = [
   { group: "Betrieb", href: "/admin/opening-hours", label: "Öffnungszeiten" },
   { group: "Einstellungen", href: "/admin/settings/site", label: "Studio-Profil" },
   { group: "Einstellungen", href: "/admin/account", label: "Konto" },
+  { group: "Einstellungen", href: "/admin/billing", label: "Abrechnung" },
   { group: "CRM", href: "/admin/clients", label: "Kunden" },
 ];
 
@@ -53,6 +58,7 @@ const fr: AdminNavItem[] = [
   { group: "Exploitation", href: "/admin/opening-hours", label: "Horaires" },
   { group: "Paramètres", href: "/admin/settings/site", label: "Profil du studio" },
   { group: "Paramètres", href: "/admin/account", label: "Compte" },
+  { group: "Paramètres", href: "/admin/billing", label: "Facturation" },
   { group: "CRM", href: "/admin/clients", label: "Clients" },
 ];
 

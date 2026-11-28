@@ -67,7 +67,7 @@ Do **not** run `BookslotStaffSeedRunner` in prod. Seed user `bookslot_owner` / `
 4. Live URL: `https://{hostLabel}.bookslot.online`.
 5. Owner uses `/admin/calendar` on the **platform** host (or salon host if routed); JWT `workspaceId` must match. There is **no** fallback to `ws_oksananails`.
 
-MVP is unpaid: copy must not imply billing.
+After publish, a 14-day trial then a monthly subscription; guest bookings freeze if unpaid.
 
 ## Demo salon vs new sites
 

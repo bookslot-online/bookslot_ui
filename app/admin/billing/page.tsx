@@ -1,5 +1,10 @@
-import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import { BillingPageClient } from "@/components/admin/BillingPageClient";
 
 export default function BillingPage() {
-  redirect("/admin/calendar");
+  return (
+    <Suspense>
+      <BillingPageClient />
+    </Suspense>
+  );
 }

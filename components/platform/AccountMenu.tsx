@@ -10,6 +10,7 @@ import {
   ChevronDown,
   CircleUserRound,
   Clock,
+  CreditCard,
   List,
   ExternalLink,
   Store,
@@ -307,6 +308,9 @@ export function AccountMenu({ showGuestAuth = true }: { showGuestAuth?: boolean 
                     </MenuLink>
                     <MenuLink href="/admin/account" icon={CircleUserRound} onClick={() => setOpen(false)}>
                       {copy.menuAccount}
+                    </MenuLink>
+                    <MenuLink href="/admin/billing" icon={CreditCard} onClick={() => setOpen(false)}>
+                      {copy.menuBilling}
                     </MenuLink>
                     <MenuLink href="/admin/clients" icon={Users} onClick={() => setOpen(false)}>
                       {copy.menuClients}

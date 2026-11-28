@@ -8,6 +8,7 @@ const MVP_HREFS = [
   "/admin/opening-hours",
   "/admin/settings/site",
   "/admin/account",
+  "/admin/billing",
   "/admin/clients",
 ] as const;
 
@@ -82,5 +83,15 @@ describe("adminNav", () => {
     expect(hrefs.indexOf("/admin/settings/site")).toBe(hrefs.indexOf("/admin/account") - 1);
     expect(adminNav("uk").find((item) => item.href === "/admin/settings/site")?.label).toBe("Профіль студії");
     expect(adminNav("uk").find((item) => item.href === "/admin/settings/site")?.label).not.toMatch(/салон/i);
+  });
+
+  it("places Billing immediately after Account in the same group", () => {
+    const items = adminNav("en");
+    const hrefs = items.map((item) => item.href);
+    expect(hrefs.indexOf("/admin/billing")).toBe(hrefs.indexOf("/admin/account") + 1);
+    const account = items.find((item) => item.href === "/admin/account");
+    const billing = items.find((item) => item.href === "/admin/billing");
+    expect(billing?.group).toBe(account?.group);
+    expect(billing?.label).toBe("Billing");
   });
 });
