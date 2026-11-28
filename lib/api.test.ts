@@ -11,13 +11,22 @@ vi.mock("@/lib/auth/authSession", () => ({
 
 import { ApiRequestError, fetchJSON } from "./api";
 
+function mockResponse(init: {
+  status: number;
+  ok: boolean;
+  text: () => Promise<string>;
+  headers: { get: () => string | null };
+}): Response {
+  return init as unknown as Response;
+}
+
 function json401(): Response {
-  return {
+  return mockResponse({
     status: 401,
     ok: false,
     text: async () => "Unauthorized",
     headers: { get: () => "text/plain" },
-  } as Response;
+  });
 }
 
 describe("fetchJSON", () => {
@@ -37,13 +46,15 @@ describe("fetchJSON", () => {
   it("uses the API message field instead of raw JSON on error", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () => ({
-        status: 413,
-        ok: false,
-        text: async () =>
-          JSON.stringify({ message: "Image is too large. Maximum size is 20 MB.", errorCode: "FILE_TOO_LARGE" }),
-        headers: { get: () => "application/json" },
-      })),
+      vi.fn(async () =>
+        mockResponse({
+          status: 413,
+          ok: false,
+          text: async () =>
+            JSON.stringify({ message: "Image is too large. Maximum size is 20 MB.", errorCode: "FILE_TOO_LARGE" }),
+          headers: { get: () => "application/json" },
+        }),
+      ),
     );
     await expect(fetchJSON("/upload")).rejects.toMatchObject({
       message: "Image is too large. Maximum size is 20 MB.",
@@ -54,16 +65,18 @@ describe("fetchJSON", () => {
   it("parses errorCode from JSON error bodies", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () => ({
-        status: 409,
-        ok: false,
-        text: async () =>
-          JSON.stringify({
-            message: "Choose how to update translations.",
-            errorCode: "TRANSLATION_POLICY_REQUIRED",
-          }),
-        headers: { get: () => "application/json" },
-      })),
+      vi.fn(async () =>
+        mockResponse({
+          status: 409,
+          ok: false,
+          text: async () =>
+            JSON.stringify({
+              message: "Choose how to update translations.",
+              errorCode: "TRANSLATION_POLICY_REQUIRED",
+            }),
+          headers: { get: () => "application/json" },
+        }),
+      ),
     );
     await expect(fetchJSON("/api/v1/bookslot/admin/workspaces/ws")).rejects.toMatchObject({
       message: "Choose how to update translations.",

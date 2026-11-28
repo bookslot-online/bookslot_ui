@@ -3,7 +3,12 @@ import { heroCopyPatchEchoed } from "./heroCopyPatch";
 
 describe("heroCopyPatchEchoed", () => {
   it("is false when the server omitted the percents", () => {
-    expect(heroCopyPatchEchoed({ heroTextMode: "glass" }, { x: 92, y: 18 })).toBe(false);
+    expect(
+      heroCopyPatchEchoed(
+        { heroTextMode: "glass" } as Parameters<typeof heroCopyPatchEchoed>[0],
+        { x: 92, y: 18 },
+      ),
+    ).toBe(false);
     expect(heroCopyPatchEchoed({ heroCopyX: 92 }, { x: 92, y: 18 })).toBe(false);
   });
 

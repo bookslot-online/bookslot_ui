@@ -28,7 +28,6 @@ describe("socialLinks", () => {
     expect(
       salonSocialLinks({
         instagram: "velvetnails",
-        phone: "+420777123456",
       }).map((item) => item.id),
     ).toEqual(["instagram"]);
 

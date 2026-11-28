@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import Script from "next/script";
+import { Suspense, type ReactNode } from "react";
 import "./globals.css";
+import { Providers } from "@/components/providers";
 import { RootLocaleProviders } from "@/components/layout/RootLocaleProviders";
 import { EXTENSION_ATTR_STRIP_SCRIPT } from "@/lib/hydration/extensionAttrStripScript";
 import { THEME_BOOTSTRAP_SCRIPT } from "@/lib/theme/themeBootstrapScript";
@@ -20,6 +22,10 @@ export const metadata: Metadata = {
   },
 };
 
+function RootLocaleFallback({ children }: { children: ReactNode }) {
+  return <Providers initialLocale="uk">{children}</Providers>;
+}
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="uk" className={`${brandFont.variable} h-full`} suppressHydrationWarning>
@@ -34,7 +40,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           dangerouslySetInnerHTML={{ __html: EXTENSION_ATTR_STRIP_SCRIPT }}
         />
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP_SCRIPT }} />
-        <RootLocaleProviders>{children}</RootLocaleProviders>
+        <Suspense fallback={<RootLocaleFallback>{children}</RootLocaleFallback>}>
+          <RootLocaleProviders>{children}</RootLocaleProviders>
+        </Suspense>
       </body>
     </html>
   );
