@@ -90,6 +90,7 @@ export function PlatformLanding({
             </p>
             <p className="mt-2 text-sm text-muted-foreground">{copy.priceNote}</p>
             <p className="mt-1 text-sm text-muted-foreground">{copy.priceNoCard}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{copy.priceTrial}</p>
             <Link href="/onboarding" className="btn-primary btn-primary--invite mt-8" style={{ "--invite-delay": "1.6s" } as CSSProperties}>
               {copy.heroCta}
             </Link>

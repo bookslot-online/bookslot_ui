@@ -48,6 +48,7 @@ function EditorialCard({
   copy,
   defaultCurrency,
   onBook,
+  bookingsEnabled,
 }: {
   treatment: TreatmentPublicDto;
   index: number;
@@ -55,6 +56,7 @@ function EditorialCard({
   copy: UiCopy;
   defaultCurrency?: string;
   onBook: () => void;
+  bookingsEnabled: boolean;
 }) {
   const name = pickLocalized(treatment.titlesByLocale, locale);
   const description = pickLocalizedRichText(treatment.descriptionsByLocale, locale);
@@ -74,7 +76,12 @@ function EditorialCard({
             <span className="salon-meta-pill">{formatDurationForLocale(treatment.durationMinutes, locale)}</span>
           </div>
         </div>
-        <button type="button" className="btn-primary btn-primary--lux w-full sm:w-auto sm:self-start" onClick={onBook}>
+        <button
+          type="button"
+          className="btn-primary btn-primary--lux w-full sm:w-auto sm:self-start"
+          disabled={!bookingsEnabled}
+          onClick={onBook}
+        >
           {copy.bookService}
         </button>
       </div>
@@ -93,7 +100,7 @@ export function SalonServices({
   copy: UiCopy;
   defaultCurrency?: string;
 }) {
-  const { open } = useBooking();
+  const { open, bookingsEnabled } = useBooking();
   const catalog = shouldUseServiceCatalog(treatments);
   const categories = uniqueCategories(treatments, locale);
   const sectionRef = useRef<HTMLElement>(null);
@@ -196,6 +203,7 @@ export function SalonServices({
                               <button
                                 type="button"
                                 className="btn-primary btn-primary--lux salon-service-row-book"
+                                disabled={!bookingsEnabled}
                                 onClick={() => open({ treatmentId: treatment.id })}
                               >
                                 {copy.bookService}
@@ -232,6 +240,7 @@ export function SalonServices({
                   copy={copy}
                   defaultCurrency={defaultCurrency}
                   onBook={() => open({ treatmentId: treatment.id })}
+                  bookingsEnabled={bookingsEnabled}
                 />
               </li>
             ))}

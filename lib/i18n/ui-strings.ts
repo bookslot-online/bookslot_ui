@@ -42,6 +42,8 @@ export type UiCopy = {
   errSlotConflict: string;
   errPast: string;
   errBeyondLead: string;
+  errSubscriptionRequired: string;
+  bookingsPaused: string;
   heroKicker: string;
   heroPrev: string;
   heroNext: string;
@@ -106,6 +108,8 @@ const en: UiCopy = {
   errSlotConflict: "This time is already taken.",
   errPast: "Choose a future time.",
   errBeyondLead: "That date is outside the booking window.",
+  errSubscriptionRequired: "This studio is not accepting new bookings.",
+  bookingsPaused: "Online booking is paused.",
   heroKicker: "Premium studio",
   heroPrev: "Previous photo",
   heroNext: "Next photo",
@@ -170,6 +174,8 @@ const cs: UiCopy = {
   errSlotConflict: "Tento termín je již obsazený.",
   errPast: "Zvolte budoucí termín.",
   errBeyondLead: "Datum je mimo rezervační horizont.",
+  errSubscriptionRequired: "Toto studio nyní nepřijímá nové rezervace.",
+  bookingsPaused: "Online rezervace je pozastavena.",
   heroKicker: "Prémiové studio",
   heroPrev: "Předchozí foto",
   heroNext: "Další foto",
@@ -234,6 +240,8 @@ const uk: UiCopy = {
   errSlotConflict: "Цей час уже зайнятий.",
   errPast: "Оберіть майбутній час.",
   errBeyondLead: "Дата поза межами запису.",
+  errSubscriptionRequired: "Ця студія зараз не приймає нові записи.",
+  bookingsPaused: "Онлайн-запис призупинено.",
   heroKicker: "Преміум-студія",
   heroPrev: "Попереднє фото",
   heroNext: "Наступне фото",
@@ -298,6 +306,8 @@ const ru: UiCopy = {
   errSlotConflict: "Это время уже занято.",
   errPast: "Выберите будущее время.",
   errBeyondLead: "Дата вне окна записи.",
+  errSubscriptionRequired: "Эта студия сейчас не принимает новые записи.",
+  bookingsPaused: "Онлайн-запись приостановлена.",
   heroKicker: "Премиум-студия",
   heroPrev: "Предыдущее фото",
   heroNext: "Следующее фото",
@@ -354,6 +364,8 @@ const de: UiCopy = {
   errSlotConflict: "Dieser Termin ist bereits belegt.",
   errPast: "Bitte eine zukünftige Zeit wählen.",
   errBeyondLead: "Datum liegt außerhalb des Buchungszeitraums.",
+  errSubscriptionRequired: "Dieses Studio nimmt derzeit keine neuen Buchungen an.",
+  bookingsPaused: "Online-Buchung ist pausiert.",
   doneDismiss: "Fertig",
 };
 
@@ -390,6 +402,8 @@ const fr: UiCopy = {
   errSlotConflict: "Ce créneau est déjà pris.",
   errPast: "Choisissez un horaire futur.",
   errBeyondLead: "Date hors de la fenêtre de réservation.",
+  errSubscriptionRequired: "Ce studio n’accepte pas de nouvelles réservations.",
+  bookingsPaused: "La réservation en ligne est en pause.",
   doneDismiss: "Terminé",
 };
 
@@ -426,6 +440,8 @@ const es: UiCopy = {
   errSlotConflict: "Ese horario ya está ocupado.",
   errPast: "Elija un horario futuro.",
   errBeyondLead: "Fecha fuera del plazo de reserva.",
+  errSubscriptionRequired: "Este estudio no acepta nuevas reservas.",
+  bookingsPaused: "La reserva en línea está pausada.",
   doneDismiss: "Listo",
 };
 
@@ -458,6 +474,8 @@ const pl: UiCopy = {
   errSlotConflict: "Ten termin jest zajęty.",
   errPast: "Wybierz przyszły termin.",
   errBeyondLead: "Data poza oknem rezerwacji.",
+  errSubscriptionRequired: "To studio nie przyjmuje teraz nowych rezerwacji.",
+  bookingsPaused: "Rezerwacja online jest wstrzymana.",
   doneDismiss: "Gotowe",
 };
 

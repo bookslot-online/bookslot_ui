@@ -151,7 +151,7 @@ export function SalonHero({
   const copyLeft = normalizeHeroCopyPercent(copyX, HERO_COPY_DEFAULT_X);
   const copyTop = normalizeHeroCopyPercent(copyY, HERO_COPY_DEFAULT_Y);
   const stackStyle = heroCopyStackStyle(copyLeft, copyTop);
-  const { open } = useBooking();
+  const { open, bookingsEnabled } = useBooking();
   const sectionRef = useRef<HTMLElement | null>(null);
   const copyRef = useRef<HTMLDivElement | null>(null);
   const stackRef = useRef<HTMLDivElement | null>(null);
@@ -462,6 +462,7 @@ export function SalonHero({
             type="button"
             className="btn-primary btn-primary--lux btn-primary--invite"
             style={{ "--invite-delay": "0.15s" } as CSSProperties}
+            disabled={!bookingsEnabled}
             onClick={() => {
               if (!preview) open();
             }}

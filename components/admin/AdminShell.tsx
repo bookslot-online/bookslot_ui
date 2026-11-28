@@ -12,7 +12,9 @@ import { getFullAuthToken } from "@/lib/auth/authSession";
 import { readHostLabelFromToken, readWorkspaceIdFromToken } from "@/lib/auth/jwtWorkspace";
 import { hostStorefrontAbsoluteUrl } from "@/lib/bookslot/demoSalonUrl";
 import { platformApexUrl } from "@/lib/bookslot/platformOrigin";
+import { fetchAdminBilling, type BookslotBillingDto } from "@/lib/bookslot/billingApi";
 import { fetchAdminWorkspace } from "@/lib/bookslot/workspaceAdminApi";
+import { BillingBanner } from "@/components/admin/BillingBanner";
 import { AccountMenu } from "@/components/platform/AccountMenu";
 import { BrandLockup, BrandMark } from "@/components/platform/PlatformHeader";
 import { shouldRedirectAdminToOnboarding } from "@/lib/admin/adminGate";
@@ -63,6 +65,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     return () => media.removeEventListener("change", sync);
   }, []);
   const [fetchedHostLabel, setFetchedHostLabel] = useState<string | null>(null);
+  const [billing, setBilling] = useState<BookslotBillingDto | null>(null);
   const [accent, setAccent] = useState("#c9a27a");
   const { locale } = useAppLocale();
   const t = useBookslotTranslation();
@@ -110,6 +113,21 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   }, [workspaceId]);
 
   useEffect(() => subscribeWorkspaceAccent(setAccent), []);
+
+  useEffect(() => {
+    if (!workspaceId) return;
+    let cancelled = false;
+    void fetchAdminBilling()
+      .then((dto) => {
+        if (!cancelled) setBilling(dto);
+      })
+      .catch(() => {
+        /* banner stays hidden */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [workspaceId]);
 
   const wordmarkHref = mounted && origin ? platformApexUrl(origin) : "/";
 
@@ -206,7 +224,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </div>
           {chromeActions}
         </header>
-        <main className="flex-1 bg-[color-mix(in_srgb,var(--background)_94%,var(--accent))] p-4 md:p-8">{children}</main>
+        <main className="flex-1 bg-[color-mix(in_srgb,var(--background)_94%,var(--accent))] p-4 md:p-8">
+          {billing && pathname !== "/admin/billing" ? (
+            <BillingBanner status={billing.status} trialEndsAt={billing.trialEndsAt} />
+          ) : null}
+          {children}
+        </main>
       </div>
     </div>
   );

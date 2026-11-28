@@ -10,6 +10,7 @@ const CODE_MAP: Record<string, keyof UiCopy> = {
   starts_at_past: "errPast",
   booking_beyond_lead_days: "errBeyondLead",
   guest_phone_invalid: "phoneInvalid",
+  subscription_required: "errSubscriptionRequired",
 };
 
 export function mapReservationError(raw: string, copy: UiCopy): string {

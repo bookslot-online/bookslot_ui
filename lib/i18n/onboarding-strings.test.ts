@@ -52,6 +52,18 @@ describe("onboardingStrings", () => {
     expect(onboardingStrings("uk").addressRequired).toMatch(/адрес/i);
   });
 
+  it("offers live pay copy after publish without adding a wizard step", () => {
+    expect(onboardingStrings("en").steps).toHaveLength(4);
+    expect(onboardingStrings("uk").steps).toHaveLength(4);
+    expect(onboardingStrings("en").livePayTitle).toMatch(/14/);
+    expect(onboardingStrings("en").livePayCta.toLowerCase()).toMatch(/pay/);
+    expect(onboardingStrings("en").livePaySkip.toLowerCase()).toMatch(/without paying/);
+    expect(onboardingStrings("uk").livePayTitle).toMatch(/14/);
+    expect(onboardingStrings("uk").livePayCta).toBe("Оплатити");
+    expect(onboardingStrings("uk").livePaySkip).toMatch(/без оплати/);
+    expect(onboardingStrings("ru").livePayTitle).toBeTruthy();
+  });
+
   it("covers live-site success copy in Ukrainian and English", () => {
     expect(onboardingStrings("en").liveTitle.toLowerCase()).toMatch(/live/);
     expect(onboardingStrings("uk").liveTitle).toMatch(/опубліковано/i);

@@ -177,6 +177,10 @@ export type OnboardingCopy = {
   liveCopyLink: string;
   liveOpenSite: string;
   liveOpenAdmin: string;
+  livePayTitle: string;
+  livePayBody: string;
+  livePayCta: string;
+  livePaySkip: string;
 };
 
 const en: OnboardingCopy = {
@@ -358,6 +362,11 @@ const en: OnboardingCopy = {
   liveCopyLink: "Copy",
   liveOpenSite: "Open site",
   liveOpenAdmin: "Open calendar",
+  livePayTitle: "Keep bookings after 14 days",
+  livePayBody:
+    "Your site is live. Bookings stay open for 14 days, then a monthly plan is required. You can pay now or later from Billing.",
+  livePayCta: "Pay now",
+  livePaySkip: "Continue without paying",
 };
 
 const uk: OnboardingCopy = {
@@ -539,6 +548,11 @@ const uk: OnboardingCopy = {
   liveCopyLink: "Копіювати",
   liveOpenSite: "Відкрити сайт",
   liveOpenAdmin: "Відкрити календар",
+  livePayTitle: "Записи після 14 днів",
+  livePayBody:
+    "Сайт уже в мережі. Записи відкриті 14 днів, далі потрібен щомісячний план. Можна оплатити зараз або пізніше в Оплаті.",
+  livePayCta: "Оплатити",
+  livePaySkip: "Продовжити без оплати",
 };
 
 const ru: OnboardingCopy = {
@@ -720,6 +734,11 @@ const ru: OnboardingCopy = {
   liveCopyLink: "Копировать",
   liveOpenSite: "Открыть сайт",
   liveOpenAdmin: "Открыть календарь",
+  livePayTitle: "Записи после 14 дней",
+  livePayBody:
+    "Сайт уже в сети. Записи открыты 14 дней, дальше нужен ежемесячный план. Можно оплатить сейчас или позже в Оплате.",
+  livePayCta: "Оплатить",
+  livePaySkip: "Продолжить без оплаты",
 };
 
 const byLocale: Partial<Record<AppLocale, OnboardingCopy>> = {

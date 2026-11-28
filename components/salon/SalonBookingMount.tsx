@@ -22,7 +22,7 @@ export function SalonBookingMount({
   bookingLeadDays?: number;
   defaultCurrency?: string;
 }) {
-  const { dialogRef, treatmentId, isOpen, sessionId, close } = useBooking();
+  const { dialogRef, treatmentId, isOpen, sessionId, close, bookingsEnabled } = useBooking();
 
   const requestClose = useCallback(() => {
     close();
@@ -59,7 +59,7 @@ export function SalonBookingMount({
         requestClose();
       }}
     >
-      {isOpen ? (
+      {isOpen && bookingsEnabled ? (
         <BookingSheet
           key={sessionId}
           treatments={treatments}

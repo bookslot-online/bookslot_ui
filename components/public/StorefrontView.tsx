@@ -67,9 +67,10 @@ export function StorefrontView({ storefront }: { storefront: StorefrontPublicDto
     heroKicker: resolveOptionalHeroLine(workspace.heroKickerEnabled, heroKicker, ""),
     flowHint: resolveOptionalHeroLine(workspace.heroHintEnabled, heroHint, ""),
   };
+  const bookingsEnabled = workspace.bookingsEnabled !== false;
 
   return (
-    <BookingProvider>
+    <BookingProvider bookingsEnabled={bookingsEnabled}>
       <div id="top" style={themeStyle} className="salon-page min-h-screen" lang={locale}>
         <SalonTabBrand title={tabTitle} iconVersion={iconVersion} />
         <SalonHeader
@@ -78,6 +79,9 @@ export function StorefrontView({ storefront }: { storefront: StorefrontPublicDto
           copy={copy}
           showAbout={!isAboutEmpty(about)}
         />
+        {!bookingsEnabled ? (
+          <p className="salon-container py-3 text-sm text-muted-foreground">{copy.bookingsPaused}</p>
+        ) : null}
 
         <main>
           <SalonHero

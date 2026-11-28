@@ -42,6 +42,7 @@ export type WorkspacePublicDto = {
   ianaTimeZone?: string;
   weeklyHours?: WeeklyHourBlock[];
   defaultCurrency?: string;
+  bookingsEnabled?: boolean;
 };
 
 export type TreatmentPublicDto = {

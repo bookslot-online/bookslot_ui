@@ -10,6 +10,15 @@ describe("billingStrings", () => {
     expect(billingStrings("en").payNow).toMatch(/pay/i);
   });
 
+  it("has trial, unpaid, and past-due banners with a days placeholder", () => {
+    expect(billingStrings("en").bannerTrial).toContain("{n}");
+    expect(billingStrings("en").bannerTrial).toMatch(/trial/i);
+    expect(billingStrings("en").bannerUnpaid).toMatch(/paused|subscribe/i);
+    expect(billingStrings("en").bannerPastDue).toMatch(/card|payment/i);
+    expect(billingStrings("uk").bannerTrial).toContain("{n}");
+    expect(billingStrings("uk").bannerUnpaid).toMatch(/підписк/i);
+  });
+
   it("does not claim forever-free in uk or en", () => {
     for (const locale of ["uk", "en"] as const) {
       const blob = Object.values(billingStrings(locale)).join(" ");

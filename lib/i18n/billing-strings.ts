@@ -19,6 +19,9 @@ export type BillingCopy = {
   success: string;
   cancelReturn: string;
   loadError: string;
+  bannerTrial: string;
+  bannerUnpaid: string;
+  bannerPastDue: string;
 };
 
 const en: BillingCopy = {
@@ -39,6 +42,9 @@ const en: BillingCopy = {
   success: "Payment confirmed.",
   cancelReturn: "Checkout canceled. You can try again.",
   loadError: "Could not load billing.",
+  bannerTrial: "Trial: {n} days left to keep guest bookings.",
+  bannerUnpaid: "Guest bookings are paused until you subscribe.",
+  bannerPastDue: "Payment failed. Update the card to keep bookings.",
 };
 
 const uk: BillingCopy = {
@@ -59,6 +65,9 @@ const uk: BillingCopy = {
   success: "Оплату підтверджено.",
   cancelReturn: "Оплату скасовано. Можна спробувати ще раз.",
   loadError: "Не вдалося завантажити оплату.",
+  bannerTrial: "Пробний період: ще {n} дн., щоб гості могли записуватись.",
+  bannerUnpaid: "Записи гостей зупинені, поки немає підписки.",
+  bannerPastDue: "Оплата не пройшла. Оновіть картку, щоб записи лишилися.",
 };
 
 const ru: BillingCopy = {
@@ -79,6 +88,9 @@ const ru: BillingCopy = {
   success: "Оплата подтверждена.",
   cancelReturn: "Оплата отменена. Можно попробовать ещё раз.",
   loadError: "Не удалось загрузить оплату.",
+  bannerTrial: "Пробный период: ещё {n} дн., чтобы гости могли записываться.",
+  bannerUnpaid: "Записи гостей остановлены, пока нет подписки.",
+  bannerPastDue: "Оплата не прошла. Обновите карту, чтобы записи остались.",
 };
 
 const cs: BillingCopy = {
@@ -99,6 +111,9 @@ const cs: BillingCopy = {
   success: "Platba potvrzena.",
   cancelReturn: "Platba zrušena. Můžete to zkusit znovu.",
   loadError: "Fakturaci se nepodařilo načíst.",
+  bannerTrial: "Zkušební období: zbývá {n} dní, aby hosté mohli rezervovat.",
+  bannerUnpaid: "Rezervace hostů jsou pozastaveny, dokud se nepředplatíte.",
+  bannerPastDue: "Platba selhala. Aktualizujte kartu, aby rezervace zůstaly.",
 };
 
 const de: BillingCopy = {
@@ -119,6 +134,9 @@ const de: BillingCopy = {
   success: "Zahlung bestätigt.",
   cancelReturn: "Checkout abgebrochen. Sie können es erneut versuchen.",
   loadError: "Abrechnung konnte nicht geladen werden.",
+  bannerTrial: "Testzeitraum: noch {n} Tage, damit Gäste buchen können.",
+  bannerUnpaid: "Gästebuchungen sind pausiert, bis Sie ein Abo abschließen.",
+  bannerPastDue: "Zahlung fehlgeschlagen. Karte aktualisieren, damit Buchungen bleiben.",
 };
 
 const fr: BillingCopy = {
@@ -139,6 +157,9 @@ const fr: BillingCopy = {
   success: "Paiement confirmé.",
   cancelReturn: "Paiement annulé. Vous pouvez réessayer.",
   loadError: "Impossible de charger la facturation.",
+  bannerTrial: "Essai : {n} jours restants pour garder les réservations.",
+  bannerUnpaid: "Les réservations clients sont en pause jusqu’à l’abonnement.",
+  bannerPastDue: "Paiement échoué. Mettez à jour la carte pour garder les réservations.",
 };
 
 const byLocale: Partial<Record<AppLocale, BillingCopy>> = {

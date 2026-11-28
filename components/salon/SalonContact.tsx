@@ -42,7 +42,7 @@ export function SalonContact({
   whatsapp?: string | null;
   copy: UiCopy;
 }) {
-  const { open } = useBooking();
+  const { open, bookingsEnabled } = useBooking();
   const t = useBookslotTranslation();
   const blocks = hours ? normalizeWeeklyHours(hours) : [];
   const address = formatSalonAddress(addressLine, city);
@@ -85,6 +85,7 @@ export function SalonContact({
                 type="button"
                 className="btn-primary btn-primary--lux btn-primary--invite focus-ring mt-5 w-full"
                 style={{ "--invite-delay": "1.6s" } as CSSProperties}
+                disabled={!bookingsEnabled}
                 onClick={() => open()}
               >
                 {copy.scrollToBook}

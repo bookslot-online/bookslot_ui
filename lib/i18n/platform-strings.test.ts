@@ -117,6 +117,11 @@ describe("platformStrings", () => {
     expect(note("uk")).toMatch(/опублік/i);
   });
 
+  it("states a 14-day trial then monthly billing (uk and en)", () => {
+    expect(platformStrings("en").priceTrial).toMatch(/14/);
+    expect(platformStrings("uk").priceTrial).toMatch(/14/);
+  });
+
   it("labels workspace admin entries in the account menu", () => {
     const en = platformStrings("en");
     expect(en.menuCalendar).toBe("Calendar");

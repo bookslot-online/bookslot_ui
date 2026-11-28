@@ -11,21 +11,32 @@ type BookingContextValue = {
   treatmentId: string | null;
   sessionId: number;
   dialogRef: React.RefObject<HTMLDialogElement | null>;
+  bookingsEnabled: boolean;
 };
 
 const BookingContext = createContext<BookingContextValue | null>(null);
 
-export function BookingProvider({ children }: { children: ReactNode }) {
+export function BookingProvider({
+  children,
+  bookingsEnabled = true,
+}: {
+  children: ReactNode;
+  bookingsEnabled?: boolean;
+}) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [treatmentId, setTreatmentId] = useState<string | null>(null);
   const [sessionId, setSessionId] = useState(0);
 
-  const open = useCallback((options?: BookingOpenOptions) => {
-    setSessionId((n) => n + 1);
-    setTreatmentId(options?.treatmentId ?? null);
-    setIsOpen(true);
-  }, []);
+  const open = useCallback(
+    (options?: BookingOpenOptions) => {
+      if (!bookingsEnabled) return;
+      setSessionId((n) => n + 1);
+      setTreatmentId(options?.treatmentId ?? null);
+      setIsOpen(true);
+    },
+    [bookingsEnabled],
+  );
 
   const close = useCallback(() => {
     setIsOpen(false);
@@ -33,8 +44,8 @@ export function BookingProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ open, close, isOpen, treatmentId, sessionId, dialogRef }),
-    [open, close, isOpen, treatmentId, sessionId],
+    () => ({ open, close, isOpen, treatmentId, sessionId, dialogRef, bookingsEnabled }),
+    [open, close, isOpen, treatmentId, sessionId, bookingsEnabled],
   );
 
   return <BookingContext.Provider value={value}>{children}</BookingContext.Provider>;

@@ -20,6 +20,7 @@ export type PlatformCopy = {
   priceIncluded: string;
   priceNote: string;
   priceNoCard: string;
+  priceTrial: string;
   footerTagline: string;
   footerColProduct: string;
   footerColAudience: string;
@@ -70,6 +71,7 @@ const en: PlatformCopy = {
   priceIncluded: "Every feature on Bookslot is included",
   priceNote: "10 € · 250 Kč · 500 ₴",
   priceNoCard: "A card is not required to publish",
+  priceTrial: "14 days after you publish, then billed monthly",
   footerTagline: "Your site, under your name",
   footerColProduct: "Product",
   footerColAudience: "Who it’s for",
@@ -120,6 +122,7 @@ const ru: PlatformCopy = {
   priceIncluded: "Все функции Bookslot уже в тарифе",
   priceNote: "10 $ · 10 € · 250 Kč",
   priceNoCard: "Карта не нужна, чтобы опубликовать сайт",
+  priceTrial: "14 дней после публикации, далее ежемесячная оплата",
   footerTagline: "Ваш сайт под вашим именем",
   footerColProduct: "Продукт",
   footerColAudience: "Кому подойдёт",
@@ -170,6 +173,7 @@ const uk: PlatformCopy = {
   priceIncluded: "Усі функції Bookslot уже в тарифі",
   priceNote: "10 $ · 10 € · 250 Kč",
   priceNoCard: "Картка не потрібна, щоб опублікувати сайт",
+  priceTrial: "14 днів після публікації, далі щомісячна оплата",
   footerTagline: "Ваш сайт під вашим ім’ям",
   footerColProduct: "Продукт",
   footerColAudience: "Кому підійде",
@@ -220,6 +224,7 @@ const cs: PlatformCopy = {
   priceIncluded: "Každá funkce Bookslot je v tarifu",
   priceNote: "10 $ · 10 € · 500 ₴",
   priceNoCard: "Karta není potřeba k publikování",
+  priceTrial: "14 dní po zveřejnění, pak měsíční platba",
   footerTagline: "Váš web pod vaším jménem",
   footerColProduct: "Produkt",
   footerColAudience: "Pro koho",
@@ -270,6 +275,7 @@ const de: PlatformCopy = {
   priceIncluded: "Alle Funktionen von Bookslot sind enthalten",
   priceNote: "10 $ · 250 Kč · 500 ₴",
   priceNoCard: "Eine Karte ist zum Veröffentlichen nicht nötig",
+  priceTrial: "14 Tage nach der Veröffentlichung, danach monatliche Abrechnung",
   footerTagline: "Ihre Website unter Ihrem Namen",
   footerColProduct: "Produkt",
   footerColAudience: "Für wen",
@@ -320,6 +326,7 @@ const fr: PlatformCopy = {
   priceIncluded: "Toutes les fonctionnalités Bookslot sont incluses",
   priceNote: "10 $ · 250 Kč · 500 ₴",
   priceNoCard: "Une carte n’est pas requise pour publier",
+  priceTrial: "14 jours après la publication, puis facturation mensuelle",
   footerTagline: "Votre site, à votre nom",
   footerColProduct: "Produit",
   footerColAudience: "Pour qui",

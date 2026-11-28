@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import Link from "next/link";
 import { Globe } from "lucide-react";
 import type { OnboardingCopy } from "@/lib/i18n/onboarding-strings";
 
@@ -50,6 +51,14 @@ export function StepPublish({
           <h2 className="text-xl font-semibold">{copy.liveTitle}</h2>
         </div>
         <p className="text-sm text-muted-foreground">{copy.liveCopy}</p>
+        <div className="glass-panel space-y-3 rounded-2xl p-4">
+          <h3 className="text-base font-semibold tracking-tight">{copy.livePayTitle}</h3>
+          <p className="text-sm leading-relaxed text-muted-foreground">{copy.livePayBody}</p>
+          <Link href="/admin/billing" className="btn-primary focus-ring inline-flex">
+            {copy.livePayCta}
+          </Link>
+        </div>
+        <p className="text-sm text-muted-foreground">{copy.livePaySkip}</p>
         <p ref={urlRef} className="break-all text-2xl font-semibold tracking-tight">
           {liveUrl}
         </p>
