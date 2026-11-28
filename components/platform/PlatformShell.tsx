@@ -78,12 +78,12 @@ export function PlatformShell({ children }: { children: React.ReactNode }) {
               type="button"
               aria-expanded={open}
               aria-label={open ? t.common.cancel : copy.brandLabel}
-              className="btn-ghost focus-ring p-2 md:hidden"
+              className="btn-ghost focus-ring p-2 md:!hidden"
               onClick={() => setOpen((value) => !value)}
             >
               {open ? <X size={20} /> : <Menu size={20} />}
             </button>
-            <Link href={wordmarkHref} className="focus-ring inline-flex items-center rounded-lg md:hidden">
+            <Link href={wordmarkHref} className="focus-ring inline-flex items-center rounded-lg md:!hidden">
               <BrandLockup className="h-8" />
             </Link>
           </div>
