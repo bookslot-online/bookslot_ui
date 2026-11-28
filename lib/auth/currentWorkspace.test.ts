@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveCurrentAdminWorkspaceId } from "./currentWorkspace";
+import { hasPinnedSupportWorkspace, resolveCurrentAdminWorkspaceId } from "./currentWorkspace";
 import { PLATFORM_SUPPORT_WS_KEY, type Kv } from "@/lib/bookslot/platformSupportWorkspace";
 
 function mem(): Kv {
@@ -51,5 +51,34 @@ describe("resolveCurrentAdminWorkspaceId", () => {
         storage: mem(),
       }),
     ).toBe("ws_jwt");
+  });
+
+  it("treats jwt salon workspace as not a pinned support workspace", () => {
+    const storage = mem();
+    expect(
+      resolveCurrentAdminWorkspaceId({
+        jwtWorkspaceId: "ws_own",
+        isPlatformAdmin: true,
+        search: "",
+        storage,
+      }),
+    ).toBe("ws_own");
+    expect(
+      hasPinnedSupportWorkspace({
+        isPlatformAdmin: true,
+        search: "",
+        storage,
+      }),
+    ).toBe(false);
+  });
+
+  it("treats query workspaceId as a pinned support workspace", () => {
+    expect(
+      hasPinnedSupportWorkspace({
+        isPlatformAdmin: true,
+        search: "workspaceId=ws_maria",
+        storage: mem(),
+      }),
+    ).toBe(true);
   });
 });

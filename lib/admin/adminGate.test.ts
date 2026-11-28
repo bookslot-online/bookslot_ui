@@ -7,12 +7,20 @@ describe("shouldRedirectAdminToOnboarding", () => {
     expect(shouldRedirectAdminToOnboarding(false, "ws_maria")).toBe(false);
   });
 
-  it("redirects only after hydration when the token has no workspace", () => {
-    expect(shouldRedirectAdminToOnboarding(true, null)).toBe(true);
-    expect(shouldRedirectAdminToOnboarding(true, "")).toBe(true);
+  it("redirects only after hydration when a logged-in token has no workspace", () => {
+    expect(shouldRedirectAdminToOnboarding(true, null, true)).toBe(true);
+    expect(shouldRedirectAdminToOnboarding(true, "", true)).toBe(true);
+  });
+
+  it("does not send a cleared session to onboarding (that becomes register)", () => {
+    expect(shouldRedirectAdminToOnboarding(true, null, false)).toBe(false);
   });
 
   it("keeps a published salon on the current admin page after reload", () => {
     expect(shouldRedirectAdminToOnboarding(true, "ws_maria")).toBe(false);
+  });
+
+  it("does not send a platform admin without a salon to onboarding", () => {
+    expect(shouldRedirectAdminToOnboarding(true, null, true, true)).toBe(false);
   });
 });

@@ -1,6 +1,9 @@
 export function shouldRedirectAdminToOnboarding(
   hydrated: boolean,
   workspaceId: string | null | undefined,
+  hasSession = true,
+  isPlatformAdmin = false,
 ): boolean {
-  return hydrated && !workspaceId;
+  if (isPlatformAdmin) return false;
+  return hydrated && hasSession && !workspaceId;
 }

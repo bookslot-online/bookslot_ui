@@ -23,6 +23,21 @@ export function resolveCurrentAdminWorkspaceId(opts: {
   return opts.jwtWorkspaceId;
 }
 
+export function hasPinnedSupportWorkspace(opts: {
+  isPlatformAdmin: boolean;
+  search: string | URLSearchParams | null | undefined;
+  storage: Kv | null;
+}): boolean {
+  if (!opts.storage) return false;
+  return Boolean(
+    resolveSupportWorkspaceId({
+      isPlatformAdmin: opts.isPlatformAdmin,
+      search: opts.search,
+      storage: opts.storage,
+    }),
+  );
+}
+
 export function currentAdminWorkspaceId(): string {
   const token = getBearerToken();
   return resolveCurrentAdminWorkspaceId({

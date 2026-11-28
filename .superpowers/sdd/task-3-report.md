@@ -1,77 +1,64 @@
-# Task 3 report: List page — loading, empty, cards, copy dialog
+# Task 3 report: Salon admin uses support workspace + banner
 
 **Status:** DONE  
-**Commit:** `30dd427` — `fix: client-sites list loading empty and copy dialog`  
-**Scope:** only `app/admin/platform/sites/page.tsx` (untracked → added; no `-A`; PlatformShell, new, and edit pages untouched)
+**Commit:** `18ebe1c` (`18ebe1ca6dad925f34fd4e8855f807fed4a0eaeb`) — `feat: pin salon admin to support workspace with banner`
 
 ## What shipped
 
-- `loading` starts `true`; empty panel only when `!loading && !error && visible.length === 0`.
-- Queue / Handed over tabs live on this page only (`/admin/platform/sites` and `?tab=claimed`).
-- Primary CTA is `actionFinish` (edit link), `actionCopy` / `actionRenew` (`showPack`), or `actionOpen` (storefront).
-- Copy pack is a native `<dialog>` with `showModal`; close uses `copy.closePack`. ConfirmDialog is not used.
-- `showPack` issues a token when `shouldIssueClaimToken(row)` (including expired); otherwise reuses live `row.token`. Never `if (row.token) return`.
-- Rotate stays secondary `copy.rotate` with `window.confirm(copy.rotateConfirm)`.
-- Unclaimed rows keep Edit (`copy.editSite`) when the primary action is not Finish.
+- `resolveCurrentAdminWorkspaceId` in `lib/auth/currentWorkspace.ts`; `currentAdminWorkspaceId()` uses JWT + `hasPlatformAdminAccess` + sessionStorage/query via Task 2 helpers.
+- `AdminShell` resolves support workspace after mount; platform admin is not bounced to `/admin/platform/sites` when a support (or jwt) workspace id is present.
+- `SupportStudioBanner` above salon-admin children for `platformAdmin && workspaceId && !platformRoute`. Back clears support id and pushes `/admin/platform/sites`.
+- Copy keys `supportBanner` / `supportBack` (en + uk).
 
-Source matches the brief verbatim.
+## TDD evidence
 
-## Tests
+### RED
 
-```bash
-cd /Users/s4mdeveloper/git/bookslot_ui && npx vitest run lib/bookslot/platformSiteQueue.test.ts lib/i18n/platform-claim-strings.test.ts
+```
+npx vitest run lib/auth/currentWorkspace.test.ts lib/i18n/platform-claim-strings.test.ts
 ```
 
 ```
- ✓ lib/i18n/platform-claim-strings.test.ts (2 tests) 2ms
- ✓ lib/bookslot/platformSiteQueue.test.ts (6 tests) 2ms
+ FAIL  lib/auth/currentWorkspace.test.ts
+ TypeError: (0 , resolveCurrentAdminWorkspaceId) is not a function
+ FAIL  lib/i18n/platform-claim-strings.test.ts
+ expected undefined to be 'You are building {host}.bookslot.online. The client has not claimed it.'
+ Test Files  2 failed (2)
+      Tests  4 failed | 2 passed (6)
+```
+
+### GREEN
+
+```
+ ✓ lib/i18n/platform-claim-strings.test.ts (3 tests)
+ ✓ lib/auth/currentWorkspace.test.ts (3 tests)
  Test Files  2 passed (2)
-      Tests  8 passed (8)
+      Tests  6 passed (6)
 ```
 
-No page-level RTL suite was requested. Helper tests were the required GREEN check.
+## Concerns
 
-## Self-review
+- `hostAvailabilityLine` only replaces `{label}`; banner maps `{host}` → `{label}` before calling it.
+- Banner shows for any platform admin with a workspace id (including jwt salon), not only a pinned support workspace.
+- `AdminShell` still imports untracked `AdminSidebarAppearance` and `lib/hydration/useHydrated.ts`; this commit does not add those files.
 
-- Empty flash is gone: loading copy shows first; empty UI is gated on `!loading`.
-- Tabs are page-local, so they no longer duplicate the Task 2 single sidebar item.
-- Expired rows take Renew → `shouldIssueClaimToken` is true → POST claim-tokens, then open pack.
-- `load()` inside `showPack`/`rotate` sets `loading` true, which hides the card list while the token request + refetch run. Specified in the brief.
-- When empty, the page still renders an empty `<ul>` alongside the empty panel (`!loading` list is not gated on `visible.length`). Specified in the brief.
-- `window.confirm` for rotate is intentional; copy dialog is a separate `<dialog>`.
-- After `await load()`, `openPack` still uses the pre-refresh `row` plus the newly issued token — host label is unchanged, so URLs stay correct.
+## Fix
 
-## Files in commit
+Review follow-up: banner only when a support workspace is pinned; platform admin never sent to `/onboarding`; hydrate/sidebar import targets included.
 
 ```
-create  app/admin/platform/sites/page.tsx
-```
-
-## Fix appendix (whole-branch review)
-
-**Status:** DONE  
-**Commit:** `fix: keep client-sites list visible while copying links`
-
-### Changes
-
-- `load({ silent?: boolean })`: initial `useEffect` still shows the spinner; `showPack` / `rotate` refetch with `{ silent: true }` so cards stay mounted.
-- Expired secondary rotate uses `copy.rotateSubmit`; waiting stays `copy.rotate`.
-- `copyMessage` wraps `clipboard.writeText` in try/catch and `setError(copy.loadError)` on failure.
-- Suspense fallback: `{platformClaimStrings("en").loadingList}`.
-- UK assertions for `actionFinish`, `actionCopy`, `actionRenew`, `actionOpen`, `backToList`, `loadingList`, `closePack`.
-
-### Tests
-
-```bash
-npx vitest run lib/bookslot/platformSiteQueue.test.ts lib/i18n/platform-claim-strings.test.ts
+npx vitest run lib/auth/currentWorkspace.test.ts lib/admin/adminGate.test.ts lib/i18n/platform-claim-strings.test.ts
 ```
 
 ```
- ✓ lib/i18n/platform-claim-strings.test.ts (2 tests) 2ms
- ✓ lib/bookslot/platformSiteQueue.test.ts (6 tests) 2ms
- Test Files  2 passed (2)
-      Tests  8 passed (8)
- Duration  265ms
-```
+ RUN  v3.2.7 /Users/s4mdeveloper/git/bookslot_ui
 
-Did not add matchMedia to PlatformShell. Did not render extraServices. Did not change `shouldIssueClaimToken`.
+ ✓ lib/admin/adminGate.test.ts (5 tests) 2ms
+ ✓ lib/i18n/platform-claim-strings.test.ts (3 tests) 2ms
+ ✓ lib/auth/currentWorkspace.test.ts (5 tests) 2ms
+
+ Test Files  3 passed (3)
+      Tests  13 passed (13)
+   Start at  14:15:03
+   Duration  300ms (transform 87ms, setup 0ms, collect 116ms, tests 6ms, environment 0ms, prepare 169ms)
+```

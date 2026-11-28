@@ -10,7 +10,7 @@ import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 import { platformStrings } from "@/lib/i18n/platform-strings";
 import { peekStoredAuthToken } from "@/lib/auth/authSession";
-import { resolveCurrentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
+import { hasPinnedSupportWorkspace, resolveCurrentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
 import { readHostLabelFromToken, readWorkspaceIdFromToken } from "@/lib/auth/jwtWorkspace";
 import { clearSupportWorkspaceId } from "@/lib/bookslot/platformSupportWorkspace";
 import { hostStorefrontAbsoluteUrl } from "@/lib/bookslot/demoSalonUrl";
@@ -85,12 +85,16 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const token = useSyncExternalStore(subscribeAuth, peekStoredAuthToken, () => null);
   const mounted = useHydrated();
   const platformAdmin = hasPlatformAdminAccess(mounted ? token : null);
-  const workspaceId = resolveCurrentAdminWorkspaceId({
-    jwtWorkspaceId: readWorkspaceIdFromToken(mounted ? token : null) ?? "",
+  const supportOpts = {
     isPlatformAdmin: platformAdmin,
     search: typeof window === "undefined" || !mounted ? "" : window.location.search,
     storage: typeof window === "undefined" || !mounted ? null : window.sessionStorage,
+  };
+  const workspaceId = resolveCurrentAdminWorkspaceId({
+    jwtWorkspaceId: readWorkspaceIdFromToken(mounted ? token : null) ?? "",
+    ...supportOpts,
   });
+  const supportPinned = hasPinnedSupportWorkspace(supportOpts);
   const platformRoute = pathname.startsWith("/admin/platform");
   const claimCopy = platformClaimStrings(locale);
   const hostLabel = fetchedHostLabel ?? readHostLabelFromToken(mounted ? token : null);
@@ -100,7 +104,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     : null;
 
   useEffect(() => {
-    if (shouldRedirectAdminToOnboarding(mounted, workspaceId, Boolean(token), platformAdmin)) {
+    if (
+      !platformAdmin &&
+      shouldRedirectAdminToOnboarding(mounted, workspaceId, Boolean(token), platformAdmin)
+    ) {
       router.replace("/onboarding");
       return;
     }
@@ -251,7 +258,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           {billing && pathname !== "/admin/billing" ? (
             <BillingBanner status={billing.status} trialEndsAt={billing.trialEndsAt} />
           ) : null}
-          {platformAdmin && workspaceId && !platformRoute ? (
+          {supportPinned && !platformRoute ? (
             <SupportStudioBanner
               host={hostLabel ?? ""}
               onBack={() => {
