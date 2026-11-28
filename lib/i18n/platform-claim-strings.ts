@@ -1,0 +1,259 @@
+import type { AppLocale } from "./locales";
+
+export type PlatformClaimCopy = {
+  listTitle: string;
+  listSubtitle: string;
+  newCta: string;
+  tabQueue: string;
+  tabClaimed: string;
+  statusDraft: string;
+  statusWaiting: string;
+  statusExpired: string;
+  statusClaimed: string;
+  linkValidUntil: string;
+  linkExpiredOn: string;
+  copyPack: string;
+  openStorefront: string;
+  editSite: string;
+  rotate: string;
+  actionFinish: string;
+  actionCopy: string;
+  actionRenew: string;
+  actionOpen: string;
+  backToList: string;
+  loadingList: string;
+  closePack: string;
+  emptyTitle: string;
+  emptyBody: string;
+  emptyClaimed: string;
+  loadError: string;
+  retry: string;
+  hostLabel: string;
+  hostHint: string;
+  displayName: string;
+  city: string;
+  createSubmit: string;
+  copyTitle: string;
+  copySubtitle: string;
+  storefrontLinkLabel: string;
+  claimLinkLabel: string;
+  claimLinkHint: string;
+  copyWhatsApp: string;
+  copied: string;
+  rotateConfirm: string;
+  rotateSubmit: string;
+  navProspects: string;
+  noSalonTitle: string;
+  noSalonCta: string;
+  publishCta: string;
+  unpublishedBanner: string;
+  servicesTitle: string;
+  serviceName: string;
+  servicePrice: string;
+  save: string;
+  storefrontBannerTitle: string;
+  storefrontBannerBody: string;
+  storefrontBannerCta: string;
+  storefrontBannerExpired: string;
+  bookingSoonHint: string;
+  claimTitle: string;
+  claimSubtitle: string;
+  tokenDeadline: string;
+  registerCta: string;
+  loginCta: string;
+  claiming: string;
+  success: string;
+  registerTitle: string;
+  registerSubtitle: string;
+  expiredTitle: string;
+  expiredBody: string;
+  claimedTitle: string;
+  claimedBody: string;
+  alreadyOwnedTitle: string;
+  alreadyOwnedBody: string;
+  invalidTitle: string;
+  invalidBody: string;
+  inAppBrowserTitle: string;
+  inAppBrowserBody: string;
+  openAdmin: string;
+  whatsappPack: string;
+};
+
+const en: PlatformClaimCopy = {
+  listTitle: "Client sites",
+  listSubtitle: "Build the site, send two links. The client claims it.",
+  newCta: "New site",
+  tabQueue: "Queue",
+  tabClaimed: "Handed over",
+  statusDraft: "Draft",
+  statusWaiting: "Waiting for client",
+  statusExpired: "Link expired",
+  statusClaimed: "Claimed",
+  linkValidUntil: "Link valid until {date}",
+  linkExpiredOn: "Link expired {date}",
+  copyPack: "Show to client",
+  openStorefront: "Open storefront",
+  editSite: "Edit site",
+  rotate: "New link",
+  actionFinish: "Finish site",
+  actionCopy: "Copy message",
+  actionRenew: "New link",
+  actionOpen: "Open site",
+  backToList: "All sites",
+  loadingList: "Loading sites…",
+  closePack: "Close",
+  emptyTitle: "No client sites yet.",
+  emptyBody: "Create the first site, then copy two links into WhatsApp.",
+  emptyClaimed: "No claimed sites.",
+  loadError: "Could not load the queue.",
+  retry: "Try again",
+  hostLabel: "Site address",
+  hostHint: "Use the real brand, e.g. marianails. The address cannot be renamed after claim.",
+  displayName: "Studio name",
+  city: "City",
+  createSubmit: "Create draft",
+  copyTitle: "Two links for chat",
+  copySubtitle: "First is to view the site. Second is to claim it. Do not put the second link on Instagram.",
+  storefrontLinkLabel: "Site",
+  claimLinkLabel: "Claim site",
+  claimLinkHint: "Link valid until {date} (14 days). The site will not disappear after that.",
+  copyWhatsApp: "Copy message",
+  copied: "Copied. Paste into WhatsApp.",
+  rotateConfirm: "The old link will stop working. Copy the new one into chat.",
+  rotateSubmit: "Issue a new link",
+  navProspects: "Prospects",
+  noSalonTitle: "This is the studio admin. Your account has no salon.",
+  noSalonCta: "Go to prospect queue",
+  publishCta: "Put the storefront online",
+  unpublishedBanner: "The client cannot see this URL until you publish it.",
+  servicesTitle: "Three services with prices",
+  serviceName: "Service",
+  servicePrice: "Price",
+  save: "Save",
+  storefrontBannerTitle: "This will be your Bookslot site",
+  storefrontBannerBody: "Look around. To run it, create an account with the link we sent.",
+  storefrontBannerCta: "Create an account and claim this site",
+  storefrontBannerExpired: "The claim link expired — message us in chat.",
+  bookingSoonHint: "Booking opens after you claim the site.",
+  claimTitle: "Claim {title}",
+  claimSubtitle: "{host}.bookslot.online is ready. Create an account and the admin becomes yours.",
+  tokenDeadline: "You can claim this site until {date}. This is not the paid trial.",
+  registerCta: "Create account",
+  loginCta: "I already have an account",
+  claiming: "Linking the site to your account…",
+  success: "The site is yours. Opening admin.",
+  registerTitle: "An account to claim your site",
+  registerSubtitle: "The site is already built. Just name, email, and password.",
+  expiredTitle: "This link has expired",
+  expiredBody: "The site is still online, but the link was valid for 14 days. Message us in chat for a new one.",
+  claimedTitle: "This site is already claimed",
+  claimedBody: "Someone already linked this site to an account. If it was you, just log in.",
+  alreadyOwnedTitle: "This account already has a site",
+  alreadyOwnedBody: "Bookslot is one salon per account. Sign in with another email, or message us.",
+  invalidTitle: "This link is incomplete",
+  invalidBody: "Open the full link from chat. You do not type a code.",
+  inAppBrowserTitle: "You are inside Instagram",
+  inAppBrowserBody: "Sign-in and email often break here. Tap ⋯ and Open in Safari (or Chrome).",
+  openAdmin: "Open admin",
+  whatsappPack:
+    "Привіт! Зібрав вам сайт — можна одразу подивитись, як виглядатиме для клієнтів:\n\n👉 Сайт: {storefrontUrl}\n\nЯкщо все ок — заберіть його собі (стане вашим, лінк діє 14 днів):\n\n🔐 Забрати сайт: {claimUrl}\n\nТам створите акаунт. Після цього ви керуєте сайтом, а я лишаюсь на підстрахуванні, якщо треба щось підкрутити.",
+};
+
+const uk: PlatformClaimCopy = {
+  listTitle: "Сайти для клієнтів",
+  listSubtitle: "Зберіть сайт, надішліть дві ссилки. Клієнт забирає його собі.",
+  newCta: "Новий сайт",
+  tabQueue: "Черга",
+  tabClaimed: "Передані",
+  statusDraft: "Чернетка",
+  statusWaiting: "Чекає клієнта",
+  statusExpired: "Лінк скінчився",
+  statusClaimed: "Забрано",
+  linkValidUntil: "Лінк діє до {date}",
+  linkExpiredOn: "Лінк скінчився {date}",
+  copyPack: "Показати клієнту",
+  openStorefront: "Відкрити вітрину",
+  editSite: "Дописати сайт",
+  rotate: "Новий лінк",
+  actionFinish: "Дописати сайт",
+  actionCopy: "Скопіювати повідомлення",
+  actionRenew: "Новий лінк",
+  actionOpen: "Відкрити сайт",
+  backToList: "Усі сайти",
+  loadingList: "Завантаження сайтів…",
+  closePack: "Закрити",
+  emptyTitle: "Ще немає сайтів для клієнтів.",
+  emptyBody: "Створіть перший сайт, потім скопіюйте дві ссилки в WhatsApp.",
+
+  emptyClaimed: "Немає забраних сайтів.",
+  loadError: "Не вдалося завантажити чергу.",
+  retry: "Спробувати ще",
+  hostLabel: "Адреса сайту",
+  hostHint: "Одразу нормальна назва бренду, наприклад marianails. Після передачі адресу не змінюємо.",
+  displayName: "Назва студії",
+  city: "Місто",
+  createSubmit: "Створити чернетку",
+  copyTitle: "Дві ссилки для чату",
+  copySubtitle: "Перша — подивитись сайт. Друга — забрати собі. Не кидайте другу в Instagram.",
+  storefrontLinkLabel: "Сайт",
+  claimLinkLabel: "Забрати сайт",
+  claimLinkHint: "Лінк діє до {date} (14 днів). Сайт після цього не зникне.",
+  copyWhatsApp: "Скопіювати повідомлення",
+  copied: "Скопійовано. Вставте в WhatsApp.",
+  rotateConfirm: "Старий лінк перестане працювати. Скопіюєте новий у чат.",
+  rotateSubmit: "Видати новий лінк",
+  navProspects: "Проспекти",
+  noSalonTitle: "Це кабінет студії. У вашому акаунті немає салону.",
+  noSalonCta: "До черги проспектів",
+  publishCta: "Відкрити вітрину в інтернеті",
+  unpublishedBanner: "Клієнт ще не побачить цей URL — спочатку відкрийте вітрину.",
+  servicesTitle: "Три послуги з ціною",
+  serviceName: "Послуга",
+  servicePrice: "Ціна",
+  save: "Зберегти",
+  storefrontBannerTitle: "Це ваш майбутній сайт на Bookslot",
+  storefrontBannerBody: "Перегляньте сторінку. Щоб керувати нею — створіть акаунт за посиланням від нас.",
+  storefrontBannerCta: "Створити акаунт і забрати сайт",
+  storefrontBannerExpired: "Лінк активації скінчився — напишіть нам у чат.",
+  bookingSoonHint: "Запис відкриється, коли ви заберете сайт.",
+  claimTitle: "Забрати {title}",
+  claimSubtitle: "{host}.bookslot.online уже зібраний. Створіть акаунт — і кабінет стане вашим.",
+  tokenDeadline: "Забрати цей сайт можна до {date}. Це не пробний період оплати.",
+  registerCta: "Створити акаунт",
+  loginCta: "У мене вже є акаунт",
+  claiming: "Прив’язуємо сайт до акаунта…",
+  success: "Сайт ваш. Відкриваємо кабінет.",
+  registerTitle: "Акаунт, щоб забрати сайт",
+  registerSubtitle: "Сайт уже готовий. Лише ім’я, пошта і пароль.",
+  expiredTitle: "Це посилання вже не діє",
+  expiredBody: "Сайт на місці, але лінк був дійсний 14 днів. Напишіть нам у чат — надішлемо новий.",
+  claimedTitle: "Сайт уже забрали",
+  claimedBody: "Хтось уже прив’язав цей сайт до акаунта. Якщо це ви — просто увійдіть.",
+  alreadyOwnedTitle: "У цьому акаунті вже є сайт",
+  alreadyOwnedBody: "Bookslot зараз — один салон на акаунт. Увійдіть з іншої пошти або напишіть нам.",
+  invalidTitle: "Посилання неповне",
+  invalidBody: "Відкрийте лінк саме з чату, цілком. Не вводьте нічого вручну.",
+  inAppBrowserTitle: "Ви всередині Instagram",
+  inAppBrowserBody: "Так часто ламається пошта і вхід. Натисніть ⋯ і «Відкрити в Safari» (або Chrome).",
+  openAdmin: "Відкрити кабінет",
+  whatsappPack:
+    "Привіт! Зібрав вам сайт — можна одразу подивитись, як виглядатиме для клієнтів:\n\n👉 Сайт: {storefrontUrl}\n\nЯкщо все ок — заберіть його собі (стане вашим, лінк діє 14 днів):\n\n🔐 Забрати сайт: {claimUrl}\n\nТам створите акаунт. Після цього ви керуєте сайтом, а я лишаюсь на підстрахуванні, якщо треба щось підкрутити.",
+};
+
+const byLocale: Partial<Record<AppLocale, PlatformClaimCopy>> = {
+  en,
+  uk,
+  ru: uk,
+};
+
+export function platformClaimStrings(locale: AppLocale): PlatformClaimCopy {
+  return byLocale[locale] ?? uk;
+}
+
+export function formatClaimDate(template: string, date: string): string {
+  return template.replace("{date}", date);
+}
+
+export function whatsappPack(template: string, storefrontUrl: string, claimUrl: string): string {
+  return template.replace("{storefrontUrl}", storefrontUrl).replace("{claimUrl}", claimUrl);
+}

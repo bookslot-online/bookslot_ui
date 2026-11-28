@@ -1,0 +1,31 @@
+import { describe, expect, it } from "vitest";
+import { platformClaimStrings, whatsappPack } from "./platform-claim-strings";
+
+describe("platformClaimStrings", () => {
+  it("uk copy has the new-site button and two-link pack", () => {
+    const uk = platformClaimStrings("uk");
+    expect(uk.newCta).toMatch(/Новий сайт/);
+    expect(uk.listTitle).toMatch(/Сайти для клієнтів/);
+    const pack = whatsappPack(uk.whatsappPack, "https://marianails.bookslot.online", "https://bookslot.online/claim/abc");
+    expect(pack).toContain("https://marianails.bookslot.online");
+    expect(pack).toContain("https://bookslot.online/claim/abc");
+    expect(pack).toMatch(/14 днів/);
+  });
+
+  it("queue empty and subtitle copy is a full sentence", () => {
+    const en = platformClaimStrings("en");
+    const uk = platformClaimStrings("uk");
+    expect(en.emptyBody).toBe("Create the first site, then copy two links into WhatsApp.");
+    expect(uk.emptyBody).toBe("Створіть перший сайт, потім скопіюйте дві ссилки в WhatsApp.");
+    expect(en.listSubtitle).toBe("Build the site, send two links. The client claims it.");
+    expect(uk.listSubtitle).toBe("Зберіть сайт, надішліть дві ссилки. Клієнт забирає його собі.");
+    expect(en.actionFinish).toBe("Finish site");
+    expect(en.actionCopy).toBe("Copy message");
+    expect(en.actionRenew).toBe("New link");
+    expect(en.actionOpen).toBe("Open site");
+    expect(en.backToList).toBe("All sites");
+    expect(en.loadingList).toBe("Loading sites…");
+    expect(en.closePack).toBe("Close");
+  });
+});
+
