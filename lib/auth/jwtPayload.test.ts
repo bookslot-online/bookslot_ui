@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { decodeJwtPayload, isJwtExpired } from "./jwtPayload";
 
 function tokenWith(payload: Record<string, unknown>): string {
@@ -22,6 +22,13 @@ describe("isJwtExpired", () => {
     expect(isJwtExpired(token, 1_700_000_000_000 - 1)).toBe(false);
     expect(isJwtExpired(token, 1_700_000_000_000)).toBe(true);
     expect(isJwtExpired(token, 1_700_000_000_001)).toBe(true);
+  });
+
+  it("does not read Date.now when the caller omits nowMs", () => {
+    const spy = vi.spyOn(Date, "now");
+    expect(isJwtExpired(tokenWith({ exp: 1_700_000_000 }))).toBe(false);
+    expect(spy).not.toHaveBeenCalled();
+    spy.mockRestore();
   });
 });
 

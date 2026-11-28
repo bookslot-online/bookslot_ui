@@ -1,5 +1,3 @@
-import { getBearerToken } from "@/lib/auth/authSession";
-
 function decodeJwtPayload(token: string): Record<string, unknown> | null {
   try {
     const parts = token.split(".");
@@ -47,10 +45,6 @@ export function resolveAdminWorkspaceId(token: string | null | undefined): strin
   return readWorkspaceIdFromToken(token) ?? "";
 }
 
-export function currentAdminWorkspaceId(): string {
-  return resolveAdminWorkspaceId(getBearerToken());
-}
-
 export function hostLabelFromWorkspaceId(workspaceId: string | null | undefined): string | null {
   if (!workspaceId || !workspaceId.startsWith("ws_")) return null;
   const label = workspaceId.slice(3);
@@ -63,8 +57,4 @@ export function readHostLabelFromToken(token: string | null | undefined): string
   const claim = payload?.hostLabel;
   if (typeof claim === "string" && claim.trim()) return claim.trim();
   return hostLabelFromWorkspaceId(readWorkspaceIdFromToken(token));
-}
-
-export function currentHostLabel(): string | null {
-  return readHostLabelFromToken(getBearerToken());
 }

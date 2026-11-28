@@ -55,7 +55,7 @@ export function StepHost({
   const alert = Boolean(status && !checking && (fetchFailed || reason !== "ok"));
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex items-center gap-2">
         <Globe className="size-5 text-[var(--accent)]" aria-hidden />
         <h2 className="text-xl font-semibold">{copy.hostTitle}</h2>

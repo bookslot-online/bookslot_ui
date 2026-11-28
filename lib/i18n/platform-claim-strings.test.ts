@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { APP_LOCALES } from "./locales";
 import { platformClaimStrings, whatsappPack } from "./platform-claim-strings";
 
 describe("platformClaimStrings", () => {
@@ -45,6 +46,8 @@ describe("platformClaimStrings", () => {
     expect(uk.supportBanner).toBe("Ви збираєте {host}.bookslot.online. Клієнт ще не забрав сайт.");
     expect(en.supportBack).toBe("Client sites");
     expect(uk.supportBack).toBe("Сайти для клієнтів");
+    expect(uk.actionPublish).toBe("Опублікувати");
+    expect(uk.unpublishedBanner).toMatch(/опублікуйте сайт/i);
   });
 
   it("states taken and free host URLs without WhatsApp", () => {
@@ -55,6 +58,23 @@ describe("platformClaimStrings", () => {
     expect(en.hostFree).toBe("{label}.bookslot.online is free.");
     expect(uk.hostFree).toBe("{label}.bookslot.online вільна.");
     expect(en.hostTaken).not.toMatch(/WhatsApp/i);
+  });
+
+  it("booking confirm blocked hint is localized for every storefront locale", () => {
+    const expected: Record<(typeof APP_LOCALES)[number], string> = {
+      uk: "Це лише демо — запис нікуди не потрапить, доки ви не активуєте сайт.",
+      ru: "Это только демо — запись никуда не попадёт, пока вы не активируете сайт.",
+      en: "Demo only — nothing is saved until you activate the site.",
+      de: "Nur eine Demo — der Termin wird nicht gespeichert, bis Sie die Website aktivieren.",
+      fr: "Démo uniquement — la réservation n'est enregistrée nulle part tant que vous n'activez pas le site.",
+      es: "Solo es una demo: la reserva no se guarda hasta que actives el sitio.",
+      "pt-BR": "É só uma demonstração — a reserva não é salva até você ativar o site.",
+      cs: "Jen ukázka — rezervace se nikam neuloží, dokud web neaktivujete.",
+      pl: "To tylko demo — wizyta nigdzie się nie zapisze, dopóki nie aktywujesz strony.",
+    };
+    for (const locale of APP_LOCALES) {
+      expect(platformClaimStrings(locale).bookingConfirmBlockedHint).toBe(expected[locale]);
+    }
   });
 });
 

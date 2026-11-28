@@ -27,15 +27,26 @@ export function salonMarkLetter(title: string): string {
   return letter ? letter.toLocaleUpperCase("uk") : "•";
 }
 
-/** Cache-busting href for the salon tab icon. The route ignores `v` and keys off the host. */
+const ICON_CACHE = "png2";
+
+/** Cache-busting href for the salon PNG tab icon. The route ignores `v` and keys off the host. */
 export function salonIconHref(version: string): string {
-  return `/salon/mark?v=${encodeURIComponent(version)}`;
+  return `/icon?v=${encodeURIComponent(`${ICON_CACHE}:${version}`)}`;
+}
+
+/** Implicit `/favicon.ico` fetch; the route returns the same circular PNG. */
+export function salonIcoHref(version: string): string {
+  return `/favicon.ico?v=${encodeURIComponent(`${ICON_CACHE}:${version}`)}`;
+}
+
+export function salonAppleIconHref(version: string): string {
+  return `/apple-icon?v=${encodeURIComponent(`${ICON_CACHE}:${version}`)}`;
 }
 
 export function salonIconVersion(logoPath: string | undefined, accent: string, letter: string): string {
   const logo = logoPath?.trim();
-  if (logo) return `${logo}:opaque`;
-  return `${normalizeHex(accent)}:${letter}:v6`;
+  if (logo) return `${logo}:circle`;
+  return `${normalizeHex(accent)}:${letter}:v7`;
 }
 
 export function imageContentType(pathname: string): string {

@@ -7,5 +7,6 @@ describe("salonHostBlockedPath", () => {
     expect(salonHostBlockedPath("/admin/calendar")).toBe(false);
     expect(salonHostBlockedPath("/onboarding")).toBe(true);
     expect(salonHostBlockedPath("/auth/login")).toBe(true);
+    expect(salonHostBlockedPath("/claim/abc")).toBe(true);
   });
 });

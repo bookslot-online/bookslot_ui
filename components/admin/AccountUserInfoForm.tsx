@@ -109,7 +109,7 @@ export function AccountUserInfoForm() {
   const actionsEnabled = isAccountSaveEnabled({ profileLoaded, saving, contactSaving });
 
   return (
-    <div className="glass-panel mx-auto max-w-xl space-y-5 rounded-2xl p-6">
+    <div className="glass-panel space-y-5 rounded-2xl p-6">
       <h2 className="text-xl font-semibold">{t.account.userInformation}</h2>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

@@ -27,8 +27,13 @@ export function hasAnyRole(roles: string[], needed: string[]): boolean {
   return needed.map(normalizeRole).some((n) => set.has(n));
 }
 
-const SALON_ROLES = ["SALON_OWNER", "SALON_ADMIN", "STAFF", "ADMIN"];
+const SALON_ROLES = ["SALON_OWNER", "SALON_ADMIN", "STAFF", "ADMIN", "SUPERADMIN"];
+const PLATFORM_ROLES = ["ADMIN", "SUPERADMIN"];
 
 export function hasSalonAdminAccess(token: string | null | undefined): boolean {
   return hasAnyRole(decodeJwtRoles(token), SALON_ROLES);
+}
+
+export function hasPlatformAdminAccess(token: string | null | undefined): boolean {
+  return hasAnyRole(decodeJwtRoles(token), PLATFORM_ROLES);
 }

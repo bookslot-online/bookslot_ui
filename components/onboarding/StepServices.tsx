@@ -31,7 +31,7 @@ export function StepServices({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div>
         <div className="flex items-center gap-2">
           <Scissors className="size-5 text-[var(--accent)]" aria-hidden />
@@ -40,11 +40,11 @@ export function StepServices({
         <p className="mt-2 max-w-prose text-sm leading-relaxed text-muted-foreground">{copy.servicesSubtitle}</p>
       </div>
 
-      <ul className="space-y-4">
+      <ul className="space-y-3">
         {rows.map((row, index) => {
           const split = splitDuration(Number.parseInt(String(row.durationMinutes), 10) || 0);
           return (
-            <li key={index} className="space-y-3 rounded-2xl border border-[var(--surface-border)] p-4">
+            <li key={index} className="space-y-3 rounded-2xl border border-[var(--surface-border)] p-3">
               <label className="block text-sm font-medium">
                 {copy.serviceTitle}
                 <input

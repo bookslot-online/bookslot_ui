@@ -1,4 +1,11 @@
+import type { LiveNextStepId } from "@/lib/bookslot/onboardingLiveNextSteps";
 import type { AppLocale } from "./locales";
+
+export type OnboardingLiveNextStep = {
+  id: LiveNextStepId;
+  title: string;
+  hint: string;
+};
 
 export type OnboardingCopy = {
   brandLabel: string;
@@ -13,6 +20,14 @@ export type OnboardingCopy = {
   registerSubmit: string;
   loginLink: string;
   passwordTooShort: string;
+  passwordRequirementsTitle: string;
+  passwordReqMinLength: string;
+  passwordReqUppercase: string;
+  passwordReqDigit: string;
+  passwordReqSpecial: string;
+  passwordPolicyIncomplete: string;
+  passwordShow: string;
+  passwordHide: string;
   phoneInvalid: string;
   nameRequired: string;
   emailTaken: string;
@@ -21,6 +36,7 @@ export type OnboardingCopy = {
   networkError: string;
   profileVerificationStepEmail: string;
   profileVerificationStepPhone: string;
+  profileVerificationEmailOnly: string;
   emailVerificationCodeSent: string;
   phoneVerificationCodeSent: string;
   mfaCodeLabel: string;
@@ -175,6 +191,9 @@ export type OnboardingCopy = {
   liveTitle: string;
   liveCopy: string;
   liveCopyLink: string;
+  liveCopyLinkCopied: string;
+  liveFinishHint: string;
+  liveNextSteps: readonly OnboardingLiveNextStep[];
   liveOpenSite: string;
   liveOpenAdmin: string;
   livePayTitle: string;
@@ -192,10 +211,18 @@ const en: OnboardingCopy = {
   lastName: "Last name",
   email: "Email",
   phone: "Phone",
-  password: "Password (min. 8 characters)",
+  password: "Password",
   registerSubmit: "Create account",
   loginLink: "Already have an account? Log in",
   passwordTooShort: "Password must be at least 8 characters.",
+  passwordRequirementsTitle: "Password requirements",
+  passwordReqMinLength: "At least 8 characters",
+  passwordReqUppercase: "One uppercase letter",
+  passwordReqDigit: "One number",
+  passwordReqSpecial: "One special character (!@#…)",
+  passwordPolicyIncomplete: "Meet all password requirements to continue.",
+  passwordShow: "Show password",
+  passwordHide: "Hide password",
   phoneInvalid: "Enter a phone number with 8–15 digits.",
   nameRequired: "Name is required.",
   emailTaken: "This email is already in use. Please try another one.",
@@ -204,6 +231,7 @@ const en: OnboardingCopy = {
   networkError: "No connection. Try again.",
   profileVerificationStepEmail: "Step 1 of 2: email code",
   profileVerificationStepPhone: "Step 2 of 2: phone code",
+  profileVerificationEmailOnly: "Confirm your email",
   emailVerificationCodeSent: "Code sent to {email}. Enter it below.",
   phoneVerificationCodeSent: "Code sent to {phone}. Enter it below.",
   mfaCodeLabel: "Verification code",
@@ -358,15 +386,23 @@ const en: OnboardingCopy = {
   publish: "Publish",
   publishFailed: "Could not publish. Try again.",
   liveTitle: "Your site is live",
-  liveCopy: "Share this link with guests.",
+  liveCopy:
+    "Don't send this to clients yet. The page is still a draft — add a hero photo, a photo for each service, and set your hours so it looks like your studio.",
   liveCopyLink: "Copy",
+  liveCopyLinkCopied: "Copied",
+  liveFinishHint: "Tap a card — we’ll open that screen in the right place.",
+  liveNextSteps: [
+    { id: "hero", title: "Hero photo", hint: "The first image guests see on your site" },
+    { id: "servicePhotos", title: "Photo for each service", hint: "We’ll open your first service at the photo upload" },
+    { id: "hours", title: "Opening hours", hint: "When people can actually book you" },
+  ],
   liveOpenSite: "Open site",
   liveOpenAdmin: "Open calendar",
-  livePayTitle: "Keep bookings after 14 days",
+  livePayTitle: "Bookslot is free for now",
   livePayBody:
-    "Your site is live. Bookings stay open for 14 days, then a monthly plan is required. You can pay now or later from Billing.",
-  livePayCta: "Pay now",
-  livePaySkip: "Continue without paying",
+    "Guest bookings stay open. We have not turned on payments yet — use the site as much as you like. We will let you know before anything changes.",
+  livePayCta: "Billing details",
+  livePaySkip: "Customize your site in the admin panel whenever you like.",
 };
 
 const uk: OnboardingCopy = {
@@ -378,10 +414,18 @@ const uk: OnboardingCopy = {
   lastName: "Прізвище",
   email: "Email",
   phone: "Телефон",
-  password: "Пароль (мін. 8 символів)",
+  password: "Пароль",
   registerSubmit: "Зареєструватись",
   loginLink: "Уже є акаунт? Увійти",
   passwordTooShort: "Пароль має бути не коротшим за 8 символів.",
+  passwordRequirementsTitle: "Вимоги до пароля",
+  passwordReqMinLength: "Щонайменше 8 символів",
+  passwordReqUppercase: "Одна велика літера",
+  passwordReqDigit: "Одна цифра",
+  passwordReqSpecial: "Один спецсимвол (!@#…)",
+  passwordPolicyIncomplete: "Виконайте всі вимоги до пароля, щоб продовжити.",
+  passwordShow: "Показати пароль",
+  passwordHide: "Приховати пароль",
   phoneInvalid: "Вкажіть телефон із 8–15 цифрами.",
   nameRequired: "Ім’я обов’язкове.",
   emailTaken: "Цей email уже використовується. Спробуйте інший.",
@@ -390,6 +434,7 @@ const uk: OnboardingCopy = {
   networkError: "Немає зв’язку. Спробуйте ще раз.",
   profileVerificationStepEmail: "Крок 1 з 2: код на email",
   profileVerificationStepPhone: "Крок 2 з 2: код на телефон",
+  profileVerificationEmailOnly: "Підтвердіть email",
   emailVerificationCodeSent: "Код надіслано на {email}. Введіть його нижче.",
   phoneVerificationCodeSent: "Код надіслано на {phone}. Введіть його нижче.",
   mfaCodeLabel: "Код підтвердження",
@@ -544,15 +589,23 @@ const uk: OnboardingCopy = {
   publish: "Опублікувати",
   publishFailed: "Не вдалося опублікувати. Спробуйте ще раз.",
   liveTitle: "Ваш сайт опубліковано",
-  liveCopy: "Поділіться цим посиланням із гостями.",
+  liveCopy:
+    "Клієнтам ще рано кидати посилання. Сторінка поки чернетка — додайте фото для hero і кожної послуги та налаштуйте години.",
   liveCopyLink: "Копіювати",
+  liveCopyLinkCopied: "Скопійовано",
+  liveFinishHint: "Натисніть картку — відкриємо саме той екран і місце.",
+  liveNextSteps: [
+    { id: "hero", title: "Hero-фото", hint: "Перше зображення, яке бачать гості" },
+    { id: "servicePhotos", title: "Фото кожної послуги", hint: "Відкриємо вашу послугу одразу на завантаженні фото" },
+    { id: "hours", title: "Години роботи", hint: "Коли до вас можна записатися" },
+  ],
   liveOpenSite: "Відкрити сайт",
   liveOpenAdmin: "Відкрити календар",
-  livePayTitle: "Записи після 14 днів",
+  livePayTitle: "Bookslot зараз безкоштовний",
   livePayBody:
-    "Сайт уже в мережі. Записи відкриті 14 днів, далі потрібен щомісячний план. Можна оплатити зараз або пізніше в Оплаті.",
-  livePayCta: "Оплатити",
-  livePaySkip: "Продовжити без оплати",
+    "Записи для клієнтів відкриті. Оплату ще не підключили — користуйтесь на повну. Попередимо заздалегідь, коли з’являться платежі.",
+  livePayCta: "Детальніше про оплату",
+  livePaySkip: "Налаштовуйте сайт в адмінці коли зручно.",
 };
 
 const ru: OnboardingCopy = {
@@ -564,10 +617,18 @@ const ru: OnboardingCopy = {
   lastName: "Фамилия",
   email: "Email",
   phone: "Телефон",
-  password: "Пароль (мин. 8 символов)",
+  password: "Пароль",
   registerSubmit: "Зарегистрироваться",
   loginLink: "Уже есть аккаунт? Войти",
   passwordTooShort: "Пароль должен быть не короче 8 символов.",
+  passwordRequirementsTitle: "Требования к паролю",
+  passwordReqMinLength: "Не менее 8 символов",
+  passwordReqUppercase: "Одна заглавная буква",
+  passwordReqDigit: "Одна цифра",
+  passwordReqSpecial: "Один спецсимвол (!@#…)",
+  passwordPolicyIncomplete: "Выполните все требования к паролю, чтобы продолжить.",
+  passwordShow: "Показать пароль",
+  passwordHide: "Скрыть пароль",
   phoneInvalid: "Укажите телефон из 8–15 цифр.",
   nameRequired: "Имя обязательно.",
   emailTaken: "Этот email уже используется. Попробуйте другой.",
@@ -576,6 +637,7 @@ const ru: OnboardingCopy = {
   networkError: "Нет связи. Попробуйте ещё раз.",
   profileVerificationStepEmail: "Шаг 1 из 2: код на email",
   profileVerificationStepPhone: "Шаг 2 из 2: код на телефон",
+  profileVerificationEmailOnly: "Подтвердите email",
   emailVerificationCodeSent: "Код отправлен на {email}. Введите его ниже.",
   phoneVerificationCodeSent: "Код отправлен на {phone}. Введите его ниже.",
   mfaCodeLabel: "Код подтверждения",
@@ -730,15 +792,23 @@ const ru: OnboardingCopy = {
   publish: "Опубликовать",
   publishFailed: "Не удалось опубликовать. Попробуйте ещё раз.",
   liveTitle: "Ваш сайт опубликован",
-  liveCopy: "Поделитесь этой ссылкой с гостями.",
+  liveCopy:
+    "Клиентам ещё рано кидать ссылку. Страница пока черновик — добавьте фото для hero и каждой услуги и настройте часы.",
   liveCopyLink: "Копировать",
+  liveCopyLinkCopied: "Скопировано",
+  liveFinishHint: "Нажмите карточку — откроем нужный экран и место.",
+  liveNextSteps: [
+    { id: "hero", title: "Hero-фото", hint: "Первое изображение, которое видят гости" },
+    { id: "servicePhotos", title: "Фото каждой услуги", hint: "Откроем услугу сразу на загрузке фото" },
+    { id: "hours", title: "Часы работы", hint: "Когда к вам можно записаться" },
+  ],
   liveOpenSite: "Открыть сайт",
   liveOpenAdmin: "Открыть календарь",
-  livePayTitle: "Записи после 14 дней",
+  livePayTitle: "Bookslot сейчас бесплатный",
   livePayBody:
-    "Сайт уже в сети. Записи открыты 14 дней, дальше нужен ежемесячный план. Можно оплатить сейчас или позже в Оплате.",
-  livePayCta: "Оплатить",
-  livePaySkip: "Продолжить без оплаты",
+    "Записи для клиентов открыты. Оплату ещё не подключили — пользуйтесь на полную. Заранее сообщим, когда появятся платежи.",
+  livePayCta: "Подробнее об оплате",
+  livePaySkip: "Настраивайте сайт в админке, когда удобно.",
 };
 
 const byLocale: Partial<Record<AppLocale, OnboardingCopy>> = {

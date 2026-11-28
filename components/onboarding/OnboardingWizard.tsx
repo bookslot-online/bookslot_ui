@@ -468,13 +468,13 @@ export function OnboardingWizard() {
   }
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-xl flex-col px-4 py-8">
+    <div className="mx-auto flex min-h-screen max-w-lg flex-col px-4 py-5">
       <header className="flex items-center justify-between gap-4">
         <PlatformWordmark label={copy.brandLabel} className="h-8" />
         <AccountMenu />
       </header>
 
-      <ol className="mt-8 grid grid-cols-4 gap-2" aria-label={copy.progressLabel}>
+      <ol className="mt-5 grid grid-cols-4 gap-2" aria-label={copy.progressLabel}>
         {copy.steps.map((label, index) => {
           const n = index + 1;
           const current = n === step;
@@ -494,7 +494,7 @@ export function OnboardingWizard() {
         })}
       </ol>
 
-      <section className="glass-panel-strong mt-8 flex-1 rounded-[1.75rem] p-8">
+      <section className="glass-panel-strong mt-5 overflow-hidden rounded-[1.75rem] p-5 sm:p-6">
         {step === 1 ? (
           <StepHost
             copy={copy}
@@ -557,27 +557,29 @@ export function OnboardingWizard() {
           </p>
         ) : null}
 
-        <div className="mt-8 flex items-center justify-between gap-4">
-          <button
-            type="button"
-            className="btn-secondary focus-ring"
-            disabled={step <= 1 || pending}
-            onClick={() => go(step - 1)}
-          >
-            <ArrowLeft className="size-4" aria-hidden />
-            {copy.back}
-          </button>
-          <button
-            type="button"
-            className="btn-primary focus-ring"
-            disabled={nextDisabled}
-            aria-busy={pending}
-            onClick={() => void onNext()}
-          >
-            {step === 4 ? copy.publish : copy.next}
-            {step === 4 ? null : <ArrowRight className="size-4" aria-hidden />}
-          </button>
-        </div>
+        {liveUrl ? null : (
+          <div className="mt-5 flex items-center justify-between gap-4">
+            <button
+              type="button"
+              className="btn-secondary focus-ring"
+              disabled={step <= 1 || pending}
+              onClick={() => go(step - 1)}
+            >
+              <ArrowLeft className="size-4" aria-hidden />
+              {copy.back}
+            </button>
+            <button
+              type="button"
+              className="btn-primary focus-ring"
+              disabled={nextDisabled}
+              aria-busy={pending}
+              onClick={() => void onNext()}
+            >
+              {step === 4 ? copy.publish : copy.next}
+              {step === 4 ? null : <ArrowRight className="size-4" aria-hidden />}
+            </button>
+          </div>
+        )}
       </section>
     </div>
   );

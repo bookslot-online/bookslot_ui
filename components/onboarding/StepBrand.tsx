@@ -23,7 +23,7 @@ export function StepBrand({
   onAbout: (value: string) => void;
 }) {
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex items-center gap-2">
         <Type className="size-5 text-[var(--accent)]" aria-hidden />
         <h2 className="text-xl font-semibold">{copy.brandTitle}</h2>
@@ -48,9 +48,9 @@ export function StepBrand({
         {copy.about}
         <RichTextEditor value={about} onChange={onAbout} hint={copy.aboutHint} />
       </label>
-      <p className="text-sm leading-relaxed text-muted-foreground">{copy.aboutGuide}</p>
       <details className="glass-panel overflow-hidden rounded-2xl p-4 md:p-5">
         <summary className="section-label cursor-pointer !m-0">{copy.aboutExampleLabel}</summary>
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{copy.aboutGuide}</p>
         <div className="mt-3 flex justify-end">
           <button
             type="button"

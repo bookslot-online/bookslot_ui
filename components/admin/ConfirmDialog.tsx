@@ -8,6 +8,7 @@ export function ConfirmDialog({
   confirmLabel,
   cancelLabel,
   pending,
+  confirmClassName = "btn-danger",
   onConfirm,
   onCancel,
 }: {
@@ -16,6 +17,7 @@ export function ConfirmDialog({
   confirmLabel: string;
   cancelLabel: string;
   pending?: boolean;
+  confirmClassName?: string;
   onConfirm: () => void;
   onCancel: () => void;
 }) {
@@ -50,7 +52,7 @@ export function ConfirmDialog({
             <button type="button" className="btn-secondary" disabled={pending} onClick={onCancel}>
               {cancelLabel}
             </button>
-            <button type="button" className="btn-danger" disabled={pending} onClick={onConfirm}>
+            <button type="button" className={confirmClassName} disabled={pending} onClick={onConfirm}>
               {pending ? "…" : confirmLabel}
             </button>
           </div>

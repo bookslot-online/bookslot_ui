@@ -8,7 +8,7 @@ import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { platformStrings } from "@/lib/i18n/platform-strings";
 import "./brand.css";
 
-const TAB_ICON = "/brand/bookslot-mark.png?v=5";
+const TAB_ICON = "/icon?v=png2";
 
 export function BrandTabIcon() {
   useEffect(() => {

@@ -75,6 +75,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     return () => media.removeEventListener("change", onViewport);
   }, []);
   const [fetchedHostLabel, setFetchedHostLabel] = useState<string | null>(null);
+  const [workspacePublished, setWorkspacePublished] = useState(true);
   const [billing, setBilling] = useState<BookslotBillingDto | null>(null);
   const [accent, setAccent] = useState("#c9a27a");
   const { locale } = useAppLocale();
@@ -118,12 +119,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!workspaceId) return;
+    setWorkspacePublished(false);
     let cancelled = false;
     fetchAdminWorkspace(workspaceId)
       .then((w) => {
         if (cancelled) return;
         if (w.hostLabel) setFetchedHostLabel(w.hostLabel);
         if (w.accentColorHex) setAccent(normalizeHex(w.accentColorHex));
+        setWorkspacePublished(Boolean(w.published));
       })
       .catch(() => {
         /* keep JWT-derived label */
@@ -261,6 +264,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           {supportPinned && !platformRoute ? (
             <SupportStudioBanner
               host={hostLabel ?? ""}
+              workspaceId={workspaceId}
+              published={workspacePublished}
+              onPublished={() => setWorkspacePublished(true)}
               onBack={() => {
                 clearSupportWorkspaceId(window.sessionStorage);
                 router.push("/admin/platform/sites");

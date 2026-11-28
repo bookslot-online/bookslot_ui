@@ -51,16 +51,15 @@ export type PlatformClaimCopy = {
   supportBanner: string;
   supportBack: string;
   publishCta: string;
+  actionPublish: string;
+  publishFailed: string;
+  publishNeedServices: string;
   unpublishedBanner: string;
   servicesTitle: string;
   serviceName: string;
   servicePrice: string;
   save: string;
-  storefrontBannerTitle: string;
-  storefrontBannerBody: string;
-  storefrontBannerCta: string;
-  storefrontBannerExpired: string;
-  bookingSoonHint: string;
+  bookingConfirmBlockedHint: string;
   claimTitle: string;
   claimSubtitle: string;
   tokenDeadline: string;
@@ -82,6 +81,18 @@ export type PlatformClaimCopy = {
   inAppBrowserBody: string;
   openAdmin: string;
   whatsappPack: string;
+};
+
+const bookingConfirmBlockedHintByLocale: Record<AppLocale, string> = {
+  uk: "Це лише демо — запис нікуди не потрапить, доки ви не активуєте сайт.",
+  ru: "Это только демо — запись никуда не попадёт, пока вы не активируете сайт.",
+  en: "Demo only — nothing is saved until you activate the site.",
+  de: "Nur eine Demo — der Termin wird nicht gespeichert, bis Sie die Website aktivieren.",
+  fr: "Démo uniquement — la réservation n'est enregistrée nulle part tant que vous n'activez pas le site.",
+  es: "Solo es una demo: la reserva no se guarda hasta que actives el sitio.",
+  "pt-BR": "É só uma demonstração — a reserva não é salva até você ativar o site.",
+  cs: "Jen ukázka — rezervace se nikam neuloží, dokud web neaktivujete.",
+  pl: "To tylko demo — wizyta nigdzie się nie zapisze, dopóki nie aktywujesz strony.",
 };
 
 const en: PlatformClaimCopy = {
@@ -135,16 +146,15 @@ const en: PlatformClaimCopy = {
   supportBanner: "You are building {host}.bookslot.online. The client has not claimed it.",
   supportBack: "Client sites",
   publishCta: "Put the storefront online",
+  actionPublish: "Publish",
+  publishFailed: "Could not publish. Try again.",
+  publishNeedServices: "Add at least one service with a name and price (Services), then publish.",
   unpublishedBanner: "The client cannot see this URL until you publish it.",
   servicesTitle: "Three services with prices",
   serviceName: "Service",
   servicePrice: "Price",
   save: "Save",
-  storefrontBannerTitle: "This will be your Bookslot site",
-  storefrontBannerBody: "Look around. To run it, create an account with the link we sent.",
-  storefrontBannerCta: "Create an account and claim this site",
-  storefrontBannerExpired: "The claim link expired — message us in chat.",
-  bookingSoonHint: "Booking opens after you claim the site.",
+  bookingConfirmBlockedHint: bookingConfirmBlockedHintByLocale.en,
   claimTitle: "Claim {title}",
   claimSubtitle: "{host}.bookslot.online is ready. Create an account and the admin becomes yours.",
   tokenDeadline: "You can claim this site until {date}. This is not the paid trial.",
@@ -221,16 +231,15 @@ const uk: PlatformClaimCopy = {
   supportBanner: "Ви збираєте {host}.bookslot.online. Клієнт ще не забрав сайт.",
   supportBack: "Сайти для клієнтів",
   publishCta: "Відкрити вітрину в інтернеті",
-  unpublishedBanner: "Клієнт ще не побачить цей URL — спочатку відкрийте вітрину.",
+  actionPublish: "Опублікувати",
+  publishFailed: "Не вдалося опублікувати. Спробуйте ще раз.",
+  publishNeedServices: "Додайте хоча б одну послугу з назвою та ціною (розділ «Послуги»), потім опублікуйте.",
+  unpublishedBanner: "Клієнт ще не побачить цей URL — спочатку опублікуйте сайт.",
   servicesTitle: "Три послуги з ціною",
   serviceName: "Послуга",
   servicePrice: "Ціна",
   save: "Зберегти",
-  storefrontBannerTitle: "Це ваш майбутній сайт на Bookslot",
-  storefrontBannerBody: "Перегляньте сторінку. Щоб керувати нею — створіть акаунт за посиланням від нас.",
-  storefrontBannerCta: "Створити акаунт і забрати сайт",
-  storefrontBannerExpired: "Лінк активації скінчився — напишіть нам у чат.",
-  bookingSoonHint: "Запис відкриється, коли ви заберете сайт.",
+  bookingConfirmBlockedHint: bookingConfirmBlockedHintByLocale.uk,
   claimTitle: "Забрати {title}",
   claimSubtitle: "{host}.bookslot.online уже зібраний. Створіть акаунт — і кабінет стане вашим.",
   tokenDeadline: "Забрати цей сайт можна до {date}. Це не пробний період оплати.",
@@ -262,7 +271,12 @@ const byLocale: Partial<Record<AppLocale, PlatformClaimCopy>> = {
 };
 
 export function platformClaimStrings(locale: AppLocale): PlatformClaimCopy {
-  return byLocale[locale] ?? uk;
+  const base = byLocale[locale] ?? uk;
+  return {
+    ...base,
+    bookingConfirmBlockedHint:
+      bookingConfirmBlockedHintByLocale[locale] ?? bookingConfirmBlockedHintByLocale.en,
+  };
 }
 
 export function formatClaimDate(template: string, date: string): string {

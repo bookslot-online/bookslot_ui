@@ -258,7 +258,13 @@ export function SequentialAccountVerification({
     step,
   ]);
 
-  const stepTitle = step === "email" ? copy.profileVerificationStepEmail : copy.profileVerificationStepPhone;
+  const phoneStepRequired = phone.trim().length > 0;
+  const stepTitle =
+    step === "email"
+      ? phoneStepRequired
+        ? copy.profileVerificationStepEmail
+        : copy.profileVerificationEmailOnly
+      : copy.profileVerificationStepPhone;
   const codeSentHint =
     step === "email"
       ? copy.emailVerificationCodeSent.replace("{email}", normalizedEmail)

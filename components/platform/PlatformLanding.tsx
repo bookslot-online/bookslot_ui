@@ -63,7 +63,12 @@ export function PlatformLanding({
               <Link href="/onboarding" className="btn-primary btn-primary--invite w-full sm:w-auto" style={{ "--invite-delay": "0.15s" } as CSSProperties}>
                 {copy.heroCta}
               </Link>
-              <a href={demoUrl} className="btn-secondary w-full sm:w-auto">
+              <a
+                href={demoUrl}
+                className="btn-secondary w-full sm:w-auto"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 {copy.heroSecondary}
               </a>
             </div>
@@ -117,7 +122,9 @@ export function PlatformLanding({
                 <Link href="/onboarding">{copy.navCta}</Link>
               </li>
               <li>
-                <a href={demoUrl}>{copy.heroSecondary}</a>
+                <a href={demoUrl} target="_blank" rel="noopener noreferrer">
+                  {copy.heroSecondary}
+                </a>
               </li>
               <li>
                 <a href="#price-title">{copy.priceTitle}</a>

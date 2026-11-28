@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Pencil, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
-import { currentAdminWorkspaceId } from "@/lib/auth/jwtWorkspace";
+import { currentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
 import {
   createPatron,
   deletePatron,

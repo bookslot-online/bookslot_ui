@@ -5,7 +5,7 @@ import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { readLocaleFromToken } from "@/lib/auth/jwtWorkspace";
 import { fetchStorefront, fetchWorkspaceByHost } from "@/lib/bookslot/publicApi";
-import { salonIconHref, salonIconVersion, salonMarkLetter, salonTabTitle } from "@/lib/bookslot/salonTab";
+import { salonTabTitle } from "@/lib/bookslot/salonTab";
 import { StorefrontView } from "@/components/public/StorefrontView";
 import { SalonLoadingFallback } from "@/components/salon/SalonLoadingFallback";
 import { detectPreferredLocale } from "@/lib/i18n/detectPreferredLocale";
@@ -16,6 +16,7 @@ import { SALON_SECTION_ORDER } from "@/lib/bookslot/storefrontSections";
 export const instant = false;
 
 export async function generateMetadata(): Promise<Metadata> {
+  await connection();
   const h = await headers();
   const hostLabel = h.get("x-bookslot-host-label");
   if (!hostLabel) return {};
@@ -31,17 +32,10 @@ export async function generateMetadata(): Promise<Metadata> {
   );
   const title = salonTabTitle(workspace.titlesByLocale, locale, workspace.hostLabel);
   const tagline = pickLocalized(workspace.taglineByLocale, locale).trim();
-  const icon = salonIconHref(
-    salonIconVersion(workspace.logoAssetPath, workspace.accentColorHex ?? "", salonMarkLetter(title)),
-  );
 
   return {
     title,
     description: tagline || title,
-    icons: {
-      icon: { url: icon, type: "image/png", sizes: "256x256" },
-      apple: icon,
-    },
   };
 }
 

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { currentAdminWorkspaceId } from "@/lib/auth/jwtWorkspace";
+import { currentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
 import {
   fetchWorkspaceSettings,
   mockSendNotification,

@@ -2,12 +2,9 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { resolveHostLabel } from "@/lib/bookslot/resolveHostLabel";
 import { salonHostBlockedPath } from "@/lib/bookslot/salonHostPaths";
-import { isFullyAuthenticatedInToken } from "@/lib/auth/authSession";
-import { decodeJwtRoles, hasAnyRole } from "@/lib/auth/jwtRoles";
+import { adminRouteAuthFailure } from "@/lib/auth/adminRouteAccess";
 
 const PLATFORM_ROOT = process.env.PLATFORM_ROOT_DOMAIN ?? "bookslot.online";
-
-const SALON_ADMIN_ROLES = ["SALON_OWNER", "SALON_ADMIN", "STAFF", "ADMIN"];
 
 const PUBLIC_PREFIXES = ["/_next", "/favicon", "/assets", "/.well-known", "/api"];
 const PUBLIC_AUTH = new Set(["/auth/login", "/auth/register", "/auth/forgot", "/auth/reset"]);
@@ -26,10 +23,20 @@ export function middleware(req: NextRequest) {
     requestHeaders.set("x-bookslot-host-label", label);
   }
 
-  if (label && pathname === "/favicon.ico") {
+  if (pathname === "/favicon.ico") {
     const url = req.nextUrl.clone();
-    url.pathname = "/salon/mark";
+    url.pathname = "/favicon-mark";
     return NextResponse.rewrite(url, { request: { headers: requestHeaders } });
+  }
+
+  if (pathname === "/apple-touch-icon.png" || pathname === "/apple-touch-icon-precomposed.png") {
+    const url = req.nextUrl.clone();
+    url.pathname = "/apple-icon";
+    return NextResponse.rewrite(url, { request: { headers: requestHeaders } });
+  }
+
+  if (pathname === "/icon" || pathname === "/apple-icon" || pathname === "/favicon-mark") {
+    return NextResponse.next({ request: { headers: requestHeaders } });
   }
 
   if (isPublicAsset(pathname)) {
@@ -45,18 +52,13 @@ export function middleware(req: NextRequest) {
 
   if (pathname.startsWith("/admin")) {
     const token = req.cookies.get("at")?.value;
-    if (!token) {
+    const failure = adminRouteAuthFailure(token);
+    if (failure === "unauthenticated") {
       const url = new URL("/auth/login", req.url);
       url.searchParams.set("next", pathname);
       return NextResponse.redirect(url);
     }
-    if (!isFullyAuthenticatedInToken(token)) {
-      const url = new URL("/auth/login", req.url);
-      url.searchParams.set("next", pathname);
-      return NextResponse.redirect(url);
-    }
-    const roles = decodeJwtRoles(token);
-    if (!hasAnyRole(roles, SALON_ADMIN_ROLES)) {
+    if (failure === "forbidden") {
       return NextResponse.redirect(new URL("/", req.url));
     }
     return NextResponse.next({ request: { headers: requestHeaders } });
@@ -82,7 +84,10 @@ export function middleware(req: NextRequest) {
     !pathname.startsWith("/admin") &&
     !pathname.startsWith("/auth") &&
     !pathname.startsWith("/onboarding") &&
-    !pathname.startsWith("/api")
+    !pathname.startsWith("/api") &&
+    pathname !== "/icon" &&
+    pathname !== "/apple-icon" &&
+    pathname !== "/favicon-mark"
   ) {
     const url = req.nextUrl.clone();
     url.pathname = `/salon${pathname === "/" ? "" : pathname}`;

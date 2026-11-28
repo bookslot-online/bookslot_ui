@@ -8,6 +8,7 @@ import { AccentColorPicker } from "@/components/theme/AccentColorPicker";
 import { isHeroVideo, resolveBookslotSrc } from "@/lib/bookslot/assetUrl";
 import { assertLogoSourceFile } from "@/lib/bookslot/uploadLimits";
 import { accentForeground, normalizeHex, salonThemeStyle } from "@/lib/theme/salonAccent";
+import { salonMarkLetter } from "@/lib/bookslot/salonTab";
 import type { OnboardingCopy } from "@/lib/i18n/onboarding-strings";
 
 export function StepVisual({
@@ -41,6 +42,7 @@ export function StepVisual({
   const brand = normalizeHex(accent);
   const onBrand = { color: accentForeground(brand) };
   const studioName = previewName.trim() || "…";
+  const markLetter = salonMarkLetter(studioName === "…" ? "" : studioName);
 
   async function openCropper(file: File) {
     onLogoError(null);
@@ -72,10 +74,10 @@ export function StepVisual({
             <div className="flex items-center justify-between gap-3 px-3 py-2">
               <div className="flex min-w-0 items-center gap-2">
                 <span
-                  className="salon-logo-ring relative flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full text-xs font-semibold leading-none"
+                  className={`salon-logo-ring relative grid size-8 shrink-0 place-items-center overflow-hidden rounded-full text-xs font-semibold ${logoPath ? "" : "salon-initial-mark"}`}
                   style={logoPath ? undefined : { background: brand, ...onBrand }}
                 >
-                  {logoPath ? <BookslotImage src={logoPath} alt="" sizes="32px" /> : fallbackLetter}
+                  {logoPath ? <BookslotImage src={logoPath} alt="" sizes="32px" /> : markLetter}
                 </span>
                 <span className="truncate text-sm font-semibold">{studioName}</span>
               </div>
@@ -111,10 +113,10 @@ export function StepVisual({
         <p className="text-sm leading-relaxed text-muted-foreground">{copy.logoHint}</p>
         <div className="flex items-center gap-4 pt-1">
           <span
-            className="salon-logo-ring relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full text-lg font-semibold leading-none"
+            className={`salon-logo-ring relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-full text-lg font-semibold ${logoPath ? "" : "salon-initial-mark"}`}
             style={logoPath ? undefined : { background: brand, ...onBrand }}
           >
-            {logoPath ? <BookslotImage src={logoPath} alt="" sizes="56px" /> : fallbackLetter}
+            {logoPath ? <BookslotImage src={logoPath} alt="" sizes="56px" /> : markLetter}
           </span>
           <label className="btn-secondary focus-ring cursor-pointer text-sm">
             {uploadingLogo ? "…" : logoPath ? copy.logoChange : copy.logoChoose}
@@ -186,7 +188,7 @@ export function StepVisual({
         }}
         accent={accent}
         previewName={previewName}
-        previewLetter={fallbackLetter}
+        previewLetter={markLetter}
         busy={uploadingLogo}
         onCancel={() => setCropFile(null)}
         onReplaceFile={(file) => void openCropper(file)}

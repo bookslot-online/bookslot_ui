@@ -16,7 +16,7 @@ Sibling API: `/Users/s4mdeveloper/git/bookslot_server` (not `beauty_server`).
 
    ```bash
    cd /Users/s4mdeveloper/git/bookslot_server
-   SPRING_PROFILES_ACTIVE=dev MONGODB_DATABASE=beauty ./scripts/mvn.sh spring-boot:run -DskipTests
+   SPRING_PROFILES_ACTIVE=dev MONGODB_DATABASE=bookslot ./scripts/mvn.sh spring-boot:run -DskipTests
    ```
 
    If `scripts/mvn.sh` has no unpacked Maven, use IntelliJ’s Maven:  

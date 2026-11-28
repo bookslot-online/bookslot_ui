@@ -5,6 +5,11 @@ describe("safeNextPath", () => {
   it("allows same-origin paths that start with a single slash", () => {
     expect(safeNextPath("/onboarding")).toBe("/onboarding");
     expect(safeNextPath("/admin/calendar")).toBe("/admin/calendar");
+    expect(safeNextPath("/claim/abc")).toBe("/claim/abc");
+  });
+
+  it("rejects same-origin paths outside the allowlist", () => {
+    expect(safeNextPath("/evil")).toBe("/onboarding");
   });
 
   it("rejects protocol-relative and absolute URLs", () => {

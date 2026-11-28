@@ -52,16 +52,15 @@ describe("onboardingStrings", () => {
     expect(onboardingStrings("uk").addressRequired).toMatch(/адрес/i);
   });
 
-  it("offers live pay copy after publish without adding a wizard step", () => {
+  it("offers free-access copy after publish without adding a wizard step", () => {
     expect(onboardingStrings("en").steps).toHaveLength(4);
     expect(onboardingStrings("uk").steps).toHaveLength(4);
-    expect(onboardingStrings("en").livePayTitle).toMatch(/14/);
-    expect(onboardingStrings("en").livePayCta.toLowerCase()).toMatch(/pay/);
-    expect(onboardingStrings("en").livePaySkip.toLowerCase()).toMatch(/without paying/);
-    expect(onboardingStrings("uk").livePayTitle).toMatch(/14/);
-    expect(onboardingStrings("uk").livePayCta).toBe("Оплатити");
-    expect(onboardingStrings("uk").livePaySkip).toMatch(/без оплати/);
-    expect(onboardingStrings("ru").livePayTitle).toBeTruthy();
+    expect(onboardingStrings("en").livePayTitle.toLowerCase()).toMatch(/free/);
+    expect(onboardingStrings("en").livePayBody.toLowerCase()).not.toMatch(/\b14\b/);
+    expect(onboardingStrings("en").livePayCta.toLowerCase()).toMatch(/billing/);
+    expect(onboardingStrings("uk").livePayTitle).toMatch(/безкоштовн/i);
+    expect(onboardingStrings("uk").livePayCta).toMatch(/оплат/i);
+    expect(onboardingStrings("ru").livePayTitle).toMatch(/бесплатн/i);
   });
 
   it("covers live-site success copy in Ukrainian and English", () => {
@@ -73,6 +72,22 @@ describe("onboardingStrings", () => {
     expect(onboardingStrings("uk").liveOpenAdmin).toMatch(/календар/i);
   });
 
+  it("tells owners not to share a raw site and how to finish it", () => {
+    const en = onboardingStrings("en");
+    const uk = onboardingStrings("uk");
+    expect(en.liveCopy.toLowerCase()).toMatch(/not|don't|do not/);
+    expect(en.liveCopy.toLowerCase()).toMatch(/client|guest/);
+    expect(en.liveCopy.toLowerCase()).toMatch(/hero|photo/);
+    expect(en.liveNextSteps.length).toBeGreaterThanOrEqual(3);
+    expect(en.liveNextSteps.every((step) => step.title && step.hint && step.id)).toBe(true);
+    expect(en.liveFinishHint.toLowerCase()).toMatch(/tap|card|open/);
+    expect(en.liveCopyLinkCopied.toLowerCase()).toMatch(/copied/);
+    expect(uk.liveCopy).toMatch(/клієнт/i);
+    expect(uk.liveCopyLinkCopied.toLowerCase()).toMatch(/скопійовано/);
+    expect(uk.liveFinishHint).toMatch(/картк/i);
+    expect(uk.liveNextSteps.map((step) => step.title).join(" ")).toMatch(/фото|годин/i);
+  });
+
   it("asks for a default service currency on the address step", () => {
     expect(onboardingStrings("uk").currencyLabel).toMatch(/валют/i);
     expect(onboardingStrings("en").currencyLabel.toLowerCase()).toMatch(/currency/);
@@ -80,6 +95,8 @@ describe("onboardingStrings", () => {
 
   it("covers sequential email and phone verification copy", () => {
     expect(onboardingStrings("en").profileVerificationStepEmail).toMatch(/email/i);
+    expect(onboardingStrings("en").profileVerificationEmailOnly.toLowerCase()).toMatch(/confirm.*email|email/);
+    expect(onboardingStrings("uk").profileVerificationEmailOnly).toMatch(/email/i);
     expect(onboardingStrings("uk").profileVerificationStepPhone).toMatch(/телефон/i);
     expect(onboardingStrings("en").emailVerificationCodeSent).toContain("{email}");
     expect(onboardingStrings("uk").phoneVerificationCodeSent).toContain("{phone}");

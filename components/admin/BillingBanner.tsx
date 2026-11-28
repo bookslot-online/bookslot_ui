@@ -37,7 +37,7 @@ export function BillingBanner({
         : copy.bannerUnpaid;
 
   return (
-    <div className="glass-panel mb-4 flex flex-col gap-3 rounded-2xl px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="glass-panel mb-8 flex flex-col gap-3 rounded-2xl px-4 py-3 md:mb-10 sm:flex-row sm:items-center sm:justify-between">
       <p className="text-sm leading-relaxed">{message}</p>
       <Link href="/admin/billing" className="btn-primary focus-ring shrink-0 self-start sm:self-auto">
         {copy.payNow}

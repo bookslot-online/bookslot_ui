@@ -1,10 +1,16 @@
-import { getApiBase } from "@/lib/apiBase";
+import { getApiBase, getServerApiBase } from "@/lib/apiBase";
 
 const API_BASE = getApiBase();
 
 export function resolveBookslotSrc(src: string): string {
   if (src.startsWith("/api/")) return `${API_BASE}${src}`;
   return src;
+}
+
+/** Absolute URL for server-side fetch. Browser `resolveBookslotSrc` stays same-origin. */
+export function resolveBookslotServerSrc(src: string): string {
+  if (src.startsWith("/api/")) return `${getServerApiBase()}${src}`;
+  return resolveBookslotSrc(src);
 }
 
 export function isHeroVideo(src: string): boolean {

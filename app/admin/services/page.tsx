@@ -4,7 +4,7 @@ import { Pencil, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BookslotImage } from "@/components/public/BookslotImage";
 import { ServiceResultPhotosEditor } from "@/components/admin/ServiceResultPhotosEditor";
-import { currentAdminWorkspaceId } from "@/lib/auth/jwtWorkspace";
+import { currentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
 import { CurrencySelect } from "@/components/bookslot/CurrencySelect";
 import { DEFAULT_SERVICE_CURRENCY, overrideOrNull, resolveDisplayCurrency } from "@/lib/bookslot/currency";
 import { combineDuration, formatDurationForLocale, splitDuration } from "@/lib/bookslot/formatDuration";
@@ -77,6 +77,8 @@ export default function AdminServicesPage() {
   const [heldSaveKeepEditor, setHeldSaveKeepEditor] = useState(false);
   const [heldRewrite, setHeldRewrite] = useState<{ from: string; to: string } | null>(null);
   const [jobOpenNonce, setJobOpenNonce] = useState(0);
+  const [photosFocus, setPhotosFocus] = useState(false);
+  const photosHashHandled = useRef(false);
 
   function revealTranslationJob(queued?: boolean) {
     if (queued) setJobOpenNonce((n) => n + 1);
@@ -99,7 +101,25 @@ export default function AdminServicesPage() {
       .catch((e: Error) => setError(e.message));
   }, [reload, workspaceId]);
 
-  function startEdit(item: TreatmentAdminDto) {
+  useEffect(() => {
+    if (photosHashHandled.current) return;
+    if (typeof window === "undefined") return;
+    if (window.location.hash !== "#service-photos") return;
+    if (items.length === 0) return;
+    photosHashHandled.current = true;
+    loadItemIntoEditor(items[0]);
+    setPhotosFocus(true);
+    const scrollTimer = window.setTimeout(() => {
+      document.getElementById("service-photos")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 80);
+    const clearTimer = window.setTimeout(() => setPhotosFocus(false), 2800);
+    return () => {
+      window.clearTimeout(scrollTimer);
+      window.clearTimeout(clearTimer);
+    };
+  }, [items, locale, workspaceCurrency]);
+
+  function loadItemIntoEditor(item: TreatmentAdminDto) {
     const split = splitDuration(item.durationMinutes);
     setEditing(item);
     setForm({
@@ -113,6 +133,10 @@ export default function AdminServicesPage() {
     });
     replaceEditorPhotos(photosFromSavedPaths(item.resultAssetPaths ?? []));
     setError(null);
+  }
+
+  function startEdit(item: TreatmentAdminDto) {
+    loadItemIntoEditor(item);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -506,6 +530,14 @@ export default function AdminServicesPage() {
           </div>
         </div>
 
+        <div
+          id="service-photos"
+          className={`scroll-mt-28 rounded-[1.35rem] p-1 transition-[box-shadow] duration-500 ${
+            photosFocus
+              ? "ring-2 ring-[var(--accent)] ring-offset-2 ring-offset-[var(--background)]"
+              : ""
+          }`}
+        >
         <ServiceResultPhotosEditor
           photos={editorPhotos}
           pending={pending}
@@ -522,6 +554,7 @@ export default function AdminServicesPage() {
             moveLater: t.admin.resultPhotoMoveLater,
           }}
         />
+        </div>
         </form>
 
         <CopyTranslationsEditor

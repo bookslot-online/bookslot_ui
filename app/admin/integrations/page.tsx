@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useWorkspacePrefs } from "@/lib/admin/useWorkspacePrefs";
-import { currentAdminWorkspaceId } from "@/lib/auth/jwtWorkspace";
+import { currentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
 import { fetchAdminWorkspace } from "@/lib/bookslot/workspaceAdminApi";
 import { BookslotImage } from "@/components/public/BookslotImage";
 

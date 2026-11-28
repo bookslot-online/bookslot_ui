@@ -22,10 +22,13 @@ import {
   Sparkles,
   SunMedium,
   UserPlus,
+  Globe,
   type LucideIcon,
 } from "lucide-react";
-import { clearAllAuthSessions, discardExpiredAuthSession, getFullAuthToken } from "@/lib/auth/authSession";
+import { clearAllAuthSessions, discardExpiredAuthSession, peekStoredAuthToken } from "@/lib/auth/authSession";
+import { useHydrated } from "@/lib/hydration/useHydrated";
 import { clearOnboardingDraft } from "@/lib/bookslot/onboardingDraft";
+import { hasPlatformAdminAccess } from "@/lib/auth/jwtRoles";
 import { readHostLabelFromToken, readWorkspaceIdFromToken } from "@/lib/auth/jwtWorkspace";
 import { hostStorefrontAbsoluteUrl } from "@/lib/bookslot/demoSalonUrl";
 import type { AppLocale } from "@/lib/i18n/locales";
@@ -99,12 +102,8 @@ export function AccountMenu({ showGuestAuth = true }: { showGuestAuth?: boolean 
   const { theme, resolvedTheme, setTheme } = useTheme();
   const [open, setOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
-  const mounted = useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false,
-  );
-  const token = useSyncExternalStore(subscribeAuth, getFullAuthToken, () => null);
+  const mounted = useHydrated();
+  const token = useSyncExternalStore(subscribeAuth, peekStoredAuthToken, () => null);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const langRef = useRef<HTMLDivElement | null>(null);
@@ -113,8 +112,9 @@ export function AccountMenu({ showGuestAuth = true }: { showGuestAuth?: boolean 
   const [langPos, setLangPos] = useState({ top: 0, left: 0, width: 0, maxHeight: 160 });
 
   const currentLocale = pickerLocale(locale);
-  const loggedIn = Boolean(token);
+  const loggedIn = mounted && Boolean(token);
   const hasWorkspace = Boolean(readWorkspaceIdFromToken(token));
+  const platformAdmin = hasPlatformAdminAccess(token);
 
   useEffect(() => {
     if (!discardExpiredAuthSession()) return;
@@ -334,6 +334,14 @@ export function AccountMenu({ showGuestAuth = true }: { showGuestAuth?: boolean 
                     {copy.menuOnboarding}
                   </MenuLink>
                 )}
+                {platformAdmin ? (
+                  <div className="mt-1 border-t border-[var(--surface-border)] pt-2">
+                    <p className="section-label px-4 py-1">{copy.menuSuperAdminOnly}</p>
+                    <MenuLink href="/admin/platform/sites" icon={Globe} onClick={() => setOpen(false)}>
+                      {copy.menuClientSites}
+                    </MenuLink>
+                  </div>
+                ) : null}
                 <button
                   type="button"
                   className="flex w-full items-center gap-3 px-4 py-2 text-sm text-[var(--danger)] outline-none hover:bg-[color-mix(in_srgb,var(--danger)_10%,transparent)]"

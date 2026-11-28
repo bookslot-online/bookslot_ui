@@ -8,9 +8,17 @@ import { ApiRequestError } from "@/lib/api";
 import { applyAuthSessionForToken } from "@/lib/auth/authSession";
 import { buildRegisterPayload } from "@/lib/auth/buildRegisterPayload";
 import {
+  canLeaveRegisterFormForVerification,
   canSubmitRegisterWithoutVerification,
   registerEmailFieldError,
 } from "@/lib/auth/registerFieldErrors";
+import {
+  passwordMeetsPolicy,
+  unmetPasswordRequirementIds,
+  type PasswordRequirementId,
+} from "@/lib/auth/passwordPolicy";
+import { AuthPasswordInput } from "@/components/auth/AuthPasswordInput";
+import { PasswordRequirements } from "@/components/auth/PasswordRequirements";
 import { safeNextPath } from "@/lib/auth/safeNextPath";
 import { clearOnboardingDraft } from "@/lib/bookslot/onboardingDraft";
 import { clearOnboardingUiStep } from "@/lib/bookslot/onboardingStep";
@@ -24,9 +32,11 @@ import { readLocaleFromAuth } from "@/lib/auth/jwtWorkspace";
 import { persistAuthPickerLocale } from "@/lib/i18n/detectPreferredLocale";
 import { readLocaleCookie } from "@/lib/i18n/localeCookie";
 import { onboardingStrings } from "@/lib/i18n/onboarding-strings";
+import { platformClaimStrings } from "@/lib/i18n/platform-claim-strings";
 import { getApiBase } from "@/lib/apiBase";
 
 const API_BASE = getApiBase();
+const PASSWORD_HINT_DEBOUNCE_MS = 500;
 
 function responseNeedsEmailVerification(data: { error?: string; message?: string }): boolean {
   const code = String(data.error || data.message || "");
@@ -48,6 +58,7 @@ function registerErrorMessage(err: unknown, copy: ReturnType<typeof onboardingSt
     }
     if (code.includes("PHONE_REQUIRED")) return copy.registerFailed;
     if (code.includes("LOGIN_TAKEN")) return copy.loginTaken;
+    if (code.includes("PASSWORD_")) return copy.passwordPolicyIncomplete;
     return copy.registerFailed;
   }
   return copy.networkError;
@@ -57,9 +68,13 @@ export function RegisterForm() {
   const { locale, setLocale } = useAppLocale();
   const copy = onboardingStrings(locale);
   const searchParams = useSearchParams();
+  const nextPath = safeNextPath(searchParams.get("next"));
+  const claimCopy = platformClaimStrings(locale);
+  const claimFlow = nextPath.startsWith("/claim/");
   const [firstName, setFirstName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [passwordHintUnmet, setPasswordHintUnmet] = useState<PasswordRequirementId[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [phase, setPhase] = useState<"form" | "verify">("form");
@@ -73,15 +88,36 @@ export function RegisterForm() {
     invalidEmail: copy.invalidEmail,
   };
   const emailError = registerEmailFieldError(email, emailAvailable, availabilityCopy);
-  const canSubmit = canSubmitRegisterWithoutVerification({
-    phone: "",
-    email,
-    phoneAvailable: null,
-    emailAvailable,
-    checkingPhone: false,
-    checkingEmail,
-    copy: availabilityCopy,
-  });
+  const passwordValid = passwordMeetsPolicy(password);
+  const canSubmit =
+    passwordValid &&
+    canSubmitRegisterWithoutVerification({
+      phone: "",
+      email,
+      phoneAvailable: null,
+      emailAvailable,
+      checkingPhone: false,
+      checkingEmail,
+      copy: availabilityCopy,
+    });
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      if (password.length === 0) {
+        setPasswordHintUnmet(null);
+        return;
+      }
+      if (passwordMeetsPolicy(password)) {
+        setPasswordHintUnmet(null);
+        return;
+      }
+      setPasswordHintUnmet(unmetPasswordRequirementIds(password));
+    }, PASSWORD_HINT_DEBOUNCE_MS);
+    return () => window.clearTimeout(timer);
+  }, [password]);
+
+  const visiblePasswordHints = passwordHintUnmet ?? [];
+  const showPasswordFieldInvalid = visiblePasswordHints.length > 0;
 
   useEffect(() => {
     const ac = new AbortController();
@@ -159,8 +195,9 @@ export function RegisterForm() {
       setError(copy.nameRequired);
       return;
     }
-    if (password.length < 8) {
-      setError(copy.passwordTooShort);
+    if (!passwordMeetsPolicy(password)) {
+      setPasswordHintUnmet(unmetPasswordRequirementIds(password));
+      setError(copy.passwordPolicyIncomplete);
       return;
     }
     if (!isValidEmailAddress(email)) {
@@ -185,10 +222,21 @@ export function RegisterForm() {
         setError(registerEmailFieldError(email, emailFree, availabilityCopy));
         return;
       }
-      await postRegister({
-        emailVerificationToken: "",
-        phoneVerificationToken: "",
-      });
+      if (
+        !canLeaveRegisterFormForVerification({
+          phone: "",
+          email,
+          phoneAvailable: null,
+          emailAvailable: emailFree,
+          checkingPhone: false,
+          checkingEmail: false,
+          copy: availabilityCopy,
+        })
+      ) {
+        setError(registerEmailFieldError(email, emailFree, availabilityCopy));
+        return;
+      }
+      setPhase("verify");
     } catch (err) {
       setError(registerErrorMessage(err, copy));
     } finally {
@@ -220,9 +268,11 @@ export function RegisterForm() {
       <header>
         <p className="section-label">bookslot.online</p>
         <h1 className="mt-3 text-[1.5rem] font-semibold leading-none tracking-tight md:text-[1.7rem]">
-          {copy.registerTitle}
+          {claimFlow ? claimCopy.registerTitle : copy.registerTitle}
         </h1>
-        <p className="mt-3 text-[0.9375rem] leading-snug text-foreground/80">{copy.registerSubtitle}</p>
+        <p className="mt-3 text-[0.9375rem] leading-snug text-foreground/80">
+          {claimFlow ? claimCopy.registerSubtitle : copy.registerSubtitle}
+        </p>
         <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-muted-foreground">{copy.registerReassure}</p>
       </header>
 
@@ -276,19 +326,26 @@ export function RegisterForm() {
             {emailError}
           </p>
         ) : null}
-        <label className="block text-sm font-medium">
-          {copy.password}
-          <input
-            type="password"
-            className="field-control focus-ring mt-2"
-            value={password}
-            onChange={(ev) => setPassword(ev.target.value)}
-            autoComplete="new-password"
-            minLength={8}
-            required
-            suppressHydrationWarning
-          />
-        </label>
+        <AuthPasswordInput
+          label={copy.password}
+          value={password}
+          onChange={setPassword}
+          showPasswordLabel={copy.passwordShow}
+          hidePasswordLabel={copy.passwordHide}
+          minLength={8}
+          required
+          invalid={showPasswordFieldInvalid}
+        />
+        <PasswordRequirements
+          unmetIds={visiblePasswordHints}
+          copy={{
+            passwordRequirementsTitle: copy.passwordRequirementsTitle,
+            passwordReqMinLength: copy.passwordReqMinLength,
+            passwordReqUppercase: copy.passwordReqUppercase,
+            passwordReqDigit: copy.passwordReqDigit,
+            passwordReqSpecial: copy.passwordReqSpecial,
+          }}
+        />
         {error ? (
           <p className="text-sm text-[var(--danger)]" role="alert">
             {error}

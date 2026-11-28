@@ -3,13 +3,17 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
+import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 import { apexClaimUrl, storefrontUrlForLabel } from "@/lib/bookslot/claimUrls";
 import {
   fetchPlatformWorkspaces,
   issuePlatformClaimToken,
+  publishPlatformWorkspace,
   type PlatformWorkspaceDto,
 } from "@/lib/bookslot/platformWorkspaceApi";
+import { platformPublishErrorMessage } from "@/lib/bookslot/platformPublishError";
 import {
   isClaimedTab,
   platformSitePrimaryAction,
@@ -27,6 +31,7 @@ function titleOf(row: PlatformWorkspaceDto): string {
 
 function SitesPageInner() {
   const { locale } = useAppLocale();
+  const t = useBookslotTranslation();
   const copy = platformClaimStrings(locale);
   const params = useSearchParams();
   const claimedTab = isClaimedTab(params);
@@ -36,6 +41,9 @@ function SitesPageInner() {
   const [origin, setOrigin] = useState("");
   const [pack, setPack] = useState<{ storefront: string; claim: string; expires?: string } | null>(null);
   const [copied, setCopied] = useState(false);
+  const [rotateTarget, setRotateTarget] = useState<PlatformWorkspaceDto | null>(null);
+  const [rotatePending, setRotatePending] = useState(false);
+  const [publishId, setPublishId] = useState<string | null>(null);
   const packRef = useRef<HTMLDialogElement>(null);
 
   const load = useCallback(async (opts?: { silent?: boolean }) => {
@@ -91,15 +99,32 @@ function SitesPageInner() {
     }
   }
 
-  async function rotate(row: PlatformWorkspaceDto) {
-    if (!window.confirm(copy.rotateConfirm)) return;
+  async function confirmRotate() {
+    if (!rotateTarget) return;
     setError(null);
+    setRotatePending(true);
     try {
-      const issued = await issuePlatformClaimToken(row.workspace.id);
+      const issued = await issuePlatformClaimToken(rotateTarget.workspace.id);
       await load({ silent: true });
-      openPack(row, issued.token, issued.expiresAt);
+      openPack(rotateTarget, issued.token, issued.expiresAt);
+      setRotateTarget(null);
     } catch {
       setError(copy.loadError);
+    } finally {
+      setRotatePending(false);
+    }
+  }
+
+  async function publishSite(row: PlatformWorkspaceDto) {
+    setError(null);
+    setPublishId(row.workspace.id);
+    try {
+      await publishPlatformWorkspace(row.workspace.id);
+      await load({ silent: true });
+    } catch (err) {
+      setError(platformPublishErrorMessage(err, copy.publishFailed, copy.publishNeedServices));
+    } finally {
+      setPublishId(null);
     }
   }
 
@@ -197,9 +222,20 @@ function SitesPageInner() {
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {primary === "finish" ? (
-                      <Link href={platformStudioHref(row.workspace.id)} className="btn-primary text-sm">
-                        {copy.actionFinish}
-                      </Link>
+                      <>
+                        <button
+                          type="button"
+                          className="btn-primary text-sm"
+                          disabled={publishId === row.workspace.id}
+                          aria-busy={publishId === row.workspace.id}
+                          onClick={() => void publishSite(row)}
+                        >
+                          {copy.actionPublish}
+                        </button>
+                        <Link href={platformStudioHref(row.workspace.id)} className="btn-secondary text-sm">
+                          {copy.actionFinish}
+                        </Link>
+                      </>
                     ) : null}
                     {primary === "copy" ? (
                       <button type="button" className="btn-primary text-sm" onClick={() => void showPack(row)}>
@@ -219,7 +255,7 @@ function SitesPageInner() {
                     {status !== "claimed" ? (
                       <>
                         {status === "waiting" || status === "expired" ? (
-                          <button type="button" className="btn-secondary text-sm" onClick={() => void rotate(row)}>
+                          <button type="button" className="btn-secondary text-sm" onClick={() => setRotateTarget(row)}>
                             {status === "expired" ? copy.rotateSubmit : copy.rotate}
                           </button>
                         ) : null}
@@ -237,6 +273,18 @@ function SitesPageInner() {
           })}
         </ul>
       ) : null}
+      <ConfirmDialog
+        open={rotateTarget != null}
+        title={copy.rotateConfirm}
+        confirmLabel={copy.rotateSubmit}
+        cancelLabel={t.common.cancel}
+        confirmClassName="btn-primary"
+        pending={rotatePending}
+        onConfirm={() => void confirmRotate()}
+        onCancel={() => {
+          if (!rotatePending) setRotateTarget(null);
+        }}
+      />
       <dialog
         ref={packRef}
         className="app-confirm-dialog"

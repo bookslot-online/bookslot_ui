@@ -37,7 +37,7 @@ export function peekStoredAuthToken(): string | null {
 
 export function getBearerToken(): string | null {
   const token = peekStoredAuthToken();
-  if (!token || isJwtExpired(token)) return null;
+  if (!token || isJwtExpired(token, Date.now())) return null;
   return token;
 }
 
@@ -48,7 +48,7 @@ export function getFullAuthToken(): string | null {
 export function discardExpiredAuthSession(): boolean {
   if (typeof window === "undefined") return false;
   const token = localStorage.getItem(AUTH_TOKEN_KEY);
-  if (!token || !isJwtExpired(token)) return false;
+  if (!token || !isJwtExpired(token, Date.now())) return false;
   clearAllAuthSessions();
   return true;
 }
@@ -56,7 +56,7 @@ export function discardExpiredAuthSession(): boolean {
 export function isFullyAuthenticatedInToken(token: string | null | undefined): boolean {
   return Boolean(
     token &&
-      !isJwtExpired(token) &&
+      !isJwtExpired(token, Date.now()) &&
       isPasswordCredentialsEnabledInToken(token) &&
       isProfileSetupCompleteInToken(token),
   );

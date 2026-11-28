@@ -46,7 +46,7 @@ Optional Node `NODE_ENV=production` (Next `next start` / host default). Demo lin
 Profile `prod`. Typical vars (see `bookslot_server` `application-prod.yml`):
 
 - `SPRING_PROFILES_ACTIVE=prod`
-- `MONGODB_URI`, `MONGODB_DATABASE` (often `beauty`)
+- `MONGODB_URI`, `MONGODB_DATABASE` (default `bookslot` if unset)
 - Redis host/password
 - Strong `JWT_SECRET`
 - `FRONTEND_URL=https://bookslot.online` (OAuth / redirects)

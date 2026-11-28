@@ -33,7 +33,6 @@ html.dark:has(.salon-page) body {
   --salon-max-wide: 70rem;
   --background: color-mix(in srgb, #f7f3ef 94%, var(--accent));
   background-color: var(--background);
-  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
 }
 
 .dark .salon-page {
@@ -141,6 +140,11 @@ html.dark:has(.salon-page) body {
   box-shadow:
     0 0 0 1px color-mix(in srgb, var(--accent) 25%, var(--surface-border)),
     0 4px 16px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+/* Single-letter logo marks: cap height reads centered (matches tab icon PNG framing). */
+.salon-initial-mark {
+  line-height: 0.85;
 }
 
 .salon-profile-cluster {
@@ -358,6 +362,13 @@ html.dark:has(.salon-page) body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .salon-hero-bloom--ken {
+    animation: none;
+  }
+}
+
+/* Phone / tablet: a Ken Burns scale reads as the photo zooming while you scroll. */
+@media (max-width: 1199px) {
   .salon-hero-bloom--ken {
     animation: none;
   }
@@ -606,6 +617,138 @@ html.dark:has(.salon-page) body {
 .salon-hero-dot--active {
   width: 1.35rem;
   background: #fffdf9;
+}
+
+/*
+  Phone / tablet (public only): ignore the owner's desktop copy XY.
+  Dock a compact glass sheet to the bottom of the hero so faces stay visible
+  in the upper frame. Admin preview stays a 1440 desktop stage.
+*/
+@media (max-width: 1199px) {
+  .salon-hero-cinematic:not([data-preview="true"]) {
+    /* rem-only: svh/dvh grow when mobile chrome hides and object-contain photos "zoom". */
+    min-height: 46rem;
+    --hero-kicker-size: 0.58rem;
+    --hero-title-size: clamp(1.4rem, 6.2vw, 2.05rem);
+    --hero-tagline-size: 0.95rem;
+    --hero-city-size: 0.75rem;
+    --hero-hint-size: 0.75rem;
+  }
+
+  .salon-hero-cinematic:not([data-preview="true"])[data-hero-size="s"] {
+    --hero-title-size: clamp(1.28rem, 5.6vw, 1.85rem);
+    --hero-tagline-size: 0.88rem;
+  }
+
+  .salon-hero-cinematic:not([data-preview="true"])[data-hero-size="l"] {
+    --hero-title-size: clamp(1.5rem, 6.6vw, 2.2rem);
+  }
+
+  .salon-hero-cinematic:not([data-preview="true"]) .salon-hero-copy {
+    top: auto;
+    left: 0.7rem;
+    right: 0.7rem;
+    bottom: max(0.7rem, env(safe-area-inset-bottom, 0px));
+    height: auto;
+    max-height: min(44%, 20.5rem);
+    display: flex;
+    align-items: stretch;
+    justify-content: flex-end;
+  }
+
+  .salon-hero-cinematic:not([data-preview="true"]) .salon-hero-copy-stack,
+  .salon-hero-cinematic:not([data-preview="true"])[data-hero-mode="plaque"] .salon-hero-copy-stack,
+  .salon-hero-cinematic:not([data-preview="true"])[data-hero-mode="glass"] .salon-hero-copy-stack {
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    translate: none !important;
+    width: 100%;
+    max-width: none;
+    max-height: 100%;
+    overflow: auto;
+    padding: 0.8rem 0.95rem 0.9rem;
+    border-radius: 1.15rem;
+    box-shadow: 0 16px 40px color-mix(in srgb, #14110f 42%, transparent);
+  }
+
+  .salon-hero-cinematic:not([data-preview="true"]) .salon-hero-kicker {
+    margin-bottom: 0.4rem;
+  }
+
+  .salon-hero-cinematic:not([data-preview="true"]) .salon-hero-tagline {
+    margin-top: 0.45rem;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+  }
+
+  .salon-hero-cinematic:not([data-preview="true"]) .salon-hero-city {
+    margin-top: 0.3rem;
+  }
+
+  .salon-hero-cinematic:not([data-preview="true"]) .salon-hero-hint {
+    margin-top: 0.55rem;
+  }
+
+  .salon-hero-cinematic:not([data-preview="true"]) .salon-hero-actions {
+    margin-top: 0.7rem;
+    gap: 0.5rem;
+    width: 100%;
+  }
+
+  .salon-hero-cinematic:not([data-preview="true"]) .salon-hero-actions > .btn-primary,
+  .salon-hero-cinematic:not([data-preview="true"]) .salon-hero-actions > .btn-secondary {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: 0.7rem;
+  }
+
+  .salon-hero-cinematic:not([data-preview="true"]) .btn-primary--lux {
+    padding-block: 0.7rem;
+    font-size: 0.8125rem;
+  }
+
+  .salon-hero-cinematic:not([data-preview="true"]) .salon-hero-nav {
+    top: 30%;
+    width: 2.35rem;
+    height: 2.35rem;
+  }
+
+  .salon-hero-cinematic:not([data-preview="true"]) .salon-hero-dots {
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    top: 0.85rem;
+    translate: -50% 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .salon-hero-cinematic:not([data-preview="true"]) {
+    min-height: 38rem;
+  }
+
+  .salon-hero-cinematic:not([data-preview="true"]) .salon-hero-hint {
+    display: none;
+  }
+
+  .salon-hero-cinematic:not([data-preview="true"]) .salon-hero-nav {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1199px) {
+  .salon-hero-cinematic:not([data-preview="true"]) .salon-hero-copy {
+    left: 50%;
+    right: auto;
+    width: min(28.5rem, calc(100% - 6rem));
+    translate: -50% 0;
+    max-height: min(40%, 22rem);
+    bottom: 1.1rem;
+  }
 }
 
 .btn-primary--lux {

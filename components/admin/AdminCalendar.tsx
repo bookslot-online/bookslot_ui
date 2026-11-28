@@ -18,7 +18,7 @@ import {
 import { createPatron } from "@/lib/bookslot/patronsAdminApi";
 import { mapPatronAdminError } from "@/lib/bookslot/mapPatronAdminError";
 import type { ReservationPublicDto } from "@/lib/bookslot/types";
-import { currentAdminWorkspaceId } from "@/lib/auth/jwtWorkspace";
+import { currentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
 import {
   type CalendarView,
   blockHeightPx,

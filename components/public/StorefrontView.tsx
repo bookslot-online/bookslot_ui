@@ -1,23 +1,23 @@
 "use client";
 
 import { useEffect, useMemo } from "react";
-import { CalendarDays } from "lucide-react";
 import { accentForeground, normalizeHex, salonThemeStyle } from "@/lib/theme/salonAccent";
-import type { StorefrontPublicDto, TreatmentPublicDto } from "@/lib/bookslot/types";
+import type { StorefrontPublicDto, TreatmentPublicDto, WorkspacePublicDto } from "@/lib/bookslot/types";
 import { pickLocaleOverride, pickLocalized } from "@/lib/bookslot/localized";
 import { isAboutEmpty } from "@/lib/bookslot/richText";
 import { resolveOptionalHeroLine } from "@/lib/bookslot/heroTextStyle";
 import { uiStrings } from "@/lib/i18n/ui-strings";
+import { platformClaimStrings } from "@/lib/i18n/platform-claim-strings";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { BookingProvider } from "@/components/salon/booking/BookingContext";
 import { salonIconVersion, salonMarkLetter } from "@/lib/bookslot/salonTab";
+import { SalonBrandMark } from "@/components/salon/SalonBrandMark";
 import { SalonHeader } from "@/components/salon/SalonHeader";
 import { SalonTabBrand } from "@/components/salon/SalonTabBrand";
 import { SalonHero } from "@/components/salon/SalonHero";
 import { SalonServices } from "@/components/salon/SalonServices";
 import { SalonContact } from "@/components/salon/SalonContact";
 import { SalonAbout } from "@/components/salon/SalonAbout";
-import { SalonMobileBar } from "@/components/salon/SalonMobileBar";
 import { SalonSocialLinks } from "@/components/salon/SalonSocialLinks";
 import { SalonBookingMount } from "@/components/salon/SalonBookingMount";
 import "@/app/salon/salon.css";
@@ -68,9 +68,11 @@ export function StorefrontView({ storefront }: { storefront: StorefrontPublicDto
     flowHint: resolveOptionalHeroLine(workspace.heroHintEnabled, heroHint, ""),
   };
   const bookingsEnabled = workspace.bookingsEnabled !== false;
+  const unclaimed = workspace.claimStatus === "UNCLAIMED";
+  const heroCopy = unclaimed ? { ...copy, flowHint: "" } : copy;
 
   return (
-    <BookingProvider bookingsEnabled={bookingsEnabled}>
+    <BookingProvider bookingsEnabled={bookingsEnabled} bookingPreviewOnly={unclaimed}>
       <div id="top" style={themeStyle} className="salon-page min-h-screen" lang={locale}>
         <SalonTabBrand title={tabTitle} iconVersion={iconVersion} />
         <SalonHeader
@@ -79,7 +81,7 @@ export function StorefrontView({ storefront }: { storefront: StorefrontPublicDto
           copy={copy}
           showAbout={!isAboutEmpty(about)}
         />
-        {!bookingsEnabled ? (
+        {!unclaimed && !bookingsEnabled ? (
           <p className="salon-container py-3 text-sm text-muted-foreground">{copy.bookingsPaused}</p>
         ) : null}
 
@@ -91,7 +93,7 @@ export function StorefrontView({ storefront }: { storefront: StorefrontPublicDto
             heroSrc={workspace.heroAssetPath}
             heroSources={workspace.heroAssetPaths}
             slideLayouts={workspace.heroSlideLayouts}
-            copy={copy}
+            copy={heroCopy}
             textMode={workspace.heroTextMode}
             textSize={workspace.heroTextSize}
             copyX={workspace.heroCopyX}
@@ -126,12 +128,7 @@ export function StorefrontView({ storefront }: { storefront: StorefrontPublicDto
           <div className="salon-container flex flex-col gap-6 py-12 md:flex-row md:items-end md:justify-between md:py-16">
             <div>
               <p className="inline-flex items-center gap-2.5 text-base font-semibold tracking-tight">
-                <span
-                  className="flex size-9 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--accent-foreground)]"
-                  aria-hidden
-                >
-                  <CalendarDays className="size-4" strokeWidth={1.75} />
-                </span>
+                <SalonBrandMark title={title} logoUrl={workspace.logoAssetPath} />
                 {title}
               </p>
               <SalonSocialLinks
@@ -149,7 +146,6 @@ export function StorefrontView({ storefront }: { storefront: StorefrontPublicDto
           </div>
         </footer>
 
-        <SalonMobileBar copy={copy} />
         <SalonBookingMount
           treatments={treatments}
           workspaceId={workspace.id}
@@ -157,6 +153,7 @@ export function StorefrontView({ storefront }: { storefront: StorefrontPublicDto
           copy={copy}
           bookingLeadDays={storefront.bookingLeadDays ?? 14}
           defaultCurrency={workspace.defaultCurrency}
+          confirmBlockedHint={unclaimed ? platformClaimStrings(locale).bookingConfirmBlockedHint : undefined}
         />
       </div>
     </BookingProvider>

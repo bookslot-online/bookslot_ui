@@ -48,7 +48,7 @@ function EditorialCard({
   copy,
   defaultCurrency,
   onBook,
-  bookingsEnabled,
+  bookingFlowEnabled,
 }: {
   treatment: TreatmentPublicDto;
   index: number;
@@ -56,7 +56,7 @@ function EditorialCard({
   copy: UiCopy;
   defaultCurrency?: string;
   onBook: () => void;
-  bookingsEnabled: boolean;
+  bookingFlowEnabled: boolean;
 }) {
   const name = pickLocalized(treatment.titlesByLocale, locale);
   const description = pickLocalizedRichText(treatment.descriptionsByLocale, locale);
@@ -79,7 +79,7 @@ function EditorialCard({
         <button
           type="button"
           className="btn-primary btn-primary--lux w-full sm:w-auto sm:self-start"
-          disabled={!bookingsEnabled}
+          disabled={!bookingFlowEnabled}
           onClick={onBook}
         >
           {copy.bookService}
@@ -100,7 +100,7 @@ export function SalonServices({
   copy: UiCopy;
   defaultCurrency?: string;
 }) {
-  const { open, bookingsEnabled } = useBooking();
+  const { open, bookingFlowEnabled } = useBooking();
   const catalog = shouldUseServiceCatalog(treatments);
   const categories = uniqueCategories(treatments, locale);
   const sectionRef = useRef<HTMLElement>(null);
@@ -203,7 +203,7 @@ export function SalonServices({
                               <button
                                 type="button"
                                 className="btn-primary btn-primary--lux salon-service-row-book"
-                                disabled={!bookingsEnabled}
+                                disabled={!bookingFlowEnabled}
                                 onClick={() => open({ treatmentId: treatment.id })}
                               >
                                 {copy.bookService}
@@ -240,7 +240,7 @@ export function SalonServices({
                   copy={copy}
                   defaultCurrency={defaultCurrency}
                   onBook={() => open({ treatmentId: treatment.id })}
-                  bookingsEnabled={bookingsEnabled}
+                  bookingFlowEnabled={bookingFlowEnabled}
                 />
               </li>
             ))}

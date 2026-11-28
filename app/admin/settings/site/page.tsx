@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { currentAdminWorkspaceId } from "@/lib/auth/jwtWorkspace";
+import { currentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
 import { CurrencySelect } from "@/components/bookslot/CurrencySelect";
 import { DEFAULT_SERVICE_CURRENCY, normalizeCurrency } from "@/lib/bookslot/currency";
 import { Upload } from "lucide-react";
@@ -57,6 +57,7 @@ import {
   type HeroFit,
   type HeroSlideLayout,
 } from "@/lib/bookslot/heroSlideLayout";
+import { salonMarkLetter } from "@/lib/bookslot/salonTab";
 import "@/app/salon/salon.css";
 
 function SettingsSection({
@@ -489,10 +490,10 @@ export default function AdminSiteSettingsPage() {
           <p className="text-sm text-muted-foreground">{t.admin.logoHint}</p>
           <div className="flex items-center gap-4">
             <span
-              className="salon-logo-ring relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full text-lg font-semibold text-[var(--accent-foreground)]"
+              className={`salon-logo-ring relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-full text-lg font-semibold text-[var(--accent-foreground)] ${logoPath ? "" : "salon-initial-mark"}`}
               style={logoPath ? undefined : { background: accent }}
             >
-              {logoPath ? <BookslotImage src={logoPath} alt="" sizes="56px" /> : title.trim().charAt(0) || "•"}
+              {logoPath ? <BookslotImage src={logoPath} alt="" sizes="56px" /> : salonMarkLetter(title)}
             </span>
             <label className="flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl border border-dashed border-[var(--surface-border)] px-4 py-6 text-sm text-muted-foreground hover:border-[var(--accent)]">
               <Upload className="size-4" strokeWidth={1.75} aria-hidden />
@@ -536,7 +537,7 @@ export default function AdminSiteSettingsPage() {
             }}
             accent={accent}
             previewName={title}
-            previewLetter={title.trim().charAt(0) || "•"}
+            previewLetter={salonMarkLetter(title)}
             busy={uploadingLogo}
             onCancel={() => setLogoCropFile(null)}
             onReplaceFile={(file) => {

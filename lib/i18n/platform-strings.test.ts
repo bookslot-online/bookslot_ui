@@ -40,11 +40,11 @@ describe("platformStrings", () => {
     }
   });
   it("states one monthly plan with local currency", () => {
-    expect(platformStrings("uk").priceAmount).toBe("500 ₴");
-    expect(platformStrings("en").priceAmount).toBe("$10");
-    expect(platformStrings("cs").priceAmount).toBe("250 Kč");
-    expect(platformStrings("de").priceAmount).toBe("10 €");
-    expect(platformStrings("fr").priceAmount).toBe("10 €");
+    expect(platformStrings("uk").priceAmount).toBe("299,99 ₴");
+    expect(platformStrings("en").priceAmount).toBe("$5.99");
+    expect(platformStrings("cs").priceAmount).toBe("149,99 Kč");
+    expect(platformStrings("de").priceAmount).toBe("5,99 €");
+    expect(platformStrings("fr").priceAmount).toBe("5,99 €");
     expect(platformStrings("en").pricePeriod).toMatch(/month/i);
     expect(platformStrings("en").priceBody).toMatch(/business live/i);
     expect(platformStrings("en").priceIncluded).toMatch(/every feature/i);
@@ -117,9 +117,11 @@ describe("platformStrings", () => {
     expect(note("uk")).toMatch(/опублік/i);
   });
 
-  it("states a 14-day trial then monthly billing (uk and en)", () => {
-    expect(platformStrings("en").priceTrial).toMatch(/14/);
-    expect(platformStrings("uk").priceTrial).toMatch(/14/);
+  it("states early access without a paid trial countdown (uk and en)", () => {
+    expect(platformStrings("en").priceTrial.toLowerCase()).toMatch(/free|payment/);
+    expect(platformStrings("uk").priceTrial).toMatch(/безкоштовно|оплат/);
+    expect(platformStrings("en").priceTrial).not.toMatch(/\b14\b/);
+    expect(platformStrings("uk").priceTrial).not.toMatch(/\b14\b/);
   });
 
   it("labels workspace admin entries in the account menu", () => {
@@ -135,6 +137,10 @@ describe("platformStrings", () => {
     expect(en.menuStatistics).toBe("Statistics");
     expect(en.menuViewSite).toBe("View my site");
     expect(en.menuOnboarding).toBe("Onboarding");
+    expect(en.menuSuperAdminOnly).toBe("Super Admin only");
+    expect(en.menuClientSites).toBe("Client sites");
+    expect(platformStrings("uk").menuSuperAdminOnly).toMatch(/Super Admin/);
+    expect(platformStrings("uk").menuClientSites).toMatch(/клієнт/i);
   });
 });
 

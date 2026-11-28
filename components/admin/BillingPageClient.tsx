@@ -93,8 +93,9 @@ export function BillingPageClient() {
   }
 
   const status = billing?.status;
-  const showPay = status != null && PAY_STATUSES.includes(status);
-  const showManage = status != null && MANAGE_STATUSES.includes(status);
+  const freeMode = billing != null && billing.paymentsEnabled !== true;
+  const showPay = !freeMode && status != null && PAY_STATUSES.includes(status);
+  const showManage = !freeMode && status != null && MANAGE_STATUSES.includes(status);
   const unpublished = status === "NONE";
   const payDisabled = !billing?.checkoutConfigured || paying;
   const trialDays = status === "TRIAL" ? daysUntil(billing?.trialEndsAt ?? null) : null;
@@ -102,17 +103,26 @@ export function BillingPageClient() {
   const periodEnd = formatInstant(billing?.currentPeriodEnd ?? null, dateLocale);
 
   return (
-    <div className="space-y-4">
+    <div className="mx-auto max-w-xl space-y-4">
       <h1 className="text-2xl font-semibold">{copy.title}</h1>
-      <p className="text-sm text-muted-foreground">{copy.planName}</p>
-      {billing?.priceLabel ? <p className="text-sm text-muted-foreground">{billing.priceLabel}</p> : null}
+      {freeMode ? (
+        <div className="glass-panel space-y-2 rounded-2xl p-6">
+          <p className="text-base font-semibold tracking-tight">{copy.freeNowTitle}</p>
+          <p className="text-sm leading-relaxed text-muted-foreground">{copy.freeNowBody}</p>
+        </div>
+      ) : (
+        <>
+          <p className="text-sm text-muted-foreground">{copy.planName}</p>
+          {billing?.priceLabel ? <p className="text-sm text-muted-foreground">{billing.priceLabel}</p> : null}
+        </>
+      )}
 
       {checkoutQuery === "success" ? <p className="text-sm text-emerald-600">{copy.success}</p> : null}
       {checkoutQuery === "cancel" ? <p className="text-sm text-muted-foreground">{copy.cancelReturn}</p> : null}
 
       {loading ? <p className="text-sm text-muted-foreground">…</p> : null}
 
-      {billing && status ? (
+      {billing && status && !freeMode ? (
         <div className="space-y-2">
           <p className="text-sm">{billingStatusLabel(status, copy)}</p>
           {trialDays != null ? <p className="text-sm text-muted-foreground">{formatDaysLeft(copy.daysLeft, trialDays)}</p> : null}

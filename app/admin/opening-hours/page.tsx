@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { currentAdminWorkspaceId } from "@/lib/auth/jwtWorkspace";
+import { currentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
 import { fetchAdminWorkspace, patchAdminWorkspace } from "@/lib/bookslot/workspaceAdminApi";
 import type { WeeklyHourBlock } from "@/lib/bookslot/types";
 import { normalizeWeeklyHours } from "@/lib/bookslot/weeklyHours";
@@ -62,7 +62,11 @@ export default function AdminOpeningHoursPage() {
       </div>
       {error && <p className="text-sm text-red-600">{error}</p>}
       {saved && <p className="text-sm text-emerald-600">{t.admin.saved}</p>}
-      <form onSubmit={(ev) => void save(ev)} className="glass-panel overflow-visible space-y-2 rounded-2xl p-4 md:p-6">
+      <form
+        id="opening-hours"
+        onSubmit={(ev) => void save(ev)}
+        className="glass-panel scroll-mt-28 overflow-visible space-y-2 rounded-[1.75rem] p-4 md:p-6"
+      >
         {hours.map((row, index) => {
           const dayName = t.admin.weekdays[index];
           return (

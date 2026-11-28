@@ -10,7 +10,7 @@ export default function AdminAccountPage() {
   const { locale } = useAppLocale();
   const menu = platformStrings(locale);
   return (
-    <div className="space-y-4">
+    <div className="mx-auto max-w-xl space-y-4">
       <h1 className="text-2xl font-semibold">{menu.menuAccount}</h1>
       <p className="sr-only">{t.account.userInformation}</p>
       <AccountUserInfoForm />

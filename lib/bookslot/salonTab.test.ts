@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   imageContentType,
   resolvePublicAssetFile,
+  salonIcoHref,
   salonIconHref,
   salonIconVersion,
   salonLetterMarkSvg,
@@ -40,11 +41,14 @@ describe("salon mark", () => {
 describe("salon icon href", () => {
   it("versions uploaded logos by their path and defaults by color and letter", () => {
     expect(salonIconVersion("/assets/demo/velvet-mark.jpg", "#c9a27a", "V")).toBe(
-      "/assets/demo/velvet-mark.jpg:opaque",
+      "/assets/demo/velvet-mark.jpg:circle",
     );
-    expect(salonIconVersion("  ", "#c9a27a", "V")).toBe("#c9a27a:V:v6");
-    expect(salonIconHref("/assets/demo/velvet-mark.jpg:opaque")).toBe(
-      "/salon/mark?v=%2Fassets%2Fdemo%2Fvelvet-mark.jpg%3Aopaque",
+    expect(salonIconVersion("  ", "#c9a27a", "V")).toBe("#c9a27a:V:v7");
+    expect(salonIconHref("/assets/demo/velvet-mark.jpg:circle")).toBe(
+      "/icon?v=png2%3A%2Fassets%2Fdemo%2Fvelvet-mark.jpg%3Acircle",
+    );
+    expect(salonIcoHref("/assets/demo/velvet-mark.jpg:circle")).toBe(
+      "/favicon.ico?v=png2%3A%2Fassets%2Fdemo%2Fvelvet-mark.jpg%3Acircle",
     );
   });
 });

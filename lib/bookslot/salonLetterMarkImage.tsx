@@ -1,21 +1,58 @@
+import type { ReactNode } from "react";
 import { ImageResponse } from "next/og";
 import { salonMarkLetter } from "@/lib/bookslot/salonTab";
 import { accentForeground, normalizeHex } from "@/lib/theme/salonAccent";
 
-const SIZE = 256;
+export const SALON_MARK_SIZE = 256;
+export const TAB_ICON_SIZE = 64;
+export const APPLE_ICON_SIZE = 180;
+
+/** Circle on a transparent canvas. Chrome only skips its rounded-square mask when corners are alpha. */
+function circularMarkFrame(size: number, fill: string | undefined, children: ReactNode) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        width: size,
+        height: size,
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: "transparent",
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          width: size,
+          height: size,
+          alignItems: "center",
+          justifyContent: "center",
+          overflow: "hidden",
+          borderRadius: size / 2,
+          backgroundColor: fill ?? "transparent",
+        }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
 
 /** Raster letter mark so tab icons don't depend on SVG text baseline. */
 export function salonLetterMarkPng(
   letter: string,
   accent: string | undefined,
   headers: Record<string, string>,
+  size = SALON_MARK_SIZE,
 ): ImageResponse {
   const bg = normalizeHex(accent ?? "");
   const fg = accentForeground(bg);
   const ch = salonMarkLetter(letter);
 
   return new ImageResponse(
-    (
+    circularMarkFrame(
+      size,
+      bg,
       <div
         style={{
           display: "flex",
@@ -23,43 +60,39 @@ export function salonLetterMarkPng(
           height: "100%",
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: bg,
-          fontSize: 148,
+          fontSize: Math.round(size * (148 / SALON_MARK_SIZE)),
           fontWeight: 700,
           color: fg,
           lineHeight: 0.8,
         }}
       >
         {ch}
-      </div>
+      </div>,
     ),
-    { width: SIZE, height: SIZE, headers },
+    { width: size, height: size, headers },
   );
 }
 
-/** Full-bleed opaque crop. Safari drops tab icons that have a transparent alpha channel. */
-export function salonLogoMarkPng(src: string, headers: Record<string, string>): ImageResponse {
+/** Circular crop, same framing as the header logo. */
+export function salonLogoMarkPng(
+  src: string,
+  headers: Record<string, string>,
+  size = SALON_MARK_SIZE,
+): ImageResponse {
   return new ImageResponse(
-    (
-      <div
-        style={{
-          display: "flex",
-          width: "100%",
-          height: "100%",
-          backgroundColor: "#111111",
-        }}
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          alt=""
-          src={src}
-          width={SIZE}
-          height={SIZE}
-          style={{ width: SIZE, height: SIZE, objectFit: "cover" }}
-        />
-      </div>
+    circularMarkFrame(
+      size,
+      undefined,
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        alt=""
+        src={src}
+        width={size}
+        height={size}
+        style={{ width: size, height: size, objectFit: "cover", borderRadius: size / 2 }}
+      />,
     ),
-    { width: SIZE, height: SIZE, headers },
+    { width: size, height: size, headers },
   );
 }
 

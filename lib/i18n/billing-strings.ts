@@ -25,6 +25,8 @@ export type BillingCopy = {
   bannerPastDue: string;
   pastDueHelp: string;
   bookingsPaused: string;
+  freeNowTitle: string;
+  freeNowBody: string;
 };
 
 const en: BillingCopy = {
@@ -36,7 +38,7 @@ const en: BillingCopy = {
   statusUnpaid: "Unpaid",
   statusCanceled: "Canceled",
   statusNone: "Not published",
-  statusComped: "Complimentary",
+  statusComped: "Free for now",
   daysLeft: "{n} days left",
   payNow: "Pay now",
   updatePayment: "Update payment",
@@ -51,6 +53,9 @@ const en: BillingCopy = {
   bannerPastDue: "Payment failed. Update the card to keep bookings.",
   pastDueHelp: "Payment failed. Update the card during the grace period to keep guest bookings.",
   bookingsPaused: "Guest bookings are paused until you subscribe.",
+  freeNowTitle: "Bookslot is free for now",
+  freeNowBody:
+    "Use every feature while we roll out payments. We will let you know in advance before anything is charged.",
 };
 
 const uk: BillingCopy = {
@@ -62,7 +67,7 @@ const uk: BillingCopy = {
   statusUnpaid: "Не оплачено",
   statusCanceled: "Скасовано",
   statusNone: "Ще не опубліковано",
-  statusComped: "Компліментарно",
+  statusComped: "Поки безкоштовно",
   daysLeft: "Залишилось {n} дн.",
   payNow: "Оплатити",
   updatePayment: "Оновити оплату",
@@ -77,6 +82,9 @@ const uk: BillingCopy = {
   bannerPastDue: "Оплата не пройшла. Оновіть картку, щоб записи лишилися.",
   pastDueHelp: "Оплата не пройшла. Оновіть картку в пільговий період, щоб гості могли записуватись.",
   bookingsPaused: "Записи гостей зупинені, поки немає підписки.",
+  freeNowTitle: "Bookslot зараз безкоштовний",
+  freeNowBody:
+    "Користуйтесь усіма можливостями — оплату ще не підключено. Попередимо заздалегідь, перш ніж з’являться платежі.",
 };
 
 const ru: BillingCopy = {
@@ -88,7 +96,7 @@ const ru: BillingCopy = {
   statusUnpaid: "Не оплачено",
   statusCanceled: "Отменена",
   statusNone: "Ещё не опубликовано",
-  statusComped: "Комплиментарно",
+  statusComped: "Пока бесплатно",
   daysLeft: "Осталось {n} дн.",
   payNow: "Оплатить",
   updatePayment: "Обновить оплату",
@@ -103,6 +111,9 @@ const ru: BillingCopy = {
   bannerPastDue: "Оплата не прошла. Обновите карту, чтобы записи остались.",
   pastDueHelp: "Оплата не прошла. Обновите карту в льготный период, чтобы гости могли записываться.",
   bookingsPaused: "Записи гостей остановлены, пока нет подписки.",
+  freeNowTitle: "Bookslot сейчас бесплатный",
+  freeNowBody:
+    "Пользуйтесь всеми возможностями — оплату ещё не подключили. Заранее сообщим, когда появятся способы оплаты.",
 };
 
 const cs: BillingCopy = {
@@ -114,7 +125,7 @@ const cs: BillingCopy = {
   statusUnpaid: "Nezaplaceno",
   statusCanceled: "Zrušeno",
   statusNone: "Ještě nepublikováno",
-  statusComped: "Kompliment",
+  statusComped: "Zatím zdarma",
   daysLeft: "Zbývá {n} dní",
   payNow: "Zaplatit",
   updatePayment: "Aktualizovat platbu",
@@ -129,6 +140,9 @@ const cs: BillingCopy = {
   bannerPastDue: "Platba selhala. Aktualizujte kartu, aby rezervace zůstaly.",
   pastDueHelp: "Platba selhala. Aktualizujte kartu v odkladné lhůtě, aby hosté mohli rezervovat.",
   bookingsPaused: "Rezervace hostů jsou pozastaveny, dokud se nepředplatíte.",
+  freeNowTitle: "Bookslot je zatím zdarma",
+  freeNowBody:
+    "Využívejte všechny funkce — platby zatím nepřidáváme. Dáme vám vědět předem, než se objeví účtování.",
 };
 
 const de: BillingCopy = {
@@ -140,7 +154,7 @@ const de: BillingCopy = {
   statusUnpaid: "Unbezahlt",
   statusCanceled: "Gekündigt",
   statusNone: "Noch nicht veröffentlicht",
-  statusComped: "Demo, nicht berechnet",
+  statusComped: "Vorerst kostenlos",
   daysLeft: "Noch {n} Tage",
   payNow: "Jetzt bezahlen",
   updatePayment: "Zahlung aktualisieren",
@@ -155,6 +169,9 @@ const de: BillingCopy = {
   bannerPastDue: "Zahlung fehlgeschlagen. Karte aktualisieren, damit Buchungen bleiben.",
   pastDueHelp: "Zahlung fehlgeschlagen. Karte in der Nachfrist aktualisieren, damit Gäste buchen können.",
   bookingsPaused: "Gästebuchungen sind pausiert, bis Sie ein Abo abschließen.",
+  freeNowTitle: "Bookslot ist derzeit kostenlos",
+  freeNowBody:
+    "Nutzen Sie alle Funktionen — Zahlungen sind noch nicht aktiv. Wir informieren Sie rechtzeitig, bevor etwas kostet.",
 };
 
 const fr: BillingCopy = {
@@ -166,7 +183,7 @@ const fr: BillingCopy = {
   statusUnpaid: "Impayé",
   statusCanceled: "Annulé",
   statusNone: "Pas encore publié",
-  statusComped: "Offert",
+  statusComped: "Gratuit pour l’instant",
   daysLeft: "{n} jours restants",
   payNow: "Payer maintenant",
   updatePayment: "Mettre à jour le paiement",
@@ -181,6 +198,9 @@ const fr: BillingCopy = {
   bannerPastDue: "Paiement échoué. Mettez à jour la carte pour garder les réservations.",
   pastDueHelp: "Paiement échoué. Mettez à jour la carte pendant le délai de grâce pour garder les réservations.",
   bookingsPaused: "Les réservations clients sont en pause jusqu’à l’abonnement.",
+  freeNowTitle: "Bookslot est gratuit pour l’instant",
+  freeNowBody:
+    "Profitez de toutes les fonctions — les paiements ne sont pas encore activés. Nous vous préviendrons avant toute facturation.",
 };
 
 const byLocale: Partial<Record<AppLocale, BillingCopy>> = {

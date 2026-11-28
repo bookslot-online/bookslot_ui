@@ -14,6 +14,7 @@ export function SalonBookingMount({
   copy,
   bookingLeadDays = 14,
   defaultCurrency,
+  confirmBlockedHint,
 }: {
   treatments: TreatmentPublicDto[];
   workspaceId: string;
@@ -21,8 +22,9 @@ export function SalonBookingMount({
   copy: UiCopy;
   bookingLeadDays?: number;
   defaultCurrency?: string;
+  confirmBlockedHint?: string;
 }) {
-  const { dialogRef, treatmentId, isOpen, sessionId, close, bookingsEnabled } = useBooking();
+  const { dialogRef, treatmentId, isOpen, sessionId, close, bookingsEnabled, bookingFlowEnabled } = useBooking();
 
   const requestClose = useCallback(() => {
     close();
@@ -59,7 +61,7 @@ export function SalonBookingMount({
         requestClose();
       }}
     >
-      {isOpen && bookingsEnabled ? (
+      {isOpen && bookingFlowEnabled ? (
         <BookingSheet
           key={sessionId}
           treatments={treatments}
@@ -70,6 +72,8 @@ export function SalonBookingMount({
           bookingLeadDays={bookingLeadDays}
           defaultCurrency={defaultCurrency}
           onClose={requestClose}
+          submitEnabled={bookingsEnabled}
+          confirmBlockedHint={confirmBlockedHint}
         />
       ) : null}
     </dialog>

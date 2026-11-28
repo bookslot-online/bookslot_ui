@@ -43,6 +43,9 @@ export type WorkspacePublicDto = {
   weeklyHours?: WeeklyHourBlock[];
   defaultCurrency?: string;
   bookingsEnabled?: boolean;
+  claimStatus?: string | null;
+  claimToken?: string | null;
+  claimExpiresAt?: string | null;
 };
 
 export type TreatmentPublicDto = {

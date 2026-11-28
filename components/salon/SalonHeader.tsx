@@ -1,11 +1,9 @@
 "use client";
 
-import type { CSSProperties } from "react";
 import Link from "next/link";
 import type { UiCopy } from "@/lib/i18n/ui-strings";
-import { BookslotImage } from "@/components/public/BookslotImage";
 import { AccountMenu } from "@/components/platform/AccountMenu";
-import { useBooking } from "./booking/BookingContext";
+import { SalonBrandMark } from "@/components/salon/SalonBrandMark";
 
 export function SalonHeader({
   title,
@@ -18,21 +16,11 @@ export function SalonHeader({
   copy: UiCopy;
   showAbout?: boolean;
 }) {
-  const { open } = useBooking();
-
   return (
     <header className="salon-header sticky top-0 z-[80] overflow-visible">
       <div className="salon-container flex items-center justify-between gap-4 py-3.5">
         <Link href="#top" className="flex min-w-0 items-center gap-3">
-          {logoUrl ? (
-            <span className="salon-logo-ring relative size-9 overflow-hidden rounded-full">
-              <BookslotImage src={logoUrl} alt="" sizes="36px" fit="contain" priority />
-            </span>
-          ) : (
-            <span className="flex size-9 items-center justify-center rounded-full bg-[var(--accent)] text-sm font-semibold leading-none text-[var(--accent-foreground)]">
-              {title.charAt(0)}
-            </span>
-          )}
+          <SalonBrandMark title={title} logoUrl={logoUrl} priority />
           <span className="truncate text-base font-semibold tracking-tight">{title}</span>
         </Link>
 
@@ -56,14 +44,6 @@ export function SalonHeader({
 
         <div className="flex shrink-0 items-center gap-2">
           <AccountMenu showGuestAuth={false} />
-          <button
-            type="button"
-            className="btn-primary btn-primary--invite hidden sm:inline-flex"
-            style={{ "--invite-delay": "0.8s" } as CSSProperties}
-            onClick={() => open()}
-          >
-            {copy.scrollToBook}
-          </button>
         </div>
       </div>
     </header>

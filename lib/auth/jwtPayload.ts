@@ -17,7 +17,6 @@ export function isJwtExpired(token: string | null | undefined, nowMs?: number): 
   if (!payload) return true;
   const exp = payload.exp;
   if (typeof exp !== "number" || !Number.isFinite(exp)) return false;
-  const now = nowMs ?? (typeof window === "undefined" ? Number.NaN : Date.now());
-  if (!Number.isFinite(now)) return false;
-  return exp * 1000 <= now;
+  if (nowMs == null || !Number.isFinite(nowMs)) return false;
+  return exp * 1000 <= nowMs;
 }

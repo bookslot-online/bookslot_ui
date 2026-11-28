@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { applyAuthSessionForToken } from "@/lib/auth/authSession";
 import { readLocaleFromAuth } from "@/lib/auth/jwtWorkspace";
@@ -9,6 +9,9 @@ import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { persistAuthPickerLocale } from "@/lib/i18n/detectPreferredLocale";
 import { readLocaleCookie } from "@/lib/i18n/localeCookie";
 import { loginRequestBody } from "@/lib/auth/loginIdentifier";
+import { hasPlatformAdminAccess } from "@/lib/auth/jwtRoles";
+import { readWorkspaceIdFromToken } from "@/lib/auth/jwtWorkspace";
+import { safeNextPath } from "@/lib/auth/safeNextPath";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 import { getApiBase } from "@/lib/apiBase";
 
@@ -19,7 +22,6 @@ type MfaChallenge = { challengeId: string; method: string };
 export function LoginForm() {
   const t = useBookslotTranslation();
   const { setLocale } = useAppLocale();
-  const router = useRouter();
   const searchParams = useSearchParams();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
@@ -31,8 +33,11 @@ export function LoginForm() {
   async function finishLogin(accessToken: string, data?: unknown) {
     applyAuthSessionForToken(accessToken);
     persistAuthPickerLocale(readLocaleFromAuth(data, accessToken), setLocale, readLocaleCookie());
-    const next = searchParams.get("next") || "/admin/calendar";
-    router.replace(next.startsWith("/") ? next : "/admin/calendar");
+    const fallback =
+      hasPlatformAdminAccess(accessToken) && !readWorkspaceIdFromToken(accessToken)
+        ? "/admin/platform/sites"
+        : "/admin/calendar";
+    window.location.replace(safeNextPath(searchParams.get("next"), fallback));
   }
 
   async function onLogin(e: FormEvent) {
@@ -142,7 +147,10 @@ export function LoginForm() {
             </Link>
           </p>
           <p className="text-center text-sm text-muted-foreground">
-            <Link href="/auth/register" className="font-medium text-[var(--accent)] underline-offset-4 hover:underline">
+            <Link
+              href={`/auth/register?next=${encodeURIComponent(safeNextPath(searchParams.get("next"), "/admin/calendar"))}`}
+              className="font-medium text-[var(--accent)] underline-offset-4 hover:underline"
+            >
               {t.auth.registerLink}
             </Link>
           </p>

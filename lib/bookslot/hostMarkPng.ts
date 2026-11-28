@@ -1,0 +1,92 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { cookies, headers } from "next/headers";
+import { readLocaleFromToken } from "@/lib/auth/jwtWorkspace";
+import { resolveBookslotServerSrc } from "@/lib/bookslot/assetUrl";
+import { fetchWorkspaceByHost } from "@/lib/bookslot/publicApi";
+import {
+  imageBytesToDataUrl,
+  salonLetterMarkPng,
+  salonLogoMarkPng,
+} from "@/lib/bookslot/salonLetterMarkImage";
+import {
+  imageContentType,
+  resolvePublicAssetFile,
+  salonMarkLetter,
+  salonTabTitle,
+} from "@/lib/bookslot/salonTab";
+import { detectPreferredLocale } from "@/lib/i18n/detectPreferredLocale";
+import { LOCALE_COOKIE } from "@/lib/i18n/localeCookie";
+
+const PLATFORM_MARK = "public/brand/bookslot-mark.png";
+const MARK_HEADERS = {
+  "Cache-Control": "public, max-age=0, must-revalidate",
+  Vary: "Host",
+} as const;
+
+async function readUploadedLogo(src: string): Promise<{ body: Uint8Array; type: string } | null> {
+  const url = resolveBookslotServerSrc(src);
+  if (!url.startsWith("http://") && !url.startsWith("https://")) return null;
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) return null;
+  const type = res.headers.get("content-type")?.split(";")[0]?.trim() || imageContentType(url);
+  if (!type.startsWith("image/")) return null;
+  return { body: new Uint8Array(await res.arrayBuffer()), type };
+}
+
+async function readLocalLogo(src: string): Promise<{ body: Uint8Array; type: string } | null> {
+  const file = resolvePublicAssetFile(path.join(process.cwd(), "public"), src);
+  if (!file) return null;
+  try {
+    const bytes = await readFile(file);
+    return { body: new Uint8Array(bytes), type: imageContentType(file) };
+  } catch {
+    return null;
+  }
+}
+
+export async function hostMarkPng(hostLabel: string | null, size: number) {
+  if (!hostLabel) {
+    const bytes = await readFile(path.join(process.cwd(), PLATFORM_MARK));
+    return salonLogoMarkPng(imageBytesToDataUrl(bytes, "image/png"), MARK_HEADERS, size);
+  }
+
+  const workspace = await fetchWorkspaceByHost(hostLabel);
+  if (!workspace) {
+    return salonLetterMarkPng(salonMarkLetter(hostLabel), undefined, MARK_HEADERS, size);
+  }
+
+  const logo = workspace.logoAssetPath?.trim();
+  if (logo) {
+    const image =
+      logo.startsWith("/api/") || logo.startsWith("http://") || logo.startsWith("https://")
+        ? await readUploadedLogo(logo)
+        : await readLocalLogo(logo);
+    if (image) {
+      return salonLogoMarkPng(imageBytesToDataUrl(image.body, image.type), MARK_HEADERS, size);
+    }
+  }
+
+  const h = await headers();
+  const jar = await cookies();
+  const locale = detectPreferredLocale(
+    h.get("accept-language"),
+    jar.get(LOCALE_COOKIE)?.value,
+    readLocaleFromToken(jar.get("at")?.value),
+  );
+  const title = salonTabTitle(workspace.titlesByLocale, locale, workspace.hostLabel);
+  return salonLetterMarkPng(salonMarkLetter(title), workspace.accentColorHex, MARK_HEADERS, size);
+}
+
+export async function hostMarkPngResponse(hostLabel: string | null, size: number): Promise<Response> {
+  const image = await hostMarkPng(hostLabel, size);
+  const bytes = Buffer.from(await image.arrayBuffer());
+  return new Response(bytes, {
+    headers: {
+      "Content-Type": "image/png",
+      "Content-Length": String(bytes.byteLength),
+      "Cache-Control": MARK_HEADERS["Cache-Control"],
+      Vary: MARK_HEADERS.Vary,
+    },
+  });
+}

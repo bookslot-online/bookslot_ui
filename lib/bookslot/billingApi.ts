@@ -22,6 +22,7 @@ export type BookslotBillingDto = {
   cancelAtPeriodEnd: boolean;
   checkoutConfigured: boolean;
   priceLabel: string | null;
+  paymentsEnabled: boolean;
 };
 
 export function billingCheckoutUrls(origin: string): { successUrl: string; cancelUrl: string } {

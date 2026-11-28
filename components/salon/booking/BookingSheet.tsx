@@ -41,6 +41,8 @@ export function BookingSheet({
   bookingLeadDays = 14,
   defaultCurrency,
   onClose,
+  submitEnabled = true,
+  confirmBlockedHint,
 }: {
   treatments: TreatmentPublicDto[];
   workspaceId: string;
@@ -50,6 +52,8 @@ export function BookingSheet({
   bookingLeadDays?: number;
   defaultCurrency?: string;
   onClose: () => void;
+  submitEnabled?: boolean;
+  confirmBlockedHint?: string;
 }) {
   const [step, setStep] = useState<Step>(() => (initialTreatmentId ? "datetime" : "service"));
   const [treatmentId, setTreatmentId] = useState<string | null>(initialTreatmentId);
@@ -176,7 +180,7 @@ export function BookingSheet({
   }
 
   async function submitReservation() {
-    if (!selected || !treatmentId || !slot) return;
+    if (!submitEnabled || !selected || !treatmentId || !slot) return;
     if (!isValidPhoneNumber(phone)) {
       setError(copy.phoneInvalid);
       return;
@@ -465,13 +469,16 @@ export function BookingSheet({
               </p>
             ) : null}
             {error && error !== copy.phoneInvalid && <p className="text-sm text-[var(--danger)]">{error}</p>}
+            {!submitEnabled && confirmBlockedHint ? (
+              <p className="text-sm leading-relaxed text-muted-foreground">{confirmBlockedHint}</p>
+            ) : null}
             <div className="flex gap-3">
               <button type="button" className="btn-ghost flex-1" onClick={() => setStep("datetime")}>
                 {copy.back}
               </button>
               <button
                 type="button"
-                disabled={pending || !isBookingContactReady(givenName, phoneValid)}
+                disabled={!submitEnabled || pending || !isBookingContactReady(givenName, phoneValid)}
                 className="btn-primary focus-ring flex-[2]"
                 onClick={() => void submitReservation()}
               >

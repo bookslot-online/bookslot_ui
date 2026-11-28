@@ -1,4 +1,5 @@
-const LOCAL_API = "http://localhost:9999";
+/** Match `next.config.ts` rewrites (`127.0.0.1:9999`) to avoid localhost → ::1 connection issues. */
+const LOCAL_API = "http://127.0.0.1:9999";
 
 function configuredApiBase(): string | null {
   const configured = process.env.NEXT_PUBLIC_API_BASE_URL?.trim();
