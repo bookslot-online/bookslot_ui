@@ -15,8 +15,16 @@ describe("platformClaimStrings", () => {
   it("queue empty and subtitle copy is a full sentence", () => {
     const en = platformClaimStrings("en");
     const uk = platformClaimStrings("uk");
-    expect(en.emptyBody).toBe("Create the first site, then copy two links into WhatsApp.");
-    expect(uk.emptyBody).toBe("Створіть перший сайт, потім скопіюйте дві ссилки в WhatsApp.");
+    expect(en.emptyBody).toBe(
+      "Create the first site, then send the client two links: one to view it, one to claim it.",
+    );
+    expect(uk.emptyBody).toBe(
+      "Створіть перший сайт, потім надішліть клієнту дві ссилки: одну подивитись, другу забрати собі.",
+    );
+    expect(en.emptyBody).not.toMatch(/WhatsApp/i);
+    expect(uk.emptyBody).not.toMatch(/WhatsApp/i);
+    expect(en.copied).toBe("Copied. Paste it wherever you write the client.");
+    expect(uk.copied).toBe("Скопійовано. Вставте туди, де пишете клієнту.");
     expect(en.listSubtitle).toBe("Build the site, send two links. The client claims it.");
     expect(uk.listSubtitle).toBe("Зберіть сайт, надішліть дві ссилки. Клієнт забирає його собі.");
     expect(en.actionFinish).toBe("Finish site");
@@ -33,6 +41,16 @@ describe("platformClaimStrings", () => {
     expect(uk.backToList).toBe("Усі сайти");
     expect(uk.loadingList).toBe("Завантаження сайтів…");
     expect(uk.closePack).toBe("Закрити");
+  });
+
+  it("states taken and free host URLs without WhatsApp", () => {
+    const en = platformClaimStrings("en");
+    const uk = platformClaimStrings("uk");
+    expect(en.hostTaken).toBe("{label}.bookslot.online is already taken. Pick another address.");
+    expect(uk.hostTaken).toBe("{label}.bookslot.online вже зайнята. Оберіть іншу адресу.");
+    expect(en.hostFree).toBe("{label}.bookslot.online is free.");
+    expect(uk.hostFree).toBe("{label}.bookslot.online вільна.");
+    expect(en.hostTaken).not.toMatch(/WhatsApp/i);
   });
 });
 

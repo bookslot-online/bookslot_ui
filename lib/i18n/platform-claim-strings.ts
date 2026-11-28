@@ -30,6 +30,9 @@ export type PlatformClaimCopy = {
   retry: string;
   hostLabel: string;
   hostHint: string;
+  hostTaken: string;
+  hostFree: string;
+  hostChecking: string;
   displayName: string;
   city: string;
   createSubmit: string;
@@ -103,12 +106,15 @@ const en: PlatformClaimCopy = {
   loadingList: "Loading sites…",
   closePack: "Close",
   emptyTitle: "No client sites yet.",
-  emptyBody: "Create the first site, then copy two links into WhatsApp.",
+  emptyBody: "Create the first site, then send the client two links: one to view it, one to claim it.",
   emptyClaimed: "No claimed sites.",
   loadError: "Could not load the queue.",
   retry: "Try again",
   hostLabel: "Site address",
   hostHint: "Use the real brand, e.g. marianails. The address cannot be renamed after claim.",
+  hostTaken: "{label}.bookslot.online is already taken. Pick another address.",
+  hostFree: "{label}.bookslot.online is free.",
+  hostChecking: "Checking address…",
   displayName: "Studio name",
   city: "City",
   createSubmit: "Create draft",
@@ -118,7 +124,7 @@ const en: PlatformClaimCopy = {
   claimLinkLabel: "Claim site",
   claimLinkHint: "Link valid until {date} (14 days). The site will not disappear after that.",
   copyWhatsApp: "Copy message",
-  copied: "Copied. Paste into WhatsApp.",
+  copied: "Copied. Paste it wherever you write the client.",
   rotateConfirm: "The old link will stop working. Copy the new one into chat.",
   rotateSubmit: "Issue a new link",
   navProspects: "Prospects",
@@ -183,13 +189,16 @@ const uk: PlatformClaimCopy = {
   loadingList: "Завантаження сайтів…",
   closePack: "Закрити",
   emptyTitle: "Ще немає сайтів для клієнтів.",
-  emptyBody: "Створіть перший сайт, потім скопіюйте дві ссилки в WhatsApp.",
+  emptyBody: "Створіть перший сайт, потім надішліть клієнту дві ссилки: одну подивитись, другу забрати собі.",
 
   emptyClaimed: "Немає забраних сайтів.",
   loadError: "Не вдалося завантажити чергу.",
   retry: "Спробувати ще",
   hostLabel: "Адреса сайту",
   hostHint: "Одразу нормальна назва бренду, наприклад marianails. Після передачі адресу не змінюємо.",
+  hostTaken: "{label}.bookslot.online вже зайнята. Оберіть іншу адресу.",
+  hostFree: "{label}.bookslot.online вільна.",
+  hostChecking: "Перевіряємо адресу…",
   displayName: "Назва студії",
   city: "Місто",
   createSubmit: "Створити чернетку",
@@ -199,7 +208,7 @@ const uk: PlatformClaimCopy = {
   claimLinkLabel: "Забрати сайт",
   claimLinkHint: "Лінк діє до {date} (14 днів). Сайт після цього не зникне.",
   copyWhatsApp: "Скопіювати повідомлення",
-  copied: "Скопійовано. Вставте в WhatsApp.",
+  copied: "Скопійовано. Вставте туди, де пишете клієнту.",
   rotateConfirm: "Старий лінк перестане працювати. Скопіюєте новий у чат.",
   rotateSubmit: "Видати новий лінк",
   navProspects: "Проспекти",
