@@ -37,15 +37,15 @@ function SitesPageInner() {
   const [copied, setCopied] = useState(false);
   const packRef = useRef<HTMLDialogElement>(null);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (opts?: { silent?: boolean }) => {
     setError(null);
-    setLoading(true);
+    if (!opts?.silent) setLoading(true);
     try {
       setRows(await fetchPlatformWorkspaces());
     } catch {
       setError(copy.loadError);
     } finally {
-      setLoading(false);
+      if (!opts?.silent) setLoading(false);
     }
   }, [copy.loadError]);
 
@@ -83,7 +83,7 @@ function SitesPageInner() {
         return;
       }
       const issued = await issuePlatformClaimToken(row.workspace.id);
-      await load();
+      await load({ silent: true });
       openPack(row, issued.token, issued.expiresAt);
     } catch {
       setError(copy.loadError);
@@ -95,7 +95,7 @@ function SitesPageInner() {
     setError(null);
     try {
       const issued = await issuePlatformClaimToken(row.workspace.id);
-      await load();
+      await load({ silent: true });
       openPack(row, issued.token, issued.expiresAt);
     } catch {
       setError(copy.loadError);
@@ -105,8 +105,12 @@ function SitesPageInner() {
   async function copyMessage() {
     if (!pack) return;
     const text = whatsappPack(copy.whatsappPack, pack.storefront, pack.claim);
-    await navigator.clipboard.writeText(text);
-    setCopied(true);
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+    } catch {
+      setError(copy.loadError);
+    }
   }
 
   const tabClass = (on: boolean) =>
@@ -213,7 +217,7 @@ function SitesPageInner() {
                       <>
                         {status === "waiting" || status === "expired" ? (
                           <button type="button" className="btn-secondary text-sm" onClick={() => void rotate(row)}>
-                            {copy.rotate}
+                            {status === "expired" ? copy.rotateSubmit : copy.rotate}
                           </button>
                         ) : null}
                         {primary !== "finish" ? (
@@ -271,7 +275,7 @@ function SitesPageInner() {
 
 export default function PlatformSitesPage() {
   return (
-    <Suspense fallback={<p className="text-sm text-muted-foreground">…</p>}>
+    <Suspense fallback={<p className="text-sm text-muted-foreground">{platformClaimStrings("en").loadingList}</p>}>
       <SitesPageInner />
     </Suspense>
   );

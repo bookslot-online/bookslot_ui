@@ -26,6 +26,13 @@ describe("platformClaimStrings", () => {
     expect(en.backToList).toBe("All sites");
     expect(en.loadingList).toBe("Loading sites…");
     expect(en.closePack).toBe("Close");
+    expect(uk.actionFinish).toBe("Дописати сайт");
+    expect(uk.actionCopy).toBe("Скопіювати повідомлення");
+    expect(uk.actionRenew).toBe("Новий лінк");
+    expect(uk.actionOpen).toBe("Відкрити сайт");
+    expect(uk.backToList).toBe("Усі сайти");
+    expect(uk.loadingList).toBe("Завантаження сайтів…");
+    expect(uk.closePack).toBe("Закрити");
   });
 });
 

@@ -1,66 +1,77 @@
-# Task 3: Must-have wizard only (host, name, one service, publish)
+# Task 3 report: List page — loading, empty, cards, copy dialog
 
-**Status:** DONE_WITH_CONCERNS  
-**Commits:** none
+**Status:** DONE  
+**Commit:** `30dd427` — `fix: client-sites list loading empty and copy dialog`  
+**Scope:** only `app/admin/platform/sites/page.tsx` (untracked → added; no `-A`; PlatformShell, new, and edit pages untouched)
 
 ## What shipped
 
-Onboarding is four steps: **Address (host+currency) → Brand → Services → Publish**.
+- `loading` starts `true`; empty panel only when `!loading && !error && visible.length === 0`.
+- Queue / Handed over tabs live on this page only (`/admin/platform/sites` and `?tab=claimed`).
+- Primary CTA is `actionFinish` (edit link), `actionCopy` / `actionRenew` (`showPack`), or `actionOpen` (storefront).
+- Copy pack is a native `<dialog>` with `showModal`; close uses `copy.closePack`. ConfirmDialog is not used.
+- `showPack` issues a token when `shouldIssueClaimToken(row)` (including expired); otherwise reuses live `row.token`. Never `if (row.token) return`.
+- Rotate stays secondary `copy.rotate` with `window.confirm(copy.rotateConfirm)`.
+- Unclaimed rows keep Edit (`copy.editSite`) when the primary action is not Finish.
 
-- `ONBOARDING_TOTAL_STEPS = 4`. `readOnboardingUiStep` clamps stored values above 4.
-- Copy `steps` (en/uk/ru): `["Address", "Brand", "Services", "Publish"]` / `["Адреса", "Бренд", "Послуги", "Публікація"]` / `["Адрес", "Бренд", "Услуги", "Публикация"]`. Progress `<ol>` is `grid-cols-4`.
-- `OnboardingWizard` renders `StepHost`, `StepBrand`, `StepServices`, `StepPublish` only. `StepVisual.tsx`, `StepContact.tsx`, `StepHours.tsx` remain in the repo unused.
-- `onNext`: (1) create/patch workspace and persist `weeklyHours: normalizeWeeklyHours(defaultWeeklyHours())` when the workspace has no hours (Mon–Fri 09:00–18:00); (2) brand patch, `displayName` required, tagline/about may be empty; (3) save treatments, `go(4)`; (4) persist hours if still missing, `publishOnboardingWorkspace`, stay on the step (`publishedOk`). No `window.location.assign` (left for Task 4).
-- `nextDisabled`: no address requirement; services required on step 3; brand required on step 2.
-- `StepBrand.tsx` unchanged (already did not require about/tagline). Brand styling untouched.
+Source matches the brief verbatim.
 
-## TDD
+## Tests
 
-### Step 1–2 RED
-
-Updated `lib/i18n/onboarding-strings.test.ts` to expect four English labels and uk length 4. Added `readOnboardingUiStep` clamp tests in `lib/bookslot/onboardingStep.test.ts`.
-
-```
-npx vitest run lib/i18n/onboarding-strings.test.ts lib/bookslot/onboardingStep.test.ts
+```bash
+cd /Users/s4mdeveloper/git/bookslot_ui && npx vitest run lib/bookslot/platformSiteQueue.test.ts lib/i18n/platform-claim-strings.test.ts
 ```
 
-- `onboardingStrings` “splits contacts and hours…”: expected `["Address", "Brand", "Services", "Publish"]`, received 7 including Look/Contacts/Hours.
-- `readOnboardingUiStep` clamp: stored `"7"` returned `7`, expected `4`.
-- Result: 2 files failed, 2 failed / 10 passed.
+```
+ ✓ lib/i18n/platform-claim-strings.test.ts (2 tests) 2ms
+ ✓ lib/bookslot/platformSiteQueue.test.ts (6 tests) 2ms
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+```
 
-### Step 3–4 GREEN
+No page-level RTL suite was requested. Helper tests were the required GREEN check.
 
-Implemented total=4, string tuples, wizard step machine.
+## Self-review
 
-Same vitest command: **2 files, 12 tests passed**.
+- Empty flash is gone: loading copy shows first; empty UI is gated on `!loading`.
+- Tabs are page-local, so they no longer duplicate the Task 2 single sidebar item.
+- Expired rows take Renew → `shouldIssueClaimToken` is true → POST claim-tokens, then open pack.
+- `load()` inside `showPack`/`rotate` sets `loading` true, which hides the card list while the token request + refetch run. Specified in the brief.
+- When empty, the page still renders an empty `<ul>` alongside the empty panel (`!loading` list is not gated on `visible.length`). Specified in the brief.
+- `window.confirm` for rotate is intentional; copy dialog is a separate `<dialog>`.
+- After `await load()`, `openPack` still uses the pre-refresh `row` plus the newly issued token — host label is unchanged, so URLs stay correct.
 
-`npx tsc --noEmit --skipLibCheck` has **no errors** in onboarding/wizard files. Repo-wide tsc still reports pre-existing errors in `lib/api.test.ts`, `lib/bookslot/heroCopyPatch.test.ts`, `lib/bookslot/socialLinks.test.ts` (unrelated).
+## Files in commit
 
-## Files
+```
+create  app/admin/platform/sites/page.tsx
+```
 
-- `lib/bookslot/onboardingStep.ts`
-- `lib/bookslot/onboardingStep.test.ts`
-- `components/onboarding/OnboardingWizard.tsx`
-- `lib/i18n/onboarding-strings.ts`
-- `lib/i18n/onboarding-strings.test.ts`
+## Fix appendix (whole-branch review)
 
-Not modified: `StepBrand.tsx`, `StepVisual.tsx`, `StepContact.tsx`, `StepHours.tsx`.
+**Status:** DONE  
+**Commit:** `fix: keep client-sites list visible while copying links`
 
-## Concerns
+### Changes
 
-1. **No live-success screen** (Task 4). After publish the owner stays on the existing `StepPublish` summary; the Publish button is disabled via `publishedOk`. Refresh of a published workspace still hits `shouldRedirectPublishedOnboarding` → `/admin/calendar`.
-2. **In-progress localStorage remapping.** Stored step 3 (was Look) is now Services; 4 (was Services) is now Publish; 5–7 clamp to Publish. Owners mid-wizard may skip a screen or land on publish early.
-3. **`persistDefaultWeeklyHours` is a no-op when `weeklyHours` already has length.** Empty `[]` from the API is patched. Non-empty unexpected hours are not overwritten.
-4. **Publish summary still shows address and phone rows** (often "—") because `StepPublish` was not restyled.
-5. **Hours persist can fail independently of create.** If create succeeds and the hours PATCH fails, the owner sees an error and may retry; the workspace already exists.
-6. Tagline/about fields remain visible on Brand; they are optional for Next.
+- `load({ silent?: boolean })`: initial `useEffect` still shows the spinner; `showPack` / `rotate` refetch with `{ silent: true }` so cards stay mounted.
+- Expired secondary rotate uses `copy.rotateSubmit`; waiting stays `copy.rotate`.
+- `copyMessage` wraps `clipboard.writeText` in try/catch and `setError(copy.loadError)` on failure.
+- Suspense fallback: `{platformClaimStrings("en").loadingList}`.
+- UK assertions for `actionFinish`, `actionCopy`, `actionRenew`, `actionOpen`, `backToList`, `loadingList`, `closePack`.
 
-## Review fix: `publishedOk` vs Next
+### Tests
 
-**Change:** `nextDisabled` in `components/onboarding/OnboardingWizard.tsx` now uses `(step === 4 && publishedOk)` instead of bare `publishedOk`, so Next stays usable on steps 1–3 after Back from a successful publish.
+```bash
+npx vitest run lib/bookslot/platformSiteQueue.test.ts lib/i18n/platform-claim-strings.test.ts
+```
 
-**Tests:** none. No OnboardingWizard component test exists; no existing unit extract for `nextDisabled`. Skipped harness.
+```
+ ✓ lib/i18n/platform-claim-strings.test.ts (2 tests) 2ms
+ ✓ lib/bookslot/platformSiteQueue.test.ts (6 tests) 2ms
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+ Duration  265ms
+```
 
-**Command:** not run (`npx vitest run` only if tests were added).
-
-**Output:** n/a.
+Did not add matchMedia to PlatformShell. Did not render extraServices. Did not change `shouldIssueClaimToken`.
