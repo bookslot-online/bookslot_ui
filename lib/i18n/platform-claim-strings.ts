@@ -48,6 +48,8 @@ export type PlatformClaimCopy = {
   navProspects: string;
   noSalonTitle: string;
   noSalonCta: string;
+  supportBanner: string;
+  supportBack: string;
   publishCta: string;
   unpublishedBanner: string;
   servicesTitle: string;
@@ -130,6 +132,8 @@ const en: PlatformClaimCopy = {
   navProspects: "Prospects",
   noSalonTitle: "This is the studio admin. Your account has no salon.",
   noSalonCta: "Go to prospect queue",
+  supportBanner: "You are building {host}.bookslot.online. The client has not claimed it.",
+  supportBack: "Client sites",
   publishCta: "Put the storefront online",
   unpublishedBanner: "The client cannot see this URL until you publish it.",
   servicesTitle: "Three services with prices",
@@ -214,6 +218,8 @@ const uk: PlatformClaimCopy = {
   navProspects: "Проспекти",
   noSalonTitle: "Це кабінет студії. У вашому акаунті немає салону.",
   noSalonCta: "До черги проспектів",
+  supportBanner: "Ви збираєте {host}.bookslot.online. Клієнт ще не забрав сайт.",
+  supportBack: "Сайти для клієнтів",
   publishCta: "Відкрити вітрину в інтернеті",
   unpublishedBanner: "Клієнт ще не побачить цей URL — спочатку відкрийте вітрину.",
   servicesTitle: "Три послуги з ціною",

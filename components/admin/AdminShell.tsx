@@ -4,20 +4,28 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ExternalLink, Menu, X } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { useHydrated } from "@/lib/hydration/useHydrated";
 import { adminNav } from "@/lib/i18n/adminNav";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 import { platformStrings } from "@/lib/i18n/platform-strings";
-import { getFullAuthToken } from "@/lib/auth/authSession";
+import { peekStoredAuthToken } from "@/lib/auth/authSession";
+import { resolveCurrentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
 import { readHostLabelFromToken, readWorkspaceIdFromToken } from "@/lib/auth/jwtWorkspace";
+import { clearSupportWorkspaceId } from "@/lib/bookslot/platformSupportWorkspace";
 import { hostStorefrontAbsoluteUrl } from "@/lib/bookslot/demoSalonUrl";
 import { platformApexUrl } from "@/lib/bookslot/platformOrigin";
 import { fetchAdminBilling, type BookslotBillingDto } from "@/lib/bookslot/billingApi";
 import { fetchAdminWorkspace } from "@/lib/bookslot/workspaceAdminApi";
 import { BillingBanner } from "@/components/admin/BillingBanner";
+import { SupportStudioBanner } from "@/components/admin/SupportStudioBanner";
+import { AdminSidebarAppearance } from "@/components/admin/AdminSidebarAppearance";
 import { AccountMenu } from "@/components/platform/AccountMenu";
 import { BrandLockup, BrandMark } from "@/components/platform/PlatformHeader";
 import { shouldRedirectAdminToOnboarding } from "@/lib/admin/adminGate";
+import { hasPlatformAdminAccess } from "@/lib/auth/jwtRoles";
+import { PlatformShell } from "@/components/platform/PlatformShell";
+import { platformClaimStrings } from "@/lib/i18n/platform-claim-strings";
 import { normalizeHex, salonThemeStyle, subscribeWorkspaceAccent } from "@/lib/theme/salonAccent";
 
 function subscribeAuth(onStoreChange: () => void) {
@@ -59,10 +67,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const media = window.matchMedia("(min-width: 768px)");
-    const sync = () => setOpen(media.matches);
-    sync();
-    media.addEventListener("change", sync);
-    return () => media.removeEventListener("change", sync);
+    setOpen(media.matches);
+    const onViewport = () => {
+      if (!media.matches) setOpen(false);
+    };
+    media.addEventListener("change", onViewport);
+    return () => media.removeEventListener("change", onViewport);
   }, []);
   const [fetchedHostLabel, setFetchedHostLabel] = useState<string | null>(null);
   const [billing, setBilling] = useState<BookslotBillingDto | null>(null);
@@ -72,28 +82,32 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const copy = platformStrings(locale);
   const navItems = adminNav(locale);
   const groups = [...new Set(navItems.map((i) => i.group))];
-  const token = useSyncExternalStore(subscribeAuth, getFullAuthToken, () => null);
-  const mounted = useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false,
-  );
-  const workspaceId = readWorkspaceIdFromToken(token);
-  const hostLabel = fetchedHostLabel ?? readHostLabelFromToken(token);
-  const origin = useSyncExternalStore(
-    () => () => {},
-    () => window.location.origin,
-    () => "",
-  );
+  const token = useSyncExternalStore(subscribeAuth, peekStoredAuthToken, () => null);
+  const mounted = useHydrated();
+  const platformAdmin = hasPlatformAdminAccess(mounted ? token : null);
+  const workspaceId = resolveCurrentAdminWorkspaceId({
+    jwtWorkspaceId: readWorkspaceIdFromToken(mounted ? token : null) ?? "",
+    isPlatformAdmin: platformAdmin,
+    search: typeof window === "undefined" || !mounted ? "" : window.location.search,
+    storage: typeof window === "undefined" || !mounted ? null : window.sessionStorage,
+  });
+  const platformRoute = pathname.startsWith("/admin/platform");
+  const claimCopy = platformClaimStrings(locale);
+  const hostLabel = fetchedHostLabel ?? readHostLabelFromToken(mounted ? token : null);
+  const origin = mounted && typeof window !== "undefined" ? window.location.origin : "";
   const siteUrl = mounted
     ? hostStorefrontAbsoluteUrl(hostLabel, origin, process.env.NODE_ENV ?? "development")
     : null;
 
   useEffect(() => {
-    if (shouldRedirectAdminToOnboarding(mounted, workspaceId)) {
+    if (shouldRedirectAdminToOnboarding(mounted, workspaceId, Boolean(token), platformAdmin)) {
       router.replace("/onboarding");
+      return;
     }
-  }, [mounted, router, workspaceId]);
+    if (mounted && platformAdmin && !workspaceId && !platformRoute) {
+      router.replace("/admin/platform/sites");
+    }
+  }, [mounted, router, token, workspaceId, platformAdmin, platformRoute]);
 
   useEffect(() => {
     if (!workspaceId) return;
@@ -128,6 +142,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       cancelled = true;
     };
   }, [workspaceId, pathname]);
+
+  if (platformRoute) {
+    return <PlatformShell>{children}</PlatformShell>;
+  }
 
   const wordmarkHref = mounted && origin ? platformApexUrl(origin) : "/";
 
@@ -197,11 +215,15 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         />
       ) : null}
       <aside
-        className={`glass-panel z-[90] w-64 shrink-0 overflow-hidden border-r ${
-          open ? "fixed inset-y-0 left-0 md:sticky md:top-0 md:h-dvh md:self-start" : "hidden"
+        id="admin-sidebar"
+        className={`glass-panel z-[90] w-64 shrink-0 flex-col overflow-hidden border-r ${
+          open
+            ? "flex fixed inset-y-0 left-0 md:sticky md:top-0 md:h-dvh md:self-start"
+            : "!hidden"
         }`}
       >
-        {nav}
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{nav}</div>
+        <AdminSidebarAppearance />
       </aside>
 
       <div className="flex min-h-screen min-w-0 flex-1 flex-col">
@@ -211,7 +233,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               type="button"
               aria-label={open ? t.common.cancel : copy.brandLabel}
               aria-expanded={open}
-              className="btn-ghost focus-ring p-2"
+              aria-controls="admin-sidebar"
+              className="btn-ghost focus-ring relative z-[100] p-2"
               onClick={() => setOpen((value) => !value)}
             >
               {open ? <X size={20} /> : <Menu size={20} />}
@@ -227,6 +250,23 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <main className="flex-1 bg-[color-mix(in_srgb,var(--background)_94%,var(--accent))] p-4 md:p-8">
           {billing && pathname !== "/admin/billing" ? (
             <BillingBanner status={billing.status} trialEndsAt={billing.trialEndsAt} />
+          ) : null}
+          {platformAdmin && workspaceId && !platformRoute ? (
+            <SupportStudioBanner
+              host={hostLabel ?? ""}
+              onBack={() => {
+                clearSupportWorkspaceId(window.sessionStorage);
+                router.push("/admin/platform/sites");
+              }}
+            />
+          ) : null}
+          {platformAdmin && !workspaceId ? (
+            <div className="glass-panel mb-4 rounded-2xl p-4">
+              <p className="font-medium">{claimCopy.noSalonTitle}</p>
+              <Link href="/admin/platform/sites" className="btn-primary mt-3 inline-flex">
+                {claimCopy.noSalonCta}
+              </Link>
+            </div>
           ) : null}
           {children}
         </main>

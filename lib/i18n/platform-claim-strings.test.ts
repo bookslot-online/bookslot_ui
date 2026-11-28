@@ -41,6 +41,10 @@ describe("platformClaimStrings", () => {
     expect(uk.backToList).toBe("Усі сайти");
     expect(uk.loadingList).toBe("Завантаження сайтів…");
     expect(uk.closePack).toBe("Закрити");
+    expect(en.supportBanner).toBe("You are building {host}.bookslot.online. The client has not claimed it.");
+    expect(uk.supportBanner).toBe("Ви збираєте {host}.bookslot.online. Клієнт ще не забрав сайт.");
+    expect(en.supportBack).toBe("Client sites");
+    expect(uk.supportBack).toBe("Сайти для клієнтів");
   });
 
   it("states taken and free host URLs without WhatsApp", () => {
