@@ -92,7 +92,7 @@ export default function AdminSiteSettingsPage() {
   const [tagline, setTagline] = useState("");
   const [heroKicker, setHeroKicker] = useState("");
   const [heroHint, setHeroHint] = useState("");
-  const [heroKickerEnabled, setHeroKickerEnabled] = useState(true);
+  const [heroKickerEnabled, setHeroKickerEnabled] = useState(false);
   const [heroHintEnabled, setHeroHintEnabled] = useState(true);
   const [about, setAbout] = useState("");
   const [titlesByLocale, setTitlesByLocale] = useState<Record<string, string>>({});
@@ -157,7 +157,7 @@ export default function AdminSiteSettingsPage() {
         setTagline(pickLocalized(w.taglineByLocale, locale));
         setHeroKicker(pickLocaleOverride(w.heroKickerByLocale, locale) ?? publicCopy.heroKicker);
         setHeroHint(pickLocaleOverride(w.heroHintByLocale, locale) ?? publicCopy.flowHint);
-        setHeroKickerEnabled(w.heroKickerEnabled !== false);
+        setHeroKickerEnabled(w.heroKickerEnabled === true);
         setHeroHintEnabled(w.heroHintEnabled !== false);
         setAbout(pickLocalized(w.aboutByLocale, locale));
         setPhone(w.phoneE164 ?? "");
@@ -218,7 +218,7 @@ export default function AdminSiteSettingsPage() {
     setTagline(pickLocalized(w.taglineByLocale, locale));
     setHeroKicker(pickLocaleOverride(w.heroKickerByLocale, locale) ?? publicCopy.heroKicker);
     setHeroHint(pickLocaleOverride(w.heroHintByLocale, locale) ?? publicCopy.flowHint);
-    setHeroKickerEnabled(w.heroKickerEnabled !== false);
+    setHeroKickerEnabled(w.heroKickerEnabled === true);
     setHeroHintEnabled(w.heroHintEnabled !== false);
     setAbout(pickLocalized(w.aboutByLocale, locale));
     setManualLocalesByField(w.manualLocalesByField ?? {});
