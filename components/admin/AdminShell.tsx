@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ExternalLink, Menu, X } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useHydrated } from "@/lib/hydration/useHydrated";
@@ -22,7 +22,7 @@ import { SupportStudioBanner } from "@/components/admin/SupportStudioBanner";
 import { AdminSidebarAppearance } from "@/components/admin/AdminSidebarAppearance";
 import { AccountMenu } from "@/components/platform/AccountMenu";
 import { BrandLockup, BrandMark } from "@/components/platform/PlatformHeader";
-import { shouldRedirectAdminToOnboarding } from "@/lib/admin/adminGate";
+import { shouldRedirectAdminToOnboarding, shouldRedirectPlatformAdminToSites } from "@/lib/admin/adminGate";
 import { hasPlatformAdminAccess } from "@/lib/auth/jwtRoles";
 import { PlatformShell } from "@/components/platform/PlatformShell";
 import { platformClaimStrings } from "@/lib/i18n/platform-claim-strings";
@@ -63,6 +63,8 @@ function ChromeLink({
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const routerSearch = searchParams.toString();
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -88,7 +90,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const platformAdmin = hasPlatformAdminAccess(mounted ? token : null);
   const supportOpts = {
     isPlatformAdmin: platformAdmin,
-    search: typeof window === "undefined" || !mounted ? "" : window.location.search,
+    search: routerSearch
+      ? `?${routerSearch}`
+      : typeof window === "undefined" || !mounted
+        ? ""
+        : window.location.search,
     storage: typeof window === "undefined" || !mounted ? null : window.sessionStorage,
   };
   const workspaceId = resolveCurrentAdminWorkspaceId({
@@ -112,10 +118,18 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       router.replace("/onboarding");
       return;
     }
-    if (mounted && platformAdmin && !workspaceId && !platformRoute) {
+    if (
+      shouldRedirectPlatformAdminToSites({
+        hydrated: mounted,
+        isPlatformAdmin: platformAdmin,
+        workspaceId,
+        platformRoute,
+        search: supportOpts.search,
+      })
+    ) {
       router.replace("/admin/platform/sites");
     }
-  }, [mounted, router, token, workspaceId, platformAdmin, platformRoute]);
+  }, [mounted, router, token, workspaceId, platformAdmin, platformRoute, supportOpts.search]);
 
   useEffect(() => {
     if (!workspaceId) return;

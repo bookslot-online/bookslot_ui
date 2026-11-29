@@ -260,7 +260,7 @@ function SitesPageInner() {
                           </button>
                         ) : null}
                         {primary !== "finish" ? (
-                          <Link href={`/admin/platform/sites/${row.workspace.id}`} className="btn-secondary text-sm">
+                          <Link href={platformStudioHref(row.workspace.id)} className="btn-secondary text-sm">
                             {copy.editSite}
                           </Link>
                         ) : null}

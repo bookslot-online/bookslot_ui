@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { shouldRedirectAdminToOnboarding } from "./adminGate";
+import { shouldRedirectAdminToOnboarding, shouldRedirectPlatformAdminToSites } from "./adminGate";
 
 describe("shouldRedirectAdminToOnboarding", () => {
   it("does not redirect before the client auth snapshot is ready", () => {
@@ -22,5 +22,31 @@ describe("shouldRedirectAdminToOnboarding", () => {
 
   it("does not send a platform admin without a salon to onboarding", () => {
     expect(shouldRedirectAdminToOnboarding(true, null, true, true)).toBe(false);
+  });
+});
+
+describe("shouldRedirectPlatformAdminToSites", () => {
+  it("waits when support workspace is in the router search params but not resolved yet", () => {
+    expect(
+      shouldRedirectPlatformAdminToSites({
+        hydrated: true,
+        isPlatformAdmin: true,
+        workspaceId: "",
+        platformRoute: false,
+        search: "?workspaceId=ws_savitska-ph",
+      }),
+    ).toBe(false);
+  });
+
+  it("sends a platform admin without a workspace to the sites queue", () => {
+    expect(
+      shouldRedirectPlatformAdminToSites({
+        hydrated: true,
+        isPlatformAdmin: true,
+        workspaceId: "",
+        platformRoute: false,
+        search: "",
+      }),
+    ).toBe(true);
   });
 });
