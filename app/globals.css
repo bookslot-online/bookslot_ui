@@ -285,18 +285,6 @@ body {
     transform 0.1s ease;
 }
 
-.bookslot-checkbox::before {
-  content: "";
-  width: 0.55rem;
-  height: 0.32rem;
-  border: 2px solid currentColor;
-  border-top: 0;
-  border-right: 0;
-  transform: rotate(-45deg) scale(0);
-  transform-origin: center;
-  transition: transform 0.12s ease;
-}
-
 .bookslot-checkbox:hover:not(:disabled) {
   border-color: color-mix(in srgb, var(--accent) 45%, var(--surface-border));
 }
@@ -316,8 +304,13 @@ body {
   box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 28%, transparent);
 }
 
-.bookslot-checkbox:checked::before {
-  transform: rotate(-45deg) scale(1);
+.bookslot-checkbox:checked::after {
+  content: "";
+  width: 0.72rem;
+  height: 0.72rem;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' d='M3.2 8.1 6.4 11.2 12.8 4.6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' d='M3.2 8.1 6.4 11.2 12.8 4.6'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 .bookslot-checkbox:disabled {
