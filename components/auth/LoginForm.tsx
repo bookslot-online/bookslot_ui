@@ -14,6 +14,7 @@ import { readWorkspaceIdFromToken } from "@/lib/auth/jwtWorkspace";
 import { safeNextPath } from "@/lib/auth/safeNextPath";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 import { getApiBase } from "@/lib/apiBase";
+import { AuthPasswordInput } from "@/components/auth/AuthPasswordInput";
 
 const API_BASE = getApiBase();
 
@@ -126,17 +127,14 @@ export function LoginForm() {
               suppressHydrationWarning
             />
           </label>
-          <label className="block text-sm font-medium">
-            {t.auth.password}
-            <input
-              type="password"
-              className="field-control focus-ring mt-1.5"
-              value={password}
-              onChange={(ev) => setPassword(ev.target.value)}
-              autoComplete="current-password"
-              suppressHydrationWarning
-            />
-          </label>
+          <AuthPasswordInput
+            label={t.auth.password}
+            value={password}
+            onChange={setPassword}
+            showPasswordLabel={t.auth.passwordShow}
+            hidePasswordLabel={t.auth.passwordHide}
+            autoComplete="current-password"
+          />
           {error && <p className="text-sm text-[var(--danger)]">{error}</p>}
           <button type="submit" disabled={pending} className="btn-primary focus-ring w-full">
             {pending ? "…" : t.auth.submit}

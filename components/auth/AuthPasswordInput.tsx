@@ -37,8 +37,10 @@ export function AuthPasswordInput({
       <div className="relative mt-2 w-full">
         <input
           id={inputId}
-          type={revealed ? "text" : "password"}
-          className="field-control focus-ring w-full pe-11"
+          type="text"
+          data-masked={revealed ? undefined : ""}
+          spellCheck={false}
+          className="auth-password-field field-control focus-ring w-full pe-11"
           value={value}
           onChange={(ev) => onChange(ev.target.value)}
           autoComplete={autoComplete}

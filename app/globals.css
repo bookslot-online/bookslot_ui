@@ -201,6 +201,7 @@ body {
   background-color: var(--field-fill);
   padding: 0.625rem 0.875rem;
   font-size: 0.9375rem;
+  line-height: 1.5;
   color: var(--foreground);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -213,6 +214,18 @@ body {
 
 .field-control[aria-invalid="true"] {
   border-color: color-mix(in srgb, var(--danger) 55%, var(--surface-border));
+}
+
+/* Same padding when masked/unmasked; WebKit security discs sit a touch high otherwise. */
+.auth-password-field {
+  padding-top: 0.75rem;
+  padding-bottom: 0.5rem;
+}
+
+/* Mask as discs without type=password — native bullets misalign in custom fonts. */
+.auth-password-field[data-masked] {
+  -webkit-text-security: disc;
+  -moz-text-security: disc;
 }
 
 @keyframes register-password-hint-in {

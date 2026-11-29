@@ -5,6 +5,7 @@ import { FormEvent, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { confirmPasswordReset } from "@/lib/auth/passwordResetApi";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
+import { AuthPasswordInput } from "@/components/auth/AuthPasswordInput";
 
 export function ResetPasswordForm() {
   const t = useBookslotTranslation();
@@ -62,30 +63,26 @@ export function ResetPasswordForm() {
         </div>
       ) : (
         <form className="mt-8 space-y-5" onSubmit={(e) => void onSubmit(e)}>
-          <label className="block text-sm font-medium">
-            {t.auth.newPassword}
-            <input
-              type="password"
-              className="field-control focus-ring mt-1.5"
-              value={password}
-              onChange={(ev) => setPassword(ev.target.value)}
-              autoComplete="new-password"
-              minLength={8}
-              required
-            />
-          </label>
-          <label className="block text-sm font-medium">
-            {t.auth.confirmPassword}
-            <input
-              type="password"
-              className="field-control focus-ring mt-1.5"
-              value={confirm}
-              onChange={(ev) => setConfirm(ev.target.value)}
-              autoComplete="new-password"
-              minLength={8}
-              required
-            />
-          </label>
+          <AuthPasswordInput
+            label={t.auth.newPassword}
+            value={password}
+            onChange={setPassword}
+            showPasswordLabel={t.auth.passwordShow}
+            hidePasswordLabel={t.auth.passwordHide}
+            autoComplete="new-password"
+            minLength={8}
+            required
+          />
+          <AuthPasswordInput
+            label={t.auth.confirmPassword}
+            value={confirm}
+            onChange={setConfirm}
+            showPasswordLabel={t.auth.passwordShow}
+            hidePasswordLabel={t.auth.passwordHide}
+            autoComplete="new-password"
+            minLength={8}
+            required
+          />
           {error ? <p className="text-sm text-[var(--danger)]">{error}</p> : null}
           <button type="submit" disabled={pending} className="btn-primary focus-ring w-full">
             {pending ? t.auth.sending : t.auth.changePassword}

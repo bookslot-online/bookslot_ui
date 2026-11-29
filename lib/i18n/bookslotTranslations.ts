@@ -313,6 +313,8 @@ export type BookslotTranslations = {
     resetFailed: string;
     passwordTooShort: string;
     passwordsDontMatch: string;
+    passwordShow: string;
+    passwordHide: string;
   };
   common: {
     loading: string;
@@ -2034,6 +2036,8 @@ const cs: BookslotTranslations = {
     resetFailed: "Heslo se nepodařilo změnit. Zkuste to znovu.",
     passwordTooShort: "Heslo musí mít alespoň 8 znaků.",
     passwordsDontMatch: "Hesla se neshodují.",
+    passwordShow: "Zobrazit heslo",
+    passwordHide: "Skrýt heslo",
   },
   common: { loading: "Načítání…", save: "Uložit", cancel: "Zrušit", close: "Zavřít", adminTitle: "bookslot admin" },
   admin: adminCs,
@@ -2075,6 +2079,8 @@ const en: BookslotTranslations = {
     resetFailed: "Could not change the password. Try again.",
     passwordTooShort: "Password must be at least 8 characters.",
     passwordsDontMatch: "Passwords do not match.",
+    passwordShow: "Show password",
+    passwordHide: "Hide password",
   },
   common: { loading: "Loading…", save: "Save", cancel: "Cancel", close: "Close", adminTitle: "bookslot admin" },
   admin: adminEn,
@@ -2116,6 +2122,8 @@ const uk: BookslotTranslations = {
     resetFailed: "Не вдалося змінити пароль. Спробуйте ще раз.",
     passwordTooShort: "Пароль має бути не коротшим за 8 символів.",
     passwordsDontMatch: "Паролі не збігаються.",
+    passwordShow: "Показати пароль",
+    passwordHide: "Приховати пароль",
   },
   common: { loading: "Завантаження…", save: "Зберегти", cancel: "Скасувати", close: "Закрити", adminTitle: "bookslot admin" },
   admin: adminUk,
@@ -2157,6 +2165,8 @@ const ru: BookslotTranslations = {
     resetFailed: "Не удалось изменить пароль. Попробуйте ещё раз.",
     passwordTooShort: "Пароль должен быть не короче 8 символов.",
     passwordsDontMatch: "Пароли не совпадают.",
+    passwordShow: "Показать пароль",
+    passwordHide: "Скрыть пароль",
   },
   common: { loading: "Загрузка…", save: "Сохранить", cancel: "Отменить", close: "Закрыть", adminTitle: "bookslot admin" },
   admin: adminRu,
