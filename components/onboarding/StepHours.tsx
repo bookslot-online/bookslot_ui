@@ -3,6 +3,7 @@
 import { Clock } from "lucide-react";
 import type { OnboardingCopy } from "@/lib/i18n/onboarding-strings";
 import type { WeeklyHourBlock } from "@/lib/bookslot/types";
+import { CheckboxField } from "@/components/ui/Checkbox";
 
 export function StepHours({
   copy,
@@ -30,14 +31,12 @@ export function StepHours({
         {hours.map((row, index) => (
           <li key={row.dayOfWeek} className="rounded-2xl border border-[var(--surface-border)] p-3">
             <p className="text-sm font-medium">{copy.weekdays[index]}</p>
-            <label className="mt-2 flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={Boolean(row.closed)}
-                onChange={(ev) => updateDay(index, { closed: ev.target.checked })}
-              />
-              {copy.closedDay}
-            </label>
+            <CheckboxField
+              labelClassName="mt-2 flex cursor-pointer items-center gap-2 text-sm"
+              checked={Boolean(row.closed)}
+              onChange={(ev) => updateDay(index, { closed: ev.target.checked })}
+              label={copy.closedDay}
+            />
             {row.closed ? null : (
               <div className="mt-2 grid gap-3 sm:grid-cols-2">
                 <label className="block text-xs font-medium">

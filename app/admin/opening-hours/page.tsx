@@ -1,5 +1,6 @@
 "use client";
 
+import { CheckboxField } from "@/components/ui/Checkbox";
 import { useEffect, useState } from "react";
 import { currentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
 import { fetchAdminWorkspace, patchAdminWorkspace } from "@/lib/bookslot/workspaceAdminApi";
@@ -72,14 +73,11 @@ export default function AdminOpeningHoursPage() {
           return (
             <div key={row.dayOfWeek} className="grid grid-cols-[7rem_auto_1fr_1fr] items-center gap-3 py-2">
               <p className="text-sm font-medium">{dayName}</p>
-              <label className="flex items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  checked={Boolean(row.closed)}
-                  onChange={(e) => updateDay(index, { closed: e.target.checked })}
-                />
-                {t.admin.closed}
-              </label>
+              <CheckboxField
+                checked={Boolean(row.closed)}
+                onChange={(e) => updateDay(index, { closed: e.target.checked })}
+                label={t.admin.closed}
+              />
               <input
                 type="time"
                 disabled={Boolean(row.closed)}

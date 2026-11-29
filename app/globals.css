@@ -262,6 +262,73 @@ body {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath stroke='%23c4b8ae' stroke-width='1.5' d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E");
 }
 
+.bookslot-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  display: grid;
+  place-content: center;
+  flex-shrink: 0;
+  align-self: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  border-radius: 0.4rem;
+  border: 1px solid var(--surface-border);
+  background: color-mix(in srgb, var(--field-fill) 82%, var(--surface));
+  box-shadow: 0 1px 0 color-mix(in srgb, #ffffff 45%, transparent) inset;
+  color: var(--accent-foreground);
+  cursor: pointer;
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease,
+    box-shadow 0.12s ease,
+    transform 0.1s ease;
+}
+
+.bookslot-checkbox::before {
+  content: "";
+  width: 0.55rem;
+  height: 0.32rem;
+  border: 2px solid currentColor;
+  border-top: 0;
+  border-right: 0;
+  transform: rotate(-45deg) scale(0);
+  transform-origin: center;
+  transition: transform 0.12s ease;
+}
+
+.bookslot-checkbox:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--surface-border));
+}
+
+.bookslot-checkbox:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  outline-offset: 2px;
+}
+
+.bookslot-checkbox:checked {
+  border-color: color-mix(in srgb, var(--accent) 75%, #00000012);
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--accent) 95%, #ffffff),
+    color-mix(in srgb, var(--accent) 78%, #3a2a1e)
+  );
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+.bookslot-checkbox:checked::before {
+  transform: rotate(-45deg) scale(1);
+}
+
+.bookslot-checkbox:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.dark .bookslot-checkbox {
+  box-shadow: 0 1px 0 color-mix(in srgb, #ffffff 6%, transparent) inset;
+}
+
 .app-select {
   position: relative;
   z-index: 1;

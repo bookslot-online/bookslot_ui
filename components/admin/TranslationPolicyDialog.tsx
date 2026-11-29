@@ -1,5 +1,7 @@
 "use client";
 
+import { CheckboxField } from "@/components/ui/Checkbox";
+
 import { useEffect, useRef, useState } from "react";
 import type { RetranslatePolicy } from "@/lib/bookslot/workspaceAdminApi";
 
@@ -59,15 +61,12 @@ export function TranslationPolicyDialog({
         <div className="app-confirm-dialog-panel space-y-4">
           <p className="text-base font-semibold tracking-tight">{title}</p>
           <p className="text-sm text-muted-foreground">{body}</p>
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={remember}
-              disabled={pending}
-              onChange={(e) => setRemember(e.target.checked)}
-            />
-            {rememberLabel}
-          </label>
+          <CheckboxField
+            checked={remember}
+            disabled={pending}
+            onChange={(e) => setRemember(e.target.checked)}
+            label={rememberLabel}
+          />
           <div className="mt-2 flex flex-wrap justify-end gap-2">
             <button type="button" className="btn-secondary" disabled={pending} onClick={onCancel}>
               {cancelLabel}

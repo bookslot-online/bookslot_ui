@@ -1,5 +1,6 @@
 "use client";
 
+import { Checkbox } from "@/components/ui/Checkbox";
 import { useWorkspacePrefs } from "@/lib/admin/useWorkspacePrefs";
 
 const CHANNEL_LABELS: Record<string, string> = {
@@ -23,15 +24,14 @@ export default function ChannelsPage() {
           return (
             <li key={key} className="glass-panel flex items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm">
               <span>{name}</span>
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
+              <label className="flex cursor-pointer items-center gap-2">
+                <Checkbox
                   checked={active}
                   onChange={(e) =>
                     void patch({ channels: { ...channels, [key]: e.target.checked } })
                   }
                 />
-                {active ? "aktivní" : "vypnuto"}
+                <span>{active ? "aktivní" : "vypnuto"}</span>
               </label>
             </li>
           );

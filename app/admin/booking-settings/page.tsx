@@ -1,5 +1,6 @@
 "use client";
 
+import { CheckboxField } from "@/components/ui/Checkbox";
 import { useWorkspacePrefs } from "@/lib/admin/useWorkspacePrefs";
 
 export default function BookingSettingsPage() {
@@ -21,14 +22,11 @@ export default function BookingSettingsPage() {
             onChange={(e) => patch({ bookingLeadDays: Number(e.target.value) || 1 })}
           />
         </label>
-        <label className="flex items-center gap-2">
-          <input
-            type="checkbox"
-            checked={allowCancel}
-            onChange={(e) => patch({ allowGuestCancel: e.target.checked })}
-          />
-          Host může zrušit online (UI brzy)
-        </label>
+        <CheckboxField
+          checked={allowCancel}
+          onChange={(e) => patch({ allowGuestCancel: e.target.checked })}
+          label="Host může zrušit online (UI brzy)"
+        />
         <p className="text-xs text-muted-foreground">Uloženo v Mongo (`bookslot_workspace_settings`).</p>
       </div>
     </div>

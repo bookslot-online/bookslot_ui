@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { BookingCalendar } from "@/components/salon/booking/BookingCalendar";
 import { AppSelect } from "@/components/ui/AppSelect";
+import { CheckboxField } from "@/components/ui/Checkbox";
 import { fetchPatrons } from "@/lib/bookslot/patronsAdminApi";
 import { formatPatronDisplayName } from "@/lib/bookslot/patronDisplay";
 import { fetchAdminTreatments } from "@/lib/bookslot/treatmentsAdminApi";
@@ -391,10 +392,12 @@ export function BusyBlockDialog({
                   onChange={(e) => setNote(e.target.value)}
                 />
               </label>
-              <label className="flex items-center gap-2 text-sm text-foreground">
-                <input type="checkbox" checked={repeat} onChange={(e) => setRepeat(e.target.checked)} />
-                {t.admin.busyBlockRepeat}
-              </label>
+              <CheckboxField
+                labelClassName="flex cursor-pointer items-center gap-2 text-sm text-foreground"
+                checked={repeat}
+                onChange={(e) => setRepeat(e.target.checked)}
+                label={t.admin.busyBlockRepeat}
+              />
               {repeat ? (
                 <label className="block text-sm text-foreground">
                   {t.admin.busyBlockWeeks}

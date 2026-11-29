@@ -23,6 +23,7 @@ import { TranslateAllControl } from "@/components/admin/TranslateAllControl";
 import { assertHeroMediaSize, assertLogoSourceFile, BOOKSLOT_LOGO_MAX_BYTES } from "@/lib/bookslot/uploadLimits";
 import { isHeroVideo } from "@/lib/bookslot/assetUrl";
 import { AccentColorPicker } from "@/components/theme/AccentColorPicker";
+import { CheckboxField } from "@/components/ui/Checkbox";
 import { normalizeHex, publishWorkspaceAccent, salonThemeStyle } from "@/lib/theme/salonAccent";
 import { broadcastOwnerText, pickLocaleOverride, pickLocalized } from "@/lib/bookslot/localized";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
@@ -785,14 +786,11 @@ export default function AdminSiteSettingsPage() {
           </div>
         </fieldset>
         <fieldset className="space-y-2">
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={heroKickerEnabled}
-              onChange={(e) => setHeroKickerEnabled(e.target.checked)}
-            />
-            {t.admin.heroKicker}
-          </label>
+          <CheckboxField
+            checked={heroKickerEnabled}
+            onChange={(e) => setHeroKickerEnabled(e.target.checked)}
+            label={t.admin.heroKicker}
+          />
           {heroKickerEnabled ? (
             <>
               <input
@@ -816,14 +814,11 @@ export default function AdminSiteSettingsPage() {
           <p className="mt-1 text-xs text-muted-foreground">{t.admin.salonTaglineHint}</p>
         </label>
         <fieldset className="space-y-2">
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={heroHintEnabled}
-              onChange={(e) => setHeroHintEnabled(e.target.checked)}
-            />
-            {t.admin.heroHint}
-          </label>
+          <CheckboxField
+            checked={heroHintEnabled}
+            onChange={(e) => setHeroHintEnabled(e.target.checked)}
+            label={t.admin.heroHint}
+          />
           {heroHintEnabled ? (
             <>
               <textarea

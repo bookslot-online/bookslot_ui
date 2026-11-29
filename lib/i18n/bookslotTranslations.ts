@@ -230,6 +230,8 @@ export type BookslotAdminTranslations = {
   saveService: string;
   addService: string;
   deleteServiceConfirm: string;
+  serviceShowOnSite: string;
+  serviceShowOnSiteHint: string;
   hidden: string;
   noServices: string;
   noGallery: string;
@@ -558,6 +560,8 @@ const adminCs: BookslotAdminTranslations = {
   saveService: "Uložit službu",
   addService: "Přidat službu",
   deleteServiceConfirm: "Smazat službu?",
+  serviceShowOnSite: "Zobrazit na webu",
+  serviceShowOnSiteHint: "Vypněte, pokud službu teď nechcete nabízet klientům.",
   hidden: "skryto",
   noServices: "Zatím žádné služby.",
   noGallery: "Galerie je prázdná. Přidejte fotky z vaší práce.",
@@ -793,6 +797,8 @@ const adminEn: BookslotAdminTranslations = {
   saveService: "Save service",
   addService: "Add service",
   deleteServiceConfirm: "Delete this service?",
+  serviceShowOnSite: "Show on site",
+  serviceShowOnSiteHint: "Turn off if clients should not see this service for now.",
   hidden: "hidden",
   noServices: "No services yet.",
   noGallery: "The gallery is empty. Add photos of your work.",
@@ -1028,6 +1034,8 @@ const adminUk: BookslotAdminTranslations = {
   saveService: "Зберегти послугу",
   addService: "Додати послугу",
   deleteServiceConfirm: "Видалити послугу?",
+  serviceShowOnSite: "Показувати на сайті",
+  serviceShowOnSiteHint: "Вимкніть, якщо послугу поки не потрібно показувати клієнтам.",
   hidden: "приховано",
   noServices: "Поки немає послуг.",
   noGallery: "Галерея порожня. Додайте фото робіт.",
@@ -1263,6 +1271,8 @@ const adminRu: BookslotAdminTranslations = {
   saveService: "Сохранить услугу",
   addService: "Добавить услугу",
   deleteServiceConfirm: "Удалить услугу?",
+  serviceShowOnSite: "Показывать на сайте",
+  serviceShowOnSiteHint: "Отключите, если услугу пока не нужно показывать клиентам.",
   hidden: "скрыто",
   noServices: "Пока нет услуг.",
   noGallery: "Галерея пуста. Добавьте фото работ.",
@@ -1498,6 +1508,8 @@ const adminDe: BookslotAdminTranslations = {
   saveService: "Leistung speichern",
   addService: "Leistung hinzufügen",
   deleteServiceConfirm: "Diese Leistung löschen?",
+  serviceShowOnSite: "Auf der Website anzeigen",
+  serviceShowOnSiteHint: "Ausschalten, wenn Kund:innen die Leistung vorerst nicht sehen sollen.",
   hidden: "ausgeblendet",
   noServices: "Noch keine Leistungen.",
   noGallery: "Die Galerie ist leer. Fügen Sie Fotos Ihrer Arbeit hinzu.",
@@ -1733,6 +1745,8 @@ const adminFr: BookslotAdminTranslations = {
   saveService: "Enregistrer la prestation",
   addService: "Ajouter une prestation",
   deleteServiceConfirm: "Supprimer cette prestation ?",
+  serviceShowOnSite: "Afficher sur le site",
+  serviceShowOnSiteHint: "Désactivez si les client·e·s ne doivent pas voir cette prestation pour l’instant.",
   hidden: "masqué",
   noServices: "Aucune prestation pour le moment.",
   noGallery: "La galerie est vide. Ajoutez des photos de votre travail.",

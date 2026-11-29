@@ -5,6 +5,7 @@ import { useWorkspacePrefs } from "@/lib/admin/useWorkspacePrefs";
 import { currentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
 import { fetchAdminWorkspace } from "@/lib/bookslot/workspaceAdminApi";
 import { BookslotImage } from "@/components/public/BookslotImage";
+import { Checkbox } from "@/components/ui/Checkbox";
 
 const ROOT = process.env.NEXT_PUBLIC_PLATFORM_ROOT_DOMAIN ?? process.env.PLATFORM_ROOT_DOMAIN ?? "bookslot.online";
 
@@ -39,15 +40,14 @@ export default function IntegrationsPage() {
                 <span>
                   <strong>{name}</strong> — OAuth mimo MVP; přepínač ukládá záměr do workspace settings.
                 </span>
-                <label className="flex items-center gap-2 shrink-0">
-                  <input
-                    type="checkbox"
+                <label className="flex shrink-0 cursor-pointer items-center gap-2">
+                  <Checkbox
                     checked={active}
                     onChange={(e) =>
                       void patch({ integrations: { ...integrations, [key]: e.target.checked } })
                     }
                   />
-                  {active ? "zapnuto" : "vypnuto"}
+                  <span className="text-sm">{active ? "zapnuto" : "vypnuto"}</span>
                 </label>
               </li>
             );

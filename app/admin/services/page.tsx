@@ -32,6 +32,7 @@ import { CopyTranslationsEditor } from "@/components/admin/OwnerCopyTranslations
 import { TranslationPolicyDialog } from "@/components/admin/TranslationPolicyDialog";
 import { TranslateAllControl } from "@/components/admin/TranslateAllControl";
 import { ServiceCategoryPicker } from "@/components/admin/ServiceCategoryPicker";
+import { CheckboxField } from "@/components/ui/Checkbox";
 import { categoryEquals, treatmentsInCategory, uniqueCategories } from "@/lib/bookslot/serviceCatalog";
 import {
   mergeResultPhotoPaths,
@@ -50,6 +51,7 @@ const EMPTY_FORM = {
   currency: DEFAULT_SERVICE_CURRENCY,
   hours: "0",
   minutes: "45",
+  published: true,
 };
 
 export default function AdminServicesPage() {
@@ -130,6 +132,7 @@ export default function AdminServicesPage() {
       currency: resolveDisplayCurrency(workspaceCurrency, item.currency),
       hours: String(split.hours),
       minutes: String(split.minutes),
+      published: item.published,
     });
     replaceEditorPhotos(photosFromSavedPaths(item.resultAssetPaths ?? []));
     setError(null);
@@ -257,6 +260,7 @@ export default function AdminServicesPage() {
           priceMinorUnits: priceMinor,
           currency: overrideOrNull(form.currency, workspaceCurrency),
           durationMinutes,
+          published: form.published,
           resultAssetPaths: remainingPhotos,
           coverAssetPath: remainingPhotos[0] ?? "",
         }
@@ -268,7 +272,7 @@ export default function AdminServicesPage() {
           durationMinutes,
           resultAssetPaths: [] as string[],
           sortIndex: items.length + 1,
-          published: true,
+          published: form.published,
         };
     try {
       const saved = await persistTreatment(body, editorPhotos);
@@ -440,6 +444,14 @@ export default function AdminServicesPage() {
 
       <div className="glass-panel space-y-4 rounded-2xl p-5">
       <form id="service-editor-form" onSubmit={(ev) => void handleSave(ev)} className="space-y-4">
+        <div className="rounded-xl border border-[var(--surface-border)] bg-[color-mix(in_srgb,var(--field-fill)_55%,transparent)] px-3 py-3">
+          <CheckboxField
+            checked={form.published}
+            onChange={(e) => setForm((f) => ({ ...f, published: e.target.checked }))}
+            label={t.admin.serviceShowOnSite}
+            description={t.admin.serviceShowOnSiteHint}
+          />
+        </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="text-sm sm:col-span-2">
             {t.admin.serviceName}
@@ -600,6 +612,7 @@ export default function AdminServicesPage() {
                   priceMinorUnits: priceMinor,
                   currency: overrideOrNull(form.currency, workspaceCurrency),
                   durationMinutes,
+                  published: form.published,
                   resultAssetPaths: remainingPhotos,
                   coverAssetPath: remainingPhotos[0] ?? "",
                 }
@@ -611,7 +624,7 @@ export default function AdminServicesPage() {
                   durationMinutes,
                   resultAssetPaths: [] as string[],
                   sortIndex: items.length + 1,
-                  published: true,
+                  published: form.published,
                 };
             try {
               const saved = await persistTreatment(body, editorPhotos);
