@@ -2,7 +2,7 @@
 
 import { Pencil, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BookslotImage } from "@/components/public/BookslotImage";
+import { ServiceResultPhotoFrame } from "@/components/media/ServiceResultPhotoFrame";
 import { ServiceResultPhotosEditor } from "@/components/admin/ServiceResultPhotosEditor";
 import { currentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
 import { CurrencySelect } from "@/components/bookslot/CurrencySelect";
@@ -68,7 +68,6 @@ import {
   alignResultPhotoLayouts,
   resultPhotoLayoutsForItems,
   resultPhotoLayoutsForSavedItems,
-  serviceResultPhotoImageProps,
   type ServiceResultPhotoLayout,
 } from "@/lib/bookslot/serviceResultPhotoLayout";
 
@@ -346,9 +345,16 @@ export default function AdminServicesPage() {
         resultAssetLayouts: layoutPayload,
         coverAssetPath: paths[0] ?? "",
       });
-      setEditing(saved);
-      setEditorLayouts(alignResultPhotoLayouts(photos.length, saved.resultAssetLayouts));
-      setItems((prev) => prev.map((item) => (item.id === saved.id ? saved : item)));
+      const layouts = alignResultPhotoLayouts(photos.length, nextLayouts);
+      setEditing({ ...saved, resultAssetLayouts: resultPhotoLayoutsForSavedItems(photos, layouts) });
+      setEditorLayouts(layouts);
+      setItems((prev) =>
+        prev.map((item) =>
+          item.id === saved.id
+            ? { ...saved, resultAssetLayouts: resultPhotoLayoutsForSavedItems(photos, layouts) }
+            : item,
+        ),
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "save_failed");
     }
@@ -787,6 +793,7 @@ export default function AdminServicesPage() {
             done: t.admin.resultPhotoCropDone,
             cancel: t.admin.cancel,
             dragHint: t.admin.resultPhotoCropDragHint,
+            zoom: t.admin.logoCropZoom,
           }}
           labels={{
             title: t.admin.resultPhotos,
@@ -955,14 +962,16 @@ export default function AdminServicesPage() {
               <li key={item.id} className="glass-panel overflow-hidden rounded-2xl">
                 {photos.length > 0 ? (
                   <div className="grid grid-cols-3 gap-px bg-[var(--surface-border)] sm:grid-cols-4">
-                    {photos.slice(0, 4).map((src, index) => {
-                      const imageProps = serviceResultPhotoImageProps(item.resultAssetLayouts?.[index]);
-                      return (
+                    {photos.slice(0, 4).map((src, index) => (
                       <div key={src} className="relative aspect-[4/3] bg-[var(--surface)]">
-                        <BookslotImage src={src} alt="" fit={imageProps.fit} style={imageProps.style} />
+                        <ServiceResultPhotoFrame
+                          src={src}
+                          layout={item.resultAssetLayouts?.[index]}
+                          alt=""
+                          sizes="160px"
+                        />
                       </div>
-                    );
-                    })}
+                    ))}
                   </div>
                 ) : null}
                 <div className="flex flex-wrap items-start justify-between gap-3 p-4">

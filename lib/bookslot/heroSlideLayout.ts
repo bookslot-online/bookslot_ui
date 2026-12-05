@@ -1,6 +1,10 @@
+import type { CSSProperties } from "react";
+
 export const HERO_FIT_CONTAIN = "contain";
 export const HERO_FIT_COVER = "cover";
 export const HERO_FOCUS_DEFAULT = 50;
+export const HERO_SCALE_DEFAULT = 1;
+export const HERO_SCALE_MAX = 3;
 
 export type HeroFit = typeof HERO_FIT_CONTAIN | typeof HERO_FIT_COVER;
 
@@ -8,6 +12,7 @@ export type HeroSlideLayout = {
   fit: HeroFit;
   focusX: number;
   focusY: number;
+  scale: number;
 };
 
 export function normalizeHeroFit(value: string | null | undefined): HeroFit {
@@ -19,8 +24,18 @@ export function normalizeHeroFocusPercent(value: number | null | undefined): num
   return Math.min(100, Math.max(0, value));
 }
 
+export function normalizeHeroScale(value: number | null | undefined): number {
+  if (value == null || Number.isNaN(value) || !Number.isFinite(value)) return HERO_SCALE_DEFAULT;
+  return Math.min(HERO_SCALE_MAX, Math.max(HERO_SCALE_DEFAULT, value));
+}
+
 export function defaultHeroSlideLayout(): HeroSlideLayout {
-  return { fit: HERO_FIT_CONTAIN, focusX: HERO_FOCUS_DEFAULT, focusY: HERO_FOCUS_DEFAULT };
+  return {
+    fit: HERO_FIT_CONTAIN,
+    focusX: HERO_FOCUS_DEFAULT,
+    focusY: HERO_FOCUS_DEFAULT,
+    scale: HERO_SCALE_DEFAULT,
+  };
 }
 
 export function sanitizeHeroSlideLayout(raw: Partial<HeroSlideLayout> | null | undefined): HeroSlideLayout {
@@ -28,6 +43,7 @@ export function sanitizeHeroSlideLayout(raw: Partial<HeroSlideLayout> | null | u
     fit: normalizeHeroFit(raw?.fit),
     focusX: normalizeHeroFocusPercent(raw?.focusX),
     focusY: normalizeHeroFocusPercent(raw?.focusY),
+    scale: normalizeHeroScale(raw?.scale),
   };
 }
 
@@ -57,6 +73,36 @@ export function remapHeroSlideLayouts(
 export function heroFocusStyle(focusX: number, focusY: number): { objectPosition: string } {
   return {
     objectPosition: `${normalizeHeroFocusPercent(focusX)}% ${normalizeHeroFocusPercent(focusY)}%`,
+  };
+}
+
+/** Cover crops: focal point plus optional zoom (used on hero and service result photos). */
+export function heroCoverImageStyle(focusX: number, focusY: number, scale = HERO_SCALE_DEFAULT): CSSProperties {
+  const x = normalizeHeroFocusPercent(focusX);
+  const y = normalizeHeroFocusPercent(focusY);
+  const zoom = normalizeHeroScale(scale);
+  return {
+    objectPosition: `${x}% ${y}%`,
+    ["--photo-zoom" as string]: String(zoom),
+    ["--photo-focus-x" as string]: `${x}%`,
+    ["--photo-focus-y" as string]: `${y}%`,
+  };
+}
+
+export function focalPanOverflow(
+  box: { width: number; height: number },
+  natural: { width: number; height: number } | null,
+  scale: number,
+): { extraW: number; extraH: number } {
+  const zoom = normalizeHeroScale(scale);
+  const base =
+    natural && natural.width > 0 && natural.height > 0
+      ? coverOverflow(box, natural)
+      : { extraW: 0, extraH: 0 };
+  const scaleBoost = zoom > HERO_SCALE_DEFAULT ? zoom - HERO_SCALE_DEFAULT : 0;
+  return {
+    extraW: Math.max(base.extraW, box.width * 0.45) + box.width * scaleBoost,
+    extraH: Math.max(base.extraH, box.height * 0.45) + box.height * scaleBoost,
   };
 }
 

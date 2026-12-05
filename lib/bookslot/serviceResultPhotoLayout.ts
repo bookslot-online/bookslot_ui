@@ -1,19 +1,27 @@
 import {
   HERO_FIT_COVER,
   HERO_FOCUS_DEFAULT,
-  heroFocusStyle,
+  HERO_SCALE_DEFAULT,
+  heroCoverImageStyle,
   normalizeHeroFocusPercent,
+  normalizeHeroScale,
   remapHeroSlideLayouts,
   type HeroFit,
   type HeroSlideLayout,
 } from "@/lib/bookslot/heroSlideLayout";
+import type { CSSProperties } from "react";
 import type { ServiceCatalogDetailSize } from "@/lib/bookslot/serviceCatalogLayout";
 import type { ResultPhotoItem } from "@/lib/bookslot/serviceResultPhotos";
 
 export type ServiceResultPhotoLayout = HeroSlideLayout;
 
 export function defaultServiceResultPhotoLayout(): ServiceResultPhotoLayout {
-  return { fit: HERO_FIT_COVER, focusX: HERO_FOCUS_DEFAULT, focusY: HERO_FOCUS_DEFAULT };
+  return {
+    fit: HERO_FIT_COVER,
+    focusX: HERO_FOCUS_DEFAULT,
+    focusY: HERO_FOCUS_DEFAULT,
+    scale: HERO_SCALE_DEFAULT,
+  };
 }
 
 export function sanitizeServiceResultPhotoLayout(
@@ -24,6 +32,7 @@ export function sanitizeServiceResultPhotoLayout(
     fit: HERO_FIT_COVER,
     focusX: normalizeHeroFocusPercent(raw.focusX),
     focusY: normalizeHeroFocusPercent(raw.focusY),
+    scale: normalizeHeroScale(raw.scale),
   };
 }
 
@@ -78,10 +87,21 @@ export function remapResultPhotoLayoutsByPhotoId(
 /** CSS props for BookslotImage on the public site and admin thumbnails. */
 export function serviceResultPhotoImageProps(layout?: ServiceResultPhotoLayout | null): {
   fit: HeroFit;
-  style?: { objectPosition: string };
+  style?: CSSProperties;
 } {
   const normalized = layout ? sanitizeServiceResultPhotoLayout(layout) : defaultServiceResultPhotoLayout();
-  return { fit: HERO_FIT_COVER, style: heroFocusStyle(normalized.focusX, normalized.focusY) };
+  return {
+    fit: HERO_FIT_COVER,
+    style: heroCoverImageStyle(normalized.focusX, normalized.focusY, normalized.scale),
+  };
+}
+
+export function serviceResultPhotoZoomStyle(layout?: ServiceResultPhotoLayout | null): CSSProperties {
+  const normalized = layout ? sanitizeServiceResultPhotoLayout(layout) : defaultServiceResultPhotoLayout();
+  return {
+    transform: `scale(${normalized.scale})`,
+    transformOrigin: `${normalized.focusX}% ${normalized.focusY}%`,
+  };
 }
 
 /** Desktop `#services` `--salon-service-panel-h` at `min-width: 768px`. */
@@ -113,5 +133,9 @@ export function serviceResultPhotoPreviewAspect(detailSize: ServiceCatalogDetail
 
 export function serviceResultPhotoLayoutIsCustom(layout?: ServiceResultPhotoLayout | null): boolean {
   const normalized = sanitizeServiceResultPhotoLayout(layout);
-  return normalized.focusX !== HERO_FOCUS_DEFAULT || normalized.focusY !== HERO_FOCUS_DEFAULT;
+  return (
+    normalized.focusX !== HERO_FOCUS_DEFAULT ||
+    normalized.focusY !== HERO_FOCUS_DEFAULT ||
+    normalized.scale !== HERO_SCALE_DEFAULT
+  );
 }

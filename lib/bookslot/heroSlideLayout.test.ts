@@ -3,6 +3,7 @@ import {
   alignHeroSlideLayouts,
   coverOverflow,
   defaultHeroSlideLayout,
+  heroCoverImageStyle,
   heroFocusStyle,
   pointerToHeroFocusPercent,
   remapHeroSlideLayouts,
@@ -13,7 +14,7 @@ describe("heroSlideLayout", () => {
   it("defaults missing layouts to contain and center", () => {
     expect(sanitizeHeroSlideLayout(undefined)).toEqual(defaultHeroSlideLayout());
     expect(alignHeroSlideLayouts(2, [{ fit: "cover", focusX: 10, focusY: 90 }])).toEqual([
-      { fit: "cover", focusX: 10, focusY: 90 },
+      { fit: "cover", focusX: 10, focusY: 90, scale: 1 },
       defaultHeroSlideLayout(),
     ]);
   });
@@ -29,13 +30,28 @@ describe("heroSlideLayout", () => {
         ["b.jpg", "a.jpg"],
       ),
     ).toEqual([
-      { fit: "contain", focusX: 50, focusY: 50 },
-      { fit: "cover", focusX: 20, focusY: 80 },
+      { fit: "contain", focusX: 50, focusY: 50, scale: 1 },
+      { fit: "cover", focusX: 20, focusY: 80, scale: 1 },
     ]);
   });
 
   it("maps object-position from focus percents", () => {
     expect(heroFocusStyle(0, 100)).toEqual({ objectPosition: "0% 100%" });
+  });
+
+  it("adds transform when cover zoom is above 1", () => {
+    expect(heroCoverImageStyle(20, 80, 1.5)).toEqual({
+      objectPosition: "20% 80%",
+      "--photo-zoom": "1.5",
+      "--photo-focus-x": "20%",
+      "--photo-focus-y": "80%",
+    });
+    expect(heroCoverImageStyle(50, 50, 1)).toEqual({
+      objectPosition: "50% 50%",
+      "--photo-zoom": "1",
+      "--photo-focus-x": "50%",
+      "--photo-focus-y": "50%",
+    });
   });
 
   it("pans cover overflow with the pointer and ignores locked axes", () => {

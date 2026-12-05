@@ -2,7 +2,6 @@
 
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
-import { BookslotImage } from "@/components/public/BookslotImage";
 import { ServiceCatalogFilter } from "@/components/salon/ServiceCatalogFilter";
 import { ServicePhotoCarousel } from "@/components/salon/ServicePhotoCarousel";
 import type { TreatmentPublicDto } from "@/lib/bookslot/types";
@@ -22,10 +21,8 @@ import {
   resolvedServiceCatalogDetailSize,
   type ServiceCatalogLayoutOptions,
 } from "@/lib/bookslot/serviceCatalogLayout";
-import {
-  serviceResultPhotoImageProps,
-  type ServiceResultPhotoLayout,
-} from "@/lib/bookslot/serviceResultPhotoLayout";
+import { ServiceResultPhotoFrame } from "@/components/media/ServiceResultPhotoFrame";
+import { type ServiceResultPhotoLayout } from "@/lib/bookslot/serviceResultPhotoLayout";
 import type { AppLocale } from "@/lib/i18n/locales";
 import type { UiCopy } from "@/lib/i18n/ui-strings";
 import { useBooking } from "./booking/BookingContext";
@@ -208,7 +205,6 @@ export function SalonServices({
                         const description = pickLocalizedRichText(treatment.descriptionsByLocale, locale);
                         const photos = photosFor(treatment);
                         const photoLayouts = layoutsFor(treatment);
-                        const thumbProps = serviceResultPhotoImageProps(photoLayouts?.[0]);
                         const expanded = openId === treatment.id;
                         return (
                           <li key={treatment.id} id={`service-${treatment.id}`}>
@@ -221,12 +217,11 @@ export function SalonServices({
                               >
                                 {photos[0] ? (
                                   <span className="salon-service-thumb">
-                                    <BookslotImage
+                                    <ServiceResultPhotoFrame
                                       src={photos[0]}
+                                      layout={photoLayouts?.[0]}
                                       alt=""
                                       sizes="72px"
-                                      fit={thumbProps.fit}
-                                      style={thumbProps.style}
                                     />
                                   </span>
                                 ) : (

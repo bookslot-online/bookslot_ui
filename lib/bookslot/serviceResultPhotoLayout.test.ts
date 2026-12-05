@@ -4,6 +4,7 @@ import {
   remapResultPhotoLayouts,
   servicePhotoCardMediaRem,
   serviceResultPhotoImageProps,
+  serviceResultPhotoZoomStyle,
   serviceResultPhotoPreviewAspect,
   resultPhotoLayoutsForSavedItems,
 } from "@/lib/bookslot/serviceResultPhotoLayout";
@@ -11,7 +12,7 @@ import type { ResultPhotoItem } from "@/lib/bookslot/serviceResultPhotos";
 
 describe("serviceResultPhotoLayout", () => {
   it("defaults to cover centered", () => {
-    expect(defaultServiceResultPhotoLayout()).toEqual({ fit: "cover", focusX: 50, focusY: 50 });
+    expect(defaultServiceResultPhotoLayout()).toEqual({ fit: "cover", focusX: 50, focusY: 50, scale: 1 });
   });
 
   it("remaps layouts when paths reorder", () => {
@@ -28,9 +29,21 @@ describe("serviceResultPhotoLayout", () => {
   });
 
   it("always fills the card frame", () => {
-    expect(serviceResultPhotoImageProps({ fit: "contain", focusX: 20, focusY: 80 })).toEqual({
+    expect(serviceResultPhotoImageProps({ fit: "contain", focusX: 20, focusY: 80, scale: 2 })).toEqual({
       fit: "cover",
-      style: { objectPosition: "20% 80%" },
+      style: {
+        objectPosition: "20% 80%",
+        "--photo-zoom": "2",
+        "--photo-focus-x": "20%",
+        "--photo-focus-y": "80%",
+      },
+    });
+  });
+
+  it("zooms the crop layer from the focal point", () => {
+    expect(serviceResultPhotoZoomStyle({ fit: "cover", focusX: 20, focusY: 80, scale: 2 })).toEqual({
+      transform: "scale(2)",
+      transformOrigin: "20% 80%",
     });
   });
 
@@ -46,8 +59,8 @@ describe("serviceResultPhotoLayout", () => {
       { fit: "cover" as const, focusX: 50, focusY: 60 },
     ];
     expect(resultPhotoLayoutsForSavedItems(items, layouts)).toEqual([
-      { fit: "cover", focusX: 10, focusY: 20 },
-      { fit: "cover", focusX: 50, focusY: 60 },
+      { fit: "cover", focusX: 10, focusY: 20, scale: 1 },
+      { fit: "cover", focusX: 50, focusY: 60, scale: 1 },
     ]);
   });
 

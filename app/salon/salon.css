@@ -1444,9 +1444,9 @@ html.dark:has(.salon-page) body {
   opacity: 1;
 }
 
-.salon-service-carousel-slide > :is(img, span) {
+.salon-service-carousel-slide img {
   transform: scale(1.015);
-  transform-origin: center center;
+  transform-origin: inherit;
 }
 
 .salon-service-carousel-open {

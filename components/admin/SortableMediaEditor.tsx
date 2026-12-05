@@ -1,13 +1,12 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, Crop, GripVertical, Star, Trash2, Upload } from "lucide-react";
+import { ServiceResultPhotoFrame } from "@/components/media/ServiceResultPhotoFrame";
 import {
-  serviceResultPhotoImageProps,
   serviceResultPhotoLayoutIsCustom,
   type ServiceResultPhotoLayout,
 } from "@/lib/bookslot/serviceResultPhotoLayout";
 import { useRef, useState } from "react";
-import { BookslotImage } from "@/components/public/BookslotImage";
 import { isHeroVideo, resolveBookslotSrc } from "@/lib/bookslot/assetUrl";
 import { arrayMove } from "@/lib/bookslot/serviceResultPhotos";
 
@@ -172,7 +171,6 @@ export function SortableMediaEditor({
           const isDragging = draggingId === item.id;
           const video = item.video ?? isHeroVideo(item.src);
           const layout = !video && getLayout ? getLayout(item.id) : undefined;
-          const imageProps = layout ? serviceResultPhotoImageProps(layout) : { fit: "cover" as const };
           const framed = layout ? serviceResultPhotoLayoutIsCustom(layout) : false;
           return (
             <li
@@ -195,7 +193,7 @@ export function SortableMediaEditor({
               aria-label={`${index + 1}${isCover ? ` · ${labels.cover}` : ""}`}
             >
               <div
-                className={`relative cursor-grab overflow-hidden active:cursor-grabbing ${
+                className={`service-photo-media relative cursor-grab overflow-hidden active:cursor-grabbing ${
                   aspect === "wide" ? "aspect-[16/10]" : "aspect-square"
                 }`}
                 onPointerDown={(event) => onDragPointerDown(event, item.id)}
@@ -207,22 +205,13 @@ export function SortableMediaEditor({
                     muted
                     playsInline
                   />
-                ) : item.src.startsWith("blob:") ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={item.src}
-                    alt=""
-                    className={`pointer-events-none size-full ${imageProps.fit === "contain" ? "object-contain" : "object-cover"}`}
-                    style={imageProps.style}
-                    draggable={false}
-                  />
                 ) : (
-                  <BookslotImage
+                  <ServiceResultPhotoFrame
                     src={item.src}
+                    layout={layout}
                     alt=""
+                    sizes="220px"
                     className="pointer-events-none"
-                    fit={imageProps.fit}
-                    style={imageProps.style}
                   />
                 )}
                 <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/55 to-transparent" />

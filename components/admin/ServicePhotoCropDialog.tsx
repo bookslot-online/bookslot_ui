@@ -16,6 +16,7 @@ export type ServicePhotoCropCopy = {
   done: string;
   cancel: string;
   dragHint: string;
+  zoom: string;
 };
 
 export function ServicePhotoCropDialog({
@@ -89,7 +90,9 @@ export function ServicePhotoCropDialog({
             layout={draft}
             frame={frame}
             dragHint={copy.dragHint}
+            zoomLabel={copy.zoom}
             onFocusChange={(point) => setDraft((prev) => ({ ...prev, fit: "cover", focusX: point.x, focusY: point.y }))}
+            onScaleChange={(scale) => setDraft((prev) => ({ ...prev, fit: "cover", scale }))}
           />
 
           <div className="flex flex-wrap justify-end gap-2 pt-1">
