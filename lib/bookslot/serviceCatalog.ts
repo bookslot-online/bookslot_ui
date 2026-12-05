@@ -136,7 +136,7 @@ export function groupedTreatments(
 }
 
 export function shouldUseServiceCatalog(
-  treatments: TreatmentPublicDto[],
+  treatments: { categoriesByLocale?: Record<string, string> }[],
   layout?: ServiceCatalogLayoutOptions,
   locale?: string,
 ): boolean {

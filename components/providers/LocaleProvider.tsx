@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { APP_LOCALES, type AppLocale } from "@/lib/i18n/locales";
 import { setLocaleCookie } from "@/lib/i18n/localeCookie";
 import { uiStrings, type UiCopy } from "@/lib/i18n/ui-strings";
@@ -9,6 +9,7 @@ import { uiStrings, type UiCopy } from "@/lib/i18n/ui-strings";
 type LocaleContextValue = {
   locale: AppLocale;
   setLocale: (next: AppLocale) => void;
+  hydrateLocale: (next: AppLocale) => void;
   copy: UiCopy;
   locales: readonly AppLocale[];
 };
@@ -24,6 +25,9 @@ export function LocaleProvider({
 }) {
   const router = useRouter();
   const [locale, setLocaleState] = useState<AppLocale>(initialLocale);
+  const hydrateLocale = useCallback((next: AppLocale) => {
+    setLocaleState(next);
+  }, []);
 
   const value = useMemo<LocaleContextValue>(
     () => ({
@@ -33,10 +37,11 @@ export function LocaleProvider({
         setLocaleCookie(next);
         router.refresh();
       },
+      hydrateLocale,
       copy: uiStrings(locale),
       locales: APP_LOCALES,
     }),
-    [locale, router],
+    [locale, router, hydrateLocale],
   );
 
   return (
