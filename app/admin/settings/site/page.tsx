@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { currentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
 import { CurrencySelect } from "@/components/bookslot/CurrencySelect";
 import { DEFAULT_SERVICE_CURRENCY, normalizeCurrency } from "@/lib/bookslot/currency";
@@ -20,11 +20,21 @@ import {
 import { TranslationPolicyDialog } from "@/components/admin/TranslationPolicyDialog";
 import { OwnerCopyTranslationsEditor } from "@/components/admin/OwnerCopyTranslationsEditor";
 import { TranslateAllControl } from "@/components/admin/TranslateAllControl";
+import {
+  heroPhotoFormatTokens,
+  interpolateFormatHint,
+} from "@/lib/bookslot/mediaFormatSuggestions";
 import { assertHeroMediaSize, assertLogoSourceFile, BOOKSLOT_LOGO_MAX_BYTES } from "@/lib/bookslot/uploadLimits";
 import { isHeroVideo } from "@/lib/bookslot/assetUrl";
-import { AccentColorPicker } from "@/components/theme/AccentColorPicker";
+import { SalonBrandThemeFieldset } from "@/components/theme/SalonBrandThemeFieldset";
 import { CheckboxField } from "@/components/ui/Checkbox";
-import { normalizeHex, publishWorkspaceAccent, salonThemeStyle } from "@/lib/theme/salonAccent";
+import {
+  normalizeHex,
+  pruneSalonBrandColors,
+  publishWorkspaceAccent,
+  salonThemeStyle,
+  type SalonBrandColors,
+} from "@/lib/theme/salonAccent";
 import { broadcastOwnerText, pickLocaleOverride, pickLocalized } from "@/lib/bookslot/localized";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { adminNav } from "@/lib/i18n/adminNav";
@@ -87,6 +97,10 @@ export default function AdminSiteSettingsPage() {
   const workspaceId = currentAdminWorkspaceId();
   const { locale } = useAppLocale();
   const t = useBookslotTranslation();
+  const heroMediaFormatSuggested = useMemo(
+    () => interpolateFormatHint(t.admin.heroMediaFormatSuggested, heroPhotoFormatTokens()),
+    [t.admin.heroMediaFormatSuggested],
+  );
   const publicCopy = uiStrings(locale);
   const heading = adminNav(locale).find((item) => item.href === "/admin/settings/site")?.label ?? t.admin.salonProfile;
   const [title, setTitle] = useState("");
@@ -114,6 +128,7 @@ export default function AdminSiteSettingsPage() {
   const [xHandle, setXHandle] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [accent, setAccent] = useState("#c9a27a");
+  const [brandColors, setBrandColors] = useState<SalonBrandColors>({ accentColorHex: "#c9a27a" });
   const [heroTextMode, setHeroTextMode] = useState<HeroTextMode>("glass");
   const [heroTextSize, setHeroTextSize] = useState<HeroTextSize>("m");
   const [heroCopyX, setHeroCopyX] = useState(HERO_COPY_DEFAULT_X);
@@ -175,6 +190,15 @@ export default function AdminSiteSettingsPage() {
         setWhatsapp(w.whatsappHandle ?? "");
         const nextAccent = normalizeHex(w.accentColorHex ?? "#c9a27a");
         setAccent(nextAccent);
+        setBrandColors(
+          pruneSalonBrandColors({
+            accentColorHex: nextAccent,
+            accentColorHexLight: w.accentColorHexLight,
+            accentColorHexDark: w.accentColorHexDark,
+            accentForegroundHexLight: w.accentForegroundHexLight,
+            accentForegroundHexDark: w.accentForegroundHexDark,
+          }),
+        );
         setLogoPath(w.logoAssetPath ?? "");
         const paths = w.heroAssetPaths?.length ? w.heroAssetPaths : w.heroAssetPath ? [w.heroAssetPath] : [];
         setHeroPaths(paths);
@@ -358,6 +382,7 @@ export default function AdminSiteSettingsPage() {
 
   async function persist(patch: Partial<WorkspaceAdminDto>) {
     const savedAccent = normalizeHex(accent);
+    const brandPatch = pruneSalonBrandColors({ ...brandColors, accentColorHex: savedAccent });
     const savedWs = await patchAdminWorkspace(workspaceId, {
       ...patch,
       phoneE164: phone.trim(),
@@ -373,6 +398,10 @@ export default function AdminSiteSettingsPage() {
       xHandle: xHandle.replace(/^@/, "").trim(),
       whatsappHandle: whatsapp.trim(),
       accentColorHex: savedAccent,
+      accentColorHexLight: brandPatch.accentColorHexLight ?? "",
+      accentColorHexDark: brandPatch.accentColorHexDark ?? "",
+      accentForegroundHexLight: brandPatch.accentForegroundHexLight ?? "",
+      accentForegroundHexDark: brandPatch.accentForegroundHexDark ?? "",
       heroTextMode,
       heroTextSize,
       heroCopyX: patch.heroCopyX ?? heroCopyX,
@@ -383,6 +412,15 @@ export default function AdminSiteSettingsPage() {
       defaultCurrency: currency,
     });
     setAccent(savedAccent);
+    setBrandColors(
+      pruneSalonBrandColors({
+        accentColorHex: savedAccent,
+        accentColorHexLight: savedWs.accentColorHexLight,
+        accentColorHexDark: savedWs.accentColorHexDark,
+        accentForegroundHexLight: savedWs.accentForegroundHexLight,
+        accentForegroundHexDark: savedWs.accentForegroundHexDark,
+      }),
+    );
     publishWorkspaceAccent(savedAccent);
     applyWorkspace(savedWs);
     return savedWs;
@@ -483,7 +521,7 @@ export default function AdminSiteSettingsPage() {
           </a>
         ))}
       </nav>
-      <div className="space-y-4" style={salonThemeStyle(normalizeHex(accent))}>
+      <div className="salon-brand-themed space-y-4" style={salonThemeStyle(brandColors)}>
         <SettingsSection id="site-profile" title={t.admin.siteSectionProfile} hint={t.admin.siteSectionProfileHint}>
         <div className="space-y-4">
         <div className="space-y-2">
@@ -525,6 +563,10 @@ export default function AdminSiteSettingsPage() {
               />
             </label>
           </div>
+          <div className="space-y-1 text-xs leading-relaxed text-muted-foreground">
+            <p className="text-[color-mix(in_srgb,var(--foreground)_86%,transparent)]">{t.admin.logoFormatLimits}</p>
+            <p>{t.admin.logoFormatSuggested}</p>
+          </div>
           <CircularLogoCropDialog
             file={logoCropFile}
             copy={{
@@ -535,6 +577,8 @@ export default function AdminSiteSettingsPage() {
               zoom: t.admin.logoCropZoom,
               preview: t.admin.logoCropPreview,
               replace: t.admin.logoCropReplace,
+              reset: t.admin.logoCropReset,
+              dragHint: t.admin.logoCropDragHint,
             }}
             accent={accent}
             previewName={title}
@@ -603,6 +647,13 @@ export default function AdminSiteSettingsPage() {
         </div>
         <OwnerCopyTranslationsEditor
           sourceLocale={locale}
+          workspaceId={workspaceId}
+          sourceValuesByField={{
+            tagline,
+            heroKicker,
+            heroHint,
+            about,
+          }}
           maps={{
             taglineByLocale,
             heroKickerByLocale,
@@ -614,6 +665,15 @@ export default function AdminSiteSettingsPage() {
             title: t.admin.translations,
             hint: t.admin.translationsHint,
             save: t.admin.saveTranslations,
+            translateLocale: t.admin.translateLocale,
+            translateLocaleEmpty: t.admin.translateLocaleEmpty,
+            translationFailed: t.admin.translationFailed,
+            translationPolicyTitle: t.admin.translationPolicyTitle,
+            translationPolicyBody: t.admin.translationPolicyBody,
+            translationPolicyReplaceAuto: t.admin.translationPolicyReplaceAuto,
+            translationPolicyKeepManual: t.admin.translationPolicyKeepManual,
+            translationPolicyRemember: t.admin.translationPolicyRemember,
+            cancel: t.admin.cancel,
             tagline: t.admin.salonTagline,
             heroKicker: t.admin.heroKicker,
             heroHint: t.admin.heroHint,
@@ -647,7 +707,7 @@ export default function AdminSiteSettingsPage() {
         </SettingsSection>
         <form id="salon-profile-form" onSubmit={(ev) => void save(ev)} className="space-y-4">
         <SettingsSection id="site-hero" title={t.admin.siteSectionHero} hint={t.admin.siteSectionHeroHint}>
-        <div style={salonThemeStyle(normalizeHex(accent))}>
+        <div className="salon-brand-themed" style={salonThemeStyle(brandColors)}>
           <p className="sr-only">{t.admin.heroLivePreview}</p>
           <HeroLivePreview
             pan={
@@ -841,22 +901,20 @@ export default function AdminSiteSettingsPage() {
           labels={{
             title: t.admin.heroImage,
             hint: t.admin.heroMediaHint,
-            choose: t.admin.choosePhoto,
+            formatLimits: t.admin.heroMediaFormatLimits,
+            formatSuggested: heroMediaFormatSuggested,
+            choose: t.admin.chooseMedia,
             cover: t.admin.resultPhotoCover,
             makeCover: t.admin.resultPhotoMakeCover,
             remove: t.admin.delete,
             moveEarlier: t.admin.resultPhotoMoveEarlier,
             moveLater: t.admin.resultPhotoMoveLater,
           }}
+          validateFile={(file) => assertHeroMediaSize(file, t.admin.photoTooLarge)}
+          onValidateError={setError}
           onChange={(next) => persistHeroPaths(next.map((item) => item.src))}
           onAddFiles={(files) => {
             setError(null);
-            try {
-              for (const file of files) assertHeroMediaSize(file, t.admin.photoTooLarge);
-            } catch (err: unknown) {
-              setError(err instanceof Error ? err.message : "upload_failed");
-              return;
-            }
             void (async () => {
               setHeroBusy(true);
               try {
@@ -941,16 +999,22 @@ export default function AdminSiteSettingsPage() {
         <SettingsSection id="site-look" title={t.admin.siteSectionLook} hint={t.admin.siteSectionLookHint}>
         <fieldset className="space-y-3">
           <legend className="mx-auto text-sm font-medium">{t.admin.accentColor}</legend>
-          <AccentColorPicker accent={accent} onAccent={setAccent} customHexLabel={t.admin.customHex} />
-          <div
-            className="glass-panel rounded-2xl p-4 text-sm"
-            style={salonThemeStyle(normalizeHex(accent))}
-          >
-            <p className="section-label">{t.admin.buttonPreview}</p>
-            <button type="button" className="btn-primary mt-2" tabIndex={-1}>
-              {t.admin.book}
-            </button>
-          </div>
+          <SalonBrandThemeFieldset
+            colors={brandColors}
+            onColors={(next) => {
+              setBrandColors(next);
+              setAccent(normalizeHex(next.accentColorHex ?? accent));
+            }}
+            customHexLabel={t.admin.customHex}
+            themeLightLabel={t.admin.brandThemeLight}
+            themeDarkLabel={t.admin.brandThemeDark}
+            fillLabel={t.admin.brandButtonFill}
+            textLabel={t.admin.brandButtonText}
+            fillResetLabel={t.admin.brandButtonFillUseBrand}
+            textAutoLabel={t.admin.brandButtonTextAuto}
+            bookLabel={t.admin.book}
+            quickPickLabel={t.admin.brandThemeQuickPick}
+          />
         </fieldset>
         </SettingsSection>
         <SettingsSection id="site-booking" title={t.admin.siteSectionBooking} hint={t.admin.currencyHint}>
@@ -982,6 +1046,12 @@ export default function AdminSiteSettingsPage() {
               remaining: t.admin.translationJobRemaining,
               done: t.admin.translationJobDone,
               hint: t.admin.translationJobHint,
+              policyTitle: t.admin.translationPolicyTitle,
+              policyBody: t.admin.translationPolicyBody,
+              policyReplaceAuto: t.admin.translationPolicyReplaceAuto,
+              policyKeepManual: t.admin.translationPolicyKeepManual,
+              policyRemember: t.admin.translationPolicyRemember,
+              cancel: t.common.cancel,
             }}
           />
         </div>

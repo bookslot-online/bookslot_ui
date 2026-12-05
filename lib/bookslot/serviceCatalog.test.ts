@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  adminTreatmentCategory,
   groupedTreatments,
   matchesServiceQuery,
+  mergeAdminCategoryLocale,
+  uniqueAdminCategories,
   uniqueCategories,
   shouldUseServiceCatalog,
   treatmentsInCategory,
@@ -27,6 +30,23 @@ describe("serviceCatalog", () => {
       "Hands",
       "Feet",
     ]);
+  });
+
+  it("admin category ignores other locales", () => {
+    const item = { categoriesByLocale: { uk: "", en: "Hands" } };
+    expect(adminTreatmentCategory(item, "uk")).toBe("");
+    expect(adminTreatmentCategory(item, "en")).toBe("Hands");
+  });
+
+  it("mergeAdminCategoryLocale clears map when empty", () => {
+    expect(mergeAdminCategoryLocale({ en: "Hands", uk: "Руки" }, "uk", "")).toEqual({});
+    expect(mergeAdminCategoryLocale({ en: "Hands" }, "uk", "Фото")).toEqual({ en: "Hands", uk: "Фото" });
+  });
+
+  it("uniqueAdminCategories merges catalog with services", () => {
+    expect(
+      uniqueAdminCategories([trt("1", "A", "Hands")], "en", ["Feet", "hands"]),
+    ).toEqual(["Hands", "Feet"]);
   });
 
   it("returns English category labels when locale is en", () => {
@@ -58,5 +78,15 @@ describe("serviceCatalog", () => {
     expect(shouldUseServiceCatalog([trt("1", "A"), trt("2", "B")])).toBe(false);
     expect(shouldUseServiceCatalog([trt("1", "A", "Hands"), trt("2", "B", "Feet")])).toBe(true);
     expect(shouldUseServiceCatalog([trt("1", "A"), trt("2", "B"), trt("3", "C"), trt("4", "D")])).toBe(true);
+  });
+
+  it("respects workspace layout settings", () => {
+    const four = [trt("1", "A"), trt("2", "B"), trt("3", "C"), trt("4", "D")];
+    expect(shouldUseServiceCatalog(four, { enabled: false })).toBe(false);
+    expect(shouldUseServiceCatalog(four, { enabled: true, minCount: 6 })).toBe(false);
+    expect(shouldUseServiceCatalog(four, { enabled: true, minCount: 4 })).toBe(true);
+    expect(
+      shouldUseServiceCatalog([trt("1", "A", "Hands"), trt("2", "B", "Feet")], { enabled: true, minCount: 99 }),
+    ).toBe(true);
   });
 });

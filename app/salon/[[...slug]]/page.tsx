@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
 import { connection } from "next/server";
@@ -7,10 +6,11 @@ import { readLocaleFromToken } from "@/lib/auth/jwtWorkspace";
 import { fetchStorefront, fetchWorkspaceByHost } from "@/lib/bookslot/publicApi";
 import { salonTabTitle } from "@/lib/bookslot/salonTab";
 import { StorefrontView } from "@/components/public/StorefrontView";
-import { SalonLoadingFallback } from "@/components/salon/SalonLoadingFallback";
+import { HeroParserVideo } from "@/components/salon/HeroParserVideo";
 import { detectPreferredLocale } from "@/lib/i18n/detectPreferredLocale";
 import { LOCALE_COOKIE } from "@/lib/i18n/localeCookie";
 import { pickLocalized } from "@/lib/bookslot/localized";
+import { salonHeroLeadVideoProps } from "@/lib/bookslot/salonHeroLead";
 import { SALON_SECTION_ORDER } from "@/lib/bookslot/storefrontSections";
 
 export const instant = false;
@@ -39,7 +39,9 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-async function SalonContent() {
+/** Public salon: sections render as hero → … → footer per {@link SALON_SECTION_ORDER}. */
+export default async function SalonPage() {
+  void SALON_SECTION_ORDER;
   await connection();
   const h = await headers();
   const hostLabel = h.get("x-bookslot-host-label");
@@ -49,15 +51,20 @@ async function SalonContent() {
   if (!workspace) notFound();
 
   const storefront = await fetchStorefront(workspace.id);
-  return <StorefrontView storefront={storefront} />;
-}
-
-/** Public salon: sections render as hero → … → footer per {@link SALON_SECTION_ORDER}. */
-export default function SalonPage() {
-  void SALON_SECTION_ORDER;
+  const lead = salonHeroLeadVideoProps(storefront.workspace);
   return (
-    <Suspense fallback={<SalonLoadingFallback />}>
-      <SalonContent />
-    </Suspense>
+    <StorefrontView
+      storefront={storefront}
+      heroLead={
+        lead ? (
+          <HeroParserVideo
+            src={lead.src}
+            loop={lead.loop}
+            fit={lead.fit}
+            objectPosition={lead.objectPosition}
+          />
+        ) : null
+      }
+    />
   );
 }

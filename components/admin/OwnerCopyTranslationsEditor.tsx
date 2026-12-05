@@ -1,13 +1,19 @@
 "use client";
 
+import { Languages } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { ApiRequestError } from "@/lib/api";
+import { translateOwnerCopyLocale, type RetranslatePolicy } from "@/lib/bookslot/workspaceAdminApi";
 import { APP_LOCALES, LOCALE_LABELS, type AppLocale } from "@/lib/i18n/locales";
+import { TranslationPolicyDialog } from "@/components/admin/TranslationPolicyDialog";
+import { useHydrated } from "@/lib/hydration/useHydrated";
 
 export type CopyFieldConfig = {
   field: string;
   mapKey: string;
   label: string;
   multiline?: boolean;
+  translateRole: string;
 };
 
 export type LocaleCopyMaps = Record<string, Record<string, string>>;
@@ -26,18 +32,13 @@ export type OwnerCopySavePayload = OwnerCopyMaps & {
   manualLocalesByField: Record<string, string[]>;
 };
 
-const SITE_MAP_KEYS: Record<SiteCopyField, keyof OwnerCopyMaps> = {
-  tagline: "taglineByLocale",
-  heroKicker: "heroKickerByLocale",
-  heroHint: "heroHintByLocale",
-  about: "aboutByLocale",
-};
-
 export function CopyTranslationsEditor({
   sourceLocale,
   maps,
   fields,
   existingManuals,
+  sourceValuesByField,
+  workspaceId,
   labels,
   pending,
   onSave,
@@ -46,7 +47,22 @@ export function CopyTranslationsEditor({
   maps: LocaleCopyMaps;
   fields: CopyFieldConfig[];
   existingManuals?: Record<string, string[]>;
-  labels: { title: string; hint: string; save: string };
+  sourceValuesByField?: Record<string, string>;
+  workspaceId?: string;
+  labels: {
+    title: string;
+    hint: string;
+    save: string;
+    translateLocale: string;
+    translateLocaleEmpty: string;
+    translationFailed: string;
+    translationPolicyTitle: string;
+    translationPolicyBody: string;
+    translationPolicyReplaceAuto: string;
+    translationPolicyKeepManual: string;
+    translationPolicyRemember: string;
+    cancel: string;
+  };
   pending?: boolean;
   onSave: (payload: {
     maps: LocaleCopyMaps;
@@ -61,12 +77,26 @@ export function CopyTranslationsEditor({
   const [drafts, setDrafts] = useState<LocaleCopyMaps>(maps);
   const [manuals, setManuals] = useState<Record<string, string[]>>(existingManuals ?? {});
   const [open, setOpen] = useState(false);
+  const [localePending, setLocalePending] = useState<AppLocale | null>(null);
+  const [localeError, setLocaleError] = useState<string | null>(null);
+  const [policyOpen, setPolicyOpen] = useState(false);
+  const [policyPending, setPolicyPending] = useState(false);
+  const [heldLocale, setHeldLocale] = useState<AppLocale | null>(null);
+  const hydrated = useHydrated();
 
   useEffect(() => {
     if (open) return;
     setDrafts(maps);
     setManuals(existingManuals ?? {});
   }, [maps, existingManuals, open]);
+
+  function sourceTextFor(field: CopyFieldConfig): string {
+    const override = sourceValuesByField?.[field.field];
+    if (override != null && override.trim() !== "") {
+      return override.trim();
+    }
+    return (drafts[field.mapKey]?.[sourceLocale] ?? "").trim();
+  }
 
   function updateField(field: CopyFieldConfig, locale: AppLocale, value: string) {
     setDrafts((prev) => ({
@@ -80,56 +110,173 @@ export function CopyTranslationsEditor({
     });
   }
 
+  function clearManualLocale(locale: AppLocale) {
+    setManuals((prev) => {
+      const next: Record<string, string[]> = {};
+      for (const [field, locales] of Object.entries(prev)) {
+        next[field] = (locales ?? []).filter((item) => item !== locale);
+      }
+      return next;
+    });
+  }
+
+  async function runLocaleTranslate(targetLocale: AppLocale, policy?: RetranslatePolicy, remember?: boolean) {
+    if (!workspaceId) return;
+    const payloadFields = fields
+      .map((field) => ({
+        id: field.field,
+        role: field.translateRole,
+        sourceText: sourceTextFor(field),
+      }))
+      .filter((field) => field.sourceText !== "");
+    if (payloadFields.length === 0) {
+      setLocaleError(labels.translateLocaleEmpty);
+      return;
+    }
+
+    setLocaleError(null);
+    setLocalePending(targetLocale);
+    try {
+      const values = await translateOwnerCopyLocale(workspaceId, {
+        sourceLocale,
+        targetLocale,
+        fields: payloadFields,
+        manualLocalesByField: manuals,
+        retranslatePolicy: policy,
+        rememberRetranslatePolicy: remember,
+      });
+      if (Object.keys(values).length === 0) {
+        return;
+      }
+      setDrafts((prev) => {
+        const next = { ...prev };
+        for (const field of fields) {
+          const translated = values[field.field];
+          if (translated == null) continue;
+          next[field.mapKey] = { ...(next[field.mapKey] ?? {}), [targetLocale]: translated };
+        }
+        return next;
+      });
+      if (policy === "REPLACE_AUTO") {
+        clearManualLocale(targetLocale);
+      }
+    } catch (err) {
+      if (err instanceof ApiRequestError && err.errorCode === "TRANSLATION_POLICY_REQUIRED") {
+        setHeldLocale(targetLocale);
+        setPolicyOpen(true);
+      } else {
+        setLocaleError(err instanceof Error ? err.message : labels.translationFailed);
+      }
+    } finally {
+      setLocalePending(null);
+    }
+  }
+
   return (
-    <details
-      className="rounded-xl border border-[var(--surface-border)] px-3 py-2"
-      open={open}
-      onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}
-    >
-      <summary className="cursor-pointer text-sm font-medium">{labels.title}</summary>
-      <p className="mt-1 text-xs text-muted-foreground">{labels.hint}</p>
-      <form
-        className="mt-3 space-y-4"
-        onSubmit={(event) => {
-          event.preventDefault();
-          event.stopPropagation();
-          void onSave({
-            maps: drafts,
-            sourceLocale,
-            manualLocalesByField: manuals,
+    <>
+      <details
+        className="rounded-xl border border-[var(--surface-border)] px-3 py-2"
+        open={open}
+        onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}
+      >
+        <summary className="cursor-pointer text-sm font-medium">{labels.title}</summary>
+        <p className="mt-1 text-xs text-muted-foreground">{labels.hint}</p>
+        {localeError ? <p className="mt-2 text-xs text-red-600">{localeError}</p> : null}
+        <form
+          className="mt-3 space-y-4"
+          onSubmit={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            void onSave({
+              maps: drafts,
+              sourceLocale,
+              manualLocalesByField: manuals,
+            });
+          }}
+        >
+          {otherLocales.map((locale) => {
+            const translating = localePending === locale;
+            return (
+              <fieldset key={locale} className="space-y-2 rounded-lg border border-[var(--surface-border)] p-3">
+                <legend className="sr-only">{LOCALE_LABELS[locale]}</legend>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    {LOCALE_LABELS[locale]}
+                  </span>
+                  {hydrated && workspaceId ? (
+                    <button
+                      type="button"
+                      className="locale-translate-btn"
+                      disabled={pending || translating || localePending !== null}
+                      onClick={() => void runLocaleTranslate(locale)}
+                    >
+                      <Languages className="size-3.5 shrink-0" aria-hidden />
+                      {translating ? "…" : labels.translateLocale}
+                    </button>
+                  ) : null}
+                </div>
+                {fields.map((field) => (
+                  <label key={field.field} className="block text-sm">
+                    {field.label}
+                    {field.multiline ? (
+                      <textarea
+                        className="mt-1 min-h-[4.5rem] w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
+                        value={drafts[field.mapKey]?.[locale] ?? ""}
+                        onChange={(e) => updateField(field, locale, e.target.value)}
+                        suppressHydrationWarning
+                      />
+                    ) : (
+                      <input
+                        className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
+                        value={drafts[field.mapKey]?.[locale] ?? ""}
+                        onChange={(e) => updateField(field, locale, e.target.value)}
+                        suppressHydrationWarning
+                      />
+                    )}
+                  </label>
+                ))}
+              </fieldset>
+            );
+          })}
+          <button type="submit" className="btn-secondary disabled:opacity-50" disabled={pending}>
+            {pending ? "…" : labels.save}
+          </button>
+        </form>
+      </details>
+      <TranslationPolicyDialog
+        open={policyOpen}
+        title={labels.translationPolicyTitle}
+        body={labels.translationPolicyBody}
+        replaceAutoLabel={labels.translationPolicyReplaceAuto}
+        keepManualLabel={labels.translationPolicyKeepManual}
+        rememberLabel={labels.translationPolicyRemember}
+        cancelLabel={labels.cancel}
+        pending={policyPending}
+        onChoose={(policy, remember) => {
+          if (!heldLocale) {
+            setPolicyOpen(false);
+            return;
+          }
+          if (policy === "KEEP_MANUAL") {
+            setPolicyOpen(false);
+            setHeldLocale(null);
+            return;
+          }
+          setPolicyPending(true);
+          void runLocaleTranslate(heldLocale, policy, remember).finally(() => {
+            setPolicyPending(false);
+            setPolicyOpen(false);
+            setHeldLocale(null);
           });
         }}
-      >
-        {otherLocales.map((locale) => (
-          <fieldset key={locale} className="space-y-2 rounded-lg border border-[var(--surface-border)] p-3">
-            <legend className="px-1 text-xs font-semibold tracking-wide">{LOCALE_LABELS[locale]}</legend>
-            {fields.map((field) => (
-              <label key={field.field} className="block text-sm">
-                {field.label}
-                {field.multiline ? (
-                  <textarea
-                    className="mt-1 min-h-[4.5rem] w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
-                    value={drafts[field.mapKey]?.[locale] ?? ""}
-                    onChange={(e) => updateField(field, locale, e.target.value)}
-                    suppressHydrationWarning
-                  />
-                ) : (
-                  <input
-                    className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
-                    value={drafts[field.mapKey]?.[locale] ?? ""}
-                    onChange={(e) => updateField(field, locale, e.target.value)}
-                    suppressHydrationWarning
-                  />
-                )}
-              </label>
-            ))}
-          </fieldset>
-        ))}
-        <button type="submit" className="btn-secondary disabled:opacity-50" disabled={pending}>
-          {pending ? "…" : labels.save}
-        </button>
-      </form>
-    </details>
+        onCancel={() => {
+          if (!policyPending) {
+            setPolicyOpen(false);
+            setHeldLocale(null);
+          }
+        }}
+      />
+    </>
   );
 }
 
@@ -137,6 +284,8 @@ export function OwnerCopyTranslationsEditor({
   sourceLocale,
   maps,
   existingManuals,
+  sourceValuesByField,
+  workspaceId,
   labels,
   pending,
   onSave,
@@ -144,10 +293,21 @@ export function OwnerCopyTranslationsEditor({
   sourceLocale: string;
   maps: OwnerCopyMaps;
   existingManuals?: Record<string, string[]>;
+  sourceValuesByField?: Record<string, string>;
+  workspaceId?: string;
   labels: {
     title: string;
     hint: string;
     save: string;
+    translateLocale: string;
+    translateLocaleEmpty: string;
+    translationFailed: string;
+    translationPolicyTitle: string;
+    translationPolicyBody: string;
+    translationPolicyReplaceAuto: string;
+    translationPolicyKeepManual: string;
+    translationPolicyRemember: string;
+    cancel: string;
     tagline: string;
     heroKicker: string;
     heroHint: string;
@@ -157,10 +317,16 @@ export function OwnerCopyTranslationsEditor({
   onSave: (payload: OwnerCopySavePayload) => Promise<void>;
 }) {
   const fields: CopyFieldConfig[] = [
-    { field: "tagline", mapKey: SITE_MAP_KEYS.tagline, label: labels.tagline },
-    { field: "heroKicker", mapKey: SITE_MAP_KEYS.heroKicker, label: labels.heroKicker },
-    { field: "heroHint", mapKey: SITE_MAP_KEYS.heroHint, label: labels.heroHint },
-    { field: "about", mapKey: SITE_MAP_KEYS.about, label: labels.about, multiline: true },
+    { field: "tagline", mapKey: "taglineByLocale", label: labels.tagline, translateRole: "tagline" },
+    { field: "heroKicker", mapKey: "heroKickerByLocale", label: labels.heroKicker, translateRole: "hero kicker" },
+    { field: "heroHint", mapKey: "heroHintByLocale", label: labels.heroHint, translateRole: "hero hint" },
+    {
+      field: "about",
+      mapKey: "aboutByLocale",
+      label: labels.about,
+      multiline: true,
+      translateRole: "about HTML; preserve tags, translate text nodes only",
+    },
   ];
   return (
     <CopyTranslationsEditor
@@ -168,7 +334,22 @@ export function OwnerCopyTranslationsEditor({
       maps={maps}
       fields={fields}
       existingManuals={existingManuals}
-      labels={{ title: labels.title, hint: labels.hint, save: labels.save }}
+      sourceValuesByField={sourceValuesByField}
+      workspaceId={workspaceId}
+      labels={{
+        title: labels.title,
+        hint: labels.hint,
+        save: labels.save,
+        translateLocale: labels.translateLocale,
+        translateLocaleEmpty: labels.translateLocaleEmpty,
+        translationFailed: labels.translationFailed,
+        translationPolicyTitle: labels.translationPolicyTitle,
+        translationPolicyBody: labels.translationPolicyBody,
+        translationPolicyReplaceAuto: labels.translationPolicyReplaceAuto,
+        translationPolicyKeepManual: labels.translationPolicyKeepManual,
+        translationPolicyRemember: labels.translationPolicyRemember,
+        cancel: labels.cancel,
+      }}
       pending={pending}
       onSave={async ({ maps: next, sourceLocale: src, manualLocalesByField }) => {
         await onSave({

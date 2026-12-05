@@ -1,4 +1,9 @@
-import { pickLocalized, pickOwnerText } from "./localized";
+import { pickLocaleOverride, pickLocalized, pickOwnerText } from "./localized";
+import {
+  resolvedServiceCatalogMinCount,
+  serviceCatalogIsEnabled,
+  type ServiceCatalogLayoutOptions,
+} from "./serviceCatalogLayout";
 import type { TreatmentPublicDto } from "./types";
 
 export type ServiceGroup = {
@@ -15,6 +20,52 @@ function categoryLabel(treatment: { categoriesByLocale?: Record<string, string> 
 
 export function treatmentCategory(treatment: { categoriesByLocale?: Record<string, string> }, locale?: string): string {
   return categoryLabel(treatment, locale);
+}
+
+/** Admin UI: only the active locale — no cross-locale fallback (avoids ghost groups). */
+export function adminTreatmentCategory(
+  treatment: { categoriesByLocale?: Record<string, string> },
+  locale: string,
+): string {
+  return (pickLocaleOverride(treatment.categoriesByLocale, locale) ?? "").trim();
+}
+
+export function mergeAdminCategoryLocale(
+  existing: Record<string, string> | undefined,
+  locale: string,
+  category: string,
+): Record<string, string> {
+  const trimmed = category.trim();
+  if (!trimmed) {
+    return {};
+  }
+  return { ...(existing ?? {}), [locale]: trimmed };
+}
+
+export function uniqueAdminCategories(
+  treatments: { categoriesByLocale?: Record<string, string> }[],
+  locale: string,
+  catalogNames: string[] = [],
+): string[] {
+  const seen = new Set<string>();
+  const labels: string[] = [];
+  for (const treatment of treatments) {
+    const label = adminTreatmentCategory(treatment, locale);
+    if (!label) continue;
+    const key = label.toLocaleLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    labels.push(label);
+  }
+  for (const name of catalogNames) {
+    const label = name.trim();
+    if (!label) continue;
+    const key = label.toLocaleLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    labels.push(label);
+  }
+  return labels;
 }
 
 export function uniqueCategories(
@@ -44,6 +95,14 @@ export function treatmentsInCategory<T extends { categoriesByLocale?: Record<str
   locale?: string,
 ): T[] {
   return treatments.filter((item) => categoryEquals(treatmentCategory(item, locale), name));
+}
+
+export function treatmentsInAdminCategory<T extends { categoriesByLocale?: Record<string, string> }>(
+  treatments: T[],
+  name: string,
+  locale: string,
+): T[] {
+  return treatments.filter((item) => categoryEquals(adminTreatmentCategory(item, locale), name));
 }
 
 export function matchesServiceQuery(treatment: TreatmentPublicDto, query: string, locale?: string): boolean {
@@ -76,6 +135,14 @@ export function groupedTreatments(
   return order.map((key) => groups.get(key)!);
 }
 
-export function shouldUseServiceCatalog(treatments: TreatmentPublicDto[]): boolean {
-  return treatments.length >= 4 || uniqueCategories(treatments).length >= 2;
+export function shouldUseServiceCatalog(
+  treatments: TreatmentPublicDto[],
+  layout?: ServiceCatalogLayoutOptions,
+  locale?: string,
+): boolean {
+  if (!serviceCatalogIsEnabled(layout?.enabled)) {
+    return false;
+  }
+  const minCount = resolvedServiceCatalogMinCount(layout?.minCount);
+  return treatments.length >= minCount || uniqueCategories(treatments, locale).length >= 2;
 }

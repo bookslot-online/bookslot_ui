@@ -1,11 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { UiCopy } from "@/lib/i18n/ui-strings";
 import { BookslotImage } from "@/components/public/BookslotImage";
-import { isHeroVideo, resolveBookslotSrc } from "@/lib/bookslot/assetUrl";
+import { isHeroVideo } from "@/lib/bookslot/assetUrl";
 import { heroMediaLayers } from "@/lib/bookslot/heroMediaLayout";
+import { HeroBackgroundVideo } from "./HeroBackgroundVideo";
+import { HeroLeadPlayback } from "./HeroLeadPlayback";
 import { useBooking } from "./booking/BookingContext";
 import {
   HERO_COPY_DEFAULT_X,
@@ -56,38 +58,18 @@ function HeroSlide({
   onEnded: () => void;
   onMediaSize?: (size: { width: number; height: number }) => void;
 }) {
-  const videoRef = useRef<HTMLVideoElement | null>(null);
   const position = fit === "cover" ? heroFocusStyle(focusX ?? 50, focusY ?? 50) : undefined;
-
-  useEffect(() => {
-    const node = videoRef.current;
-    if (!node) return;
-    if (active) {
-      void node.play().catch(() => undefined);
-    } else {
-      node.pause();
-      node.currentTime = 0;
-    }
-  }, [active]);
 
   if (isHeroVideo(src)) {
     return (
-      <video
-        ref={videoRef}
-        src={resolveBookslotSrc(src)}
-        className={`absolute inset-0 size-full ${fit === "contain" ? "object-contain" : "object-cover"}`}
-        style={position}
-        muted
-        playsInline
+      <HeroBackgroundVideo
+        src={src}
+        active={active}
         loop={loop}
-        preload={active ? "auto" : "metadata"}
+        fit={fit}
+        style={position}
         onEnded={onEnded}
-        onLoadedMetadata={(event) => {
-          onMediaSize?.({
-            width: event.currentTarget.videoWidth,
-            height: event.currentTarget.videoHeight,
-          });
-        }}
+        onMediaSize={onMediaSize}
       />
     );
   }
@@ -112,6 +94,7 @@ export function SalonHero({
   city,
   heroSrc,
   heroSources,
+  heroLead,
   slideLayouts,
   copy,
   textMode,
@@ -131,6 +114,7 @@ export function SalonHero({
   city?: string;
   heroSrc?: string | null;
   heroSources?: string[] | null;
+  heroLead?: ReactNode;
   slideLayouts?: HeroSlideLayout[] | null;
   copy: UiCopy;
   textMode?: string | null;
@@ -330,21 +314,35 @@ export function SalonHero({
                 </div>
               ) : null}
               <div className="salon-hero-sharp" data-fit={layers.sharpFit}>
-                <HeroSlide
-                  src={src}
-                  active={i === current}
-                  priority={i === 0}
-                  loop={count < 2}
-                  fit={layers.sharpFit}
-                  focusX={layout.focusX}
-                  focusY={layout.focusY}
-                  onMediaSize={(size) => {
-                    naturalSizeRef.current[i] = size;
-                  }}
-                  onEnded={() => {
-                    if (i === current) go(1);
-                  }}
-                />
+                {heroLead && i === 0 && isHeroVideo(src) ? (
+                  <HeroLeadPlayback
+                    active={i === current}
+                    onMediaSize={(size) => {
+                      naturalSizeRef.current[i] = size;
+                    }}
+                    onEnded={() => {
+                      if (i === current) go(1);
+                    }}
+                  >
+                    {heroLead}
+                  </HeroLeadPlayback>
+                ) : (
+                  <HeroSlide
+                    src={src}
+                    active={i === current}
+                    priority={i === 0}
+                    loop={count < 2}
+                    fit={layers.sharpFit}
+                    focusX={layout.focusX}
+                    focusY={layout.focusY}
+                    onMediaSize={(size) => {
+                      naturalSizeRef.current[i] = size;
+                    }}
+                    onEnded={() => {
+                      if (i === current) go(1);
+                    }}
+                  />
+                )}
               </div>
             </div>
             );

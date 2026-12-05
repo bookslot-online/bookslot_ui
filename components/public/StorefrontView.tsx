@@ -1,7 +1,14 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
-import { accentForeground, normalizeHex, salonThemeStyle } from "@/lib/theme/salonAccent";
+import { useEffect, useMemo, type ReactNode } from "react";
+import {
+  clearSalonBrandThemeVars,
+  normalizeHex,
+  pruneSalonBrandColors,
+  publishSalonBrandThemeVars,
+  salonBrandThemeStyle,
+  type SalonBrandColors,
+} from "@/lib/theme/salonAccent";
 import type { StorefrontPublicDto, TreatmentPublicDto, WorkspacePublicDto } from "@/lib/bookslot/types";
 import { pickLocaleOverride, pickLocalized } from "@/lib/bookslot/localized";
 import { isAboutEmpty } from "@/lib/bookslot/richText";
@@ -20,6 +27,7 @@ import { SalonContact } from "@/components/salon/SalonContact";
 import { SalonAbout } from "@/components/salon/SalonAbout";
 import { SalonSocialLinks } from "@/components/salon/SalonSocialLinks";
 import { SalonBookingMount } from "@/components/salon/SalonBookingMount";
+import type { ServiceCatalogLayoutOptions } from "@/lib/bookslot/serviceCatalogLayout";
 import "@/app/salon/salon.css";
 
 const COPYRIGHT_YEAR = 2026;
@@ -39,22 +47,41 @@ function treatmentsWithPhotos(
   });
 }
 
-export function StorefrontView({ storefront }: { storefront: StorefrontPublicDto }) {
+export function StorefrontView({
+  storefront,
+  heroLead,
+}: {
+  storefront: StorefrontPublicDto;
+  heroLead?: ReactNode;
+}) {
   const { workspace, treatments: rawTreatments, portfolio } = storefront;
   const treatments = treatmentsWithPhotos(rawTreatments, portfolio);
   const { locale } = useAppLocale();
   const baseCopy = uiStrings(locale);
+  const brandColors = useMemo<SalonBrandColors>(
+    () =>
+      pruneSalonBrandColors({
+        accentColorHex: workspace.accentColorHex,
+        accentColorHexLight: workspace.accentColorHexLight,
+        accentColorHexDark: workspace.accentColorHexDark,
+        accentForegroundHexLight: workspace.accentForegroundHexLight,
+        accentForegroundHexDark: workspace.accentForegroundHexDark,
+      }),
+    [
+      workspace.accentColorHex,
+      workspace.accentColorHexLight,
+      workspace.accentColorHexDark,
+      workspace.accentForegroundHexLight,
+      workspace.accentForegroundHexDark,
+    ],
+  );
   const brandAccent = normalizeHex(workspace.accentColorHex ?? "#c9a27a");
-  const themeStyle = useMemo(() => salonThemeStyle(brandAccent), [brandAccent]);
+  const themeStyle = useMemo(() => salonBrandThemeStyle(brandColors), [brandColors]);
   useEffect(() => {
     const root = document.documentElement;
-    root.style.setProperty("--accent", brandAccent);
-    root.style.setProperty("--accent-foreground", accentForeground(brandAccent));
-    return () => {
-      root.style.removeProperty("--accent");
-      root.style.removeProperty("--accent-foreground");
-    };
-  }, [brandAccent]);
+    publishSalonBrandThemeVars(brandColors, root);
+    return () => clearSalonBrandThemeVars(root);
+  }, [brandColors]);
   const title = pickLocalized(workspace.titlesByLocale, locale);
   const tabTitle = title.trim() || workspace.hostLabel;
   const iconVersion = salonIconVersion(workspace.logoAssetPath, brandAccent, salonMarkLetter(tabTitle));
@@ -70,10 +97,15 @@ export function StorefrontView({ storefront }: { storefront: StorefrontPublicDto
   const bookingsEnabled = workspace.bookingsEnabled !== false;
   const unclaimed = workspace.claimStatus === "UNCLAIMED";
   const heroCopy = unclaimed ? { ...copy, flowHint: "" } : copy;
+  const serviceCatalogLayout: ServiceCatalogLayoutOptions = {
+    enabled: workspace.serviceCatalogEnabled,
+    minCount: workspace.serviceCatalogMinCount,
+    detailSize: workspace.serviceCatalogDetailSize,
+  };
 
   return (
     <BookingProvider bookingsEnabled={bookingsEnabled} bookingPreviewOnly={unclaimed}>
-      <div id="top" style={themeStyle} className="salon-page min-h-screen" lang={locale}>
+      <div id="top" style={themeStyle} className="salon-page salon-brand-themed min-h-screen" lang={locale}>
         <SalonTabBrand title={tabTitle} iconVersion={iconVersion} />
         <SalonHeader
           title={title}
@@ -93,6 +125,7 @@ export function StorefrontView({ storefront }: { storefront: StorefrontPublicDto
             heroSrc={workspace.heroAssetPath}
             heroSources={workspace.heroAssetPaths}
             slideLayouts={workspace.heroSlideLayouts}
+            heroLead={heroLead}
             copy={heroCopy}
             textMode={workspace.heroTextMode}
             textSize={workspace.heroTextSize}
@@ -104,6 +137,7 @@ export function StorefrontView({ storefront }: { storefront: StorefrontPublicDto
             locale={locale}
             copy={copy}
             defaultCurrency={workspace.defaultCurrency}
+            serviceCatalogLayout={serviceCatalogLayout}
           />
           <SalonAbout title={title} about={about} copy={copy} />
           <SalonContact
@@ -153,6 +187,7 @@ export function StorefrontView({ storefront }: { storefront: StorefrontPublicDto
           copy={copy}
           bookingLeadDays={storefront.bookingLeadDays ?? 14}
           defaultCurrency={workspace.defaultCurrency}
+          serviceCatalogLayout={serviceCatalogLayout}
           confirmBlockedHint={unclaimed ? platformClaimStrings(locale).bookingConfirmBlockedHint : undefined}
         />
       </div>

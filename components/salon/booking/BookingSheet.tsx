@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { X } from "lucide-react";
+import { Check, ChevronRight, X } from "lucide-react";
 import { ServiceCatalogFilter } from "@/components/salon/ServiceCatalogFilter";
 import type { TreatmentPublicDto } from "@/lib/bookslot/types";
 import { fetchPublicAvailability, type PublicSlot } from "@/lib/bookslot/availabilityApi";
@@ -16,6 +16,7 @@ import {
   treatmentCategory,
   uniqueCategories,
 } from "@/lib/bookslot/serviceCatalog";
+import type { ServiceCatalogLayoutOptions } from "@/lib/bookslot/serviceCatalogLayout";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { isValidPhoneNumber, normalizePhoneInput } from "@/lib/phone/phoneVerificationApi";
 import { requestReservation } from "@/lib/bookslot/reservationsApi";
@@ -25,12 +26,24 @@ import { intlLocale } from "@/lib/i18n/bookslotTranslations";
 import type { UiCopy } from "@/lib/i18n/ui-strings";
 import type { AppLocale } from "@/lib/i18n/locales";
 import { BookingCalendar } from "./BookingCalendar";
+import { BookingDateCard } from "./BookingDateCard";
+import { BookingTimeStep } from "./BookingTimeStep";
 import { parseLocalDayKey } from "@/lib/bookslot/monthGrid";
 import { isBookingContactReady } from "@/lib/bookslot/bookingContactReady";
 
-type Step = "service" | "datetime" | "contact" | "done";
+type Step = "service" | "date" | "time" | "contact" | "done";
 
 const SLOT_REFRESH_MS = 12_000;
+
+function formatBookingWhen(dayKey: string, time: string | undefined, locale: string) {
+  const date = parseLocalDayKey(dayKey);
+  const dateLine = date.toLocaleDateString(locale, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
+  return time ? `${dateLine} · ${time}` : dateLine;
+}
 
 export function BookingSheet({
   treatments,
@@ -40,6 +53,7 @@ export function BookingSheet({
   initialTreatmentId,
   bookingLeadDays = 14,
   defaultCurrency,
+  serviceCatalogLayout,
   onClose,
   submitEnabled = true,
   confirmBlockedHint,
@@ -51,11 +65,12 @@ export function BookingSheet({
   initialTreatmentId: string | null;
   bookingLeadDays?: number;
   defaultCurrency?: string;
+  serviceCatalogLayout?: ServiceCatalogLayoutOptions;
   onClose: () => void;
   submitEnabled?: boolean;
   confirmBlockedHint?: string;
 }) {
-  const [step, setStep] = useState<Step>(() => (initialTreatmentId ? "datetime" : "service"));
+  const [step, setStep] = useState<Step>(() => (initialTreatmentId ? "date" : "service"));
   const [treatmentId, setTreatmentId] = useState<string | null>(initialTreatmentId);
   const [date, setDate] = useState("");
   const [slot, setSlot] = useState<PublicSlot | null>(null);
@@ -66,13 +81,18 @@ export function BookingSheet({
   const [phone, setPhone] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [slotChecking, setSlotChecking] = useState(false);
+  const slotCheckingRef = useRef(false);
+  const datePickPendingRef = useRef(false);
   const [reservationId, setReservationId] = useState<string | null>(null);
+  const [bookedWhen, setBookedWhen] = useState<{ dayKey: string; localTime: string } | null>(null);
   const [serviceQuery, setServiceQuery] = useState("");
   const [serviceGroup, setServiceGroup] = useState("all");
   const { locale: visitorLocale } = useAppLocale();
 
+  const intl = intlLocale(locale);
   const selected = treatments.find((t) => t.id === treatmentId);
-  const catalog = shouldUseServiceCatalog(treatments);
+  const catalog = shouldUseServiceCatalog(treatments, serviceCatalogLayout, visitorLocale);
   const categories = uniqueCategories(treatments, visitorLocale);
   const visibleTreatments = useMemo(() => {
     return treatments.filter((treatment) => {
@@ -95,7 +115,6 @@ export function BookingSheet({
     }
     return days;
   }, [slotsByDate]);
-
   const dateRef = useRef(date);
   const slotRef = useRef(slot);
   const stepRef = useRef(step);
@@ -106,6 +125,7 @@ export function BookingSheet({
   const applySlots = useCallback(
     (next: Record<string, PublicSlot[]>) => {
       setSlotsByDate(next);
+      if (stepRef.current === "done") return;
       const currentSlot = slotRef.current;
       const outcome = afterAvailabilityRefresh({
         slotsByDate: next,
@@ -115,9 +135,9 @@ export function BookingSheet({
       });
       if (!outcome.slotGone) return;
       setSlot(null);
-      if (outcome.bounceToDatetime) {
+      if (outcome.bounceToTime) {
         setError(copy.errSlotConflict);
-        setStep("datetime");
+        setStep("time");
       }
     },
     [copy.errSlotConflict],
@@ -167,17 +187,28 @@ export function BookingSheet({
     };
   }, [refreshSlots, treatmentId]);
 
-  async function goToContact() {
-    if (!slot) return;
-    const next = await refreshSlots({ silent: true });
-    if (next && !slotStillOpen(next, date, slot.startsAt)) {
-      setError(copy.errSlotConflict);
-      setSlot(null);
-      return;
-    }
-    setError(null);
-    setStep("contact");
-  }
+  const advanceToContact = useCallback(
+    async (nextSlot: PublicSlot, dayKey: string) => {
+      if (slotCheckingRef.current) return;
+      slotCheckingRef.current = true;
+      setSlotChecking(true);
+      setSlot(nextSlot);
+      setError(null);
+      try {
+        const next = await refreshSlots({ silent: true });
+        if (next && !slotStillOpen(next, dayKey, nextSlot.startsAt)) {
+          setError(copy.errSlotConflict);
+          setSlot(null);
+          return;
+        }
+        setStep("contact");
+      } finally {
+        slotCheckingRef.current = false;
+        setSlotChecking(false);
+      }
+    },
+    [copy.errSlotConflict, refreshSlots],
+  );
 
   async function submitReservation() {
     if (!submitEnabled || !selected || !treatmentId || !slot) return;
@@ -192,7 +223,7 @@ export function BookingSheet({
       if (next && !slotStillOpen(next, date, slot.startsAt)) {
         setError(copy.errSlotConflict);
         setSlot(null);
-        setStep("datetime");
+        setStep("time");
         return;
       }
       const startsAt = slot.startsAt;
@@ -206,6 +237,7 @@ export function BookingSheet({
         visitorLocale: locale,
       });
       setReservationId(res.id);
+      setBookedWhen({ dayKey: date, localTime: slot.localTime });
       setStep("done");
     } catch (e) {
       const raw = e instanceof Error ? e.message : "booking_failed";
@@ -213,7 +245,7 @@ export function BookingSheet({
       setError(mapped);
       if (raw.includes("slot_conflict")) {
         setSlot(null);
-        setStep("datetime");
+        setStep("time");
         void refreshSlots({ silent: true });
       }
     } finally {
@@ -225,12 +257,60 @@ export function BookingSheet({
 
   const steps: { id: Step; label: string }[] = [
     { id: "service", label: copy.stepPickService },
-    { id: "datetime", label: copy.stepPickTime },
+    { id: "date", label: copy.stepPickDate },
+    { id: "time", label: copy.stepPickTime },
     { id: "contact", label: copy.stepYourDetails },
   ];
 
-  const stepIndex = step === "done" ? 3 : steps.findIndex((s) => s.id === step);
+  const stepIndex = step === "done" ? steps.length : steps.findIndex((s) => s.id === step);
   const pinServiceFilter = step === "service" && catalog;
+  const selectedServiceTitle = selected ? pickLocalized(selected.titlesByLocale, visitorLocale) : "";
+  const currentStepLabel =
+    step === "done" && selectedServiceTitle
+      ? selectedServiceTitle
+      : step === "done"
+        ? copy.thanks
+        : (steps[stepIndex]?.label ?? "");
+
+  const pickService = (id: string) => {
+    setTreatmentId(id);
+    setDate("");
+    setSlot(null);
+    setError(null);
+    setStep("date");
+  };
+
+  const goToTimeStep = (dayKey?: string) => {
+    const nextDate = dayKey ?? date;
+    if (!nextDate) return;
+    setDate(nextDate);
+    setSlot(null);
+    setError(null);
+    setStep("time");
+  };
+
+  const pickDate = (dayKey: string) => {
+    setDate(dayKey);
+    setSlot(null);
+    if (error === copy.errSlotConflict) setError(null);
+    if (slotsLoading) {
+      datePickPendingRef.current = true;
+      return;
+    }
+    if (bookableDates.has(dayKey)) {
+      datePickPendingRef.current = false;
+      goToTimeStep(dayKey);
+    } else {
+      datePickPendingRef.current = false;
+    }
+  };
+
+  useEffect(() => {
+    if (step !== "date" || slotsLoading || !date || !datePickPendingRef.current) return;
+    if (!bookableDates.has(date)) return;
+    datePickPendingRef.current = false;
+    goToTimeStep(date);
+  }, [step, slotsLoading, date, bookableDates]);
 
   const servicePicker =
     step === "service" ? (
@@ -238,7 +318,7 @@ export function BookingSheet({
         {catalog && visibleTreatments.length === 0 ? (
           <p className="text-sm text-muted-foreground">{copy.servicesNoMatch}</p>
         ) : (
-          <div className="space-y-5">
+          <div className="space-y-4">
             {(catalog ? serviceSections : [{ key: "all", label: "", items: treatments }]).map((section) => (
               <div key={section.key}>
                 {catalog && serviceSections.length > 1 ? (
@@ -249,18 +329,24 @@ export function BookingSheet({
                     <li key={t.id}>
                       <button
                         type="button"
-                        className="salon-service-pick focus-ring w-full rounded-2xl border border-[var(--surface-border)] bg-[var(--surface)] px-4 py-4 text-left text-[var(--foreground)]"
-                        onClick={() => {
-                          setTreatmentId(t.id);
-                          setDate("");
-                          setSlot(null);
-                          setStep("datetime");
-                        }}
+                        className="salon-service-pick booking-service-pick focus-ring w-full"
+                        onClick={() => pickService(t.id)}
                       >
-                        <span className="font-semibold">{pickLocalized(t.titlesByLocale, visitorLocale)}</span>
-                        <span className="mt-1 block text-sm text-muted-foreground">
-                          {formatMinorUnits(t.priceMinorUnits, resolveDisplayCurrency(defaultCurrency, t.currency), intlLocale(locale))} ·{" "}
-                          {formatDurationForLocale(t.durationMinutes, locale)}
+                        <span className="min-w-0 flex-1">
+                          <span className="block font-semibold leading-snug">
+                            {pickLocalized(t.titlesByLocale, visitorLocale)}
+                          </span>
+                          <span className="mt-1 block text-sm text-muted-foreground">
+                            {formatMinorUnits(
+                              t.priceMinorUnits,
+                              resolveDisplayCurrency(defaultCurrency, t.currency),
+                              intlLocale(locale),
+                            )}{" "}
+                            · {formatDurationForLocale(t.durationMinutes, locale)}
+                          </span>
+                        </span>
+                        <span className="booking-service-pick-chevron" aria-hidden>
+                          <ChevronRight className="size-4" strokeWidth={2.25} />
                         </span>
                       </button>
                     </li>
@@ -273,52 +359,248 @@ export function BookingSheet({
       </div>
     ) : null;
 
+  const dateStep =
+    step === "date" && selected ? (
+      <div className="booking-step-date space-y-4">
+        <button type="button" className="booking-step-back focus-ring" onClick={() => {
+            setStep("service");
+            setDate("");
+            setSlot(null);
+          }}>
+          ← {copy.changeService}
+        </button>
+
+        <div className="space-y-3">
+          <div className="flex items-end justify-between gap-3">
+            <p id="booking-date-label" className="text-sm font-semibold">
+              {copy.date}
+            </p>
+            {date ? (
+              <p className="text-right text-xs text-muted-foreground first-letter:uppercase">
+                {parseLocalDayKey(date).toLocaleDateString(intl, {
+                  weekday: "long",
+                  day: "numeric",
+                  month: "long",
+                })}
+              </p>
+            ) : null}
+          </div>
+
+          {slotsLoading && bookableDates.size === 0 ? (
+            <p className="text-sm text-muted-foreground">{copy.loadingTimes}</p>
+          ) : null}
+
+          <BookingCalendar
+            value={date}
+            min={minDate}
+            max={maxDate}
+            locale={intl}
+            labelledBy="booking-date-label"
+            bookableDates={slotsLoading ? undefined : bookableDates}
+            onChange={pickDate}
+          />
+
+          {!slotsLoading && bookableDates.size === 0 ? (
+            <p className="text-sm text-muted-foreground">{copy.noFreeSlots}</p>
+          ) : null}
+        </div>
+      </div>
+    ) : null;
+
+  const timeStep =
+    step === "time" && selected ? (
+      <BookingTimeStep
+        dayKey={date}
+        locale={intl}
+        copy={copy}
+        slots={daySlots}
+        slotsLoading={slotsLoading}
+        slotChecking={slotChecking}
+        selectedStartsAt={slot?.startsAt ?? null}
+        conflictError={error === copy.errSlotConflict ? error : null}
+        onChangeDate={() => {
+          datePickPendingRef.current = false;
+          setStep("date");
+          setSlot(null);
+          setError(null);
+        }}
+        onPickSlot={(item) => void advanceToContact(item, date)}
+      />
+    ) : null;
+
+  const contactStep =
+    step === "contact" && selected ? (
+      <div className="booking-step-contact space-y-4">
+        {date ? (
+          <BookingDateCard
+            dayKey={date}
+            locale={intl}
+            copy={copy}
+            timeLine={slot?.localTime}
+            onChangeDate={() => {
+              datePickPendingRef.current = false;
+              setStep("date");
+              setSlot(null);
+              setError(null);
+            }}
+          />
+        ) : null}
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="block text-sm font-medium sm:col-span-1">
+            {copy.firstName}
+            <input
+              className="field-control focus-ring mt-1.5"
+              value={givenName}
+              onChange={(e) => setGivenName(e.target.value)}
+              autoComplete="given-name"
+            />
+          </label>
+          <label className="block text-sm font-medium sm:col-span-1">
+            {copy.lastName}
+            <input
+              className="field-control focus-ring mt-1.5"
+              value={familyName}
+              onChange={(e) => setFamilyName(e.target.value)}
+              autoComplete="family-name"
+            />
+          </label>
+          <label className="block text-sm font-medium sm:col-span-2">
+            {copy.phone}
+            <input
+              className="field-control focus-ring mt-1.5"
+              value={phone}
+              onChange={(e) => {
+                setPhone(e.target.value);
+                if (error === copy.phoneInvalid) setError(null);
+              }}
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
+              placeholder="+420777123456"
+              aria-invalid={phone.trim().length > 0 && !phoneValid}
+              aria-describedby={phone.trim().length > 0 && !phoneValid ? "booking-phone-error" : undefined}
+            />
+          </label>
+        </div>
+        {phone.trim().length > 0 && !phoneValid ? (
+          <p id="booking-phone-error" className="text-sm text-[var(--danger)]">
+            {copy.phoneInvalid}
+          </p>
+        ) : null}
+        {error && error !== copy.phoneInvalid ? <p className="text-sm text-[var(--danger)]">{error}</p> : null}
+        {!submitEnabled && confirmBlockedHint ? (
+          <p className="text-sm leading-relaxed text-muted-foreground">{confirmBlockedHint}</p>
+        ) : null}
+      </div>
+    ) : null;
+
+  const doneStep =
+    step === "done" ? (
+      <div className="booking-step-done py-4 text-center">
+        <p className="text-[1.35rem] font-semibold tracking-tight">{copy.thanks}</p>
+        {bookedWhen ? (
+          <p className="mt-2 text-sm font-medium first-letter:uppercase">
+            {formatBookingWhen(bookedWhen.dayKey, bookedWhen.localTime, intl)}
+          </p>
+        ) : null}
+        <p className="mx-auto mt-3 max-w-[34ch] text-sm leading-relaxed text-muted-foreground">
+          {copy.bookingAppearsInCalendar}
+        </p>
+        {reservationId ? (
+          <p className="mt-5 text-xs tracking-wide text-muted-foreground">
+            {copy.bookingRefLabel}{" "}
+            <span className="font-medium text-[var(--foreground)]">{reservationId.replace(/^rsv_/i, "")}</span>
+          </p>
+        ) : null}
+      </div>
+    ) : null;
+
+  const showContactFooter = step === "contact";
+  const showDoneFooter = step === "done";
+
+  const body = (
+    <>
+      {servicePicker}
+      {dateStep}
+      {timeStep}
+      {contactStep}
+      {doneStep}
+    </>
+  );
+
   return (
     <div
-      className="glass-panel-strong flex max-h-[92dvh] w-full flex-col md:max-h-[85vh] md:max-w-lg md:rounded-[1.35rem]"
+      className="booking-sheet glass-panel-strong flex w-full flex-col rounded-t-[1.5rem] md:max-w-[26.5rem] md:rounded-[1.5rem]"
       onClick={(e) => e.stopPropagation()}
       role="document"
     >
-      <header className="flex shrink-0 items-center justify-between border-b border-[var(--surface-border)] px-5 py-4">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{copy.booking}</p>
-          {selected && step !== "service" && (
-            <p className="mt-0.5 text-sm font-medium">{pickLocalized(selected.titlesByLocale, visitorLocale)}</p>
-          )}
-        </div>
-        <button type="button" className="btn-ghost focus-ring p-2" aria-label={copy.ariaClose} onClick={onClose}>
-          <X size={20} />
-        </button>
-      </header>
+      <div className="booking-sheet-chrome">
+        <header className="booking-sheet-header flex items-start justify-between gap-3 px-5 pb-3 pt-5">
+          <div className="min-w-0 flex-1">
+            <p className="booking-sheet-kicker">
+              <span>{copy.booking}</span>
+              {step !== "done" ? (
+                <span className="booking-sheet-step-count">
+                  {stepIndex + 1}
+                  <span className="booking-sheet-step-count-sep">/</span>
+                  {steps.length}
+                </span>
+              ) : null}
+            </p>
+            <p className="booking-sheet-title truncate">{currentStepLabel}</p>
+            {selected && step !== "service" && step !== "done" ? (
+              <p className="booking-sheet-subtitle truncate">
+                {pickLocalized(selected.titlesByLocale, visitorLocale)}
+              </p>
+            ) : null}
+          </div>
+          <button
+            type="button"
+            className="booking-sheet-close focus-ring"
+            aria-label={copy.ariaClose}
+            onClick={onClose}
+          >
+            <X size={18} strokeWidth={2.25} />
+          </button>
+        </header>
 
-      {step !== "done" && (
-        <nav className="shrink-0 border-b border-[var(--surface-border)] px-5 py-3" aria-label={copy.ariaProgress}>
-          <ol className="flex gap-2">
-            {steps.map((s, i) => {
-              const done = i < stepIndex;
-              const current = s.id === step;
-              return (
-                <li
-                  key={s.id}
-                  className={`flex-1 rounded-lg px-2 py-2 text-center text-[0.65rem] font-semibold leading-tight sm:text-xs ${
-                    current
-                      ? "bg-[color-mix(in_srgb,var(--accent)_16%,var(--surface))] text-[var(--foreground)]"
-                      : done
-                        ? "text-[var(--accent)]"
-                        : "text-muted-foreground"
-                  }`}
-                  aria-current={current ? "step" : undefined}
-                >
-                  {s.label}
-                </li>
-              );
-            })}
-          </ol>
-        </nav>
-      )}
+        {step !== "done" ? (
+          <nav className="booking-sheet-progress px-5 pb-4" aria-label={copy.ariaProgress}>
+            <ol className="booking-progress">
+              {steps.map((s, i) => {
+                const done = i < stepIndex;
+                const current = s.id === step;
+                const isLast = i === steps.length - 1;
+                return (
+                  <li
+                    key={s.id}
+                    className={`booking-progress-step ${done ? "is-done" : ""} ${current ? "is-current" : ""}`}
+                    aria-current={current ? "step" : undefined}
+                  >
+                    <span className="booking-progress-dot" aria-hidden>
+                      {done ? <Check className="size-3.5" strokeWidth={2.75} /> : i + 1}
+                    </span>
+                    <span className="sr-only">{s.label}</span>
+                    {!isLast ? (
+                      <span
+                        className={`booking-progress-connector ${i < stepIndex ? "is-filled" : ""}`}
+                        aria-hidden
+                      />
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ol>
+          </nav>
+        ) : null}
+      </div>
 
       {pinServiceFilter ? (
-        <div className="salon-service-toolbar-pin shrink-0 px-5 pt-6">
+        <div className="salon-service-toolbar-pin shrink-0 px-5 pt-4">
           <ServiceCatalogFilter
             query={serviceQuery}
             onQueryChange={setServiceQuery}
@@ -332,148 +614,26 @@ export function BookingSheet({
       ) : null}
 
       {pinServiceFilter ? (
-        <div className="salon-service-scroll relative min-h-0 flex-1 overflow-y-auto px-5 pb-6">
+        <div className="salon-service-scroll relative min-h-0 flex-1 overflow-y-auto px-5 pb-4">
           <div className="salon-service-scroll-fade" aria-hidden />
           {servicePicker}
         </div>
       ) : (
-      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-6">
-        {servicePicker}
+        <div className="booking-sheet-body px-5">{body}</div>
+      )}
 
-        {step === "datetime" && selected && (
-          <div className="space-y-5">
-            <button type="button" className="text-sm font-medium text-[var(--accent)]" onClick={() => setStep("service")}>
-              ← {copy.changeService}
-            </button>
-            <div className="space-y-4">
-              <div>
-                <p id="booking-date-label" className="text-sm font-medium">
-                  {copy.date}
-                </p>
-                {date ? (
-                  <p className="mt-1 text-sm text-muted-foreground first-letter:uppercase">
-                    {parseLocalDayKey(date).toLocaleDateString(intlLocale(locale), {
-                      weekday: "long",
-                      day: "numeric",
-                      month: "long",
-                    })}
-                  </p>
-                ) : null}
-                <div className="mt-2">
-                  <BookingCalendar
-                    value={date}
-                    min={minDate}
-                    max={maxDate}
-                    locale={intlLocale(locale)}
-                    labelledBy="booking-date-label"
-                    bookableDates={slotsLoading ? undefined : bookableDates}
-                    onChange={(next) => {
-                      setDate(next);
-                      setSlot(null);
-                      if (error === copy.errSlotConflict) setError(null);
-                    }}
-                  />
-                </div>
-              </div>
-              <div>
-                <p className="text-sm font-medium">{copy.time}</p>
-                {slotsLoading ? (
-                  <p className="mt-2 text-sm text-muted-foreground">{copy.loadingTimes}</p>
-                ) : !date ? (
-                  <p className="mt-2 text-sm text-muted-foreground">{copy.stepPickTime}</p>
-                ) : daySlots.length === 0 ? (
-                  <p className="mt-2 text-sm text-muted-foreground">{copy.noFreeSlots}</p>
-                ) : (
-                  <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4">
-                    {daySlots.map((item) => {
-                      const active = slot?.startsAt === item.startsAt;
-                      return (
-                        <button
-                          key={item.startsAt}
-                          type="button"
-                          aria-pressed={active}
-                          onClick={() => {
-                            setSlot(item);
-                            if (error === copy.errSlotConflict) setError(null);
-                          }}
-                          className={`focus-ring rounded-full px-3 py-2 text-sm font-semibold transition ${
-                            active
-                              ? "bg-[var(--accent)] text-[var(--accent-foreground)] shadow-[0_6px_16px_color-mix(in_srgb,var(--accent)_35%,transparent)]"
-                              : "border border-[var(--surface-border)] bg-[color-mix(in_srgb,var(--surface)_80%,transparent)] hover:border-[var(--accent)]"
-                          }`}
-                        >
-                          {item.localTime}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            </div>
-            {error === copy.errSlotConflict ? (
-              <p className="text-sm text-[var(--danger)]">{error}</p>
-            ) : null}
-            <button
-              type="button"
-              disabled={!date || !slot}
-              className="btn-primary focus-ring w-full"
-              onClick={() => void goToContact()}
-            >
-              {copy.next}
-            </button>
-          </div>
-        )}
-
-        {step === "contact" && selected && (
-          <div className="space-y-5">
-            <p className="text-sm text-muted-foreground first-letter:uppercase">
-              {date
-                ? `${parseLocalDayKey(date).toLocaleDateString(intlLocale(locale), {
-                    weekday: "long",
-                    day: "numeric",
-                    month: "long",
-                  })} · ${slot?.localTime ?? ""}`
-                : slot?.localTime}
-            </p>
-            <label className="block text-sm font-medium">
-              {copy.firstName}
-              <input className="field-control focus-ring mt-1.5" value={givenName} onChange={(e) => setGivenName(e.target.value)} autoComplete="given-name" />
-            </label>
-            <label className="block text-sm font-medium">
-              {copy.lastName}
-              <input className="field-control focus-ring mt-1.5" value={familyName} onChange={(e) => setFamilyName(e.target.value)} autoComplete="family-name" />
-            </label>
-            <label className="block text-sm font-medium">
-              {copy.phone}
-              <input
-                className="field-control focus-ring mt-1.5"
-                value={phone}
-                onChange={(e) => {
-                  setPhone(e.target.value);
-                  if (error === copy.phoneInvalid) setError(null);
-                }}
-                type="tel"
-                inputMode="tel"
-                autoComplete="tel"
-                autoCapitalize="off"
-                autoCorrect="off"
-                spellCheck={false}
-                placeholder="+420777123456"
-                aria-invalid={phone.trim().length > 0 && !phoneValid}
-                aria-describedby={phone.trim().length > 0 && !phoneValid ? "booking-phone-error" : undefined}
-              />
-            </label>
-            {phone.trim().length > 0 && !phoneValid ? (
-              <p id="booking-phone-error" className="text-sm text-[var(--danger)]">
-                {copy.phoneInvalid}
-              </p>
-            ) : null}
-            {error && error !== copy.phoneInvalid && <p className="text-sm text-[var(--danger)]">{error}</p>}
-            {!submitEnabled && confirmBlockedHint ? (
-              <p className="text-sm leading-relaxed text-muted-foreground">{confirmBlockedHint}</p>
-            ) : null}
+      {(showContactFooter || showDoneFooter) && (
+        <footer className="booking-sheet-footer shrink-0 border-t border-[var(--surface-border)] px-5 py-4">
+          {showContactFooter ? (
             <div className="flex gap-3">
-              <button type="button" className="btn-ghost flex-1" onClick={() => setStep("datetime")}>
+              <button
+                type="button"
+                className="btn-ghost flex-1"
+                onClick={() => {
+                  setStep("time");
+                  setError(null);
+                }}
+              >
                 {copy.back}
               </button>
               <button
@@ -485,40 +645,12 @@ export function BookingSheet({
                 {pending ? "…" : copy.bookConfirm}
               </button>
             </div>
-          </div>
-        )}
-
-        {step === "done" && (
-          <div className="py-6 text-center">
-            <p className="text-[1.35rem] font-semibold tracking-tight">{copy.thanks}</p>
-            {date && slot ? (
-              <p className="mt-2 text-sm font-medium first-letter:uppercase">
-                {parseLocalDayKey(date).toLocaleDateString(intlLocale(locale), {
-                  weekday: "long",
-                  day: "numeric",
-                  month: "long",
-                })}
-                {" · "}
-                {slot.localTime}
-              </p>
-            ) : null}
-            <p className="mx-auto mt-3 max-w-[34ch] text-sm leading-relaxed text-muted-foreground">
-              {copy.bookingAppearsInCalendar}
-            </p>
-            {reservationId ? (
-              <p className="mt-5 text-xs tracking-wide text-muted-foreground">
-                {copy.bookingRefLabel}{" "}
-                <span className="font-medium text-[var(--foreground)]">
-                  {reservationId.replace(/^rsv_/i, "")}
-                </span>
-              </p>
-            ) : null}
-            <button type="button" className="btn-primary focus-ring mt-8 w-full" onClick={onClose}>
+          ) : (
+            <button type="button" className="btn-primary focus-ring w-full" onClick={onClose}>
               {copy.doneDismiss}
             </button>
-          </div>
-        )}
-      </div>
+          )}
+        </footer>
       )}
     </div>
   );

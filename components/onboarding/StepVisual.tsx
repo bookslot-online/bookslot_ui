@@ -56,7 +56,7 @@ export function StepVisual({
   }
 
   return (
-    <div className="space-y-5" style={salonThemeStyle(brand)}>
+    <div className="salon-brand-themed space-y-5" style={salonThemeStyle(brand)}>
       <div>
         <div className="flex items-center gap-2">
           <Palette className="size-5 text-[var(--accent)]" aria-hidden />
@@ -133,7 +133,10 @@ export function StepVisual({
             />
           </label>
         </div>
-        <p className="text-xs text-muted-foreground">{copy.logoLimit}</p>
+        <p className="text-xs leading-relaxed text-[color-mix(in_srgb,var(--foreground)_86%,transparent)]">
+          {copy.logoLimit}
+        </p>
+        <p className="text-xs leading-relaxed text-muted-foreground">{copy.logoFormatSuggested}</p>
       </section>
 
       <section className="space-y-2 rounded-2xl border border-[var(--surface-border)] p-4">
@@ -164,7 +167,10 @@ export function StepVisual({
             />
           </label>
         </div>
-        <p className="text-xs text-muted-foreground">{copy.heroLimit}</p>
+        <p className="text-xs leading-relaxed text-[color-mix(in_srgb,var(--foreground)_86%,transparent)]">
+          {copy.heroLimit}
+        </p>
+        <p className="text-xs leading-relaxed text-muted-foreground">{copy.heroFormatHint}</p>
       </section>
 
       <section className="space-y-3 rounded-2xl border border-[var(--surface-border)] p-4">
@@ -185,6 +191,8 @@ export function StepVisual({
           zoom: copy.logoCropZoom,
           preview: copy.logoCropPreview,
           replace: copy.logoCropReplace,
+          reset: copy.logoCropReset,
+          dragHint: copy.logoCropDragHint,
         }}
         accent={accent}
         previewName={previewName}

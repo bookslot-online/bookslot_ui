@@ -11,12 +11,30 @@
   --surface-border: rgba(166, 124, 82, 0.22);
   --surface-glow: rgba(201, 162, 122, 0.35);
   --field-fill: #f4efe9;
-  --accent: #b8875a;
-  --accent-foreground: #fffdf9;
+  --accent: var(--salon-accent-light, #b8875a);
+  --accent-foreground: var(--salon-accent-fg-light, #fffdf9);
   --ring: color-mix(in srgb, var(--accent) 65%, #ffffff);
   --danger: #c43d4a;
   --radius-lg: 1.25rem;
   --radius-xl: 1.75rem;
+}
+
+.salon-brand-themed {
+  --accent: var(--salon-accent-light, #b8875a);
+  --accent-foreground: var(--salon-accent-fg-light, #fffdf9);
+}
+
+html.dark .salon-brand-themed {
+  --accent: var(--salon-accent-dark, #d4b896);
+  --accent-foreground: var(--salon-accent-fg-dark, #1a1410);
+}
+
+html.light {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
 }
 
 .dark {
@@ -29,8 +47,8 @@
   --surface-border: rgba(201, 162, 122, 0.2);
   --surface-glow: rgba(201, 162, 122, 0.18);
   --field-fill: #1f1b18;
-  --accent: #d4b896;
-  --accent-foreground: #1a1410;
+  --accent: var(--salon-accent-dark, #d4b896);
+  --accent-foreground: var(--salon-accent-fg-dark, #1a1410);
   --ring: color-mix(in srgb, var(--accent) 55%, #000000);
 }
 
@@ -200,10 +218,20 @@ body {
   -webkit-appearance: none;
   background-color: var(--field-fill);
   padding: 0.625rem 0.875rem;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   line-height: 1.5;
   color: var(--foreground);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* iOS Safari auto-zooms focused fields below 16px; labels often use text-sm (14px). */
+@supports (-webkit-touch-callout: none) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  textarea,
+  select,
+  .rich-text-surface {
+    font-size: 16px;
+  }
 }
 
 .field-control:focus {
@@ -214,6 +242,34 @@ body {
 
 .field-control[aria-invalid="true"] {
   border-color: color-mix(in srgb, var(--danger) 55%, var(--surface-border));
+}
+
+html.light input[type="number"] {
+  color-scheme: light;
+}
+
+html.dark input[type="number"] {
+  color-scheme: dark;
+}
+
+/* WebKit keeps dark stepper glyphs on transparent fields even with color-scheme: dark. */
+html.dark input[type="number"]::-webkit-inner-spin-button,
+html.dark input[type="number"]::-webkit-outer-spin-button {
+  filter: brightness(0) invert(1);
+  opacity: 0.72;
+}
+
+html.dark input[type="number"]:enabled:hover::-webkit-inner-spin-button,
+html.dark input[type="number"]:enabled:hover::-webkit-outer-spin-button,
+html.dark input[type="number"]:enabled:focus::-webkit-inner-spin-button,
+html.dark input[type="number"]:enabled:focus::-webkit-outer-spin-button {
+  opacity: 0.92;
+}
+
+html.light input[type="number"]::-webkit-inner-spin-button,
+html.light input[type="number"]::-webkit-outer-spin-button {
+  filter: none;
+  opacity: 1;
 }
 
 /* Same padding when masked/unmasked; WebKit security discs sit a touch high otherwise. */
@@ -497,7 +553,7 @@ body {
 .rich-text-surface {
   min-height: 10rem;
   padding: 0.75rem 0.9rem 1rem;
-  font-size: 0.95rem;
+  font-size: 1rem;
   line-height: 1.65;
   outline: none;
 }
@@ -727,22 +783,175 @@ body {
 }
 
 .logo-crop-dialog-panel {
-  width: min(100%, 26.5rem);
-  max-height: min(92vh, 46rem);
-  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  width: min(100%, 20.5rem);
+  max-height: min(92dvh, 34rem);
+  overflow: hidden;
+  padding: 1rem 1.1rem 1.05rem;
+}
+
+.logo-crop-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+}
+
+.logo-crop-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.logo-crop-hint {
+  margin: 0.2rem 0 0;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--muted-foreground);
+}
+
+.logo-crop-icon-btn {
+  display: inline-flex;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid var(--surface-border);
+  background: color-mix(in srgb, var(--foreground) 4%, transparent);
+  color: var(--foreground);
+}
+
+.logo-crop-icon-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--foreground) 8%, transparent);
+}
+
+.logo-crop-icon-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 
 .logo-crop-stage {
+  position: relative;
+  margin-inline: auto;
+  aspect-ratio: 1;
+  width: min(100%, 14.75rem);
+  overflow: hidden;
+  border-radius: 999px;
+  background: #161210;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  cursor: grab;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
 }
 
+.logo-crop-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.logo-crop-stage-hint {
+  pointer-events: none;
+  position: absolute;
+  inset-inline: 0.75rem;
+  bottom: 14%;
+  margin: 0;
+  text-align: center;
+  font-size: 0.7rem;
+  font-weight: 550;
+  line-height: 1.3;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+
+.logo-crop-zoom {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.logo-crop-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.45rem;
+}
+
+.logo-crop-apply {
+  width: 100%;
+  white-space: nowrap;
+}
+
+.logo-crop-replace {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 2rem;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+
+.logo-crop-replace:hover {
+  color: var(--foreground);
+}
+
+.service-photo-crop-dialog-panel {
+  width: min(100%, 26.5rem);
+  max-height: min(92vh, 58rem);
+  overflow: auto;
+}
+
+.service-photo-crop-stage {
+  display: block;
+  margin-inline: auto;
+  max-width: 100%;
+  width: min(100%, calc(min(54dvh, 30rem) * var(--crop-aspect, 1)));
+}
+
 .logo-crop-range {
   display: block;
+  min-width: 0;
+  flex: 1;
   width: 100%;
   accent-color: var(--accent);
   height: 0.4rem;
+}
+
+.locale-translate-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  border-radius: 9999px;
+  border: 1px solid var(--surface-border);
+  color: var(--muted-foreground);
+  background: color-mix(in srgb, var(--foreground) 4%, transparent);
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.locale-translate-btn:hover:not(:disabled) {
+  color: var(--foreground);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--surface-border));
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.locale-translate-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .translate-job-dialog-panel {

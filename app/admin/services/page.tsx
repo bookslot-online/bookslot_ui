@@ -8,7 +8,7 @@ import { currentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
 import { CurrencySelect } from "@/components/bookslot/CurrencySelect";
 import { DEFAULT_SERVICE_CURRENCY, overrideOrNull, resolveDisplayCurrency } from "@/lib/bookslot/currency";
 import { combineDuration, formatDurationForLocale, splitDuration } from "@/lib/bookslot/formatDuration";
-import { assertImageSize } from "@/lib/bookslot/uploadLimits";
+import { assertPortfolioUploadSize } from "@/lib/bookslot/uploadLimits";
 import { formatMinorUnits, pickLocalized } from "@/lib/bookslot/localized";
 import { aboutToDisplayHtml, isAboutEmpty } from "@/lib/bookslot/richText";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
@@ -18,6 +18,7 @@ import {
   deleteTreatment,
   fetchAdminTreatments,
   replaceTreatment,
+  registerTreatmentCategory,
   rewriteTreatmentCategory,
   uploadTreatmentPhoto,
   type TreatmentAdminDto,
@@ -26,14 +27,31 @@ import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { adminNav } from "@/lib/i18n/adminNav";
 import { intlLocale } from "@/lib/i18n/bookslotTranslations";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
-import { fetchAdminWorkspace, type RetranslatePolicy } from "@/lib/bookslot/workspaceAdminApi";
+import { fetchAdminWorkspace, patchAdminWorkspace, type RetranslatePolicy } from "@/lib/bookslot/workspaceAdminApi";
+import { ServiceCatalogDetailSizePicker } from "@/components/admin/ServiceCatalogDetailSizePicker";
+import {
+  DEFAULT_SERVICE_CATALOG_DETAIL_SIZE,
+  DEFAULT_SERVICE_CATALOG_MIN_COUNT,
+  MAX_SERVICE_CATALOG_MIN_COUNT,
+  MIN_SERVICE_CATALOG_MIN_COUNT,
+  resolvedServiceCatalogDetailSize,
+  resolvedServiceCatalogMinCount,
+  type ServiceCatalogDetailSize,
+} from "@/lib/bookslot/serviceCatalogLayout";
+import { shouldUseServiceCatalog } from "@/lib/bookslot/serviceCatalog";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { CopyTranslationsEditor } from "@/components/admin/OwnerCopyTranslationsEditor";
 import { TranslationPolicyDialog } from "@/components/admin/TranslationPolicyDialog";
 import { TranslateAllControl } from "@/components/admin/TranslateAllControl";
 import { ServiceCategoryPicker } from "@/components/admin/ServiceCategoryPicker";
 import { CheckboxField } from "@/components/ui/Checkbox";
-import { categoryEquals, treatmentsInCategory, uniqueCategories } from "@/lib/bookslot/serviceCatalog";
+import {
+  adminTreatmentCategory,
+  categoryEquals,
+  mergeAdminCategoryLocale,
+  treatmentsInAdminCategory,
+  uniqueAdminCategories,
+} from "@/lib/bookslot/serviceCatalog";
 import {
   mergeResultPhotoPaths,
   photosFromSavedPaths,
@@ -42,6 +60,17 @@ import {
   samePhotoOrder,
   type ResultPhotoItem,
 } from "@/lib/bookslot/serviceResultPhotos";
+import {
+  interpolateFormatHint,
+  serviceResultPhotoFormatTokens,
+} from "@/lib/bookslot/mediaFormatSuggestions";
+import {
+  alignResultPhotoLayouts,
+  resultPhotoLayoutsForItems,
+  resultPhotoLayoutsForSavedItems,
+  serviceResultPhotoImageProps,
+  type ServiceResultPhotoLayout,
+} from "@/lib/bookslot/serviceResultPhotoLayout";
 
 const EMPTY_FORM = {
   title: "",
@@ -65,32 +94,43 @@ export default function AdminServicesPage() {
   const [editing, setEditing] = useState<TreatmentAdminDto | null>(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [workspaceCurrency, setWorkspaceCurrency] = useState(DEFAULT_SERVICE_CURRENCY);
+  const [catalogEnabled, setCatalogEnabled] = useState(true);
+  const [catalogMinCount, setCatalogMinCount] = useState(DEFAULT_SERVICE_CATALOG_MIN_COUNT);
+  const [catalogMinDraft, setCatalogMinDraft] = useState(String(DEFAULT_SERVICE_CATALOG_MIN_COUNT));
+  const [catalogDetailSize, setCatalogDetailSize] = useState<ServiceCatalogDetailSize>(DEFAULT_SERVICE_CATALOG_DETAIL_SIZE);
+  const resultPhotosFormatSuggested = useMemo(
+    () =>
+      interpolateFormatHint(t.admin.resultPhotosFormatSuggested, serviceResultPhotoFormatTokens(catalogDetailSize)),
+    [catalogDetailSize, t.admin.resultPhotosFormatSuggested],
+  );
+  const [catalogLayoutPending, setCatalogLayoutPending] = useState(false);
+  const [catalogLayoutSaved, setCatalogLayoutSaved] = useState(false);
   const [editorPhotos, setEditorPhotos] = useState<ResultPhotoItem[]>([]);
+  const [editorLayouts, setEditorLayouts] = useState<ServiceResultPhotoLayout[]>([]);
   const editorPhotosRef = useRef(editorPhotos);
   editorPhotosRef.current = editorPhotos;
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [deletePending, setDeletePending] = useState(false);
   const [deleteGroupName, setDeleteGroupName] = useState<string | null>(null);
   const [groupPending, setGroupPending] = useState(false);
+  const [groupCatalog, setGroupCatalog] = useState<string[]>([]);
   const [policyOpen, setPolicyOpen] = useState(false);
   const [heldSave, setHeldSave] = useState<TreatmentAdminDto | (Omit<TreatmentAdminDto, "id"> & { id?: string }) | null>(
     null,
   );
   const [heldSaveKeepEditor, setHeldSaveKeepEditor] = useState(false);
   const [heldRewrite, setHeldRewrite] = useState<{ from: string; to: string } | null>(null);
-  const [jobOpenNonce, setJobOpenNonce] = useState(0);
   const [photosFocus, setPhotosFocus] = useState(false);
   const photosHashHandled = useRef(false);
 
-  function revealTranslationJob(queued?: boolean) {
-    if (queued) setJobOpenNonce((n) => n + 1);
-  }
-
   const reload = useCallback(() => {
-    return fetchAdminTreatments(workspaceId)
-      .then(setItems)
+    return Promise.all([fetchAdminTreatments(workspaceId), fetchAdminWorkspace(workspaceId)])
+      .then(([treatments, w]) => {
+        setItems(treatments);
+        setGroupCatalog(w.serviceGroupNamesByLocale?.[locale] ?? []);
+      })
       .catch((e: Error) => setError(e.message));
-  }, [workspaceId]);
+  }, [workspaceId, locale]);
 
   useEffect(() => {
     void reload();
@@ -99,9 +139,49 @@ export default function AdminServicesPage() {
         const code = resolveDisplayCurrency(w.defaultCurrency);
         setWorkspaceCurrency(code);
         setForm((f) => (f.title || f.price ? f : { ...f, currency: code }));
+        const minCount = resolvedServiceCatalogMinCount(w.serviceCatalogMinCount);
+        setCatalogEnabled(w.serviceCatalogEnabled !== false);
+        setCatalogMinCount(minCount);
+        setCatalogMinDraft(String(minCount));
+        setCatalogDetailSize(resolvedServiceCatalogDetailSize(w.serviceCatalogDetailSize));
+        setGroupCatalog(w.serviceGroupNamesByLocale?.[locale] ?? []);
       })
       .catch((e: Error) => setError(e.message));
-  }, [reload, workspaceId]);
+  }, [reload, workspaceId, locale]);
+
+  async function saveCatalogLayout(
+    patch: Partial<{
+      serviceCatalogEnabled: boolean;
+      serviceCatalogMinCount: number;
+      serviceCatalogDetailSize: ServiceCatalogDetailSize;
+    }>,
+  ) {
+    setCatalogLayoutPending(true);
+    setCatalogLayoutSaved(false);
+    try {
+      const w = await patchAdminWorkspace(workspaceId, patch);
+      const minCount = resolvedServiceCatalogMinCount(w.serviceCatalogMinCount);
+      setCatalogEnabled(w.serviceCatalogEnabled !== false);
+      setCatalogMinCount(minCount);
+      setCatalogMinDraft(String(minCount));
+      setCatalogDetailSize(resolvedServiceCatalogDetailSize(w.serviceCatalogDetailSize));
+      setCatalogLayoutSaved(true);
+      window.setTimeout(() => setCatalogLayoutSaved(false), 2000);
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : "save_failed");
+    } finally {
+      setCatalogLayoutPending(false);
+    }
+  }
+
+  function commitCatalogMinCount() {
+    const parsed = Number.parseInt(catalogMinDraft, 10);
+    const next = resolvedServiceCatalogMinCount(Number.isFinite(parsed) ? parsed : catalogMinCount);
+    setCatalogMinDraft(String(next));
+    if (next === catalogMinCount) return;
+    setCatalogMinCount(next);
+    void saveCatalogLayout({ serviceCatalogMinCount: next });
+  }
 
   useEffect(() => {
     if (photosHashHandled.current) return;
@@ -127,7 +207,7 @@ export default function AdminServicesPage() {
     setForm({
       title: pickLocalized(item.titlesByLocale, locale),
       description: pickLocalized(item.descriptionsByLocale, locale),
-      category: pickLocalized(item.categoriesByLocale, locale),
+      category: adminTreatmentCategory(item, locale),
       price: String(item.priceMinorUnits / 100),
       currency: resolveDisplayCurrency(workspaceCurrency, item.currency),
       hours: String(split.hours),
@@ -135,6 +215,7 @@ export default function AdminServicesPage() {
       published: item.published,
     });
     replaceEditorPhotos(photosFromSavedPaths(item.resultAssetPaths ?? []));
+    setEditorLayouts(alignResultPhotoLayouts(item.resultAssetPaths?.length ?? 0, item.resultAssetLayouts));
     setError(null);
   }
 
@@ -148,6 +229,7 @@ export default function AdminServicesPage() {
     setEditing(null);
     setForm({ ...EMPTY_FORM, currency: workspaceCurrency, category: lastCategory });
     replaceEditorPhotos([]);
+    setEditorLayouts([]);
   }
 
   function replaceEditorPhotos(next: ResultPhotoItem[]) {
@@ -165,7 +247,7 @@ export default function AdminServicesPage() {
     let latest: TreatmentAdminDto | null = null;
     let current = existingPaths;
     for (const file of files) {
-      assertImageSize(file, t.admin.photoTooLarge);
+      assertPortfolioUploadSize(file, t.admin.photoTooLarge);
       const before = new Set(current);
       latest = await uploadTreatmentPhoto(id, file);
       current = latest.resultAssetPaths ?? current;
@@ -187,10 +269,15 @@ export default function AdminServicesPage() {
     const name = form.title.trim();
     const about = form.description.trim();
     const category = form.category.trim();
+    const categoriesByLocale = mergeAdminCategoryLocale(
+      maps?.categoriesByLocale ?? existing?.categoriesByLocale,
+      locale,
+      category,
+    );
     return {
       titlesByLocale: { ...(maps?.titlesByLocale ?? existing?.titlesByLocale ?? {}), [locale]: name },
       descriptionsByLocale: { ...(maps?.descriptionsByLocale ?? existing?.descriptionsByLocale ?? {}), [locale]: about },
-      categoriesByLocale: { ...(maps?.categoriesByLocale ?? existing?.categoriesByLocale ?? {}), [locale]: category },
+      categoriesByLocale,
       sourceLocale: locale,
       manualLocalesByField: maps?.manualLocalesByField ?? existing?.manualLocalesByField,
     };
@@ -211,12 +298,15 @@ export default function AdminServicesPage() {
   async function persistTreatment(
     body: TreatmentAdminDto | (Omit<TreatmentAdminDto, "id"> & { id?: string }),
     photos: ResultPhotoItem[],
+    layouts: ServiceResultPhotoLayout[],
   ) {
     const remaining = photos.filter((item) => item.kind === "saved").map((item) => item.path);
     const files = photos.filter((item) => item.kind === "queued").map((item) => item.file);
+    const layoutPayload = resultPhotoLayoutsForItems(photos, layouts);
     const withPhotos = {
       ...body,
       resultAssetPaths: remaining,
+      resultAssetLayouts: resultPhotoLayoutsForSavedItems(photos, layouts),
       coverAssetPath: remaining[0] ?? "",
     };
     let saved =
@@ -234,10 +324,34 @@ export default function AdminServicesPage() {
       saved = await replaceTreatment({
         ...saved,
         resultAssetPaths: ordered,
+        resultAssetLayouts: layoutPayload,
         coverAssetPath: ordered[0] ?? "",
       });
     }
     return saved;
+  }
+
+  async function persistCropLayouts(nextLayouts: ServiceResultPhotoLayout[]) {
+    setEditorLayouts(nextLayouts);
+    if (!editing) return;
+    setError(null);
+    const photos = editorPhotosRef.current;
+    const paths = photos.filter((item) => item.kind === "saved").map((item) => item.path);
+    if (!paths.length) return;
+    const layoutPayload = resultPhotoLayoutsForSavedItems(photos, nextLayouts);
+    try {
+      const saved = await replaceTreatment({
+        ...editing,
+        resultAssetPaths: paths,
+        resultAssetLayouts: layoutPayload,
+        coverAssetPath: paths[0] ?? "",
+      });
+      setEditing(saved);
+      setEditorLayouts(alignResultPhotoLayouts(photos.length, saved.resultAssetLayouts));
+      setItems((prev) => prev.map((item) => (item.id === saved.id ? saved : item)));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "save_failed");
+    }
   }
 
   async function handleSave(e: React.FormEvent) {
@@ -262,6 +376,7 @@ export default function AdminServicesPage() {
           durationMinutes,
           published: form.published,
           resultAssetPaths: remainingPhotos,
+          resultAssetLayouts: resultPhotoLayoutsForSavedItems(editorPhotos, editorLayouts),
           coverAssetPath: remainingPhotos[0] ?? "",
         }
       : {
@@ -271,14 +386,14 @@ export default function AdminServicesPage() {
           currency: overrideOrNull(form.currency, workspaceCurrency),
           durationMinutes,
           resultAssetPaths: [] as string[],
+          resultAssetLayouts: [] as ServiceResultPhotoLayout[],
           sortIndex: items.length + 1,
           published: form.published,
         };
     try {
-      const saved = await persistTreatment(body, editorPhotos);
+      const saved = await persistTreatment(body, editorPhotos, editorLayouts);
       resetEditor();
       await reload();
-      revealTranslationJob(saved.translationQueued);
     } catch (err) {
       if (err instanceof ApiRequestError && err.errorCode === "TRANSLATION_POLICY_REQUIRED") {
         setHeldSave(body);
@@ -306,15 +421,16 @@ export default function AdminServicesPage() {
             forceTranslate: true,
           },
           editorPhotos,
+          editorLayouts,
         );
         if (heldSaveKeepEditor) {
           setEditing(saved);
           replaceEditorPhotos(photosFromSavedPaths(saved.resultAssetPaths ?? []));
+          setEditorLayouts(alignResultPhotoLayouts(saved.resultAssetPaths?.length ?? 0, saved.resultAssetLayouts));
         } else {
           resetEditor();
         }
         await reload();
-        revealTranslationJob(saved.translationQueued);
       } else if (heldRewrite) {
         const nextItems = await rewriteTreatmentCategory(workspaceId, heldRewrite.from, heldRewrite.to, {
           sourceLocale: locale,
@@ -323,7 +439,7 @@ export default function AdminServicesPage() {
           forceTranslate: true,
         });
         setItems(nextItems);
-        revealTranslationJob(nextItems.some((item) => item.translationQueued));
+        await refreshGroupCatalog();
         if (categoryEquals(form.category, heldRewrite.from)) {
           setForm((current) => ({ ...current, category: heldRewrite.to }));
         }
@@ -360,17 +476,29 @@ export default function AdminServicesPage() {
     }
   }
 
+  async function refreshGroupCatalog() {
+    const w = await fetchAdminWorkspace(workspaceId);
+    setGroupCatalog(w.serviceGroupNamesByLocale?.[locale] ?? []);
+  }
+
+  async function ensureGroupRegistered(name: string) {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    const known = uniqueAdminCategories(items, locale, groupCatalog);
+    if (known.some((item) => categoryEquals(item, trimmed))) return;
+    const next = await registerTreatmentCategory(workspaceId, trimmed, locale);
+    setGroupCatalog(next);
+  }
+
   async function renameGroup(from: string, to: string) {
     const next = to.trim();
     if (!next || categoryEquals(from, next)) return;
     setError(null);
     setGroupPending(true);
     try {
-      if (treatmentsInCategory(items, from, locale).length) {
-        const nextItems = await rewriteTreatmentCategory(workspaceId, from, next, { sourceLocale: locale });
-        setItems(nextItems);
-        revealTranslationJob(nextItems.some((item) => item.translationQueued));
-      }
+      const nextItems = await rewriteTreatmentCategory(workspaceId, from, next, { sourceLocale: locale });
+      setItems(nextItems);
+      await refreshGroupCatalog();
       if (categoryEquals(form.category, from)) {
         setForm((current) => ({ ...current, category: next }));
       }
@@ -394,9 +522,8 @@ export default function AdminServicesPage() {
     setError(null);
     setGroupPending(true);
     try {
-      if (treatmentsInCategory(items, name, locale).length) {
-        setItems(await rewriteTreatmentCategory(workspaceId, name, "", { sourceLocale: locale }));
-      }
+      setItems(await rewriteTreatmentCategory(workspaceId, name, "", { sourceLocale: locale }));
+      await refreshGroupCatalog();
       if (categoryEquals(form.category, name)) {
         setForm((current) => ({ ...current, category: "" }));
       }
@@ -417,18 +544,24 @@ export default function AdminServicesPage() {
   }
 
   function queueFiles(files: File[]) {
-    try {
-      files.forEach((file) => assertImageSize(file, t.admin.photoTooLarge));
-      setError(null);
-      setEditorPhotos((prev) => [...prev, ...files.map(queuedPhotoFromFile)]);
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "upload_failed");
-    }
+    setError(null);
+    setEditorPhotos((prev) => [...prev, ...files.map(queuedPhotoFromFile)]);
   }
 
   const categoryOptions = useMemo(
-    () => uniqueCategories(items, locale),
-    [items, locale],
+    () => uniqueAdminCategories(items, locale, groupCatalog),
+    [items, locale, groupCatalog],
+  );
+
+  const publishedOnSite = useMemo(() => items.filter((item) => item.published), [items]);
+  const catalogActiveOnSite = useMemo(
+    () =>
+      shouldUseServiceCatalog(
+        publishedOnSite,
+        { enabled: catalogEnabled, minCount: catalogMinCount },
+        locale,
+      ),
+    [publishedOnSite, catalogEnabled, catalogMinCount, locale],
   );
 
   useEffect(() => () => revokeQueuedPreviews(editorPhotosRef.current), []);
@@ -441,6 +574,88 @@ export default function AdminServicesPage() {
       </div>
 
       {error && <p className="text-sm text-red-600">{error}</p>}
+
+      <section className="glass-panel space-y-4 rounded-2xl p-5" aria-labelledby="service-layout-heading">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 id="service-layout-heading" className="text-base font-semibold">
+              {t.admin.serviceCatalogLayoutTitle}
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">{t.admin.serviceCatalogLayoutHint}</p>
+          </div>
+          <p className="text-xs text-muted-foreground" aria-live="polite">
+            {catalogLayoutPending
+              ? t.account.saving
+              : catalogLayoutSaved
+                ? t.admin.saved
+                : catalogActiveOnSite
+                  ? t.admin.serviceCatalogStatusList.replace("{count}", String(publishedOnSite.length))
+                  : t.admin.serviceCatalogStatusCards}
+          </p>
+        </div>
+        <div className="rounded-xl border border-[var(--surface-border)] bg-[color-mix(in_srgb,var(--field-fill)_55%,transparent)] px-3 py-3 space-y-4">
+          <CheckboxField
+            checked={catalogEnabled}
+            disabled={catalogLayoutPending}
+            onChange={(e) => {
+              const next = e.target.checked;
+              setCatalogEnabled(next);
+              void saveCatalogLayout({ serviceCatalogEnabled: next });
+            }}
+            label={t.admin.serviceCatalogEnabled}
+            description={t.admin.serviceCatalogEnabledHint}
+          />
+          {catalogEnabled ? (
+            <label className="block text-sm">
+              {t.admin.serviceCatalogMinCount}
+              <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                <input
+                  type="number"
+                  min={MIN_SERVICE_CATALOG_MIN_COUNT}
+                  max={MAX_SERVICE_CATALOG_MIN_COUNT}
+                  step={1}
+                  inputMode="numeric"
+                  disabled={catalogLayoutPending}
+                  className="w-24 rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2 tabular-nums"
+                  value={catalogMinDraft}
+                  onChange={(e) => setCatalogMinDraft(e.target.value)}
+                  onBlur={() => commitCatalogMinCount()}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      commitCatalogMinCount();
+                    }
+                  }}
+                  aria-describedby="service-catalog-min-hint"
+                />
+                <span className="text-sm text-muted-foreground">{t.admin.serviceCatalogMinCountSuffix}</span>
+              </div>
+              <p id="service-catalog-min-hint" className="mt-1.5 text-xs text-muted-foreground">
+                {t.admin.serviceCatalogMinCountHint}
+              </p>
+            </label>
+          ) : null}
+          <ServiceCatalogDetailSizePicker
+            value={catalogDetailSize}
+            disabled={catalogLayoutPending}
+            legend={t.admin.serviceCatalogDetailSize}
+            hint={t.admin.serviceCatalogDetailSizeHint}
+            copy={{
+              compact: t.admin.serviceCatalogDetailSizeCompact,
+              standard: t.admin.serviceCatalogDetailSizeStandard,
+              spacious: t.admin.serviceCatalogDetailSizeSpacious,
+              compactHint: t.admin.serviceCatalogDetailSizeCompactHint,
+              standardHint: t.admin.serviceCatalogDetailSizeStandardHint,
+              spaciousHint: t.admin.serviceCatalogDetailSizeSpaciousHint,
+            }}
+            onChange={(next) => {
+              if (next === catalogDetailSize) return;
+              setCatalogDetailSize(next);
+              void saveCatalogLayout({ serviceCatalogDetailSize: next });
+            }}
+          />
+        </div>
+      </section>
 
       <div className="glass-panel space-y-4 rounded-2xl p-5">
       <form id="service-editor-form" onSubmit={(ev) => void handleSave(ev)} className="space-y-4">
@@ -482,7 +697,12 @@ export default function AdminServicesPage() {
           <ServiceCategoryPicker
             value={form.category}
             options={categoryOptions}
-            onChange={(category) => setForm((f) => ({ ...f, category }))}
+            onChange={(category) => {
+              setForm((f) => ({ ...f, category }));
+              void ensureGroupRegistered(category).catch((err: unknown) => {
+                setError(err instanceof Error ? err.message : "save_failed");
+              });
+            }}
             onRenameGroup={(from, to) => void renameGroup(from, to)}
             onDeleteGroup={setDeleteGroupName}
             pending={pending || groupPending}
@@ -552,18 +772,34 @@ export default function AdminServicesPage() {
         >
         <ServiceResultPhotosEditor
           photos={editorPhotos}
+          layouts={editorLayouts}
           pending={pending}
           onChange={replaceEditorPhotos}
+          onLayoutsChange={setEditorLayouts}
+          validateFile={(file) => assertPortfolioUploadSize(file, t.admin.photoTooLarge)}
+          onValidateError={setError}
           onAddFiles={queueFiles}
+          detailSize={catalogDetailSize}
+          onCropPersist={persistCropLayouts}
+          cropCopy={{
+            title: t.admin.resultPhotoCropTitle,
+            hint: t.admin.resultPhotoCropHint,
+            done: t.admin.resultPhotoCropDone,
+            cancel: t.admin.cancel,
+            dragHint: t.admin.resultPhotoCropDragHint,
+          }}
           labels={{
             title: t.admin.resultPhotos,
             hint: t.admin.resultPhotosHint,
-            choose: t.admin.choosePhoto,
+            formatLimits: t.admin.resultPhotosFormatLimits,
+            formatSuggested: resultPhotosFormatSuggested,
+            choose: t.admin.chooseMedia,
             cover: t.admin.resultPhotoCover,
             makeCover: t.admin.resultPhotoMakeCover,
             remove: t.admin.delete,
             moveEarlier: t.admin.resultPhotoMoveEarlier,
             moveLater: t.admin.resultPhotoMoveLater,
+            crop: t.admin.resultPhotoCrop,
           }}
         />
         </div>
@@ -571,6 +807,12 @@ export default function AdminServicesPage() {
 
         <CopyTranslationsEditor
           sourceLocale={locale}
+          workspaceId={workspaceId}
+          sourceValuesByField={{
+            title: form.title,
+            description: form.description,
+            category: form.category,
+          }}
           maps={{
             titlesByLocale: editing?.titlesByLocale ?? {},
             descriptionsByLocale: editing?.descriptionsByLocale ?? {},
@@ -578,14 +820,34 @@ export default function AdminServicesPage() {
           }}
           existingManuals={editing?.manualLocalesByField}
           fields={[
-            { field: "title", mapKey: "titlesByLocale", label: t.admin.serviceName },
-            { field: "description", mapKey: "descriptionsByLocale", label: t.admin.serviceDescription, multiline: true },
-            { field: "category", mapKey: "categoriesByLocale", label: t.admin.serviceCategory },
+            {
+              field: "title",
+              mapKey: "titlesByLocale",
+              label: t.admin.serviceName,
+              translateRole: "treatment title",
+            },
+            {
+              field: "description",
+              mapKey: "descriptionsByLocale",
+              label: t.admin.serviceDescription,
+              multiline: true,
+              translateRole: "treatment description; preserve line breaks, bullet lists and HTML tags",
+            },
+            { field: "category", mapKey: "categoriesByLocale", label: t.admin.serviceCategory, translateRole: "category" },
           ]}
           labels={{
             title: t.admin.translations,
             hint: t.admin.translationsHint,
             save: t.admin.saveTranslations,
+            translateLocale: t.admin.translateLocale,
+            translateLocaleEmpty: t.admin.translateLocaleEmpty,
+            translationFailed: t.admin.translationFailed,
+            translationPolicyTitle: t.admin.translationPolicyTitle,
+            translationPolicyBody: t.admin.translationPolicyBody,
+            translationPolicyReplaceAuto: t.admin.translationPolicyReplaceAuto,
+            translationPolicyKeepManual: t.admin.translationPolicyKeepManual,
+            translationPolicyRemember: t.admin.translationPolicyRemember,
+            cancel: t.admin.cancel,
           }}
           pending={pending}
           onSave={async ({ maps, manualLocalesByField }) => {
@@ -614,6 +876,7 @@ export default function AdminServicesPage() {
                   durationMinutes,
                   published: form.published,
                   resultAssetPaths: remainingPhotos,
+                  resultAssetLayouts: resultPhotoLayoutsForSavedItems(editorPhotos, editorLayouts),
                   coverAssetPath: remainingPhotos[0] ?? "",
                 }
               : {
@@ -623,15 +886,16 @@ export default function AdminServicesPage() {
                   currency: overrideOrNull(form.currency, workspaceCurrency),
                   durationMinutes,
                   resultAssetPaths: [] as string[],
+                  resultAssetLayouts: [] as ServiceResultPhotoLayout[],
                   sortIndex: items.length + 1,
                   published: form.published,
                 };
             try {
-              const saved = await persistTreatment(body, editorPhotos);
+              const saved = await persistTreatment(body, editorPhotos, editorLayouts);
               setEditing(saved);
               replaceEditorPhotos(photosFromSavedPaths(saved.resultAssetPaths ?? []));
+              setEditorLayouts(alignResultPhotoLayouts(saved.resultAssetPaths?.length ?? 0, saved.resultAssetLayouts));
               await reload();
-              revealTranslationJob(saved.translationQueued);
             } catch (err) {
               if (err instanceof ApiRequestError && err.errorCode === "TRANSLATION_POLICY_REQUIRED") {
                 setHeldSave(body);
@@ -658,7 +922,6 @@ export default function AdminServicesPage() {
           ) : null}
           <TranslateAllControl
             workspaceId={workspaceId}
-            openNonce={jobOpenNonce}
             labels={{
               translateAll: t.admin.translateAll,
               inProgress: t.admin.translationInProgress,
@@ -671,6 +934,12 @@ export default function AdminServicesPage() {
               remaining: t.admin.translationJobRemaining,
               done: t.admin.translationJobDone,
               hint: t.admin.translationJobHint,
+              policyTitle: t.admin.translationPolicyTitle,
+              policyBody: t.admin.translationPolicyBody,
+              policyReplaceAuto: t.admin.translationPolicyReplaceAuto,
+              policyKeepManual: t.admin.translationPolicyKeepManual,
+              policyRemember: t.admin.translationPolicyRemember,
+              cancel: t.common.cancel,
             }}
           />
         </div>
@@ -686,19 +955,22 @@ export default function AdminServicesPage() {
               <li key={item.id} className="glass-panel overflow-hidden rounded-2xl">
                 {photos.length > 0 ? (
                   <div className="grid grid-cols-3 gap-px bg-[var(--surface-border)] sm:grid-cols-4">
-                    {photos.slice(0, 4).map((src) => (
+                    {photos.slice(0, 4).map((src, index) => {
+                      const imageProps = serviceResultPhotoImageProps(item.resultAssetLayouts?.[index]);
+                      return (
                       <div key={src} className="relative aspect-[4/3] bg-[var(--surface)]">
-                        <BookslotImage src={src} alt="" />
+                        <BookslotImage src={src} alt="" fit={imageProps.fit} style={imageProps.style} />
                       </div>
-                    ))}
+                    );
+                    })}
                   </div>
                 ) : null}
                 <div className="flex flex-wrap items-start justify-between gap-3 p-4">
                   <div className="min-w-0">
                     <p className="font-medium">{pickLocalized(item.titlesByLocale, locale)}</p>
-                    {pickLocalized(item.categoriesByLocale, locale).trim() ? (
+                    {adminTreatmentCategory(item, locale) ? (
                       <p className="mt-1">
-                        <span className="pill-accent">{pickLocalized(item.categoriesByLocale, locale).trim()}</span>
+                        <span className="pill-accent">{adminTreatmentCategory(item, locale)}</span>
                       </p>
                     ) : null}
                     {isAboutEmpty(pickLocalized(item.descriptionsByLocale, locale)) ? null : (

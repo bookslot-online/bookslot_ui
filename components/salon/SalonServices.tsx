@@ -18,6 +18,14 @@ import {
   treatmentCategory,
   uniqueCategories,
 } from "@/lib/bookslot/serviceCatalog";
+import {
+  resolvedServiceCatalogDetailSize,
+  type ServiceCatalogLayoutOptions,
+} from "@/lib/bookslot/serviceCatalogLayout";
+import {
+  serviceResultPhotoImageProps,
+  type ServiceResultPhotoLayout,
+} from "@/lib/bookslot/serviceResultPhotoLayout";
 import type { AppLocale } from "@/lib/i18n/locales";
 import type { UiCopy } from "@/lib/i18n/ui-strings";
 import { useBooking } from "./booking/BookingContext";
@@ -28,17 +36,31 @@ function photosFor(treatment: TreatmentPublicDto): string[] {
   return [];
 }
 
+function layoutsFor(treatment: TreatmentPublicDto): ServiceResultPhotoLayout[] | undefined {
+  return treatment.resultAssetLayouts;
+}
+
 function ServiceCopy({ text, className }: { text: string; className?: string }) {
   const html = aboutToDisplayHtml(text);
   if (isAboutEmpty(html)) return null;
   return <div className={`salon-service-copy ${className ?? ""}`} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
-function ServiceMedia({ photos, alt, copy }: { photos: string[]; alt: string; copy: UiCopy }) {
+function ServiceMedia({
+  photos,
+  layouts,
+  alt,
+  copy,
+}: {
+  photos: string[];
+  layouts?: ServiceResultPhotoLayout[];
+  alt: string;
+  copy: UiCopy;
+}) {
   if (!photos.length) {
     return <div className="salon-service-media-empty" aria-hidden />;
   }
-  return <ServicePhotoCarousel photos={photos} alt={alt} copy={copy} />;
+  return <ServicePhotoCarousel photos={photos} layouts={layouts} alt={alt} copy={copy} />;
 }
 
 function EditorialCard({
@@ -61,29 +83,36 @@ function EditorialCard({
   const name = pickLocalized(treatment.titlesByLocale, locale);
   const description = pickLocalizedRichText(treatment.descriptionsByLocale, locale);
   const photos = photosFor(treatment);
+  const photoLayouts = layoutsFor(treatment);
   const priceCode = resolveDisplayCurrency(defaultCurrency, treatment.currency);
   return (
     <article
       className={`salon-service-editorial ${photos.length ? "" : "salon-service-editorial--copy-only"} ${index % 2 === 1 ? "salon-service-editorial--flip" : ""}`}
     >
-      {photos.length ? <ServiceMedia photos={photos} alt={name} copy={copy} /> : null}
-      <div className="flex flex-col justify-center gap-6 p-6 md:p-10">
-        <div>
-          <h3 className="text-2xl font-semibold tracking-tight md:text-[1.75rem]">{name}</h3>
-          {description ? <ServiceCopy text={description} className="mt-4 text-base leading-relaxed" /> : null}
-          <div className="mt-6 flex flex-wrap items-center gap-2">
+      {photos.length ? <ServiceMedia photos={photos} layouts={photoLayouts} alt={name} copy={copy} /> : null}
+      <div className="salon-service-split-panel p-6 md:p-10">
+        <h3 className="salon-service-split-title text-2xl font-semibold tracking-tight md:text-[1.75rem]">{name}</h3>
+        {description ? (
+          <span className="salon-service-split-copy-scroll">
+            <ServiceCopy text={description} className="text-base leading-relaxed" />
+          </span>
+        ) : (
+          <span className="salon-service-split-copy-scroll salon-service-split-copy-scroll--empty" aria-hidden />
+        )}
+        <div className="salon-service-split-foot">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="salon-price-pill">{formatMinorUnits(treatment.priceMinorUnits, priceCode, intlLocale(locale))}</span>
             <span className="salon-meta-pill">{formatDurationForLocale(treatment.durationMinutes, locale)}</span>
           </div>
+          <button
+            type="button"
+            className="btn-primary btn-primary--lux w-full sm:w-auto sm:self-start"
+            disabled={!bookingFlowEnabled}
+            onClick={onBook}
+          >
+            {copy.bookService}
+          </button>
         </div>
-        <button
-          type="button"
-          className="btn-primary btn-primary--lux w-full sm:w-auto sm:self-start"
-          disabled={!bookingFlowEnabled}
-          onClick={onBook}
-        >
-          {copy.bookService}
-        </button>
       </div>
     </article>
   );
@@ -94,14 +123,17 @@ export function SalonServices({
   locale,
   copy,
   defaultCurrency,
+  serviceCatalogLayout,
 }: {
   treatments: TreatmentPublicDto[];
   locale: AppLocale;
   copy: UiCopy;
   defaultCurrency?: string;
+  serviceCatalogLayout?: ServiceCatalogLayoutOptions;
 }) {
   const { open, bookingFlowEnabled } = useBooking();
-  const catalog = shouldUseServiceCatalog(treatments);
+  const catalog = shouldUseServiceCatalog(treatments, serviceCatalogLayout, locale);
+  const detailSize = resolvedServiceCatalogDetailSize(serviceCatalogLayout?.detailSize);
   const categories = uniqueCategories(treatments, locale);
   const sectionRef = useRef<HTMLElement>(null);
   const shouldSnapToCatalog = useRef(false);
@@ -136,7 +168,13 @@ export function SalonServices({
   );
 
   return (
-    <section id="services" ref={sectionRef} className="salon-section" aria-labelledby="services-heading">
+    <section
+      id="services"
+      ref={sectionRef}
+      className="salon-section"
+      data-service-detail-size={detailSize}
+      aria-labelledby="services-heading"
+    >
       <div className="salon-container">
         <p className="section-label">{copy.services}</p>
         <h2 id="services-heading" className="mt-3 max-w-2xl text-3xl font-semibold tracking-tight md:text-4xl">
@@ -169,6 +207,8 @@ export function SalonServices({
                         const name = pickLocalized(treatment.titlesByLocale, locale);
                         const description = pickLocalizedRichText(treatment.descriptionsByLocale, locale);
                         const photos = photosFor(treatment);
+                        const photoLayouts = layoutsFor(treatment);
+                        const thumbProps = serviceResultPhotoImageProps(photoLayouts?.[0]);
                         const expanded = openId === treatment.id;
                         return (
                           <li key={treatment.id} id={`service-${treatment.id}`}>
@@ -181,7 +221,13 @@ export function SalonServices({
                               >
                                 {photos[0] ? (
                                   <span className="salon-service-thumb">
-                                    <BookslotImage src={photos[0]} alt="" sizes="72px" />
+                                    <BookslotImage
+                                      src={photos[0]}
+                                      alt=""
+                                      sizes="72px"
+                                      fit={thumbProps.fit}
+                                      style={thumbProps.style}
+                                    />
                                   </span>
                                 ) : (
                                   <span className="salon-service-thumb salon-service-thumb--empty" aria-hidden />
@@ -208,18 +254,65 @@ export function SalonServices({
                               >
                                 {copy.bookService}
                               </button>
+                              {expanded ? (
+                                <div className="salon-service-row-detail">
+                                  <div
+                                    className={`salon-service-row-detail-panel${photos.length ? "" : " salon-service-row-detail-panel--copy-only"}`}
+                                  >
+                                    <button
+                                      type="button"
+                                      className="salon-service-row-detail-collapse"
+                                      aria-expanded="true"
+                                      aria-label={copy.ariaClose}
+                                      onClick={() => setOpenId(null)}
+                                    >
+                                      <ChevronDown size={18} strokeWidth={1.75} aria-hidden />
+                                    </button>
+                                    {photos.length ? (
+                                      <ServiceMedia photos={photos} layouts={photoLayouts} alt={name} copy={copy} />
+                                    ) : null}
+                                    <div className="salon-service-split-panel salon-service-row-detail-body">
+                                      <h3 className="salon-service-split-title salon-service-row-detail-title">{name}</h3>
+                                      {description ? (
+                                        <span className="salon-service-split-copy-scroll salon-service-row-detail-copy">
+                                          <ServiceCopy
+                                            text={description}
+                                            className="text-sm leading-relaxed md:text-base"
+                                          />
+                                        </span>
+                                      ) : (
+                                        <span
+                                          className="salon-service-split-copy-scroll salon-service-split-copy-scroll--empty salon-service-row-detail-copy"
+                                          aria-hidden
+                                        />
+                                      )}
+                                      <div className="salon-service-split-foot">
+                                        <div className="salon-service-row-detail-meta">
+                                          <span className="salon-price-pill">
+                                            {formatMinorUnits(
+                                              treatment.priceMinorUnits,
+                                              resolveDisplayCurrency(defaultCurrency, treatment.currency),
+                                              intlLocale(locale),
+                                            )}
+                                          </span>
+                                          <span className="salon-meta-pill">
+                                            {formatDurationForLocale(treatment.durationMinutes, locale)}
+                                          </span>
+                                        </div>
+                                        <button
+                                          type="button"
+                                          className="btn-primary btn-primary--lux salon-service-row-detail-book"
+                                          disabled={!bookingFlowEnabled}
+                                          onClick={() => open({ treatmentId: treatment.id })}
+                                        >
+                                          {copy.bookService}
+                                        </button>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              ) : null}
                             </div>
-                            {expanded ? (
-                              <div className="salon-service-row-detail">
-                                {photos.length ? <ServiceMedia photos={photos} alt={name} copy={copy} /> : null}
-                                {description ? (
-                                  <ServiceCopy
-                                    text={description}
-                                    className="mt-4 text-sm leading-relaxed md:text-base"
-                                  />
-                                ) : null}
-                              </div>
-                            ) : null}
                           </li>
                         );
                       })}

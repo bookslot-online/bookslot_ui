@@ -26,6 +26,15 @@ describe("uiStrings", () => {
     expect(uiStrings("uk").errBeyondLead).toMatch(/запис/u);
   });
 
+  it("localizes the native required-field message", () => {
+    expect(uiStrings("uk").fieldRequired).toMatch(/заповн/iu);
+    expect(uiStrings("uk").fieldRequired).not.toMatch(/fill out/i);
+    expect(uiStrings("en").fieldRequired.toLowerCase()).toMatch(/fill out this field/);
+    for (const locale of APP_LOCALES) {
+      expect(uiStrings(locale).fieldRequired.length, `${locale}.fieldRequired`).toBeGreaterThan(0);
+    }
+  });
+
   it("explains that a booking lands in the studio calendar", () => {
     expect(uiStrings("uk").bookingAppearsInCalendar).toMatch(/студі/iu);
     expect(uiStrings("uk").bookingAppearsInCalendar).not.toMatch(/салон/u);

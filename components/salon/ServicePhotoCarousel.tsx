@@ -5,15 +5,21 @@ import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { BookslotImage } from "@/components/public/BookslotImage";
 import type { UiCopy } from "@/lib/i18n/ui-strings";
+import {
+  serviceResultPhotoImageProps,
+  type ServiceResultPhotoLayout,
+} from "@/lib/bookslot/serviceResultPhotoLayout";
 
 const IMAGE_MS = 6500;
 
 export function ServicePhotoCarousel({
   photos,
+  layouts,
   alt,
   copy,
 }: {
   photos: string[];
+  layouts?: ServiceResultPhotoLayout[];
   alt: string;
   copy: UiCopy;
 }) {
@@ -99,15 +105,24 @@ export function ServicePhotoCarousel({
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
       >
-        {photos.map((src, i) => (
+        {photos.map((src, i) => {
+          const imageProps = serviceResultPhotoImageProps(layouts?.[i]);
+          return (
           <div
             key={`${src}:${i}`}
             className={`salon-service-carousel-slide ${i === current ? "is-active" : ""}`}
             aria-hidden={i !== current}
           >
-            <BookslotImage src={src} alt={i === current ? alt : ""} sizes="(max-width: 768px) 100vw, 70vw" />
+            <BookslotImage
+              src={src}
+              alt={i === current ? alt : ""}
+              sizes="(max-width: 768px) 100vw, 70vw"
+              fit={imageProps.fit}
+              style={imageProps.style}
+            />
           </div>
-        ))}
+        );
+        })}
 
         <button type="button" className="salon-service-carousel-open" onClick={openLightbox} aria-label={alt}>
           <span className="sr-only">{alt}</span>

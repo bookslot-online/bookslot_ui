@@ -22,7 +22,7 @@ describe("afterAvailabilityRefresh", () => {
         startsAt: "2026-11-20T11:15:00Z",
         step: "contact",
       }),
-    ).toEqual({ slotGone: false, bounceToDatetime: false });
+    ).toEqual({ slotGone: false, bounceToTime: false });
   });
 
   it("sends the guest back when the chosen time disappeared", () => {
@@ -33,7 +33,7 @@ describe("afterAvailabilityRefresh", () => {
         startsAt: "2026-11-20T11:15:00Z",
         step: "contact",
       }),
-    ).toEqual({ slotGone: true, bounceToDatetime: true });
+    ).toEqual({ slotGone: true, bounceToTime: true });
   });
 
   it("clears the selection on the time step without changing step", () => {
@@ -42,8 +42,19 @@ describe("afterAvailabilityRefresh", () => {
         slotsByDate: { "2026-11-20": [] },
         date: "2026-11-20",
         startsAt: "2026-11-20T11:15:00Z",
-        step: "datetime",
+        step: "time",
       }),
-    ).toEqual({ slotGone: true, bounceToDatetime: false });
+    ).toEqual({ slotGone: true, bounceToTime: false });
+  });
+
+  it("ignores missing slots after confirmation", () => {
+    expect(
+      afterAvailabilityRefresh({
+        slotsByDate: { "2026-11-20": [] },
+        date: "2026-11-20",
+        startsAt: "2026-11-20T11:15:00Z",
+        step: "done",
+      }),
+    ).toEqual({ slotGone: false, bounceToTime: false });
   });
 });

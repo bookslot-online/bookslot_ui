@@ -11,6 +11,8 @@ export type BookslotAdminTranslations = {
   next: string;
   copyWeekdays: string;
   choosePhoto: string;
+  /** Upload control when photos and video are allowed (hero, service results). */
+  chooseMedia: string;
   photoTooLarge: string;
   analyticsTitle: string;
   thisMonth: string;
@@ -169,20 +171,33 @@ export type BookslotAdminTranslations = {
   siteSectionBooking: string;
   accentColor: string;
   customHex: string;
+  brandThemeLight: string;
+  brandThemeDark: string;
+  brandButtonFill: string;
+  brandButtonFillUseBrand: string;
+  brandButtonText: string;
+  brandButtonTextAuto: string;
+  brandThemeQuickPick: string;
   buttonPreview: string;
   book: string;
   heroImage: string;
   heroMediaHint: string;
+  heroMediaFormatLimits: string;
+  heroMediaFormatSuggested: string;
   logoImage: string;
   logoTooLarge: string;
   logoWrongSize: string;
   logoHint: string;
+  logoFormatLimits: string;
+  logoFormatSuggested: string;
   logoCropTitle: string;
   logoCropHint: string;
   logoCropApply: string;
   logoCropZoom: string;
   logoCropPreview: string;
   logoCropReplace: string;
+  logoCropReset: string;
+  logoCropDragHint: string;
   saveProfile: string;
   translating: string;
   translationPolicyTitle: string;
@@ -193,6 +208,8 @@ export type BookslotAdminTranslations = {
   translations: string;
   translationsHint: string;
   saveTranslations: string;
+  translateLocale: string;
+  translateLocaleEmpty: string;
   translateAll: string;
   translationInProgress: string;
   translationFailed: string;
@@ -205,6 +222,23 @@ export type BookslotAdminTranslations = {
   translationJobHint: string;
   services: string;
   servicesHint: string;
+  serviceCatalogLayoutTitle: string;
+  serviceCatalogLayoutHint: string;
+  serviceCatalogEnabled: string;
+  serviceCatalogEnabledHint: string;
+  serviceCatalogMinCount: string;
+  serviceCatalogMinCountSuffix: string;
+  serviceCatalogMinCountHint: string;
+  serviceCatalogStatusCards: string;
+  serviceCatalogStatusList: string;
+  serviceCatalogDetailSize: string;
+  serviceCatalogDetailSizeHint: string;
+  serviceCatalogDetailSizeCompact: string;
+  serviceCatalogDetailSizeStandard: string;
+  serviceCatalogDetailSizeSpacious: string;
+  serviceCatalogDetailSizeCompactHint: string;
+  serviceCatalogDetailSizeStandardHint: string;
+  serviceCatalogDetailSizeSpaciousHint: string;
   serviceName: string;
   price: string;
   currency: string;
@@ -222,10 +256,19 @@ export type BookslotAdminTranslations = {
   serviceCategoryDeleteConfirm: string;
   resultPhotos: string;
   resultPhotosHint: string;
+  resultPhotosFormatLimits: string;
+  resultPhotosFormatSuggested: string;
   resultPhotoCover: string;
   resultPhotoMakeCover: string;
   resultPhotoMoveEarlier: string;
   resultPhotoMoveLater: string;
+  resultPhotoCrop: string;
+  resultPhotoCropTitle: string;
+  resultPhotoCropHint: string;
+  resultPhotoCropDone: string;
+  resultPhotoCropDragHint: string;
+  resultPhotoCropThumbPreview: string;
+  resultPhotoCropDetailPreview: string;
   editService: string;
   saveService: string;
   addService: string;
@@ -341,6 +384,7 @@ const adminCs: BookslotAdminTranslations = {
   next: "Další",
   copyWeekdays: "Zkopírovat Po–Pá",
   choosePhoto: "Vybrat fotku",
+  chooseMedia: "Vybrat fotku nebo video",
   photoTooLarge: "Fotka je větší než 20 MB. Zmenšete ji nebo vyberte jiný soubor.",
   analyticsTitle: "Statistiky",
   thisMonth: "Aktuální měsíc",
@@ -475,7 +519,7 @@ const adminCs: BookslotAdminTranslations = {
   siteSectionContactHint: "Telefon a adresa na webu.",
   siteSectionSocials: "Sociální sítě",
   siteSectionLook: "Vzhled webu",
-  siteSectionLookHint: "Barva značky na tlačítkách a odkazech.",
+  siteSectionLookHint: "Barva tlačítek a textu na nich pro světlý i tmavý vzhled webu.",
   siteSectionHero: "Hero",
   siteSectionHeroHint: "Text, foto a čitelnost na úvodní obrazovce.",
   heroReadability: "Čitelnost",
@@ -497,22 +541,38 @@ const adminCs: BookslotAdminTranslations = {
   heroFitHintContain: "Hosté vidí snímek celý.",
   heroFitHintCover: "Přetáhněte foto a vyberte, co zůstane v záběru.",
   siteSectionBooking: "Rezervace",
-  accentColor: "Accent barva (značka na webu)",
+  accentColor: "Barva značky",
   customHex: "Vlastní hex",
+  brandThemeLight: "Světlá",
+  brandThemeDark: "Tmavá",
+  brandButtonFill: "Barva tlačítka",
+  brandButtonFillUseBrand: "Barva značky",
+  brandButtonText: "Text na tlačítku",
+  brandButtonTextAuto: "Automatický kontrast",
+  brandThemeQuickPick: "Rychlá volba",
   buttonPreview: "Náhled tlačítka",
   book: "Rezervovat",
   heroImage: "Foto a video v záhlaví",
   heroMediaHint: "Přetáhněte a změňte pořadí. První snímek vidí hosté jako první.",
+  heroMediaFormatLimits:
+    "Omezení: foto max. 20 MB (JPEG, PNG, WebP, GIF); video max. 80 MB (MP4, WebM, MOV). Jiné formáty nebo větší soubory nepřijmeme.",
+  heroMediaFormatSuggested:
+    "Doporučujeme pro úvod: na šířku, poměr {aspect}, zhruba {size}.",
   logoImage: "Ikona v záhlaví",
   logoTooLarge: "Fotka smí mít nejvýše 20 MB.",
   logoWrongSize: "Nejkratší strana fotky musí mít alespoň 128 pixelů.",
   logoHint: "Libovolná fotka. Pak kruhem vyberete, co bude v ikoně.",
-  logoCropTitle: "Vyberte výřez ikony",
-  logoCropHint: "Přetažením posunete. Kolečkem nebo pinch přiblížíte. Kruh je to, co hosté uvidí v záhlaví.",
-  logoCropApply: "Použít tento výřez",
+  logoFormatLimits:
+    "Omezení: pouze JPEG, PNG, WebP nebo GIF, max. 20 MB; nejkratší strana alespoň 128 px.",
+  logoFormatSuggested: "Doporučujeme: čtverec nebo skoro čtverec, od 512×512 px.",
+  logoCropTitle: "Ikona",
+  logoCropHint: "Přidržte a posuňte. Zoom — posuvník nebo kolečko.",
+  logoCropApply: "Hotovo",
   logoCropZoom: "Přiblížení",
   logoCropPreview: "Náhled záhlaví",
   logoCropReplace: "Jiná fotka",
+  logoCropReset: "Vycentrovat",
+  logoCropDragHint: "Přidržte a posuňte",
   saveProfile: "Uložit profil",
   translating: "Překládáme do dalších jazyků…",
   translationPolicyTitle: "Aktualizovat překlady?",
@@ -523,6 +583,8 @@ const adminCs: BookslotAdminTranslations = {
   translations: "Překlady",
   translationsHint: "Upravte texty v ostatních jazycích. Uložené hodnoty zůstanou ruční.",
   saveTranslations: "Uložit překlady",
+  translateLocale: "Přeložit",
+  translateLocaleEmpty: "Nejdřív vyplňte text ve výchozím jazyce",
   translateAll: "Přeložit vše",
   translationInProgress: "Překládáme…",
   translationFailed: "Překlad se nezdařil.",
@@ -535,6 +597,23 @@ const adminCs: BookslotAdminTranslations = {
   translationJobHint: "Můžete zavřít. Překlad běží na pozadí.",
   services: "Služby",
   servicesHint: "Služby, které klienti vidí při rezervaci.",
+  serviceCatalogLayoutTitle: "Jak klienti prohlížejí služby",
+  serviceCatalogLayoutHint: "Na veřejném webu i při rezervaci.",
+  serviceCatalogEnabled: "Přepnout na kompaktní seznam při větším počtu služeb",
+  serviceCatalogEnabledHint: "Pro pár služeb zůstanou velké karty s fotkou.",
+  serviceCatalogMinCount: "Seznam zapnout od počtu služeb",
+  serviceCatalogMinCountSuffix: "služeb na webu",
+  serviceCatalogMinCountHint: "Automaticky se zapne i při dvou a více kategoriích (např. Ruce a Nohy).",
+  serviceCatalogStatusCards: "Teď: velké karty",
+  serviceCatalogStatusList: "Teď: kompaktní seznam ({count} služeb na webu)",
+  serviceCatalogDetailSize: "Výška karty s fotkou",
+  serviceCatalogDetailSizeHint: "Stejná pro všechny služby. Delší popis se posune — layout zůstane v jedné lince.",
+  serviceCatalogDetailSizeCompact: "Kompaktní",
+  serviceCatalogDetailSizeStandard: "Standard",
+  serviceCatalogDetailSizeSpacious: "Prostorný",
+  serviceCatalogDetailSizeCompactHint: "Krátké popisy, rychlý přehled",
+  serviceCatalogDetailSizeStandardHint: "Vyvážené pro většinu menu",
+  serviceCatalogDetailSizeSpaciousHint: "Delší texty a seznamy v ceně",
   serviceName: "Název",
   price: "Cena",
   currency: "Měna",
@@ -550,12 +629,24 @@ const adminCs: BookslotAdminTranslations = {
   serviceCategoryEdit: "Upravit skupinu",
   serviceCategoryDelete: "Smazat skupinu",
   serviceCategoryDeleteConfirm: "Smazat skupinu «{name}»? Služby zůstanou, jen bez skupiny.",
-  resultPhotos: "Fotky výsledků",
-  resultPhotosHint: "Přetáhněte a změňte pořadí. První fotka je obálka.",
+  resultPhotos: "Fotky a videa výsledků",
+  resultPhotosHint:
+    "Přetáhněte pro pořadí. První soubor je obálka — u fotek můžete nastavit záběr.",
+  resultPhotosFormatLimits:
+    "Omezení: foto max. 20 MB (JPEG, PNG, WebP, GIF); video max. 80 MB (MP4, WebM, MOV). Jiné formáty nebo větší soubory nepřijmeme.",
+  resultPhotosFormatSuggested:
+    "Doporučujeme na kartě služby: na šířku, poměr cca {aspect} ({size}).",
   resultPhotoCover: "Obálka",
   resultPhotoMakeCover: "Nastavit jako obálku",
   resultPhotoMoveEarlier: "Posunout doleva",
   resultPhotoMoveLater: "Posunout doprava",
+  resultPhotoCrop: "Záběr",
+  resultPhotoCropTitle: "Co uvidí hosté na webu",
+  resultPhotoCropHint: "Přetáhněte fotku v rámečku — takhle se ukáže na kartě služby.",
+  resultPhotoCropDone: "Uložit záběr",
+  resultPhotoCropDragHint: "Přetáhněte a vyberte záběr",
+  resultPhotoCropThumbPreview: "Náhled v seznamu",
+  resultPhotoCropDetailPreview: "Karta služby",
   editService: "Upravit",
   saveService: "Uložit službu",
   addService: "Přidat službu",
@@ -578,6 +669,7 @@ const adminEn: BookslotAdminTranslations = {
   next: "Next",
   copyWeekdays: "Copy Mon–Fri",
   choosePhoto: "Choose photo",
+  chooseMedia: "Choose photo or video",
   photoTooLarge: "File is too large (photos 20 MB, video 80 MB).",
   analyticsTitle: "Statistics",
   thisMonth: "This month",
@@ -712,7 +804,7 @@ const adminEn: BookslotAdminTranslations = {
   siteSectionContactHint: "Phone and address on the site.",
   siteSectionSocials: "Social networks",
   siteSectionLook: "Site look",
-  siteSectionLookHint: "Brand color on buttons and links.",
+  siteSectionLookHint: "Button fill and label color for light and dark site themes.",
   siteSectionHero: "Hero",
   siteSectionHeroHint: "Copy, photos, and readability on the opening screen.",
   heroReadability: "Readability",
@@ -734,22 +826,38 @@ const adminEn: BookslotAdminTranslations = {
   heroFitHintContain: "Guests see the full photograph.",
   heroFitHintCover: "Drag the photo to choose what stays in frame.",
   siteSectionBooking: "Booking",
-  accentColor: "Accent color (brand on the site)",
+  accentColor: "Brand color",
   customHex: "Custom hex",
+  brandThemeLight: "Light",
+  brandThemeDark: "Dark",
+  brandButtonFill: "Button fill",
+  brandButtonFillUseBrand: "Brand color",
+  brandButtonText: "Button text",
+  brandButtonTextAuto: "Auto contrast",
+  brandThemeQuickPick: "Quick picks",
   buttonPreview: "Button preview",
   book: "Book",
   heroImage: "Hero photos and video",
   heroMediaHint: "Drag to reorder. The first slide is what guests see first.",
+  heroMediaFormatLimits:
+    "Limits: photos up to 20 MB (JPEG, PNG, WebP, GIF); video up to 80 MB (MP4, WebM, MOV). Other formats or larger files are rejected.",
+  heroMediaFormatSuggested:
+    "Recommended for the hero: landscape framing, aspect about {aspect}, around {size}.",
   logoImage: "Header icon",
   logoTooLarge: "The photo must be 20 MB or smaller.",
   logoWrongSize: "Use a photo at least 128 pixels on the shortest side.",
   logoHint: "Any photo works — then frame a circle for the header.",
-  logoCropTitle: "Frame the icon",
-  logoCropHint: "Drag to move. Scroll or pinch to zoom. The circle is what guests see in the header.",
-  logoCropApply: "Use this crop",
+  logoFormatLimits:
+    "Limits: JPEG, PNG, WebP, or GIF only, up to 20 MB; shortest side at least 128 px.",
+  logoFormatSuggested: "Recommended: square or near-square, from 512×512 px.",
+  logoCropTitle: "Icon",
+  logoCropHint: "Press and drag to move. Zoom with the slider or scroll wheel.",
+  logoCropApply: "Done",
   logoCropZoom: "Zoom",
   logoCropPreview: "Header preview",
-  logoCropReplace: "Choose another",
+  logoCropReplace: "Choose another photo",
+  logoCropReset: "Center",
+  logoCropDragHint: "Press and drag",
   saveProfile: "Save profile",
   translating: "Translating into other languages…",
   translationPolicyTitle: "Update translations?",
@@ -760,6 +868,8 @@ const adminEn: BookslotAdminTranslations = {
   translations: "Translations",
   translationsHint: "Edit copy in other languages. Saved values stay marked as manual.",
   saveTranslations: "Save translations",
+  translateLocale: "Translate",
+  translateLocaleEmpty: "Fill in the source text first",
   translateAll: "Translate all",
   translationInProgress: "Translating…",
   translationFailed: "Translation failed.",
@@ -772,6 +882,23 @@ const adminEn: BookslotAdminTranslations = {
   translationJobHint: "You can close this. Translation continues in the background.",
   services: "Services",
   servicesHint: "Services clients see when they book.",
+  serviceCatalogLayoutTitle: "How clients browse services",
+  serviceCatalogLayoutHint: "On your public site and in booking.",
+  serviceCatalogEnabled: "Switch to a compact searchable list when you have many services",
+  serviceCatalogEnabledHint: "Large photo cards work better for a short menu.",
+  serviceCatalogMinCount: "Use the list from",
+  serviceCatalogMinCountSuffix: "services on site",
+  serviceCatalogMinCountHint: "Also turns on automatically with two or more categories (e.g. Hands and Feet).",
+  serviceCatalogStatusCards: "Right now: large cards",
+  serviceCatalogStatusList: "Right now: compact list ({count} services on site)",
+  serviceCatalogDetailSize: "Photo card height",
+  serviceCatalogDetailSizeHint: "Same for every service. Longer copy scrolls inside — the row stays aligned.",
+  serviceCatalogDetailSizeCompact: "Compact",
+  serviceCatalogDetailSizeStandard: "Standard",
+  serviceCatalogDetailSizeSpacious: "Spacious",
+  serviceCatalogDetailSizeCompactHint: "Short blurbs, quick scan",
+  serviceCatalogDetailSizeStandardHint: "Works for most menus",
+  serviceCatalogDetailSizeSpaciousHint: "Long stories and bullet lists",
   serviceName: "Name",
   price: "Price",
   currency: "Currency",
@@ -787,12 +914,24 @@ const adminEn: BookslotAdminTranslations = {
   serviceCategoryEdit: "Edit group",
   serviceCategoryDelete: "Delete group",
   serviceCategoryDeleteConfirm: "Delete group “{name}”? Services stay, they just won’t be grouped.",
-  resultPhotos: "Result photos",
-  resultPhotosHint: "Drag to reorder. The first photo is the cover.",
+  resultPhotos: "Result photos and video",
+  resultPhotosHint:
+    "Drag to reorder. The first item is the cover — use Crop on photos to adjust framing.",
+  resultPhotosFormatLimits:
+    "Limits: photos up to 20 MB (JPEG, PNG, WebP, GIF); video up to 80 MB (MP4, WebM, MOV). Other formats or larger files are rejected.",
+  resultPhotosFormatSuggested:
+    "Recommended on the service card: landscape, aspect about {aspect} ({size}).",
   resultPhotoCover: "Cover",
   resultPhotoMakeCover: "Make cover",
   resultPhotoMoveEarlier: "Move left",
   resultPhotoMoveLater: "Move right",
+  resultPhotoCrop: "Crop",
+  resultPhotoCropTitle: "What guests will see",
+  resultPhotoCropHint: "Drag the photo inside the frame — this is the crop on your service card.",
+  resultPhotoCropDone: "Save crop",
+  resultPhotoCropDragHint: "Drag to choose the crop",
+  resultPhotoCropThumbPreview: "List thumbnail",
+  resultPhotoCropDetailPreview: "Service card",
   editService: "Edit",
   saveService: "Save service",
   addService: "Add service",
@@ -815,6 +954,7 @@ const adminUk: BookslotAdminTranslations = {
   next: "Далі",
   copyWeekdays: "Скопіювати Пн–Пт",
   choosePhoto: "Обрати фото",
+  chooseMedia: "Обрати фото або відео",
   photoTooLarge: "Файл завеликий (фото 20 МБ, відео 80 МБ).",
   analyticsTitle: "Статистика",
   thisMonth: "Цей місяць",
@@ -949,7 +1089,7 @@ const adminUk: BookslotAdminTranslations = {
   siteSectionContactHint: "Телефон і адреса на сайті.",
   siteSectionSocials: "Соцмережі",
   siteSectionLook: "Вигляд сайту",
-  siteSectionLookHint: "Колір бренду на кнопках і посиланнях.",
+  siteSectionLookHint: "Колір кнопок і тексту на них для світлої та темної теми сайту.",
   siteSectionHero: "Хіро",
   siteSectionHeroHint: "Текст, фото і читабельність на головному екрані.",
   heroReadability: "Читабельність",
@@ -971,22 +1111,38 @@ const adminUk: BookslotAdminTranslations = {
   heroFitHintContain: "Гості бачать знімок повністю.",
   heroFitHintCover: "Посунь фото, щоб обрати, що лишається в кадрі.",
   siteSectionBooking: "Бронювання",
-  accentColor: "Колір акценту (бренд на сайті)",
+  accentColor: "Колір бренду",
   customHex: "Власний hex",
+  brandThemeLight: "Світла тема",
+  brandThemeDark: "Темна тема",
+  brandButtonFill: "Колір кнопки",
+  brandButtonFillUseBrand: "Колір бренду",
+  brandButtonText: "Текст на кнопці",
+  brandButtonTextAuto: "Автоконтраст",
+  brandThemeQuickPick: "Швидкий вибір",
   buttonPreview: "Перегляд кнопки",
   book: "Забронювати",
   heroImage: "Фото й відео на головному екрані",
   heroMediaHint: "Перетягніть, щоб змінити порядок. Перший слайд бачать гості першим.",
+  heroMediaFormatLimits:
+    "Обмеження: фото до 20 МБ (JPEG, PNG, WebP, GIF); відео до 80 МБ (MP4, WebM, MOV). Інші формати та більші файли не приймаємо.",
+  heroMediaFormatSuggested:
+    "Рекомендуємо для екрану: альбомний кадр, співвідношення {aspect}, орієнтовно {size}.",
   logoImage: "Іконка в хедері",
   logoTooLarge: "Фото має бути не більше 20 МБ.",
   logoWrongSize: "Найкоротший бік фото має бути щонайменше 128 пікселів.",
   logoHint: "Підійде будь-яке фото — потім кружком оберете, що буде в іконці.",
-  logoCropTitle: "Обери фрагмент для іконки",
-  logoCropHint: "Перетягни, щоб зсунути. Колесо або pinch — масштаб. У кружку те, що побачать гості в хедері.",
-  logoCropApply: "Взяти цей фрагмент",
+  logoFormatLimits:
+    "Обмеження: лише JPEG, PNG, WebP або GIF, до 20 МБ; найкоротший бік — від 128 px.",
+  logoFormatSuggested: "Рекомендуємо: квадрат або майже квадрат, від 512×512 px.",
+  logoCropTitle: "Іконка",
+  logoCropHint: "Затисни й посунь. Масштаб — повзунок або колесо.",
+  logoCropApply: "Готово",
   logoCropZoom: "Масштаб",
   logoCropPreview: "Як у хедері",
   logoCropReplace: "Інше фото",
+  logoCropReset: "По центру",
+  logoCropDragHint: "Затисни й посунь",
   saveProfile: "Зберегти профіль",
   translating: "Перекладаємо іншими мовами…",
   translationPolicyTitle: "Оновити переклади?",
@@ -997,6 +1153,8 @@ const adminUk: BookslotAdminTranslations = {
   translations: "Переклади",
   translationsHint: "Редагуйте тексти іншими мовами. Збережені значення залишаться ручними.",
   saveTranslations: "Зберегти переклади",
+  translateLocale: "Перекласти",
+  translateLocaleEmpty: "Спочатку заповніть текст основною мовою",
   translateAll: "Перекласти все",
   translationInProgress: "Перекладаємо…",
   translationFailed: "Не вдалося перекласти.",
@@ -1009,6 +1167,23 @@ const adminUk: BookslotAdminTranslations = {
   translationJobHint: "Можна закрити. Переклад триває у фоні.",
   services: "Послуги",
   servicesHint: "Послуги, які клієнти бачать при бронюванні.",
+  serviceCatalogLayoutTitle: "Як клієнти переглядають послуги",
+  serviceCatalogLayoutHint: "На публічному сайті та під час бронювання.",
+  serviceCatalogEnabled: "Показувати компактний список, коли послуг стає багато",
+  serviceCatalogEnabledHint: "Для невеликого меню зручніші великі картки з фото.",
+  serviceCatalogMinCount: "Список увімкнути від",
+  serviceCatalogMinCountSuffix: "послуг на сайті",
+  serviceCatalogMinCountHint: "Також увімкнеться автоматично за двох і більше категорій (наприклад, Руки та Ноги).",
+  serviceCatalogStatusCards: "Зараз: великі картки",
+  serviceCatalogStatusList: "Зараз: компактний список ({count} послуг на сайті)",
+  serviceCatalogDetailSize: "Висота картки з фото",
+  serviceCatalogDetailSizeHint: "Однакова для всіх послуг. Довгий опис прокручується всередині — сітка лишається рівною.",
+  serviceCatalogDetailSizeCompact: "Компактна",
+  serviceCatalogDetailSizeStandard: "Стандартна",
+  serviceCatalogDetailSizeSpacious: "Простора",
+  serviceCatalogDetailSizeCompactHint: "Короткі описи, швидкий огляд",
+  serviceCatalogDetailSizeStandardHint: "Універсально для більшості меню",
+  serviceCatalogDetailSizeSpaciousHint: "Довгі історії та списки «що входить»",
   serviceName: "Назва",
   price: "Ціна",
   currency: "Валюта",
@@ -1024,12 +1199,24 @@ const adminUk: BookslotAdminTranslations = {
   serviceCategoryEdit: "Редагувати групу",
   serviceCategoryDelete: "Видалити групу",
   serviceCategoryDeleteConfirm: "Видалити групу «{name}»? Послуги залишаться, просто без групи.",
-  resultPhotos: "Фото результатів",
-  resultPhotosHint: "Перетягніть, щоб змінити порядок. Перше фото — обкладинка.",
+  resultPhotos: "Фото й відео результатів",
+  resultPhotosHint:
+    "Перетягніть для порядку. Перший файл — обкладинка; для фото можна налаштувати кадр.",
+  resultPhotosFormatLimits:
+    "Обмеження: фото до 20 МБ (JPEG, PNG, WebP, GIF); відео до 80 МБ (MP4, WebM, MOV). Інші формати та більші файли не приймаємо.",
+  resultPhotosFormatSuggested:
+    "Рекомендуємо на картці послуги: альбомний кадр, {aspect} на сайті ({size}).",
   resultPhotoCover: "Обкладинка",
   resultPhotoMakeCover: "Зробити обкладинкою",
   resultPhotoMoveEarlier: "Перемістити ліворуч",
   resultPhotoMoveLater: "Перемістити праворуч",
+  resultPhotoCrop: "Кадр",
+  resultPhotoCropTitle: "Що побачать на сайті",
+  resultPhotoCropHint: "Перетягніть фото в рамці — так воно виглядатиме на картці послуги.",
+  resultPhotoCropDone: "Зберегти кадр",
+  resultPhotoCropDragHint: "Перетягніть, щоб обрати кадр",
+  resultPhotoCropThumbPreview: "Мініатюра в списку",
+  resultPhotoCropDetailPreview: "Картка послуги",
   editService: "Редагувати",
   saveService: "Зберегти послугу",
   addService: "Додати послугу",
@@ -1052,6 +1239,7 @@ const adminRu: BookslotAdminTranslations = {
   next: "Далее",
   copyWeekdays: "Скопировать Пн–Пт",
   choosePhoto: "Выбрать фото",
+  chooseMedia: "Выбрать фото или видео",
   photoTooLarge: "Файл слишком большой (фото 20 МБ, видео 80 МБ).",
   analyticsTitle: "Статистика",
   thisMonth: "Этот месяц",
@@ -1186,7 +1374,7 @@ const adminRu: BookslotAdminTranslations = {
   siteSectionContactHint: "Телефон и адрес на сайте.",
   siteSectionSocials: "Соцсети",
   siteSectionLook: "Вид сайта",
-  siteSectionLookHint: "Цвет бренда на кнопках и ссылках.",
+  siteSectionLookHint: "Цвет кнопок и текста на них для светлой и тёмной темы сайта.",
   siteSectionHero: "Хиро",
   siteSectionHeroHint: "Текст, фото и читаемость на главном экране.",
   heroReadability: "Читаемость",
@@ -1208,22 +1396,38 @@ const adminRu: BookslotAdminTranslations = {
   heroFitHintContain: "Гости видят снимок целиком.",
   heroFitHintCover: "Подвиньте фото, чтобы выбрать кадр.",
   siteSectionBooking: "Бронирование",
-  accentColor: "Цвет акцента (бренд на сайте)",
+  accentColor: "Цвет бренда",
   customHex: "Свой hex",
+  brandThemeLight: "Светлая тема",
+  brandThemeDark: "Тёмная тема",
+  brandButtonFill: "Цвет кнопки",
+  brandButtonFillUseBrand: "Цвет бренда",
+  brandButtonText: "Текст на кнопке",
+  brandButtonTextAuto: "Автоконтраст",
+  brandThemeQuickPick: "Быстрый выбор",
   buttonPreview: "Просмотр кнопки",
   book: "Забронировать",
   heroImage: "Фото и видео на главном экране",
   heroMediaHint: "Перетащите, чтобы изменить порядок. Первый слайд гости видят первым.",
+  heroMediaFormatLimits:
+    "Ограничения: фото до 20 МБ (JPEG, PNG, WebP, GIF); видео до 80 МБ (MP4, WebM, MOV). Другие форматы и более крупные файлы не принимаем.",
+  heroMediaFormatSuggested:
+    "Рекомендуем для экрана: альбомный кадр, соотношение {aspect}, ориентировочно {size}.",
   logoImage: "Иконка в хедере",
   logoTooLarge: "Фото должно быть не больше 20 МБ.",
   logoWrongSize: "Короткая сторона фото должна быть не меньше 128 пикселей.",
   logoHint: "Подойдёт любое фото — затем кругом выберите, что попадёт в иконку.",
-  logoCropTitle: "Выберите фрагмент для иконки",
-  logoCropHint: "Перетащите, чтобы сдвинуть. Колесо или pinch — масштаб. В круге то, что увидят гости в хедере.",
-  logoCropApply: "Взять этот фрагмент",
+  logoFormatLimits:
+    "Ограничения: только JPEG, PNG, WebP или GIF, до 20 МБ; короткая сторона — от 128 px.",
+  logoFormatSuggested: "Рекомендуем: квадрат или почти квадрат, от 512×512 px.",
+  logoCropTitle: "Иконка",
+  logoCropHint: "Зажмите и сдвиньте. Масштаб — ползунок или колесо.",
+  logoCropApply: "Готово",
   logoCropZoom: "Масштаб",
   logoCropPreview: "Как в хедере",
   logoCropReplace: "Другое фото",
+  logoCropReset: "По центру",
+  logoCropDragHint: "Зажмите и сдвиньте",
   saveProfile: "Сохранить профиль",
   translating: "Переводим на другие языки…",
   translationPolicyTitle: "Обновить переводы?",
@@ -1234,6 +1438,8 @@ const adminRu: BookslotAdminTranslations = {
   translations: "Переводы",
   translationsHint: "Редактируйте тексты на других языках. Сохранённые значения останутся ручными.",
   saveTranslations: "Сохранить переводы",
+  translateLocale: "Перевести",
+  translateLocaleEmpty: "Сначала заполните текст основным языком",
   translateAll: "Перевести всё",
   translationInProgress: "Переводим…",
   translationFailed: "Не удалось перевести.",
@@ -1246,6 +1452,23 @@ const adminRu: BookslotAdminTranslations = {
   translationJobHint: "Можно закрыть. Перевод идёт в фоне.",
   services: "Услуги",
   servicesHint: "Услуги, которые клиенты видят при бронировании.",
+  serviceCatalogLayoutTitle: "Как клиенты смотрят услуги",
+  serviceCatalogLayoutHint: "На публичном сайте и при бронировании.",
+  serviceCatalogEnabled: "Показывать компактный список, когда услуг становится много",
+  serviceCatalogEnabledHint: "Для короткого меню удобнее крупные карточки с фото.",
+  serviceCatalogMinCount: "Список включать от",
+  serviceCatalogMinCountSuffix: "услуг на сайте",
+  serviceCatalogMinCountHint: "Также включается автоматически при двух и более категориях (например, Руки и Ноги).",
+  serviceCatalogStatusCards: "Сейчас: крупные карточки",
+  serviceCatalogStatusList: "Сейчас: компактный список ({count} услуг на сайте)",
+  serviceCatalogDetailSize: "Высота карточки с фото",
+  serviceCatalogDetailSizeHint: "Одинаковая для всех услуг. Длинный текст прокручивается внутри — сетка остаётся ровной.",
+  serviceCatalogDetailSizeCompact: "Компактная",
+  serviceCatalogDetailSizeStandard: "Стандартная",
+  serviceCatalogDetailSizeSpacious: "Просторная",
+  serviceCatalogDetailSizeCompactHint: "Короткие описания, быстрый обзор",
+  serviceCatalogDetailSizeStandardHint: "Подходит большинству меню",
+  serviceCatalogDetailSizeSpaciousHint: "Длинные тексты и списки «что входит»",
   serviceName: "Название",
   price: "Цена",
   currency: "Валюта",
@@ -1261,12 +1484,24 @@ const adminRu: BookslotAdminTranslations = {
   serviceCategoryEdit: "Редактировать группу",
   serviceCategoryDelete: "Удалить группу",
   serviceCategoryDeleteConfirm: "Удалить группу «{name}»? Услуги останутся, просто без группы.",
-  resultPhotos: "Фото результатов",
-  resultPhotosHint: "Перетащите, чтобы изменить порядок. Первое фото — обложка.",
+  resultPhotos: "Фото и видео результатов",
+  resultPhotosHint:
+    "Перетащите для порядка. Первый файл — обложка; для фото можно настроить кадр.",
+  resultPhotosFormatLimits:
+    "Ограничения: фото до 20 МБ (JPEG, PNG, WebP, GIF); видео до 80 МБ (MP4, WebM, MOV). Другие форматы и более крупные файлы не принимаем.",
+  resultPhotosFormatSuggested:
+    "Рекомендуем на карточке услуги: альбомный кадр, {aspect} на сайте ({size}).",
   resultPhotoCover: "Обложка",
   resultPhotoMakeCover: "Сделать обложкой",
   resultPhotoMoveEarlier: "Переместить влево",
   resultPhotoMoveLater: "Переместить вправо",
+  resultPhotoCrop: "Кадр",
+  resultPhotoCropTitle: "Что увидят на сайте",
+  resultPhotoCropHint: "Перетащите фото в рамке — так оно будет на карточке услуги.",
+  resultPhotoCropDone: "Сохранить кадр",
+  resultPhotoCropDragHint: "Перетащите, чтобы выбрать кадр",
+  resultPhotoCropThumbPreview: "Миниатюра в списке",
+  resultPhotoCropDetailPreview: "Карточка услуги",
   editService: "Редактировать",
   saveService: "Сохранить услугу",
   addService: "Добавить услугу",
@@ -1289,6 +1524,7 @@ const adminDe: BookslotAdminTranslations = {
   next: "Weiter",
   copyWeekdays: "Mo–Fr kopieren",
   choosePhoto: "Foto wählen",
+  chooseMedia: "Foto oder Video wählen",
   photoTooLarge: "Das Foto ist größer als 20 MB. Komprimieren Sie es oder wählen Sie eine kleinere Datei.",
   analyticsTitle: "Statistik",
   thisMonth: "Dieser Monat",
@@ -1423,7 +1659,7 @@ const adminDe: BookslotAdminTranslations = {
   siteSectionContactHint: "Telefon und Adresse auf der Website.",
   siteSectionSocials: "Soziale Netzwerke",
   siteSectionLook: "Erscheinungsbild",
-  siteSectionLookHint: "Markenfarbe auf Buttons und Links.",
+  siteSectionLookHint: "Button-Farbe und Beschriftung für helles und dunkles Website-Design.",
   siteSectionHero: "Hero",
   siteSectionHeroHint: "Text, Fotos und Lesbarkeit auf dem Startbildschirm.",
   heroReadability: "Lesbarkeit",
@@ -1445,22 +1681,38 @@ const adminDe: BookslotAdminTranslations = {
   heroFitHintContain: "Gäste sehen das komplette Foto.",
   heroFitHintCover: "Ziehen Sie das Foto, um den Ausschnitt zu wählen.",
   siteSectionBooking: "Buchung",
-  accentColor: "Akzentfarbe (Marke auf der Website)",
+  accentColor: "Markenfarbe",
   customHex: "Eigenes Hex",
+  brandThemeLight: "Hell",
+  brandThemeDark: "Dunkel",
+  brandButtonFill: "Button-Füllung",
+  brandButtonFillUseBrand: "Markenfarbe",
+  brandButtonText: "Button-Text",
+  brandButtonTextAuto: "Auto-Kontrast",
+  brandThemeQuickPick: "Schnellauswahl",
   buttonPreview: "Button-Vorschau",
   book: "Buchen",
   heroImage: "Hero-Fotos und Video",
   heroMediaHint: "Ziehen zum Sortieren. Die erste Folie sehen Gäste zuerst.",
+  heroMediaFormatLimits:
+    "Grenzen: Fotos max. 20 MB (JPEG, PNG, WebP, GIF); Video max. 80 MB (MP4, WebM, MOV). Andere Formate oder größere Dateien lehnen wir ab.",
+  heroMediaFormatSuggested:
+    "Empfohlen für den Hero: Querformat, Seitenverhältnis ca. {aspect}, etwa {size}.",
   logoImage: "Icon in der Kopfzeile",
   logoTooLarge: "Das Foto darf höchstens 20 MB groß sein.",
   logoWrongSize: "Die kürzere Seite muss mindestens 128 Pixel haben.",
   logoHint: "Jedes Foto funktioniert — danach den Kreis für den Header festlegen.",
-  logoCropTitle: "Icon zuschneiden",
-  logoCropHint: "Ziehen zum Verschieben. Scrollen oder pinch zum Zoomen. Der Kreis ist das, was Gäste im Header sehen.",
-  logoCropApply: "Diesen Ausschnitt verwenden",
+  logoFormatLimits:
+    "Grenzen: nur JPEG, PNG, WebP oder GIF, max. 20 MB; kürzere Seite mindestens 128 px.",
+  logoFormatSuggested: "Empfohlen: quadratisch oder fast quadratisch, ab 512×512 px.",
+  logoCropTitle: "Icon",
+  logoCropHint: "Gedrückt halten und verschieben. Zoom per Regler oder Rad.",
+  logoCropApply: "Fertig",
   logoCropZoom: "Zoom",
   logoCropPreview: "Header-Vorschau",
   logoCropReplace: "Anderes Foto",
+  logoCropReset: "Zentrieren",
+  logoCropDragHint: "Gedrückt halten und ziehen",
   saveProfile: "Profil speichern",
   translating: "Wird in andere Sprachen übersetzt…",
   translationPolicyTitle: "Übersetzungen aktualisieren?",
@@ -1471,6 +1723,8 @@ const adminDe: BookslotAdminTranslations = {
   translations: "Übersetzungen",
   translationsHint: "Texte in anderen Sprachen bearbeiten. Gespeicherte Werte bleiben manuell.",
   saveTranslations: "Übersetzungen speichern",
+  translateLocale: "Übersetzen",
+  translateLocaleEmpty: "Zuerst den Text in der Ausgangssprache ausfüllen",
   translateAll: "Alles übersetzen",
   translationInProgress: "Übersetzung läuft…",
   translationFailed: "Übersetzung fehlgeschlagen.",
@@ -1483,6 +1737,23 @@ const adminDe: BookslotAdminTranslations = {
   translationJobHint: "Sie können schließen. Die Übersetzung läuft im Hintergrund weiter.",
   services: "Leistungen",
   servicesHint: "Leistungen, die Kunden bei der Buchung sehen.",
+  serviceCatalogLayoutTitle: "Wie Kund:innen Leistungen sehen",
+  serviceCatalogLayoutHint: "Auf der Website und in der Buchung.",
+  serviceCatalogEnabled: "Bei vielen Leistungen auf eine kompakte Liste wechseln",
+  serviceCatalogEnabledHint: "Bei wenigen Leistungen bleiben große Fotokarten.",
+  serviceCatalogMinCount: "Liste ab",
+  serviceCatalogMinCountSuffix: "Leistungen auf der Website",
+  serviceCatalogMinCountHint: "Schaltet auch automatisch bei zwei oder mehr Kategorien ein (z. B. Hände und Füße).",
+  serviceCatalogStatusCards: "Aktuell: große Karten",
+  serviceCatalogStatusList: "Aktuell: kompakte Liste ({count} Leistungen auf der Website)",
+  serviceCatalogDetailSize: "Höhe der Fotokarte",
+  serviceCatalogDetailSizeHint: "Für alle Leistungen gleich. Längerer Text scrollt innen — das Layout bleibt bündig.",
+  serviceCatalogDetailSizeCompact: "Kompakt",
+  serviceCatalogDetailSizeStandard: "Standard",
+  serviceCatalogDetailSizeSpacious: "Großzügig",
+  serviceCatalogDetailSizeCompactHint: "Kurze Texte, schneller Überblick",
+  serviceCatalogDetailSizeStandardHint: "Passt zu den meisten Menüs",
+  serviceCatalogDetailSizeSpaciousHint: "Lange Texte und Aufzählungen",
   serviceName: "Name",
   price: "Preis",
   currency: "Währung",
@@ -1498,12 +1769,24 @@ const adminDe: BookslotAdminTranslations = {
   serviceCategoryEdit: "Gruppe bearbeiten",
   serviceCategoryDelete: "Gruppe löschen",
   serviceCategoryDeleteConfirm: "Gruppe «{name}» löschen? Leistungen bleiben, nur ohne Gruppe.",
-  resultPhotos: "Ergebnisbilder",
-  resultPhotosHint: "Ziehen zum Sortieren. Das erste Foto ist das Cover.",
+  resultPhotos: "Ergebnisfotos und -videos",
+  resultPhotosHint:
+    "Ziehen zum Sortieren. Die erste Datei ist das Cover — bei Fotos können Sie den Ausschnitt wählen.",
+  resultPhotosFormatLimits:
+    "Grenzen: Fotos max. 20 MB (JPEG, PNG, WebP, GIF); Video max. 80 MB (MP4, WebM, MOV). Andere Formate oder größere Dateien lehnen wir ab.",
+  resultPhotosFormatSuggested:
+    "Empfohlen auf der Service-Karte: Querformat, ca. {aspect} ({size}).",
   resultPhotoCover: "Cover",
   resultPhotoMakeCover: "Als Cover setzen",
   resultPhotoMoveEarlier: "Nach links",
   resultPhotoMoveLater: "Nach rechts",
+  resultPhotoCrop: "Ausschnitt",
+  resultPhotoCropTitle: "Was Gäste auf der Website sehen",
+  resultPhotoCropHint: "Ziehen Sie das Foto im Rahmen — so erscheint es auf der Service-Karte.",
+  resultPhotoCropDone: "Ausschnitt speichern",
+  resultPhotoCropDragHint: "Ziehen, um den Ausschnitt zu wählen",
+  resultPhotoCropThumbPreview: "Listen-Miniatur",
+  resultPhotoCropDetailPreview: "Service-Karte",
   editService: "Bearbeiten",
   saveService: "Leistung speichern",
   addService: "Leistung hinzufügen",
@@ -1526,6 +1809,7 @@ const adminFr: BookslotAdminTranslations = {
   next: "Suivant",
   copyWeekdays: "Copier lun–ven",
   choosePhoto: "Choisir une photo",
+  chooseMedia: "Choisir une photo ou une vidéo",
   photoTooLarge: "Cette photo dépasse 20 Mo. Compressez-la ou choisissez un fichier plus léger.",
   analyticsTitle: "Statistiques",
   thisMonth: "Ce mois",
@@ -1660,7 +1944,7 @@ const adminFr: BookslotAdminTranslations = {
   siteSectionContactHint: "Téléphone et adresse sur le site.",
   siteSectionSocials: "Réseaux sociaux",
   siteSectionLook: "Apparence du site",
-  siteSectionLookHint: "Couleur de marque sur les boutons et les liens.",
+  siteSectionLookHint: "Couleur des boutons et du texte pour les thèmes clair et sombre du site.",
   siteSectionHero: "Hero",
   siteSectionHeroHint: "Texte, photos et lisibilité sur l’écran d’ouverture.",
   heroReadability: "Lisibilité",
@@ -1682,22 +1966,38 @@ const adminFr: BookslotAdminTranslations = {
   heroFitHintContain: "Les visiteurs voient la photo entière.",
   heroFitHintCover: "Glissez la photo pour choisir le cadrage.",
   siteSectionBooking: "Réservation",
-  accentColor: "Couleur d’accent (marque sur le site)",
+  accentColor: "Couleur de marque",
   customHex: "Hex personnalisé",
+  brandThemeLight: "Thème clair",
+  brandThemeDark: "Thème sombre",
+  brandButtonFill: "Fond du bouton",
+  brandButtonFillUseBrand: "Couleur de marque",
+  brandButtonText: "Texte du bouton",
+  brandButtonTextAuto: "Contraste auto",
+  brandThemeQuickPick: "Choix rapides",
   buttonPreview: "Aperçu du bouton",
   book: "Réserver",
   heroImage: "Photos et vidéo d’accueil",
   heroMediaHint: "Glissez pour réordonner. La première image est celle que voient les visiteurs.",
+  heroMediaFormatLimits:
+    "Limites : photos max. 20 Mo (JPEG, PNG, WebP, GIF) ; vidéo max. 80 Mo (MP4, WebM, MOV). Autres formats ou fichiers plus lourds refusés.",
+  heroMediaFormatSuggested:
+    "Recommandé pour l’accueil : format paysage, ratio env. {aspect}, vers {size}.",
   logoImage: "Icône d’en-tête",
   logoTooLarge: "La photo doit faire 20 Mo ou moins.",
   logoWrongSize: "Utilisez une photo d’au moins 128 pixels sur le plus petit côté.",
   logoHint: "N’importe quelle photo convient — encadrez ensuite un cercle pour l’en-tête.",
-  logoCropTitle: "Cadrer l’icône",
-  logoCropHint: "Glissez pour déplacer. Molette ou pinch pour zoomer. Le cercle est ce que les invités voient dans l’en-tête.",
-  logoCropApply: "Utiliser ce cadrage",
+  logoFormatLimits:
+    "Limites : JPEG, PNG, WebP ou GIF uniquement, 20 Mo max. ; côté court d’au moins 128 px.",
+  logoFormatSuggested: "Recommandé : carré ou presque carré, à partir de 512×512 px.",
+  logoCropTitle: "Icône",
+  logoCropHint: "Maintenez et déplacez. Zoom avec le curseur ou la molette.",
+  logoCropApply: "Terminé",
   logoCropZoom: "Zoom",
   logoCropPreview: "Aperçu de l’en-tête",
   logoCropReplace: "Choisir une autre",
+  logoCropReset: "Recentrer",
+  logoCropDragHint: "Maintenez et déplacez",
   saveProfile: "Enregistrer le profil",
   translating: "Traduction vers les autres langues…",
   translationPolicyTitle: "Mettre à jour les traductions ?",
@@ -1708,6 +2008,8 @@ const adminFr: BookslotAdminTranslations = {
   translations: "Traductions",
   translationsHint: "Modifiez les textes dans les autres langues. Les valeurs enregistrées restent manuelles.",
   saveTranslations: "Enregistrer les traductions",
+  translateLocale: "Traduire",
+  translateLocaleEmpty: "Remplissez d’abord le texte source",
   translateAll: "Tout traduire",
   translationInProgress: "Traduction en cours…",
   translationFailed: "La traduction a échoué.",
@@ -1720,6 +2022,23 @@ const adminFr: BookslotAdminTranslations = {
   translationJobHint: "Vous pouvez fermer. La traduction continue en arrière-plan.",
   services: "Prestations",
   servicesHint: "Prestations visibles par les clients lors de la réservation.",
+  serviceCatalogLayoutTitle: "Comment les client·e·s parcourent les prestations",
+  serviceCatalogLayoutHint: "Sur le site public et dans la réservation.",
+  serviceCatalogEnabled: "Passer à une liste compacte quand il y a beaucoup de prestations",
+  serviceCatalogEnabledHint: "Pour un menu court, les grandes cartes avec photo restent plus claires.",
+  serviceCatalogMinCount: "Liste à partir de",
+  serviceCatalogMinCountSuffix: "prestations sur le site",
+  serviceCatalogMinCountHint: "S’active aussi automatiquement avec deux catégories ou plus (ex. Mains et Pieds).",
+  serviceCatalogStatusCards: "Pour l’instant : grandes cartes",
+  serviceCatalogStatusList: "Pour l’instant : liste compacte ({count} prestations sur le site)",
+  serviceCatalogDetailSize: "Hauteur de la carte photo",
+  serviceCatalogDetailSizeHint: "Identique pour chaque prestation. Le texte long défile à l’intérieur — la grille reste alignée.",
+  serviceCatalogDetailSizeCompact: "Compacte",
+  serviceCatalogDetailSizeStandard: "Standard",
+  serviceCatalogDetailSizeSpacious: "Aérée",
+  serviceCatalogDetailSizeCompactHint: "Descriptions courtes, lecture rapide",
+  serviceCatalogDetailSizeStandardHint: "Convient à la plupart des menus",
+  serviceCatalogDetailSizeSpaciousHint: "Longs textes et listes détaillées",
   serviceName: "Nom",
   price: "Prix",
   currency: "Devise",
@@ -1735,12 +2054,24 @@ const adminFr: BookslotAdminTranslations = {
   serviceCategoryEdit: "Modifier le groupe",
   serviceCategoryDelete: "Supprimer le groupe",
   serviceCategoryDeleteConfirm: "Supprimer le groupe « {name} » ? Les prestations restent, sans groupe.",
-  resultPhotos: "Photos de résultat",
-  resultPhotosHint: "Glissez pour réordonner. La première photo est la couverture.",
+  resultPhotos: "Photos et vidéos de résultat",
+  resultPhotosHint:
+    "Glissez pour réordonner. Le premier fichier est la couverture — ajustez le cadrage sur les photos.",
+  resultPhotosFormatLimits:
+    "Limites : photos max. 20 Mo (JPEG, PNG, WebP, GIF) ; vidéo max. 80 Mo (MP4, WebM, MOV). Autres formats ou fichiers plus lourds refusés.",
+  resultPhotosFormatSuggested:
+    "Recommandé sur la fiche prestation : paysage, ratio env. {aspect} ({size}).",
   resultPhotoCover: "Couverture",
   resultPhotoMakeCover: "Définir comme couverture",
   resultPhotoMoveEarlier: "Déplacer à gauche",
   resultPhotoMoveLater: "Déplacer à droite",
+  resultPhotoCrop: "Cadrage",
+  resultPhotoCropTitle: "Ce que voient vos visiteurs",
+  resultPhotoCropHint: "Glissez la photo dans le cadre — c’est le cadrage de la carte prestation.",
+  resultPhotoCropDone: "Enregistrer le cadrage",
+  resultPhotoCropDragHint: "Glissez pour choisir le cadrage",
+  resultPhotoCropThumbPreview: "Miniature liste",
+  resultPhotoCropDetailPreview: "Carte prestation",
   editService: "Modifier",
   saveService: "Enregistrer la prestation",
   addService: "Ajouter une prestation",
@@ -2020,7 +2351,7 @@ const cs: BookslotTranslations = {
   auth: {
     loginTitle: "Přihlášení",
     loginSubtitle: "Přihlaste se, abyste mohli spravovat studio.",
-    identifier: "E-mail nebo telefon",
+    identifier: "E-mail, telefon nebo přihlašovací jméno",
     password: "Heslo",
     submit: "Přihlásit se",
     mfaTitle: "MFA — zadejte kód",
@@ -2028,7 +2359,7 @@ const cs: BookslotTranslations = {
     registerLink: "Nemáte účet? Zaregistrujte se",
     loginFailed: "Neplatný e-mail, telefon nebo heslo.",
     mfaFailed: "Neplatný MFA kód",
-    identifierInvalid: "Zadejte e-mail nebo telefonní číslo.",
+    identifierInvalid: "Zadejte e-mail, telefon nebo přihlašovací jméno.",
     invalidEmail: "Zadejte platný e-mail.",
     forgotPassword: "Zapomněli jste heslo?",
     forgotTitle: "Obnova hesla",
@@ -2063,7 +2394,7 @@ const en: BookslotTranslations = {
   auth: {
     loginTitle: "Log in",
     loginSubtitle: "Sign in to manage your studio.",
-    identifier: "Email or phone",
+    identifier: "Email, phone, or login",
     password: "Password",
     submit: "Log in",
     mfaTitle: "MFA — enter the code",
@@ -2071,7 +2402,7 @@ const en: BookslotTranslations = {
     registerLink: "No account yet? Create one",
     loginFailed: "Wrong email, phone, or password.",
     mfaFailed: "Invalid MFA code.",
-    identifierInvalid: "Enter an email or phone number.",
+    identifierInvalid: "Enter an email, phone number, or login.",
     invalidEmail: "Enter a valid email address.",
     forgotPassword: "Forgot your password?",
     forgotTitle: "Reset password",
@@ -2106,7 +2437,7 @@ const uk: BookslotTranslations = {
   auth: {
     loginTitle: "Увійти",
     loginSubtitle: "Увійдіть, щоб керувати студією.",
-    identifier: "Email або телефон",
+    identifier: "Email, телефон або логін",
     password: "Пароль",
     submit: "Увійти",
     mfaTitle: "MFA — код",
@@ -2114,7 +2445,7 @@ const uk: BookslotTranslations = {
     registerLink: "Немає акаунту? Зареєструватись",
     loginFailed: "Невірний email, телефон або пароль.",
     mfaFailed: "Невірний MFA-код.",
-    identifierInvalid: "Вкажіть email або номер телефону.",
+    identifierInvalid: "Вкажіть email, номер телефону або логін.",
     invalidEmail: "Вкажіть коректну email-адресу.",
     forgotPassword: "Забули пароль?",
     forgotTitle: "Відновлення пароля",
@@ -2149,7 +2480,7 @@ const ru: BookslotTranslations = {
   auth: {
     loginTitle: "Войти",
     loginSubtitle: "Войдите, чтобы управлять студией.",
-    identifier: "Email или телефон",
+    identifier: "Email, телефон или логин",
     password: "Пароль",
     submit: "Войти",
     mfaTitle: "MFA — код",
@@ -2157,7 +2488,7 @@ const ru: BookslotTranslations = {
     registerLink: "Нет аккаунта? Зарегистрироваться",
     loginFailed: "Неверный email, телефон или пароль.",
     mfaFailed: "Неверный MFA-код.",
-    identifierInvalid: "Укажите email или номер телефона.",
+    identifierInvalid: "Укажите email, номер телефона или логин.",
     invalidEmail: "Укажите корректный email-адрес.",
     forgotPassword: "Забыли пароль?",
     forgotTitle: "Восстановление пароля",

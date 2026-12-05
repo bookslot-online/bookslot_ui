@@ -156,6 +156,8 @@ export function AccountUserInfoForm() {
         <AccountContactVerify
           channel={verifyChannel}
           phonePurpose={phoneChangePurpose(savedPhone)}
+          currentEmail={savedEmail}
+          currentPhone={savedPhone}
           onCancel={() => setVerifyChannel(null)}
           onVerified={({ value, verificationToken }) =>
             saveVerifiedContact(verifyChannel, value, verificationToken)

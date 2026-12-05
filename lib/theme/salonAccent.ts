@@ -18,6 +18,22 @@ export const SALON_ACCENT_PRESETS: SalonAccentPreset[] = [
   { id: "slate", name: "Slate", hex: "#54748c" },
 ];
 
+/** Button fills tuned for light salon pages (deeper, readable on cream backgrounds). */
+export const SALON_LIGHT_THEME_FILL_PRESETS: SalonAccentPreset[] = [
+  { id: "champagne", name: "Champagne", hex: "#c9a27a" },
+  { id: "copper", name: "Copper", hex: "#b8744f" },
+  { id: "wine", name: "Wine", hex: "#9a3d4d" },
+  { id: "evergreen", name: "Evergreen", hex: "#2d6b5a" },
+];
+
+/** Slightly lifted accents so buttons stay vivid on dark chrome. */
+export const SALON_DARK_THEME_FILL_PRESETS: SalonAccentPreset[] = [
+  { id: "champagne-glow", name: "Champagne glow", hex: "#d9b48a" },
+  { id: "blush", name: "Blush", hex: "#e0aeb2" },
+  { id: "coral", name: "Soft coral", hex: "#e08a72" },
+  { id: "frost", name: "Frost blue", hex: "#8eb4c9" },
+];
+
 export function readSalonAccentOverride(): string | null {
   if (typeof window === "undefined") return null;
   try {
@@ -60,12 +76,106 @@ export function accentForeground(hex: string): string {
   return l > 0.62 ? "#1a1410" : "#fffdf9";
 }
 
-export function salonThemeStyle(accentHex: string): CSSProperties {
-  const fg = accentForeground(accentHex);
-  return {
-    ["--accent" as string]: accentHex,
-    ["--accent-foreground" as string]: fg,
+export type SalonBrandColors = {
+  accentColorHex?: string;
+  accentColorHexLight?: string;
+  accentColorHexDark?: string;
+  accentForegroundHexLight?: string;
+  accentForegroundHexDark?: string;
+};
+
+export function resolveSalonAccentHex(colors: SalonBrandColors, theme: "light" | "dark"): string {
+  const base = normalizeHex(colors.accentColorHex ?? "#c9a27a");
+  const override =
+    theme === "light" ? readOptionalAccentHex(colors.accentColorHexLight) : readOptionalAccentHex(colors.accentColorHexDark);
+  return override ?? base;
+}
+
+function readOptionalAccentHex(raw?: string | null): string | undefined {
+  if (!raw?.trim()) return undefined;
+  const parsed = parseFlexibleHex(raw);
+  return parsed ? normalizeHex(parsed) : undefined;
+}
+
+/** Drop empty, invalid, or redundant saved overrides so autocontrast stays stable across reloads. */
+export function pruneSalonBrandColors(colors: SalonBrandColors): SalonBrandColors {
+  const accentColorHex = normalizeHex(colors.accentColorHex ?? "#c9a27a");
+  const next: SalonBrandColors = { accentColorHex };
+  const accentColorHexLight = readOptionalAccentHex(colors.accentColorHexLight);
+  const accentColorHexDark = readOptionalAccentHex(colors.accentColorHexDark);
+  if (accentColorHexLight) next.accentColorHexLight = accentColorHexLight;
+  if (accentColorHexDark) next.accentColorHexDark = accentColorHexDark;
+
+  const isStaleForegroundOverride = (theme: "light" | "dark", override: string, accent: string) => {
+    const auto = accentForeground(accent);
+    const normalized = normalizeHex(override);
+    if (normalized === auto) return true;
+    // Older saves pinned cream/dark text per theme instead of contrast against the fill.
+    if (theme === "light" && normalized === "#fffdf9" && auto === "#1a1410") return true;
+    if (theme === "dark" && normalized === "#1a1410" && auto === "#fffdf9") return true;
+    return false;
   };
+
+  const pruneForeground = (
+    theme: "light" | "dark",
+    key: "accentForegroundHexLight" | "accentForegroundHexDark",
+  ) => {
+    const override = readOptionalAccentHex(colors[key]);
+    if (!override) return;
+    const accent = resolveSalonAccentHex(next, theme);
+    if (!isStaleForegroundOverride(theme, override, accent)) {
+      next[key] = override;
+    }
+  };
+
+  pruneForeground("light", "accentForegroundHexLight");
+  pruneForeground("dark", "accentForegroundHexDark");
+  return next;
+}
+
+export function resolveSalonAccentForeground(colors: SalonBrandColors, theme: "light" | "dark"): string {
+  const accent = resolveSalonAccentHex(colors, theme);
+  const override =
+    theme === "light" ? readOptionalAccentHex(colors.accentForegroundHexLight) : readOptionalAccentHex(colors.accentForegroundHexDark);
+  return override ?? accentForeground(accent);
+}
+
+export function salonBrandThemeStyle(colors: SalonBrandColors): CSSProperties {
+  const lightAccent = resolveSalonAccentHex(colors, "light");
+  const darkAccent = resolveSalonAccentHex(colors, "dark");
+  const lightFg = resolveSalonAccentForeground(colors, "light");
+  const darkFg = resolveSalonAccentForeground(colors, "dark");
+  return {
+    ["--salon-accent-light" as string]: lightAccent,
+    ["--salon-accent-dark" as string]: darkAccent,
+    ["--salon-accent-fg-light" as string]: lightFg,
+    ["--salon-accent-fg-dark" as string]: darkFg,
+  };
+}
+
+export function salonThemeStyle(accentHex: string | SalonBrandColors): CSSProperties {
+  if (typeof accentHex === "string") {
+    return salonBrandThemeStyle({ accentColorHex: normalizeHex(accentHex) });
+  }
+  return salonBrandThemeStyle(accentHex);
+}
+
+export function publishSalonBrandThemeVars(colors: SalonBrandColors, root: HTMLElement = document.documentElement) {
+  const style = salonBrandThemeStyle(colors);
+  for (const [key, value] of Object.entries(style)) {
+    if (typeof value === "string") root.style.setProperty(key, value);
+  }
+}
+
+export function clearSalonBrandThemeVars(root: HTMLElement = document.documentElement) {
+  for (const key of [
+    "--salon-accent-light",
+    "--salon-accent-dark",
+    "--salon-accent-fg-light",
+    "--salon-accent-fg-dark",
+  ]) {
+    root.style.removeProperty(key);
+  }
 }
 
 const WORKSPACE_ACCENT_EVENT = "bookslot:workspace-accent";

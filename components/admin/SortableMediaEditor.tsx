@@ -1,6 +1,11 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, GripVertical, Star, Trash2, Upload } from "lucide-react";
+import { ChevronLeft, ChevronRight, Crop, GripVertical, Star, Trash2, Upload } from "lucide-react";
+import {
+  serviceResultPhotoImageProps,
+  serviceResultPhotoLayoutIsCustom,
+  type ServiceResultPhotoLayout,
+} from "@/lib/bookslot/serviceResultPhotoLayout";
 import { useRef, useState } from "react";
 import { BookslotImage } from "@/components/public/BookslotImage";
 import { isHeroVideo, resolveBookslotSrc } from "@/lib/bookslot/assetUrl";
@@ -15,35 +20,49 @@ export type SortableMediaItem = {
 export type SortableMediaLabels = {
   title: string;
   hint: string;
+  /** Hard limits (formats, size) — under the upload control. */
+  formatLimits?: string;
+  /** Optional quality tips — under limits. */
+  formatSuggested?: string;
   choose: string;
   cover: string;
   makeCover: string;
   remove: string;
   moveEarlier: string;
   moveLater: string;
+  crop?: string;
 };
 
 const actionBtn =
-  "grid size-10 shrink-0 place-items-center rounded-xl text-foreground transition-colors hover:bg-[color-mix(in_srgb,var(--foreground)_8%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] disabled:pointer-events-none disabled:opacity-30";
+  "grid size-8 shrink-0 place-items-center rounded-lg text-[var(--foreground)] transition-colors hover:bg-[color-mix(in_srgb,var(--foreground)_12%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] disabled:pointer-events-none disabled:opacity-30";
 
 export function SortableMediaEditor({
   items,
   onChange,
   onAddFiles,
+  validateFile,
+  onValidateError,
   pending,
   labels,
   accept = "image/jpeg,image/png,image/webp,image/gif",
   aspect = "square",
   uploadPosition = "top",
+  getLayout,
+  onEditCrop,
 }: {
   items: SortableMediaItem[];
   onChange: (next: SortableMediaItem[]) => void;
   onAddFiles: (files: File[]) => void;
+  /** Client-side guard before upload (throws on violation). */
+  validateFile?: (file: File) => void;
+  onValidateError?: (message: string) => void;
   pending?: boolean;
   labels: SortableMediaLabels;
   accept?: string;
   aspect?: "square" | "wide";
   uploadPosition?: "top" | "bottom";
+  getLayout?: (id: string) => ServiceResultPhotoLayout | undefined;
+  onEditCrop?: (id: string) => void;
 }) {
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const originRef = useRef<{ id: string; x: number; y: number; armed: boolean; pointerId: number } | null>(
@@ -129,6 +148,14 @@ export function SortableMediaEditor({
           const files = Array.from(e.target.files ?? []);
           e.target.value = "";
           if (!files.length) return;
+          if (validateFile) {
+            try {
+              for (const file of files) validateFile(file);
+            } catch (err: unknown) {
+              onValidateError?.(err instanceof Error ? err.message : "upload_failed");
+              return;
+            }
+          }
           onAddFiles(files);
         }}
       />
@@ -144,6 +171,9 @@ export function SortableMediaEditor({
           const isCover = index === 0;
           const isDragging = draggingId === item.id;
           const video = item.video ?? isHeroVideo(item.src);
+          const layout = !video && getLayout ? getLayout(item.id) : undefined;
+          const imageProps = layout ? serviceResultPhotoImageProps(layout) : { fit: "cover" as const };
+          const framed = layout ? serviceResultPhotoLayoutIsCustom(layout) : false;
           return (
             <li
               key={item.id}
@@ -179,27 +209,58 @@ export function SortableMediaEditor({
                   />
                 ) : item.src.startsWith("blob:") ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={item.src} alt="" className="pointer-events-none size-full object-cover" draggable={false} />
+                  <img
+                    src={item.src}
+                    alt=""
+                    className={`pointer-events-none size-full ${imageProps.fit === "contain" ? "object-contain" : "object-cover"}`}
+                    style={imageProps.style}
+                    draggable={false}
+                  />
                 ) : (
-                  <BookslotImage src={item.src} alt="" className="pointer-events-none" />
+                  <BookslotImage
+                    src={item.src}
+                    alt=""
+                    className="pointer-events-none"
+                    fit={imageProps.fit}
+                    style={imageProps.style}
+                  />
                 )}
-                <div className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-black/40 to-transparent" />
-                <span className="pointer-events-none absolute left-2 top-2 rounded-full bg-[color-mix(in_srgb,var(--background)_88%,transparent)] px-2.5 py-1 text-[11px] font-semibold backdrop-blur-md">
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/55 to-transparent" />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/50 to-transparent" />
+                <span className="pointer-events-none absolute left-2 top-2 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
                   {isCover ? labels.cover : index + 1}
                 </span>
+                {!video && onEditCrop ? (
+                  <button
+                    type="button"
+                    className={`absolute bottom-2 right-2 z-[2] inline-flex h-8 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-semibold shadow-sm backdrop-blur-md transition-colors ${
+                      framed
+                        ? "border-[color-mix(in_srgb,var(--accent)_55%,white)] bg-[var(--accent)] text-[var(--accent-foreground)]"
+                        : "border-white/25 bg-black/60 text-white hover:bg-black/75"
+                    }`}
+                    aria-label={labels.crop ?? "Crop"}
+                    title={labels.crop ?? "Crop"}
+                    disabled={pending}
+                    onPointerDown={(event) => event.stopPropagation()}
+                    onClick={() => onEditCrop(item.id)}
+                  >
+                    <Crop className="size-3.5" strokeWidth={2.2} aria-hidden />
+                    {labels.crop}
+                  </button>
+                ) : null}
               </div>
 
               <div
                 data-media-controls
-                className="flex items-center gap-0.5 border-t border-[var(--surface-border)] p-1"
+                className="flex items-center gap-0.5 bg-[color-mix(in_srgb,var(--foreground)_6%,transparent)] px-1 py-1"
                 onPointerDown={(event) => event.stopPropagation()}
               >
                 <span
-                  className="grid size-10 shrink-0 cursor-grab place-items-center text-muted-foreground active:cursor-grabbing"
+                  className="grid size-8 shrink-0 cursor-grab place-items-center text-[var(--foreground)] active:cursor-grabbing"
                   onPointerDown={(event) => onDragPointerDown(event, item.id)}
                   aria-hidden
                 >
-                  <GripVertical className="size-4" strokeWidth={1.8} />
+                  <GripVertical className="size-4" strokeWidth={2.2} />
                 </span>
                 <button
                   type="button"
@@ -209,10 +270,10 @@ export function SortableMediaEditor({
                   disabled={pending || isCover}
                   onClick={() => makeCover(item.id)}
                 >
-                  <Star className={`size-4 ${isCover ? "fill-current" : ""}`} strokeWidth={1.8} />
+                  <Star className={`size-4 ${isCover ? "fill-current" : ""}`} strokeWidth={2.2} />
                 </button>
                 {items.length > 1 ? (
-                  <div className="ml-auto flex rounded-xl bg-[color-mix(in_srgb,var(--foreground)_5%,transparent)]">
+                  <div className="ml-auto flex rounded-lg bg-[color-mix(in_srgb,var(--foreground)_8%,transparent)]">
                     <button
                       type="button"
                       className={actionBtn}
@@ -221,7 +282,7 @@ export function SortableMediaEditor({
                       disabled={pending || index === 0}
                       onClick={() => shift(item.id, -1)}
                     >
-                      <ChevronLeft className="size-4" strokeWidth={1.8} />
+                      <ChevronLeft className="size-4" strokeWidth={2.2} />
                     </button>
                     <button
                       type="button"
@@ -231,7 +292,7 @@ export function SortableMediaEditor({
                       disabled={pending || index === items.length - 1}
                       onClick={() => shift(item.id, 1)}
                     >
-                      <ChevronRight className="size-4" strokeWidth={1.8} />
+                      <ChevronRight className="size-4" strokeWidth={2.2} />
                     </button>
                   </div>
                 ) : (
@@ -239,13 +300,13 @@ export function SortableMediaEditor({
                 )}
                 <button
                   type="button"
-                  className={`${actionBtn} text-red-600 hover:bg-red-500/10`}
+                  className={`${actionBtn} text-red-500 hover:bg-red-500/15`}
                   aria-label={labels.remove}
                   title={labels.remove}
                   disabled={pending}
                   onClick={() => removeItem(item.id)}
                 >
-                  <Trash2 className="size-4" strokeWidth={1.8} />
+                  <Trash2 className="size-4" strokeWidth={2.2} />
                 </button>
               </div>
             </li>
@@ -254,15 +315,35 @@ export function SortableMediaEditor({
       </ul>
     ) : null;
 
+  const formatHints =
+    labels.formatLimits || labels.formatSuggested ? (
+      <div className="mt-1.5 space-y-1 text-xs leading-relaxed text-muted-foreground">
+        {labels.formatLimits ? (
+          <p className="text-[color-mix(in_srgb,var(--foreground)_86%,transparent)]">{labels.formatLimits}</p>
+        ) : null}
+        {labels.formatSuggested ? <p>{labels.formatSuggested}</p> : null}
+      </div>
+    ) : null;
+
   return (
     <div className="space-y-2">
       <div>
         <p className="text-sm">{labels.title}</p>
         <p className="mt-0.5 text-xs text-muted-foreground">{labels.hint}</p>
       </div>
-      {uploadPosition === "top" ? picker : null}
+      {uploadPosition === "top" ? (
+        <>
+          {picker}
+          {formatHints}
+        </>
+      ) : null}
       {grid}
-      {uploadPosition === "bottom" ? picker : null}
+      {uploadPosition === "bottom" ? (
+        <>
+          {picker}
+          {formatHints}
+        </>
+      ) : null}
     </div>
   );
 }

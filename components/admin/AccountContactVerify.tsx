@@ -19,7 +19,6 @@ import {
 import { onboardingStrings } from "@/lib/i18n/onboarding-strings";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 import {
-  isValidPhoneNumber,
   normalizePhoneInput,
   sendPhoneVerificationCode,
   verifyPhoneVerificationCode,
@@ -29,17 +28,30 @@ import {
   resolvePhoneVerificationError,
   shouldPromptPhoneVerificationResend,
 } from "@/lib/phone/resolvePhoneVerificationError";
+import {
+  accountEmailFieldError,
+  accountPhoneFieldError,
+} from "@/lib/users/accountContactFieldErrors";
 
 export type AccountContactChannel = "email" | "phone";
 
 type Props = {
   channel: AccountContactChannel;
   phonePurpose?: PhoneVerificationPurpose;
+  currentEmail?: string;
+  currentPhone?: string;
   onVerified: (result: { value: string; verificationToken: string }) => void | Promise<void>;
   onCancel: () => void;
 };
 
-export function AccountContactVerify({ channel, phonePurpose = "CHANGE_PHONE", onVerified, onCancel }: Props) {
+export function AccountContactVerify({
+  channel,
+  phonePurpose = "CHANGE_PHONE",
+  currentEmail,
+  currentPhone,
+  onVerified,
+  onCancel,
+}: Props) {
   const { locale } = useAppLocale();
   const t = useBookslotTranslation();
   const copy = onboardingStrings(locale);
@@ -50,14 +62,40 @@ export function AccountContactVerify({ channel, phonePurpose = "CHANGE_PHONE", o
   const [challengeId, setChallengeId] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [phoneFieldCommitted, setPhoneFieldCommitted] = useState(false);
   const [resendSecondsLeft, setResendSecondsLeft] = useState(0);
   const verifyInFlightRef = useRef(false);
 
   const normalizedEmail = value.trim().toLowerCase();
   const normalizedPhone = normalizePhoneInput(value);
   const sent = Boolean(challengeId);
-
+  const fieldCopy = {
+    phoneInvalidFormat: copy.phoneInvalidFormat,
+    phoneUnchanged: copy.phoneUnchanged,
+    invalidEmail: copy.invalidEmail,
+    emailUnchanged: copy.emailUnchanged,
+  };
+  const phoneFieldError = accountPhoneFieldError(
+    value,
+    phonePurpose === "CHANGE_PHONE" ? currentPhone : undefined,
+    fieldCopy,
+    { commit: phoneFieldCommitted },
+  );
+  const phoneSendError = accountPhoneFieldError(
+    value,
+    phonePurpose === "CHANGE_PHONE" ? currentPhone : undefined,
+    fieldCopy,
+    { commit: true },
+  );
+  const fieldError = sent
+    ? null
+    : channel === "email"
+      ? accountEmailFieldError(value, currentEmail, fieldCopy)
+      : phoneFieldError;
+  const sendBlocked =
+    !value.trim() ||
+    (channel === "email" ? Boolean(accountEmailFieldError(value, currentEmail, fieldCopy)) : Boolean(phoneSendError));
   useEffect(() => {
     if (resendSecondsLeft <= 0) return;
     const timer = window.setInterval(() => {
@@ -67,12 +105,9 @@ export function AccountContactVerify({ channel, phonePurpose = "CHANGE_PHONE", o
   }, [resendSecondsLeft]);
 
   const sendCode = useCallback(async () => {
-    setError(null);
+    if (sendBlocked) return;
+    setActionError(null);
     if (channel === "email") {
-      if (!normalizedEmail.includes("@")) {
-        setError(copy.invalidEmail);
-        return;
-      }
       setPending(true);
       try {
         const data = await sendEmailVerificationCode(normalizedEmail, "CHANGE_EMAIL", smsLocale, authToken);
@@ -83,7 +118,7 @@ export function AccountContactVerify({ channel, phonePurpose = "CHANGE_PHONE", o
         const retryAfter = retryAfterSecondsFromUnknown(e);
         if (retryAfter) setResendSecondsLeft(retryAfter);
         const raw = e instanceof Error ? e.message : null;
-        setError(
+        setActionError(
           formatVerificationResendWait(
             resolveEmailVerificationError(raw, copy, copy.emailVerificationSendFailed),
             retryAfter ?? 1,
@@ -95,10 +130,6 @@ export function AccountContactVerify({ channel, phonePurpose = "CHANGE_PHONE", o
       return;
     }
 
-    if (!isValidPhoneNumber(normalizedPhone)) {
-      setError(copy.phoneInvalidFormat);
-      return;
-    }
     setPending(true);
     try {
       const data = await sendPhoneVerificationCode(normalizedPhone, phonePurpose, smsLocale, authToken);
@@ -109,7 +140,7 @@ export function AccountContactVerify({ channel, phonePurpose = "CHANGE_PHONE", o
       const retryAfter = retryAfterSecondsFromUnknown(e);
       if (retryAfter) setResendSecondsLeft(retryAfter);
       const raw = e instanceof Error ? e.message : null;
-      setError(
+      setActionError(
         formatVerificationResendWait(
           resolvePhoneVerificationError(raw, copy, copy.phoneVerificationSendFailed),
           retryAfter ?? 1,
@@ -118,18 +149,18 @@ export function AccountContactVerify({ channel, phonePurpose = "CHANGE_PHONE", o
     } finally {
       setPending(false);
     }
-  }, [authToken, channel, copy, normalizedEmail, normalizedPhone, phonePurpose, smsLocale]);
+  }, [authToken, channel, copy, normalizedEmail, normalizedPhone, phonePurpose, sendBlocked, smsLocale]);
 
   const verifyCode = useCallback(async () => {
     if (verifyInFlightRef.current || pending || !challengeId) return;
     const trimmedCode = code.trim().replace(/\D/g, "");
     if (trimmedCode.length !== 6) {
-      setError(channel === "email" ? copy.emailVerificationInvalidCode : copy.phoneVerificationInvalidCode);
+      setActionError(channel === "email" ? copy.emailVerificationInvalidCode : copy.phoneVerificationInvalidCode);
       return;
     }
     verifyInFlightRef.current = true;
     setPending(true);
-    setError(null);
+    setActionError(null);
     try {
       if (channel === "email") {
         const data = await verifyEmailVerificationCode(challengeId, normalizedEmail, trimmedCode);
@@ -147,7 +178,7 @@ export function AccountContactVerify({ channel, phonePurpose = "CHANGE_PHONE", o
           setChallengeId(null);
           setCode("");
         }
-        setError(
+        setActionError(
           formatVerificationResendWait(
             resolveEmailVerificationError(raw, copy, copy.emailVerificationVerifyFailed),
             retryAfter ?? 1,
@@ -158,7 +189,7 @@ export function AccountContactVerify({ channel, phonePurpose = "CHANGE_PHONE", o
           setChallengeId(null);
           setCode("");
         }
-        setError(
+        setActionError(
           formatVerificationResendWait(
             resolvePhoneVerificationError(raw, copy, copy.phoneVerificationVerifyFailed),
             retryAfter ?? 1,
@@ -183,12 +214,26 @@ export function AccountContactVerify({ channel, phonePurpose = "CHANGE_PHONE", o
         <input
           className="field-control focus-ring mt-1 w-full"
           value={value}
-          onChange={(e) => setValue(e.target.value)}
+          onChange={(e) => {
+            setValue(e.target.value);
+            setActionError(null);
+            if (channel === "phone") setPhoneFieldCommitted(false);
+          }}
+          onBlur={() => {
+            if (channel === "phone" && value.trim()) setPhoneFieldCommitted(true);
+          }}
           disabled={sent || pending}
           type={channel === "email" ? "email" : "tel"}
           autoComplete={channel === "email" ? "email" : "tel"}
+          aria-invalid={Boolean(fieldError)}
         />
       </label>
+
+      {fieldError ? (
+        <p className="text-sm text-[var(--danger)]" role="alert">
+          {fieldError}
+        </p>
+      ) : null}
 
       {sent ? (
         <>
@@ -208,9 +253,9 @@ export function AccountContactVerify({ channel, phonePurpose = "CHANGE_PHONE", o
         </>
       ) : null}
 
-      {error ? (
+      {actionError ? (
         <p className="text-sm text-[var(--danger)]" role="alert">
-          {error}
+          {actionError}
         </p>
       ) : null}
 
@@ -218,7 +263,7 @@ export function AccountContactVerify({ channel, phonePurpose = "CHANGE_PHONE", o
         {!sent ? (
           <button
             type="button"
-            disabled={pending || !value.trim()}
+            disabled={pending || sendBlocked}
             onClick={() => void sendCode()}
             className="btn-primary focus-ring h-10 px-4 disabled:opacity-60"
           >

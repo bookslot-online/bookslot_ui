@@ -229,7 +229,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="flex min-h-screen" style={salonThemeStyle(accent)}>
+    <div className="salon-brand-themed flex min-h-screen" style={salonThemeStyle(accent)}>
       {open ? (
         <button
           type="button"

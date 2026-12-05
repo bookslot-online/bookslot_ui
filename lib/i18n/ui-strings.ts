@@ -30,6 +30,7 @@ export type UiCopy = {
   servicesAll: string;
   servicesUncategorized: string;
   servicesNoMatch: string;
+  stepPickDate: string;
   stepPickTime: string;
   stepYourDetails: string;
   flowHint: string;
@@ -64,6 +65,14 @@ export type UiCopy = {
   ariaThemeMenu: string;
   ariaAppearance: string;
   ariaProgress: string;
+  bookingOtherDates: string;
+  bookingHideCalendar: string;
+  bookingTapTime: string;
+  bookingTimeMorning: string;
+  bookingTimeAfternoon: string;
+  bookingTimeEvening: string;
+  bookingChangeDate: string;
+  fieldRequired: string;
 };
 
 const en: UiCopy = {
@@ -96,7 +105,8 @@ const en: UiCopy = {
   servicesAll: "All",
   servicesUncategorized: "Other",
   servicesNoMatch: "No services match that search.",
-  stepPickTime: "Pick date & time",
+  stepPickDate: "Pick a date",
+  stepPickTime: "Pick a time",
   stepYourDetails: "Your details",
   flowHint: "Pick a service, choose a time, confirm — takes about a minute.",
   scrollToBook: "Book now",
@@ -130,6 +140,14 @@ const en: UiCopy = {
   ariaThemeMenu: "Theme and accent color",
   ariaAppearance: "Appearance",
   ariaProgress: "Progress",
+  bookingOtherDates: "Other dates",
+  bookingHideCalendar: "Hide calendar",
+  bookingTapTime: "Tap a slot",
+  bookingTimeMorning: "Morning",
+  bookingTimeAfternoon: "Afternoon",
+  bookingTimeEvening: "Evening",
+  bookingChangeDate: "Change",
+  fieldRequired: "Fill out this field.",
 };
 
 const cs: UiCopy = {
@@ -162,7 +180,8 @@ const cs: UiCopy = {
   servicesAll: "Vše",
   servicesUncategorized: "Další",
   servicesNoMatch: "Žádná služba tomu neodpovídá.",
-  stepPickTime: "Datum a čas",
+  stepPickDate: "Vyberte datum",
+  stepPickTime: "Vyberte čas",
   stepYourDetails: "Vaše údaje",
   flowHint: "Vyberte službu, termín a potvrďte — zabere to minutu.",
   scrollToBook: "Rezervovat",
@@ -196,6 +215,14 @@ const cs: UiCopy = {
   ariaThemeMenu: "Vzhled a barva akcentu",
   ariaAppearance: "Vzhled",
   ariaProgress: "Postup",
+  bookingOtherDates: "Další dny",
+  bookingHideCalendar: "Skrýt kalendář",
+  bookingTapTime: "Klepněte na čas",
+  bookingTimeMorning: "Dopoledne",
+  bookingTimeAfternoon: "Odpoledne",
+  bookingTimeEvening: "Večer",
+  bookingChangeDate: "Změnit",
+  fieldRequired: "Vyplňte toto pole.",
 };
 
 const uk: UiCopy = {
@@ -228,7 +255,8 @@ const uk: UiCopy = {
   servicesAll: "Усі",
   servicesUncategorized: "Інше",
   servicesNoMatch: "Нічого не знайдено за цим запитом.",
-  stepPickTime: "Дата й час",
+  stepPickDate: "Оберіть дату",
+  stepPickTime: "Оберіть час",
   stepYourDetails: "Ваші дані",
   flowHint: "Оберіть послугу, час і підтвердіть — хвилина часу.",
   scrollToBook: "Записатися",
@@ -262,6 +290,14 @@ const uk: UiCopy = {
   ariaThemeMenu: "Тема та колір акценту",
   ariaAppearance: "Вигляд",
   ariaProgress: "Кроки",
+  bookingOtherDates: "Інші дати",
+  bookingHideCalendar: "Сховати календар",
+  bookingTapTime: "Оберіть час",
+  bookingTimeMorning: "Ранок",
+  bookingTimeAfternoon: "День",
+  bookingTimeEvening: "Вечір",
+  bookingChangeDate: "Змінити",
+  fieldRequired: "Заповніть це поле.",
 };
 
 const ru: UiCopy = {
@@ -294,7 +330,8 @@ const ru: UiCopy = {
   servicesAll: "Все",
   servicesUncategorized: "Другое",
   servicesNoMatch: "Ничего не найдено по этому запросу.",
-  stepPickTime: "Дата и время",
+  stepPickDate: "Выберите дату",
+  stepPickTime: "Выберите время",
   stepYourDetails: "Ваши данные",
   flowHint: "Выберите услугу, время и подтвердите — минута.",
   scrollToBook: "Записаться",
@@ -328,6 +365,14 @@ const ru: UiCopy = {
   ariaThemeMenu: "Тема и цвет акцента",
   ariaAppearance: "Вид",
   ariaProgress: "Шаги",
+  bookingOtherDates: "Другие даты",
+  bookingHideCalendar: "Скрыть календарь",
+  bookingTapTime: "Выберите время",
+  bookingTimeMorning: "Утро",
+  bookingTimeAfternoon: "День",
+  bookingTimeEvening: "Вечер",
+  bookingChangeDate: "Изменить",
+  fieldRequired: "Заполните это поле.",
 };
 
 const de: UiCopy = {
@@ -355,7 +400,8 @@ const de: UiCopy = {
   next: "Weiter",
   back: "Zurück",
   stepPickService: "Leistung wählen",
-  stepPickTime: "Datum & Zeit",
+  stepPickDate: "Datum wählen",
+  stepPickTime: "Uhrzeit wählen",
   stepYourDetails: "Ihre Daten",
   flowHint: "Leistung, Zeit, bestätigen — etwa eine Minute.",
   scrollToBook: "Jetzt buchen",
@@ -367,6 +413,12 @@ const de: UiCopy = {
   errSubscriptionRequired: "Dieses Studio nimmt derzeit keine neuen Buchungen an.",
   bookingsPaused: "Online-Buchung ist pausiert.",
   doneDismiss: "Fertig",
+  bookingTapTime: "Uhrzeit antippen",
+  bookingTimeMorning: "Vormittag",
+  bookingTimeAfternoon: "Nachmittag",
+  bookingTimeEvening: "Abend",
+  bookingChangeDate: "Ändern",
+  fieldRequired: "Bitte füllen Sie dieses Feld aus.",
 };
 
 const fr: UiCopy = {
@@ -394,7 +446,8 @@ const fr: UiCopy = {
   next: "Suivant",
   back: "Retour",
   stepPickService: "Choisir une prestation",
-  stepPickTime: "Date et heure",
+  stepPickDate: "Choisir une date",
+  stepPickTime: "Choisir une heure",
   stepYourDetails: "Vos coordonnées",
   flowHint: "Prestation, créneau, confirmation — une minute.",
   scrollToBook: "Réserver",
@@ -405,6 +458,12 @@ const fr: UiCopy = {
   errSubscriptionRequired: "Ce studio n’accepte pas de nouvelles réservations.",
   bookingsPaused: "La réservation en ligne est en pause.",
   doneDismiss: "Terminé",
+  bookingTapTime: "Appuyez sur un créneau",
+  bookingTimeMorning: "Matin",
+  bookingTimeAfternoon: "Après-midi",
+  bookingTimeEvening: "Soir",
+  bookingChangeDate: "Modifier",
+  fieldRequired: "Veuillez renseigner ce champ.",
 };
 
 const es: UiCopy = {
@@ -432,7 +491,8 @@ const es: UiCopy = {
   next: "Continuar",
   back: "Atrás",
   stepPickService: "Elegir servicio",
-  stepPickTime: "Fecha y hora",
+  stepPickDate: "Elegir fecha",
+  stepPickTime: "Elegir hora",
   stepYourDetails: "Sus datos",
   flowHint: "Servicio, hora, confirmar — un minuto.",
   scrollToBook: "Reservar",
@@ -443,6 +503,12 @@ const es: UiCopy = {
   errSubscriptionRequired: "Este estudio no acepta nuevas reservas.",
   bookingsPaused: "La reserva en línea está pausada.",
   doneDismiss: "Listo",
+  bookingTapTime: "Toque un horario",
+  bookingTimeMorning: "Mañana",
+  bookingTimeAfternoon: "Tarde",
+  bookingTimeEvening: "Noche",
+  bookingChangeDate: "Cambiar",
+  fieldRequired: "Rellene este campo.",
 };
 
 const pl: UiCopy = {
@@ -465,7 +531,8 @@ const pl: UiCopy = {
   mapsOpen: "Otwórz w Mapach",
   hours: "Godziny otwarcia",
   stepPickService: "Wybierz usługę",
-  stepPickTime: "Data i godzina",
+  stepPickDate: "Wybierz datę",
+  stepPickTime: "Wybierz godzinę",
   stepYourDetails: "Twoje dane",
   flowHint: "Usługa, termin, potwierdzenie — minuta.",
   scrollToBook: "Zarezerwuj",
@@ -477,6 +544,12 @@ const pl: UiCopy = {
   errSubscriptionRequired: "To studio nie przyjmuje teraz nowych rezerwacji.",
   bookingsPaused: "Rezerwacja online jest wstrzymana.",
   doneDismiss: "Gotowe",
+  bookingTapTime: "Wybierz godzinę",
+  bookingTimeMorning: "Rano",
+  bookingTimeAfternoon: "Po południu",
+  bookingTimeEvening: "Wieczór",
+  bookingChangeDate: "Zmień",
+  fieldRequired: "Wypełnij to pole.",
 };
 
 const byLocale: Record<AppLocale, UiCopy> = {

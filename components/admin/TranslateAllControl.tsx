@@ -4,8 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import {
   fetchTranslationJob,
   runWorkspaceTranslations,
+  type RetranslatePolicy,
   type TranslationJobDto,
 } from "@/lib/bookslot/workspaceAdminApi";
+import { ApiRequestError } from "@/lib/api";
+import { TranslationPolicyDialog } from "@/components/admin/TranslationPolicyDialog";
 import {
   readTranslationJobDismissed,
   shouldAttachTranslationJobDialog,
@@ -33,11 +36,19 @@ export function TranslateAllControl({
     remaining: string;
     done: string;
     hint: string;
+    policyTitle: string;
+    policyBody: string;
+    policyReplaceAuto: string;
+    policyKeepManual: string;
+    policyRemember: string;
+    cancel: string;
   };
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const postedRef = useRef(false);
   const [open, setOpen] = useState(false);
+  const [policyOpen, setPolicyOpen] = useState(false);
+  const [policyPending, setPolicyPending] = useState(false);
   const [job, setJob] = useState<TranslationJobDto | null>(null);
   const [error, setError] = useState<string | null>(null);
   const running = job?.status === "RUNNING";
@@ -110,20 +121,33 @@ export function TranslateAllControl({
     };
   }, [open, workspaceId, running]);
 
-  async function startOrAttach() {
+  async function runJob(options?: {
+    retranslatePolicy?: RetranslatePolicy;
+    rememberRetranslatePolicy?: boolean;
+  }) {
     setError(null);
     writeTranslationJobDismissed(workspaceId, false);
     setOpen(true);
     if (postedRef.current) return;
     postedRef.current = true;
     try {
-      const started = await runWorkspaceTranslations(workspaceId);
+      const started = await runWorkspaceTranslations(workspaceId, options);
       setJob(started);
+      setPolicyOpen(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : labels.failed);
+      if (err instanceof ApiRequestError && err.errorCode === "TRANSLATION_POLICY_REQUIRED") {
+        setOpen(false);
+        setPolicyOpen(true);
+      } else {
+        setError(err instanceof Error ? err.message : labels.failed);
+      }
     } finally {
       postedRef.current = false;
     }
+  }
+
+  async function startOrAttach() {
+    await runJob();
   }
 
   const failed = job?.status === "FAILED" || Boolean(error);
@@ -159,6 +183,25 @@ export function TranslateAllControl({
       <button type="button" className="btn-secondary" onClick={() => void startOrAttach()}>
         {labels.translateAll}
       </button>
+      <TranslationPolicyDialog
+        open={policyOpen}
+        title={labels.policyTitle}
+        body={labels.policyBody}
+        replaceAutoLabel={labels.policyReplaceAuto}
+        keepManualLabel={labels.policyKeepManual}
+        rememberLabel={labels.policyRemember}
+        cancelLabel={labels.cancel}
+        pending={policyPending}
+        onChoose={(policy, remember) => {
+          setPolicyPending(true);
+          void runJob({ retranslatePolicy: policy, rememberRetranslatePolicy: remember }).finally(() =>
+            setPolicyPending(false),
+          );
+        }}
+        onCancel={() => {
+          if (!policyPending) setPolicyOpen(false);
+        }}
+      />
       <dialog
         ref={ref}
         className="app-confirm-dialog"

@@ -1,5 +1,7 @@
 import type { HeroSlideLayout } from "./heroSlideLayout";
 
+export type { HeroSlideLayout as ServiceResultPhotoLayout } from "./heroSlideLayout";
+
 export type WeeklyHourBlock = {
   dayOfWeek: number;
   opensAt?: string;
@@ -34,6 +36,10 @@ export type WorkspacePublicDto = {
   heroAssetPaths?: string[];
   heroSlideLayouts?: HeroSlideLayout[];
   accentColorHex?: string;
+  accentColorHexLight?: string;
+  accentColorHexDark?: string;
+  accentForegroundHexLight?: string;
+  accentForegroundHexDark?: string;
   heroTextMode?: string;
   heroTextSize?: string;
   heroTextColor?: string;
@@ -46,6 +52,9 @@ export type WorkspacePublicDto = {
   claimStatus?: string | null;
   claimToken?: string | null;
   claimExpiresAt?: string | null;
+  serviceCatalogEnabled?: boolean;
+  serviceCatalogMinCount?: number;
+  serviceCatalogDetailSize?: string;
 };
 
 export type TreatmentPublicDto = {
@@ -58,6 +67,7 @@ export type TreatmentPublicDto = {
   durationMinutes: number;
   coverAssetPath?: string;
   resultAssetPaths?: string[];
+  resultAssetLayouts?: HeroSlideLayout[];
   categoriesByLocale?: Record<string, string>;
   sortIndex: number;
 };

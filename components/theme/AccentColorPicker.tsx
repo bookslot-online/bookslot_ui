@@ -22,9 +22,9 @@ export function AccentColorPicker({
 
   return (
     <div className={`flex flex-col gap-3 ${align === "start" ? "items-start" : "items-center"}`}>
-      <label className={`text-sm ${align === "start" ? "text-left" : "text-center"}`}>
-        {customHexLabel}
-        <span className="mt-1 flex items-center justify-center gap-2">
+      <div className={`flex flex-col gap-1.5 ${align === "start" ? "items-start" : "items-center"}`}>
+        <span className={`text-sm ${align === "start" ? "text-left" : "text-center"}`}>{customHexLabel}</span>
+        <div className="flex items-center justify-center gap-2">
           <input
             type="color"
             aria-label={customHexLabel}
@@ -33,6 +33,7 @@ export function AccentColorPicker({
             onChange={(e) => onAccent(normalizeHex(e.target.value))}
           />
           <input
+            aria-label={customHexLabel}
             className="w-[9.75rem] rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2 font-mono text-sm uppercase tracking-wide"
             value={hexDraft}
             placeholder="#C9A27A"
@@ -47,8 +48,8 @@ export function AccentColorPicker({
             }}
             onBlur={() => setHexDraft(normalizeHex(accent).toUpperCase())}
           />
-        </span>
-      </label>
+        </div>
+      </div>
       <ul className={`flex flex-wrap items-center gap-2 ${align === "start" ? "justify-start" : "justify-center"}`}>
         {SALON_ACCENT_PRESETS.map((p) => (
           <li key={p.id}>

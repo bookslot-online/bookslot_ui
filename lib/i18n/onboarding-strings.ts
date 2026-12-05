@@ -100,6 +100,7 @@ export type OnboardingCopy = {
   logoLabel: string;
   logoHint: string;
   logoLimit: string;
+  logoFormatSuggested: string;
   logoChoose: string;
   logoChange: string;
   logoTooLarge: string;
@@ -110,10 +111,13 @@ export type OnboardingCopy = {
   logoCropZoom: string;
   logoCropPreview: string;
   logoCropReplace: string;
+  logoCropReset: string;
+  logoCropDragHint: string;
   logoCropCancel: string;
   heroLabel: string;
   heroHint: string;
   heroLimit: string;
+  heroFormatHint: string;
   heroChoose: string;
   heroChange: string;
   heroTooLarge: string;
@@ -296,21 +300,28 @@ const en: OnboardingCopy = {
   bookPreview: "Book now",
   logoLabel: "Logo next to your name",
   logoHint: "A round picture beside your studio name at the top of every page. Skip it and guests see the first letter instead.",
-  logoLimit: "Any photo up to 20 MB — you’ll crop it to a circle.",
+  logoLimit:
+    "Limits: JPEG, PNG, WebP, or GIF only, up to 20 MB; shortest side at least 128 px.",
+  logoFormatSuggested: "Recommended: square or near-square, from 512×512 px.",
   logoChoose: "Add logo",
   logoChange: "Change logo",
   logoTooLarge: "The photo must be 20 MB or smaller.",
   logoWrongSize: "Use a photo at least 128 pixels on the shortest side.",
-  logoCropTitle: "Frame the round logo",
-  logoCropHint: "Drag to move. Scroll or pinch to zoom. The circle sits next to your name.",
-  logoCropApply: "Use this crop",
+  logoCropTitle: "Logo",
+  logoCropHint: "Press and drag to move. Zoom with the slider or scroll wheel.",
+  logoCropApply: "Done",
   logoCropZoom: "Zoom",
   logoCropPreview: "Next to your name",
-  logoCropReplace: "Choose another",
+  logoCropReplace: "Choose another photo",
+  logoCropReset: "Center",
+  logoCropDragHint: "Press and drag",
   logoCropCancel: "Cancel",
   heroLabel: "Cover at the top of the page",
   heroHint: "The large photo or short video that guests see first. Optional — the site works without it.",
-  heroLimit: "Photos up to 20 MB, video up to 80 MB.",
+  heroLimit:
+    "Limits: photos up to 20 MB (JPEG, PNG, WebP, GIF); video up to 80 MB (MP4, WebM, MOV). Larger files are rejected.",
+  heroFormatHint:
+    "Recommended: landscape framing, aspect 16∶9–16∶10, about 1920×1080–2560×1440.",
   heroChoose: "Add cover",
   heroChange: "Change cover",
   heroTooLarge: "File is too large (photos 20 MB, video 80 MB).",
@@ -494,28 +505,35 @@ const uk: OnboardingCopy = {
   aboutExampleHtml: `<p>Тиха студія для тих, кому важливо, як виглядають руки у звичайний вівторок, а не лише в день запису.</p><p>Працюю з <strong>однією гостею за раз</strong>. Без сусіднього апарата, без поспіху на кутикулах і з часом, щоб форма сіла як треба. Класичний манікюр або гель, який має виглядати чисто й на десятий день.</p><p>Обираєте час онлайн — я підтверджую слот, і година в студії належить лише вам.</p><h3>У студії</h3><ul><li>Манікюр і гель-лак, які робляться руками, не конвеєром</li><li>Форми під реальне життя — клавіатура, зал, діти</li><li>Стерильні інструменти на кожен візит</li><li>Запис за хвилину, без дзвінків «а є віконце?»</li></ul>`,
   visualTitle: "Як вас побачать гості",
   visualSubtitle:
-    "На сайті три речі: круглий логотип біля назви, велике фото зверху і колір кнопки «Записатися». Усе можна додати пізніше.",
+    "На сайті три речі: круглий логотип біля назви, обкладинка зверху (фото чи відео) і колір кнопки «Записатися». Усе можна додати пізніше.",
   visualPreviewLabel: "Так це виглядає на сайті",
   bookPreview: "Записатися",
   logoLabel: "Логотип біля назви",
   logoHint: "Кругла картинка зліва від назви студії на кожній сторінці. Якщо не додати — гості побачать першу літеру.",
-  logoLimit: "Будь-яке фото до 20 МБ — далі оберете круглий фрагмент.",
+  logoLimit:
+    "Обмеження: лише JPEG, PNG, WebP або GIF, до 20 МБ; найкоротший бік — від 128 px.",
+  logoFormatSuggested: "Рекомендуємо: квадрат або майже квадрат, від 512×512 px.",
   logoChoose: "Додати логотип",
   logoChange: "Змінити логотип",
   logoTooLarge: "Фото має бути не більше 20 МБ.",
   logoWrongSize: "Найкоротший бік фото має бути щонайменше 128 пікселів.",
-  logoCropTitle: "Оберіть круглий фрагмент",
-  logoCropHint: "Перетягніть і масштабуйте. У кружку — те, що стоятиме біля назви.",
-  logoCropApply: "Взяти цей фрагмент",
+  logoCropTitle: "Логотип",
+  logoCropHint: "Затисни й посунь. Масштаб — повзунок або колесо.",
+  logoCropApply: "Готово",
   logoCropZoom: "Масштаб",
   logoCropPreview: "Біля назви",
   logoCropReplace: "Інше фото",
+  logoCropReset: "По центру",
+  logoCropDragHint: "Затисни й посунь",
   logoCropCancel: "Скасувати",
-  heroLabel: "Велике фото зверху сайту",
-  heroHint: "Перше, що бачить гість. Фото або коротке відео. Можна пропустити — сайт працює і без нього.",
-  heroLimit: "Фото до 20 МБ, відео до 80 МБ.",
-  heroChoose: "Додати фото",
-  heroChange: "Змінити фото",
+  heroLabel: "Обкладинка зверху сайту",
+  heroHint: "Перше, що бачить гість. Фото або коротке відео. Можна пропустити — сайт працює і без неї.",
+  heroLimit:
+    "Обмеження: фото до 20 МБ (JPEG, PNG, WebP, GIF); відео до 80 МБ (MP4, WebM, MOV). Більші файли не завантажаться.",
+  heroFormatHint:
+    "Рекомендуємо: альбомний кадр, співвідношення 16∶9–16∶10, орієнтовно 1920×1080–2560×1440.",
+  heroChoose: "Додати обкладинку",
+  heroChange: "Змінити обкладинку",
   heroTooLarge: "Файл завеликий (фото 20 МБ, відео 80 МБ).",
   accent: "Колір кнопки «Записатися»",
   accentHint: "Цей колір на кнопці запису, посиланнях і підсвічуванні. Підберіть під логотип.",
@@ -702,23 +720,30 @@ const ru: OnboardingCopy = {
   bookPreview: "Записаться",
   logoLabel: "Логотип рядом с названием",
   logoHint: "Круглая картинка слева от названия студии на каждой странице. Если не добавить — гости увидят первую букву.",
-  logoLimit: "Любое фото до 20 МБ — дальше выберете круглый фрагмент.",
+  logoLimit:
+    "Ограничения: только JPEG, PNG, WebP или GIF, до 20 МБ; короткая сторона — от 128 px.",
+  logoFormatSuggested: "Рекомендуем: квадрат или почти квадрат, от 512×512 px.",
   logoChoose: "Добавить логотип",
   logoChange: "Изменить логотип",
   logoTooLarge: "Фото должно быть не больше 20 МБ.",
   logoWrongSize: "Короткая сторона фото должна быть не меньше 128 пикселей.",
-  logoCropTitle: "Выберите круглый фрагмент",
-  logoCropHint: "Перетащите и масштабируйте. В круге — то, что будет рядом с названием.",
-  logoCropApply: "Взять этот фрагмент",
+  logoCropTitle: "Логотип",
+  logoCropHint: "Зажмите и сдвиньте. Масштаб — ползунок или колесо.",
+  logoCropApply: "Готово",
   logoCropZoom: "Масштаб",
   logoCropPreview: "Рядом с названием",
   logoCropReplace: "Другое фото",
+  logoCropReset: "По центру",
+  logoCropDragHint: "Зажмите и сдвиньте",
   logoCropCancel: "Отмена",
-  heroLabel: "Большое фото сверху сайта",
-  heroHint: "Первое, что видит гость. Фото или короткое видео. Можно пропустить — сайт работает и без него.",
-  heroLimit: "Фото до 20 МБ, видео до 80 МБ.",
-  heroChoose: "Добавить фото",
-  heroChange: "Изменить фото",
+  heroLabel: "Обложка сверху сайта",
+  heroHint: "Первое, что видит гость. Фото или короткое видео. Можно пропустить — сайт работает и без неё.",
+  heroLimit:
+    "Ограничения: фото до 20 МБ (JPEG, PNG, WebP, GIF); видео до 80 МБ (MP4, WebM, MOV). Крупнее не загрузится.",
+  heroFormatHint:
+    "Рекомендуем: альбомный кадр, соотношение 16∶9–16∶10, ориентировочно 1920×1080–2560×1440.",
+  heroChoose: "Добавить обложку",
+  heroChange: "Изменить обложку",
   heroTooLarge: "Файл слишком большой (фото 20 МБ, видео 80 МБ).",
   accent: "Цвет кнопки «Записаться»",
   accentHint: "Этот цвет на кнопке записи, ссылках и подсветке. Подберите под логотип.",

@@ -17,10 +17,13 @@ export function afterAvailabilityRefresh({
   date: string;
   startsAt: string | null | undefined;
   step: string;
-}): { slotGone: boolean; bounceToDatetime: boolean } {
+}): { slotGone: boolean; bounceToTime: boolean } {
+  if (step === "done") {
+    return { slotGone: false, bounceToTime: false };
+  }
   const slotGone = Boolean(startsAt) && !slotStillOpen(slotsByDate, date, startsAt);
   return {
     slotGone,
-    bounceToDatetime: slotGone && step === "contact",
+    bounceToTime: slotGone && step === "contact",
   };
 }

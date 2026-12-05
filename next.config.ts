@@ -1,7 +1,16 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  reactStrictMode: false,
   allowedDevOrigins: ["*.trycloudflare.com"],
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [{ key: "Permissions-Policy", value: "autoplay=*" }],
+      },
+    ];
+  },
   async rewrites() {
     return [
       {

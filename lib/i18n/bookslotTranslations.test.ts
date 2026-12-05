@@ -85,6 +85,21 @@ describe("bookslotTranslations owner copy translation", () => {
   });
 });
 
+describe("bookslotTranslations media upload copy", () => {
+  const locales = ["cs", "en", "uk", "ru", "de", "fr", "es", "pl"] as const;
+
+  it.each(locales)("has split hero and service photo format strings (%s)", (locale) => {
+    const admin = bookslotTranslations(locale).admin;
+    expect(admin.heroMediaFormatLimits).toEqual(expect.any(String));
+    expect(admin.heroMediaFormatSuggested).toEqual(expect.any(String));
+    expect(admin.resultPhotosFormatLimits).toEqual(expect.any(String));
+    expect(admin.resultPhotosFormatSuggested).toEqual(expect.any(String));
+    expect(admin.chooseMedia).toEqual(expect.any(String));
+    expect(admin.logoFormatLimits).toEqual(expect.any(String));
+    expect(admin.logoFormatSuggested).toEqual(expect.any(String));
+  });
+});
+
 describe("bookslotTranslations hero copy position", () => {
   it("exposes copy-position admin copy in every locale catalog", () => {
     for (const locale of APP_LOCALES) {

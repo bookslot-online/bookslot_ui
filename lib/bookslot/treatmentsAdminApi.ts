@@ -1,5 +1,6 @@
 import { fetchJSON } from "@/lib/api";
 import { apiUrl, getApiBase } from "@/lib/apiBase";
+import type { HeroSlideLayout } from "./heroSlideLayout";
 import type { RetranslatePolicy } from "./workspaceAdminApi";
 
 const API_BASE = getApiBase();
@@ -14,6 +15,7 @@ export type TreatmentAdminDto = {
   durationMinutes: number;
   coverAssetPath?: string;
   resultAssetPaths?: string[];
+  resultAssetLayouts?: HeroSlideLayout[];
   categoriesByLocale?: Record<string, string>;
   sortIndex: number;
   published: boolean;
@@ -60,6 +62,17 @@ export async function uploadTreatmentPhoto(id: string, file: File): Promise<Trea
 export async function deleteTreatment(id: string): Promise<void> {
   await fetchJSON<void>(`${API_BASE}/api/v1/bookslot/admin/treatments/${encodeURIComponent(id)}`, {
     method: "DELETE",
+  });
+}
+
+export async function registerTreatmentCategory(
+  workspaceId: string,
+  name: string,
+  sourceLocale: string,
+): Promise<string[]> {
+  return fetchJSON<string[]>(`${API_BASE}/api/v1/bookslot/admin/treatments/categories/register`, {
+    method: "PUT",
+    body: JSON.stringify({ workspaceId, to: name, sourceLocale }),
   });
 }
 

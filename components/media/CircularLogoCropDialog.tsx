@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { RotateCcw } from "lucide-react";
+import { ImagePlus, Minus, Plus, RotateCcw, X } from "lucide-react";
 import {
   cropImageToLogoFile,
   initialLogoCrop,
@@ -22,6 +22,8 @@ export type LogoCropCopy = {
   zoom: string;
   preview: string;
   replace: string;
+  reset: string;
+  dragHint: string;
 };
 
 export function CircularLogoCropDialog({
@@ -55,8 +57,10 @@ export function CircularLogoCropDialog({
   const pinchRef = useRef<number | null>(null);
   const [objectUrl, setObjectUrl] = useState<string | null>(null);
   const [crop, setCrop] = useState<LogoCropRect | null>(null);
-  const [stageSize, setStageSize] = useState(280);
+  const [stageSize, setStageSize] = useState(240);
   const [applying, setApplying] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [stageTouched, setStageTouched] = useState(false);
   const open = Boolean(file);
 
   useEffect(() => {
@@ -73,6 +77,9 @@ export function CircularLogoCropDialog({
     if (!file) {
       setObjectUrl(null);
       setCrop(null);
+      setStageTouched(false);
+      setDragging(false);
+      pointersRef.current.clear();
       imageRef.current = null;
       return;
     }
@@ -84,7 +91,7 @@ export function CircularLogoCropDialog({
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage || !open) return;
-    const sync = () => setStageSize(stage.clientWidth || 280);
+    const sync = () => setStageSize(stage.clientWidth || 240);
     sync();
     const observer = new ResizeObserver(sync);
     observer.observe(stage);
@@ -119,12 +126,27 @@ export function CircularLogoCropDialog({
   }
 
   function onPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
     pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
     pinchRef.current = pointerDistance();
+    setDragging(true);
+    setStageTouched(true);
+  }
+
+  function stepZoom(factor: number) {
+    setCrop((current) =>
+      current ? setLogoCropScale(current, logoCropScale(current) * factor, BOOKSLOT_LOGO_MIN_PX) : current,
+    );
   }
 
   function onPointerMove(event: ReactPointerEvent<HTMLDivElement>) {
+    if (!pointersRef.current.has(event.pointerId)) return;
+    if (event.pointerType === "mouse" && event.buttons === 0) {
+      endPointer(event);
+      return;
+    }
     const previous = pointersRef.current.get(event.pointerId);
     pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (!previous || !crop) return;
@@ -146,9 +168,15 @@ export function CircularLogoCropDialog({
     );
   }
 
-  function onPointerUp(event: ReactPointerEvent<HTMLDivElement>) {
+  function endPointer(event: ReactPointerEvent<HTMLDivElement>) {
     pointersRef.current.delete(event.pointerId);
     pinchRef.current = pointerDistance();
+    if (pointersRef.current.size === 0) setDragging(false);
+    try {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    } catch {
+      /* already released */
+    }
   }
 
   async function applyCrop() {
@@ -187,61 +215,35 @@ export function CircularLogoCropDialog({
       }}
     >
       {file && objectUrl ? (
-        <div className="app-confirm-dialog-panel logo-crop-dialog-panel space-y-4 text-left">
-          <div>
-            <h2 id={titleId} className="text-lg font-semibold tracking-tight">
-              {copy.title}
-            </h2>
-            <p id={hintId} className="mt-1 text-sm text-muted-foreground">
-              {copy.hint}
-            </p>
-          </div>
-
-          <div
-            className="glass-panel rounded-2xl px-3 py-2.5"
-            aria-label={copy.preview}
-          >
-            <p className="mb-2 text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
-              {copy.preview}
-            </p>
-            <div className="flex items-center gap-2.5">
-              <span
-                className="relative size-9 overflow-hidden rounded-full"
-                style={{
-                  boxShadow: `0 0 0 1px color-mix(in srgb, ${accent} 40%, transparent), 0 4px 14px color-mix(in srgb, ${accent} 22%, transparent)`,
-                }}
-              >
-                {crop ? (
-                  <span
-                    className="absolute left-0 top-0 block"
-                    style={{
-                      width: imageWidth * (36 / stageSize),
-                      height: imageHeight * (36 / stageSize),
-                      transform: `translate(${imageLeft * (36 / stageSize)}px, ${imageTop * (36 / stageSize)}px)`,
-                      backgroundImage: `url(${objectUrl})`,
-                      backgroundSize: "100% 100%",
-                    }}
-                  />
-                ) : (
-                  <span
-                    className="flex size-9 items-center justify-center text-sm font-semibold"
-                    style={{ background: accent, color: "var(--accent-foreground, #fffdf9)" }}
-                  >
-                    {previewLetter}
-                  </span>
-                )}
-              </span>
-              <span className="truncate text-sm font-semibold tracking-tight">{name}</span>
+        <div className="app-confirm-dialog-panel logo-crop-dialog-panel">
+          <header className="logo-crop-header">
+            <div className="min-w-0 flex-1">
+              <h2 id={titleId} className="logo-crop-title">
+                {copy.title}
+              </h2>
+              <p id={hintId} className="logo-crop-hint">
+                {copy.hint}
+              </p>
             </div>
-          </div>
+            <button
+              type="button"
+              className="logo-crop-icon-btn focus-ring"
+              disabled={blocked}
+              aria-label={copy.cancel}
+              onClick={onCancel}
+            >
+              <X className="size-4" aria-hidden />
+            </button>
+          </header>
 
           <div
             ref={stageRef}
-            className="logo-crop-stage relative aspect-square w-full cursor-grab overflow-hidden rounded-[1.35rem] bg-[#161210] active:cursor-grabbing"
+            className={`logo-crop-stage ${dragging ? "is-dragging" : ""}`}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
-            onPointerUp={onPointerUp}
-            onPointerCancel={onPointerUp}
+            onPointerUp={endPointer}
+            onPointerCancel={endPointer}
+            aria-label={copy.dragHint}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -258,74 +260,98 @@ export function CircularLogoCropDialog({
               }}
             />
             <div
-              className="pointer-events-none absolute inset-0"
-              style={{
-                background:
-                  "radial-gradient(circle closest-side at center, transparent 49.6%, color-mix(in srgb, #0c0908 62%, transparent) 50.4%)",
-              }}
-            />
-            <div
               className="pointer-events-none absolute inset-0 rounded-full"
               style={{
-                boxShadow: `inset 0 0 0 2px color-mix(in srgb, ${accent} 88%, white), inset 0 0 28px color-mix(in srgb, ${accent} 18%, transparent)`,
+                boxShadow: `inset 0 0 0 2px color-mix(in srgb, ${accent} 88%, white)`,
               }}
             />
+            {!stageTouched ? (
+              <p className="logo-crop-stage-hint">{copy.dragHint}</p>
+            ) : null}
           </div>
 
-          <label className="block text-sm font-medium">
-            {copy.zoom}
+          <div className="logo-crop-zoom">
+            <button
+              type="button"
+              className="logo-crop-icon-btn focus-ring"
+              disabled={!crop || blocked || scale <= 1.01}
+              aria-label={copy.zoom}
+              onClick={() => stepZoom(0.92)}
+            >
+              <Minus className="size-4" aria-hidden />
+            </button>
             <input
               type="range"
-              className="logo-crop-range mt-2"
+              className="logo-crop-range"
               min={1}
               max={maxScale}
               step={0.01}
               value={scale}
               disabled={!crop || blocked}
+              aria-label={copy.zoom}
+              aria-valuemin={1}
+              aria-valuemax={maxScale}
+              aria-valuenow={scale}
               onChange={(event) => {
                 const next = Number(event.target.value);
                 setCrop((current) => (current ? setLogoCropScale(current, next, BOOKSLOT_LOGO_MIN_PX) : current));
               }}
             />
-          </label>
-
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <button type="button" className="btn-secondary focus-ring text-sm" disabled={blocked} onClick={onCancel}>
-                {copy.cancel}
-              </button>
-              {onReplaceFile ? (
-                <label className="btn-secondary focus-ring cursor-pointer text-sm">
-                  {copy.replace}
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp,image/gif"
-                    className="sr-only"
-                    disabled={blocked}
-                    onChange={(event) => {
-                      const next = event.target.files?.[0];
-                      event.target.value = "";
-                      if (next) onReplaceFile(next);
-                    }}
-                  />
-                </label>
-              ) : null}
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                className="btn-secondary focus-ring"
-                disabled={!crop || blocked}
-                aria-label={copy.zoom}
-                onClick={() => setCrop((current) => (current ? initialLogoCrop(current.imageWidth, current.imageHeight) : current))}
-              >
-                <RotateCcw className="size-4" aria-hidden />
-              </button>
-              <button type="button" className="btn-primary focus-ring text-sm" disabled={!crop || blocked} onClick={() => void applyCrop()}>
-                {copy.apply}
-              </button>
-            </div>
+            <button
+              type="button"
+              className="logo-crop-icon-btn focus-ring"
+              disabled={!crop || blocked || scale >= maxScale - 0.01}
+              aria-label={copy.zoom}
+              onClick={() => stepZoom(1.08)}
+            >
+              <Plus className="size-4" aria-hidden />
+            </button>
+            <button
+              type="button"
+              className="logo-crop-icon-btn focus-ring"
+              disabled={!crop || blocked}
+              title={copy.reset}
+              aria-label={copy.reset}
+              onClick={() => {
+                setStageTouched(false);
+                setCrop((current) => (current ? initialLogoCrop(current.imageWidth, current.imageHeight) : current));
+              }}
+            >
+              <RotateCcw className="size-3.5" aria-hidden />
+            </button>
           </div>
+
+          <div className="logo-crop-actions">
+            <button
+              type="button"
+              className="btn-primary focus-ring logo-crop-apply"
+              disabled={!crop || blocked}
+              onClick={() => void applyCrop()}
+            >
+              {copy.apply}
+            </button>
+            {onReplaceFile ? (
+              <label className="logo-crop-replace">
+                <ImagePlus className="size-3.5" aria-hidden />
+                {copy.replace}
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  className="sr-only"
+                  disabled={blocked}
+                  onChange={(event) => {
+                    const next = event.target.files?.[0];
+                    event.target.value = "";
+                    if (next) onReplaceFile(next);
+                  }}
+                />
+              </label>
+            ) : null}
+          </div>
+          <p className="sr-only">
+            {copy.preview}: {name}
+            {previewLetter}
+          </p>
         </div>
       ) : null}
     </dialog>

@@ -5,6 +5,17 @@ export const BOOKSLOT_LOGO_SOURCE_MAX_BYTES = BOOKSLOT_IMAGE_MAX_BYTES;
 export const BOOKSLOT_LOGO_MIN_PX = 128;
 export const BOOKSLOT_LOGO_MAX_PX = 1024;
 
+const VIDEO_FILE_NAME = /\.(mp4|webm|mov)$/i;
+
+export function isUploadVideoFile(file: Pick<File, "type" | "name">): boolean {
+  if (file.type.startsWith("video/")) return true;
+  return VIDEO_FILE_NAME.test(file.name);
+}
+
+export function portfolioUploadMaxBytes(file: Pick<File, "type" | "name">): number {
+  return isUploadVideoFile(file) ? BOOKSLOT_HERO_MEDIA_MAX_BYTES : BOOKSLOT_IMAGE_MAX_BYTES;
+}
+
 export function assertImageSize(file: File, tooLargeMessage: string): void {
   if (file.size > BOOKSLOT_IMAGE_MAX_BYTES) {
     throw new Error(tooLargeMessage);
@@ -12,8 +23,11 @@ export function assertImageSize(file: File, tooLargeMessage: string): void {
 }
 
 export function assertHeroMediaSize(file: File, tooLargeMessage: string): void {
-  const limit = file.type.startsWith("video/") ? BOOKSLOT_HERO_MEDIA_MAX_BYTES : BOOKSLOT_IMAGE_MAX_BYTES;
-  if (file.size > limit) {
+  assertPortfolioUploadSize(file, tooLargeMessage);
+}
+
+export function assertPortfolioUploadSize(file: File, tooLargeMessage: string): void {
+  if (file.size > portfolioUploadMaxBytes(file)) {
     throw new Error(tooLargeMessage);
   }
 }

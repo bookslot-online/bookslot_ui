@@ -7,6 +7,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import { disconnectExtensionAttrStrip } from "@/lib/hydration/disconnectExtensionAttrStrip";
 import type { AppLocale } from "@/lib/i18n/locales";
 import { LocaleProvider } from "@/components/providers/LocaleProvider";
+import { NativeValidityI18n } from "@/components/providers/NativeValidityI18n";
+import { IosInputZoomFix } from "@/components/layout/IosInputZoomFix";
 
 export function Providers({
   children,
@@ -31,8 +33,12 @@ export function Providers({
   return (
     <QueryClientProvider client={client}>
       <AppThemeProvider defaultTheme="system">
+        <IosInputZoomFix />
         <BrandTabIcon />
-        <LocaleProvider initialLocale={initialLocale}>{children}</LocaleProvider>
+        <LocaleProvider initialLocale={initialLocale}>
+          <NativeValidityI18n />
+          {children}
+        </LocaleProvider>
       </AppThemeProvider>
     </QueryClientProvider>
   );

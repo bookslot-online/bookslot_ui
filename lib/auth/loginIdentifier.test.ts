@@ -16,7 +16,15 @@ describe("loginRequestBody", () => {
     });
   });
 
-  it("rejects a bare username", () => {
-    expect(loginRequestBody("oksana", "secret")).toBeNull();
+  it("sends login when the identifier is a username", () => {
+    expect(loginRequestBody("bookslot_owner", "secret")).toEqual({
+      login: "bookslot_owner",
+      password: "secret",
+    });
+  });
+
+  it("rejects garbage identifiers", () => {
+    expect(loginRequestBody("a", "secret")).toBeNull();
+    expect(loginRequestBody("bad id!", "secret")).toBeNull();
   });
 });

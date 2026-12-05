@@ -43,6 +43,10 @@ export type WorkspaceAdminDto = {
   heroAssetPaths?: string[];
   heroSlideLayouts?: HeroSlideLayout[];
   accentColorHex?: string;
+  accentColorHexLight?: string;
+  accentColorHexDark?: string;
+  accentForegroundHexLight?: string;
+  accentForegroundHexDark?: string;
   heroTextMode?: string;
   heroTextSize?: string;
   heroTextColor?: string;
@@ -60,6 +64,10 @@ export type WorkspaceAdminDto = {
   manualLocalesByField?: Record<string, string[]>;
   contentRetranslatePolicy?: string;
   contentSourceLocale?: string;
+  serviceCatalogEnabled?: boolean;
+  serviceCatalogMinCount?: number;
+  serviceCatalogDetailSize?: string;
+  serviceGroupNamesByLocale?: Record<string, string[]>;
 };
 
 export async function fetchAdminWorkspace(
@@ -88,10 +96,19 @@ export async function patchAdminWorkspace(
   );
 }
 
-export async function runWorkspaceTranslations(workspaceId: string): Promise<TranslationJobDto> {
+export async function runWorkspaceTranslations(
+  workspaceId: string,
+  options?: {
+    retranslatePolicy?: RetranslatePolicy;
+    rememberRetranslatePolicy?: boolean;
+  },
+): Promise<TranslationJobDto> {
   return fetchJSON<TranslationJobDto>(
     `${API_BASE}/api/v1/bookslot/admin/workspaces/${encodeURIComponent(workspaceId)}/translations/run`,
-    { method: "POST" },
+    {
+      method: "POST",
+      body: options ? JSON.stringify(options) : undefined,
+    },
   );
 }
 
@@ -99,6 +116,33 @@ export async function fetchTranslationJob(workspaceId: string): Promise<Translat
   return fetchJSON<TranslationJobDto>(
     `${API_BASE}/api/v1/bookslot/admin/workspaces/${encodeURIComponent(workspaceId)}/translations/status`,
   );
+}
+
+export type OwnerCopyLocaleTranslateField = {
+  id: string;
+  role: string;
+  sourceText: string;
+};
+
+export async function translateOwnerCopyLocale(
+  workspaceId: string,
+  body: {
+    sourceLocale: string;
+    targetLocale: string;
+    fields: OwnerCopyLocaleTranslateField[];
+    manualLocalesByField?: Record<string, string[]>;
+    retranslatePolicy?: RetranslatePolicy;
+    rememberRetranslatePolicy?: boolean;
+  },
+): Promise<Record<string, string>> {
+  const response = await fetchJSON<{ valuesByField?: Record<string, string> }>(
+    `${API_BASE}/api/v1/bookslot/admin/workspaces/${encodeURIComponent(workspaceId)}/translations/locale`,
+    {
+      method: "POST",
+      body: JSON.stringify(body),
+    },
+  );
+  return response.valuesByField ?? {};
 }
 
 export async function uploadWorkspaceLogo(
