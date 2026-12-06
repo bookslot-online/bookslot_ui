@@ -1,6 +1,11 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
+import {
+  nextCancelBookingAction,
+  type CancelBookingChoice,
+} from "@/lib/bookslot/cancelBookingAction";
 import { eventPillStyle, eventStatusLabel } from "@/lib/bookslot/eventStatus";
 import { pickOwnerText } from "@/lib/bookslot/localized";
 import type { ReservationPublicDto } from "@/lib/bookslot/types";
@@ -8,6 +13,9 @@ import { intlLocale } from "@/lib/i18n/bookslotTranslations";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { useTheme } from "@/lib/theme/AppThemeProvider";
+
+const CANCEL_BOOKING_ONLY_CLASS =
+  "rounded-full border border-[color-mix(in_srgb,var(--danger)_45%,var(--surface-border))] bg-transparent text-[var(--danger)]";
 
 export function CalendarEventDialog({
   event,
@@ -19,14 +27,18 @@ export function CalendarEventDialog({
   event: ReservationPublicDto | null;
   pending?: boolean;
   onClose: () => void;
-  onStatus: (id: string, status: ReservationPublicDto["status"]) => void;
-  onDelete: (id: string) => void;
+  onStatus: (
+    id: string,
+    status: ReservationPublicDto["status"],
+  ) => void | boolean | Promise<void | boolean>;
+  onDelete: (id: string, options?: { immediate?: boolean }) => void | Promise<void>;
 }) {
   const t = useBookslotTranslation();
   const { resolvedTheme } = useTheme();
   const { locale } = useAppLocale();
   const dateLocale = intlLocale(locale);
   const ref = useRef<HTMLDialogElement>(null);
+  const [cancelOpen, setCancelOpen] = useState(false);
   const open = Boolean(event);
 
   useEffect(() => {
@@ -39,6 +51,24 @@ export function CalendarEventDialog({
     }
   }, [open]);
 
+  useEffect(() => {
+    setCancelOpen(false);
+  }, [event?.id]);
+
+  async function applyCancelChoice(choice: CancelBookingChoice) {
+    if (!event) return;
+    const next = nextCancelBookingAction(choice, event.status);
+    setCancelOpen(false);
+    const id = event.id;
+    if (next.patchCancelled) {
+      const ok = await onStatus(id, "CANCELLED");
+      if (ok === false) return;
+    }
+    if (next.deleteReservation) {
+      await onDelete(id, { immediate: true });
+    }
+  }
+
   const blocked = event?.status === "BLOCKED";
   const title = blocked
     ? event.guestGivenName || t.admin.statusBlocked
@@ -49,11 +79,13 @@ export function CalendarEventDialog({
   const statusLabel = event ? eventStatusLabel(event.status, t.admin) : "";
 
   return (
+    <>
     <dialog
       ref={ref}
       className={`app-confirm-dialog${resolvedTheme ? ` ${resolvedTheme}` : ""}`}
       onCancel={(e) => {
         e.preventDefault();
+        if (cancelOpen) return;
         if (!pending) onClose();
       }}
       onClick={(e) => {
@@ -103,7 +135,7 @@ export function CalendarEventDialog({
                 className="btn-ghost"
                 style={{ color: "var(--danger)" }}
                 disabled={pending}
-                onClick={() => onStatus(event.id, "CANCELLED")}
+                onClick={() => setCancelOpen(true)}
               >
                 {t.admin.cancel}
               </button>
@@ -121,6 +153,26 @@ export function CalendarEventDialog({
         </div>
       ) : null}
     </dialog>
+    <ConfirmDialog
+      open={Boolean(event) && cancelOpen}
+      title={t.admin.cancelBookingTitle}
+      body={t.admin.cancelBookingBody}
+      cancelLabel={t.admin.cancelBookingKeep}
+      extraLabel={t.admin.cancelBookingOnly}
+      extraClassName={CANCEL_BOOKING_ONLY_CLASS}
+      confirmLabel={t.admin.cancelAndRemove}
+      pending={pending}
+      onCancel={() => {
+        if (!pending) void applyCancelChoice("keep");
+      }}
+      onExtra={() => {
+        if (!pending) void applyCancelChoice("cancel");
+      }}
+      onConfirm={() => {
+        if (!pending) void applyCancelChoice("cancelAndRemove");
+      }}
+    />
+    </>
   );
 }
 

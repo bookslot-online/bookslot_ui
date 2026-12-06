@@ -70,26 +70,27 @@ export function AdminCalendar() {
   );
   const grouped = useMemo(() => groupByDay(filtered, range.days), [filtered, range.days]);
 
-  async function setStatus(id: string, status: ReservationPublicDto["status"]) {
+  async function setStatus(id: string, status: ReservationPublicDto["status"]): Promise<boolean> {
     setError(null);
     setStatusPending(true);
     try {
       await patchReservationStatus(id, status);
       setSelectedEvent(null);
       await refetch();
+      return true;
     } catch (e) {
       setError(e instanceof Error ? e.message : "status_failed");
+      return false;
     } finally {
       setStatusPending(false);
     }
   }
 
-  async function confirmDelete() {
-    if (!deleteId) return;
+  async function removeReservation(id: string) {
     setError(null);
     setDeletePending(true);
     try {
-      await deleteReservation(deleteId);
+      await deleteReservation(id);
       setDeleteId(null);
       setSelectedEvent(null);
       await refetch();
@@ -98,6 +99,11 @@ export function AdminCalendar() {
     } finally {
       setDeletePending(false);
     }
+  }
+
+  async function confirmDelete() {
+    if (!deleteId) return;
+    await removeReservation(deleteId);
   }
 
   function openBusy(day: Date, hour = 10) {
@@ -438,8 +444,11 @@ export function AdminCalendar() {
         onClose={() => {
           if (!statusPending && !deletePending) setSelectedEvent(null);
         }}
-        onStatus={(id, status) => void setStatus(id, status)}
-        onDelete={(id) => setDeleteId(id)}
+        onStatus={(id, status) => setStatus(id, status)}
+        onDelete={(id, options) => {
+          if (options?.immediate) void removeReservation(id);
+          else setDeleteId(id);
+        }}
       />
       <ConfirmDialog
         open={Boolean(deleteId)}

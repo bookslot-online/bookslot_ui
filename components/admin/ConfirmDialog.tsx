@@ -5,23 +5,32 @@ import { useEffect, useRef } from "react";
 export function ConfirmDialog({
   open,
   title,
+  body,
   confirmLabel,
   cancelLabel,
+  extraLabel,
+  extraClassName,
   pending,
   confirmClassName = "btn-danger",
   onConfirm,
   onCancel,
+  onExtra,
 }: {
   open: boolean;
   title: string;
+  body?: string;
   confirmLabel: string;
   cancelLabel: string;
+  extraLabel?: string;
+  extraClassName?: string;
   pending?: boolean;
   confirmClassName?: string;
   onConfirm: () => void;
   onCancel: () => void;
+  onExtra?: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const showExtra = Boolean(extraLabel && onExtra);
 
   useEffect(() => {
     const dialog = ref.current;
@@ -48,10 +57,16 @@ export function ConfirmDialog({
       {open ? (
         <div className="app-confirm-dialog-panel">
           <p className="text-base font-semibold tracking-tight">{title}</p>
-          <div className="mt-6 flex flex-wrap justify-end gap-2">
+          {body ? <p className="mt-2 text-sm text-muted-foreground">{body}</p> : null}
+          <div className="mt-6 flex flex-col-reverse sm:flex-row sm:flex-wrap sm:justify-end gap-2">
             <button type="button" className="btn-secondary" disabled={pending} onClick={onCancel}>
               {cancelLabel}
             </button>
+            {showExtra ? (
+              <button type="button" className={extraClassName} disabled={pending} onClick={onExtra}>
+                {pending ? "…" : extraLabel}
+              </button>
+            ) : null}
             <button type="button" className={confirmClassName} disabled={pending} onClick={onConfirm}>
               {pending ? "…" : confirmLabel}
             </button>
