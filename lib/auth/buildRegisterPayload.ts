@@ -22,16 +22,35 @@ export type RegisterRequestPayload = {
   phoneVerificationToken: string;
 };
 
+export function registerPhoneFieldsFromVerification(result: {
+  phone: string;
+  phoneVerificationToken: string;
+}): Pick<RegisterFormFields, "phone" | "verifiedPhone" | "phoneVerificationToken"> {
+  if (!result.phoneVerificationToken.trim()) {
+    return { phone: "", verifiedPhone: "", phoneVerificationToken: "" };
+  }
+  const phone = result.phone.trim();
+  return {
+    phone,
+    verifiedPhone: phone,
+    phoneVerificationToken: result.phoneVerificationToken,
+  };
+}
+
 export function buildRegisterPayload(fields: RegisterFormFields): RegisterRequestPayload {
   const email = fields.email.trim();
+  const phoneVerificationToken = fields.phoneVerificationToken;
+  const phone = phoneVerificationToken.trim()
+    ? (fields.verifiedPhone ?? fields.phone).trim()
+    : "";
   return {
     login: loginFromEmail(email),
     email,
     password: fields.password,
     firstName: fields.firstName.trim(),
     lastName: fields.lastName.trim(),
-    phone: (fields.verifiedPhone ?? fields.phone).trim(),
+    phone,
     emailVerificationToken: fields.emailVerificationToken,
-    phoneVerificationToken: fields.phoneVerificationToken,
+    phoneVerificationToken,
   };
 }

@@ -27,6 +27,7 @@ import {
   formatVerificationResendWait,
   retryAfterSecondsFromUnknown,
 } from "@/lib/auth/verificationResendWait";
+import { skippedPhoneVerificationResult } from "@/lib/auth/skippedPhoneVerification";
 import { onboardingStrings } from "@/lib/i18n/onboarding-strings";
 
 export type AccountVerificationPurpose = EmailVerificationPurpose;
@@ -164,6 +165,16 @@ export function SequentialAccountVerification({
     }
   };
 
+  const skipPhoneStep = () => {
+    if (step !== "phone" || pending) return;
+    if (!emailToken) {
+      setError(copy.emailVerificationChallengeExpired);
+      return;
+    }
+    setError(null);
+    void Promise.resolve(onComplete(skippedPhoneVerificationResult(emailToken)));
+  };
+
   const verifyCode = useCallback(async () => {
     if (verifyInFlightRef.current || pending) return;
     if (!challengeId) {
@@ -296,12 +307,12 @@ export function SequentialAccountVerification({
         </p>
       ) : null}
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-col flex-wrap items-center gap-3 sm:flex-row">
         <button
           type="button"
           disabled={pending || code.length !== 6}
           onClick={() => void verifyCode()}
-          className="btn-primary focus-ring h-10 px-4 disabled:opacity-60"
+          className="btn-primary focus-ring h-10 min-h-11 w-full px-4 sm:w-auto disabled:opacity-60"
         >
           {pending ? <Loader2 size={16} className="animate-spin" aria-hidden /> : null}
           {pendingAction === "send"
@@ -320,6 +331,16 @@ export function SequentialAccountVerification({
             ? formatVerificationResendWait(copy.phoneVerificationResendInlineWait, resendSecondsLeft)
             : copy.phoneVerificationResendInline}
         </button>
+        {step === "phone" ? (
+          <button
+            type="button"
+            disabled={pending}
+            onClick={skipPhoneStep}
+            className="text-sm font-medium text-muted-foreground underline-offset-4 hover:underline disabled:opacity-40"
+          >
+            {copy.phoneVerifySkip}
+          </button>
+        ) : null}
         {onBack ? (
           <button
             type="button"
@@ -331,6 +352,9 @@ export function SequentialAccountVerification({
           </button>
         ) : null}
       </div>
+      {step === "phone" ? (
+        <p className="text-sm text-muted-foreground">{copy.phoneVerifySkipHint}</p>
+      ) : null}
     </div>
   );
 }
