@@ -136,6 +136,10 @@ describe("onboarding optional phone copy", () => {
     }
   });
 
+  it("keeps a non-empty English password label", () => {
+    expect(onboardingStrings("en").password.trim().length).toBeGreaterThan(0);
+  });
+
   it("explains SMS notify in Ukrainian without guilt for skipping", () => {
     const helper = onboardingStrings("uk").registerPhoneHelper;
     expect(helper).toMatch(/SMS|смс|повідом/iu);

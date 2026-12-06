@@ -226,6 +226,7 @@ const en: OnboardingCopy = {
   registerPhoneSkip: "Skip",
   phoneVerifySkip: "Skip",
   phoneVerifySkipHint: "You’ll still get email and in-app push.",
+  password: "Password",
   registerSubmit: "Create account",
   loginLink: "Already have an account? Log in",
   passwordTooShort: "Password must be at least 8 characters.",
