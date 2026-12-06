@@ -51,7 +51,7 @@ async function openCalendar(url) {
   }
 }
 
-self.addEventListener("push", (event) => {
+function showPushNotification(event) {
   let payload = {};
   try {
     payload = event.data ? event.data.json() : {};
@@ -61,20 +61,41 @@ self.addEventListener("push", (event) => {
   const title = payload.title || "Вітаємо, у вас новий запис!";
   const options = {
     body: payload.body || "Відкрийте календар щоб підтвердити резервацію",
-    icon: "/brand/bookslot-mark.png",
-    badge: "/brand/bookslot-mark.png",
+    icon: new URL("/brand/bookslot-mark.png", self.registration.scope).href,
+    badge: new URL("/brand/bookslot-mark.png", self.registration.scope).href,
     data: { url: absoluteUrl(payload.url) },
     tag: payload.tag || "bookslot-new-booking",
     renotify: true,
+    silent: false,
+    vibrate: [200, 100, 200],
   };
   if (payload.brand) {
     options.subtitle = payload.brand;
   }
-  event.waitUntil(self.registration.showNotification(title, options));
+  return self.registration.showNotification(title, options);
+}
+
+self.addEventListener("push", (event) => {
+  event.waitUntil(showPushNotification(event));
 });
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const url = calendarUrlFromNotification(event.notification, null);
   event.waitUntil(openCalendar(url));
+});
+
+self.addEventListener("pushsubscriptionchange", (event) => {
+  const options = event.oldSubscription && event.oldSubscription.options
+    ? { userVisibleOnly: true, applicationServerKey: event.oldSubscription.options.applicationServerKey }
+    : { userVisibleOnly: true };
+  event.waitUntil(
+    self.registration.pushManager
+      .subscribe(options)
+      .then(() => self.clients.matchAll({ includeUncontrolled: true, type: "window" }))
+      .then((clients) => {
+        clients.forEach((client) => client.postMessage({ type: "bookslot:push-resubscribe" }));
+      })
+      .catch(() => undefined),
+  );
 });

@@ -7,6 +7,21 @@ import {
 
 export const PUSH_SERVICE_WORKER_SCOPE = "/";
 
+export async function registerBookslotPushWorker(): Promise<ServiceWorkerRegistration | null> {
+  if (typeof window === "undefined") return null;
+  if (!("serviceWorker" in navigator)) return null;
+  const registration = await navigator.serviceWorker.register(BOOKSLOT_PUSH_SW, {
+    scope: PUSH_SERVICE_WORKER_SCOPE,
+    updateViaCache: "none",
+  });
+  try {
+    await registration.update();
+  } catch {
+    /* offline or HTTP cache blocked the update */
+  }
+  return navigator.serviceWorker.ready;
+}
+
 export async function ensureAdminPushSubscription(
   workspaceId: string,
   options?: { requestPermission?: boolean },
@@ -27,16 +42,19 @@ export async function ensureAdminPushSubscription(
       return false;
     }
 
-    const registration = await navigator.serviceWorker.register(`${BOOKSLOT_PUSH_SW}?v=2`, {
-      scope: "/",
-    });
+    const registration = await registerBookslotPushWorker();
+    if (!registration) return false;
     const publicKey = await fetchVapidPublicKey();
     if (!publicKey) return false;
 
-    const subscription = await registration.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(publicKey) as BufferSource,
-    });
+    const applicationServerKey = urlBase64ToUint8Array(publicKey) as BufferSource;
+    let subscription = await registration.pushManager.getSubscription();
+    if (!subscription) {
+      subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey,
+      });
+    }
     const json = subscription.toJSON();
     await savePushSubscription(pushSubscribeBody(workspaceId, json));
     return true;

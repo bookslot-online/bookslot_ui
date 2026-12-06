@@ -9,6 +9,13 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: [{ key: "Permissions-Policy", value: "autoplay=*" }],
       },
+      {
+        source: "/bookslot-push-sw.js",
+        headers: [
+          { key: "Service-Worker-Allowed", value: "/" },
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+        ],
+      },
     ];
   },
   async rewrites() {

@@ -10,7 +10,8 @@ import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 import { platformStrings } from "@/lib/i18n/platform-strings";
 import { peekStoredAuthToken } from "@/lib/auth/authSession";
-import { hasPinnedSupportWorkspace, resolveCurrentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
+import { currentAdminWorkspaceId, hasPinnedSupportWorkspace, resolveCurrentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
+import { ensureAdminPushSubscription } from "@/lib/bookslot/webPushClient";
 import { readHostLabelFromToken, readWorkspaceIdFromToken } from "@/lib/auth/jwtWorkspace";
 import { clearSupportWorkspaceId } from "@/lib/bookslot/platformSupportWorkspace";
 import { hostStorefrontAbsoluteUrl } from "@/lib/bookslot/demoSalonUrl";
@@ -18,6 +19,7 @@ import { platformApexUrl } from "@/lib/bookslot/platformOrigin";
 import { fetchAdminBilling, type BookslotBillingDto } from "@/lib/bookslot/billingApi";
 import { fetchAdminWorkspace } from "@/lib/bookslot/workspaceAdminApi";
 import { BillingBanner } from "@/components/admin/BillingBanner";
+import { PushEnableStrip } from "@/components/admin/PushEnableStrip";
 import { SupportStudioBanner } from "@/components/admin/SupportStudioBanner";
 import { AdminSidebarAppearance } from "@/components/admin/AdminSidebarAppearance";
 import { AccountMenu } from "@/components/platform/AccountMenu";
@@ -81,7 +83,13 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     if (!("serviceWorker" in navigator)) return;
     const onMessage = (event: MessageEvent) => {
       const data = event.data as { type?: string; url?: string } | null;
-      if (!data || data.type !== "bookslot:open" || typeof data.url !== "string") return;
+      if (!data?.type) return;
+      if (data.type === "bookslot:push-resubscribe") {
+        const id = currentAdminWorkspaceId();
+        if (id) void ensureAdminPushSubscription(id);
+        return;
+      }
+      if (data.type !== "bookslot:open" || typeof data.url !== "string") return;
       try {
         const next = new URL(data.url, window.location.origin);
         if (next.origin !== window.location.origin) return;
@@ -147,6 +155,17 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       router.replace("/admin/platform/sites");
     }
   }, [mounted, router, token, workspaceId, platformAdmin, platformRoute, supportOpts.search]);
+
+  useEffect(() => {
+    if (!workspaceId) return;
+    if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
+    void ensureAdminPushSubscription(workspaceId);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void ensureAdminPushSubscription(workspaceId);
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [workspaceId]);
 
   useEffect(() => {
     if (!workspaceId) return;
@@ -312,6 +331,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               </Link>
             </div>
           ) : null}
+          <PushEnableStrip />
           {children}
         </main>
       </div>

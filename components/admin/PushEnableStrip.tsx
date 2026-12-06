@@ -3,7 +3,6 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { currentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
-import { fetchPushSubscriptions } from "@/lib/bookslot/webPushApi";
 import { ensureAdminPushSubscription } from "@/lib/bookslot/webPushClient";
 import {
   readNotificationPermission,
@@ -40,19 +39,6 @@ export function PushEnableStrip() {
     const permission = readNotificationPermission();
     let cancelled = false;
     void (async () => {
-      let accountHasSubscription: boolean;
-      try {
-        accountHasSubscription = (await fetchPushSubscriptions(workspaceId)).length > 0;
-      } catch {
-        if (!cancelled) setPhase("hidden");
-        return;
-      }
-      if (cancelled) return;
-      if (accountHasSubscription) {
-        if (permission === "granted") void ensureAdminPushSubscription(workspaceId);
-        setPhase("hidden");
-        return;
-      }
       if (permission === "granted") {
         const ok = await ensureAdminPushSubscription(workspaceId);
         if (cancelled) return;
@@ -61,19 +47,18 @@ export function PushEnableStrip() {
             permission,
             dismissedThisSession: later,
             subscribed: ok,
-            accountHasSubscription: false,
           })
             ? "prompt"
             : "hidden",
         );
         return;
       }
+      if (cancelled) return;
       setPhase(
         shouldShowPushPrompt({
           permission,
           dismissedThisSession: later,
           subscribed: false,
-          accountHasSubscription: false,
         })
           ? "prompt"
           : "hidden",
@@ -116,7 +101,7 @@ export function PushEnableStrip() {
   }
 
   return (
-    <div className="glass-panel flex flex-col gap-3 rounded-xl px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-4">
+    <div className="glass-panel mb-4 flex flex-col gap-3 rounded-xl px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-4">
       <div className="min-w-0 space-y-1">
         <p className="text-sm font-semibold tracking-tight">{t.account.pushEnableTitle}</p>
         <p className="text-sm text-muted-foreground">{t.account.pushEnableBody}</p>

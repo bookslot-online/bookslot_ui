@@ -68,8 +68,8 @@ describe("newPendingReservationIds", () => {
 });
 
 describe("shouldShowLocalOsAlert", () => {
-  it("uses the page Notification only when this browser has no web-push subscription", () => {
-    expect(shouldShowLocalOsAlert({ permission: "granted", hasPushSubscription: false })).toBe(true);
+  it("never fires from browsing the calendar; only a new website booking may alert", () => {
+    expect(shouldShowLocalOsAlert({ permission: "granted", hasPushSubscription: false })).toBe(false);
     expect(shouldShowLocalOsAlert({ permission: "granted", hasPushSubscription: true })).toBe(false);
     expect(shouldShowLocalOsAlert({ permission: "default", hasPushSubscription: false })).toBe(false);
   });
@@ -85,20 +85,13 @@ describe("bookingNotificationTag", () => {
 });
 
 describe("shouldShowPushPrompt", () => {
-  it("stays hidden until the account subscription list is known empty", () => {
-    expect(shouldShowPushPrompt({ permission: "default", dismissedThisSession: false })).toBe(false);
+  it("asks this browser even if another device already saved a subscription", () => {
+    expect(shouldShowPushPrompt({ permission: "default", dismissedThisSession: false })).toBe(true);
     expect(
       shouldShowPushPrompt({
         permission: "default",
         dismissedThisSession: false,
         accountHasSubscription: true,
-      }),
-    ).toBe(false);
-    expect(
-      shouldShowPushPrompt({
-        permission: "default",
-        dismissedThisSession: false,
-        accountHasSubscription: false,
       }),
     ).toBe(true);
     expect(
@@ -106,7 +99,7 @@ describe("shouldShowPushPrompt", () => {
         permission: "granted",
         dismissedThisSession: false,
         subscribed: false,
-        accountHasSubscription: false,
+        accountHasSubscription: true,
       }),
     ).toBe(true);
     expect(
@@ -114,31 +107,31 @@ describe("shouldShowPushPrompt", () => {
         permission: "granted",
         dismissedThisSession: false,
         subscribed: true,
-        accountHasSubscription: false,
+        accountHasSubscription: true,
       }),
     ).toBe(false);
     expect(
       shouldShowPushPrompt({
         permission: "default",
         dismissedThisSession: true,
-        accountHasSubscription: false,
       }),
     ).toBe(false);
     expect(
       shouldShowPushPrompt({
         permission: "denied",
         dismissedThisSession: false,
-        accountHasSubscription: false,
       }),
     ).toBe(false);
   });
 });
 
 describe("shouldRegisterPushServiceWorker", () => {
-  it("registers only on admin calendar and account, never public salon or register", () => {
+  it("registers on every admin screen so an installed app keeps a live worker", () => {
+    expect(shouldRegisterPushServiceWorker("/admin")).toBe(true);
     expect(shouldRegisterPushServiceWorker("/admin/calendar")).toBe(true);
     expect(shouldRegisterPushServiceWorker("/admin/calendar?filter=pending")).toBe(true);
     expect(shouldRegisterPushServiceWorker("/admin/account")).toBe(true);
+    expect(shouldRegisterPushServiceWorker("/admin/treatments")).toBe(true);
     expect(shouldRegisterPushServiceWorker("/s/velvet")).toBe(false);
     expect(shouldRegisterPushServiceWorker("/")).toBe(false);
     expect(shouldRegisterPushServiceWorker("/auth/register")).toBe(false);

@@ -49,12 +49,12 @@ export function newPendingReservationIds(previous: string[] | null, next: string
   return next.filter((id) => !seen.has(id));
 }
 
-/** Page-level OS banner only if this browser cannot receive web push. */
-export function shouldShowLocalOsAlert(state: {
+/** Calendar browsing must not spawn OS banners; new bookings alert only via web push. */
+export function shouldShowLocalOsAlert(_state: {
   permission: PushPermissionState;
   hasPushSubscription: boolean;
 }): boolean {
-  return state.permission === "granted" && !state.hasPushSubscription;
+  return false;
 }
 
 export function bookingNotificationTag(calendarUrl: string): string {
@@ -71,19 +71,18 @@ export function shouldShowPushPrompt(state: {
   permission: PushPermissionState;
   dismissedThisSession: boolean;
   subscribed?: boolean;
-  /** Undefined until GET /push-subscriptions finishes — keep the strip hidden. */
+  /** Kept for callers; another device must not hide this browser's prompt. */
   accountHasSubscription?: boolean;
 }): boolean {
   if (state.dismissedThisSession) return false;
-  if (state.accountHasSubscription !== false) return false;
   if (state.permission === "denied" || state.permission === "unsupported") return false;
-  if (state.permission === "granted" && state.subscribed) return false;
+  if (state.subscribed) return false;
   return state.permission === "default" || state.permission === "granted";
 }
 
 export function shouldRegisterPushServiceWorker(pathname: string): boolean {
   const path = (pathname.split("?")[0] ?? "").replace(/\/$/, "") || "/";
-  return path === "/admin/calendar" || path === "/admin/account";
+  return path === "/admin" || path.startsWith("/admin/");
 }
 
 export function readNotificationPermission(): PushPermissionState {

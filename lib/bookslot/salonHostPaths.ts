@@ -1,6 +1,6 @@
 import { BOOKSLOT_PUSH_SW } from "./webPush";
 
-const PUBLIC_PREFIXES = ["/_next", "/favicon", "/assets", "/.well-known", "/api"];
+const PUBLIC_PREFIXES = ["/_next", "/favicon", "/assets", "/brand", "/.well-known", "/api"];
 
 export function salonHostBlockedPath(pathname: string): boolean {
   return (
@@ -12,7 +12,12 @@ export function salonHostBlockedPath(pathname: string): boolean {
 
 /** Favicon, assets, and the web-push service worker stay on the public root. */
 export function isSalonHostPublicAsset(pathname: string): boolean {
-  return pathname === BOOKSLOT_PUSH_SW || PUBLIC_PREFIXES.some((p) => pathname.startsWith(p));
+  return (
+    pathname === BOOKSLOT_PUSH_SW ||
+    pathname === "/manifest.webmanifest" ||
+    pathname === "/manifest.json" ||
+    PUBLIC_PREFIXES.some((p) => pathname.startsWith(p))
+  );
 }
 
 /** Whether a salon-host request should be rewritten under `/salon`. */

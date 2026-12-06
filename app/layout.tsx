@@ -16,6 +16,13 @@ const brandFont = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   title: "Bookslot",
   description: "Beauty booking storefronts",
+  applicationName: "Bookslot",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: "Bookslot",
+    statusBarStyle: "default",
+  },
   icons: {
     icon: [{ url: "/icon?v=png2", type: "image/png", sizes: "64x64" }],
     apple: [{ url: "/apple-icon?v=png2", type: "image/png", sizes: "180x180" }],

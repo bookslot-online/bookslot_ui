@@ -11,10 +11,14 @@ vi.mock("./webPushApi", () => ({
 describe("ensureAdminPushSubscription", () => {
   const requestPermission = vi.fn();
   const subscribe = vi.fn();
+  const getSubscription = vi.fn();
+  const register = vi.fn();
 
   beforeEach(() => {
     requestPermission.mockReset();
     subscribe.mockReset();
+    getSubscription.mockReset();
+    register.mockReset();
     fetchVapidPublicKey.mockReset();
     savePushSubscription.mockReset();
     const Notification = {
@@ -22,12 +26,15 @@ describe("ensureAdminPushSubscription", () => {
       requestPermission,
     };
     const PushManager = function PushManager() {};
+    const registration = {
+      pushManager: { subscribe, getSubscription },
+      update: vi.fn(async () => undefined),
+    };
+    register.mockResolvedValue(registration);
     const navigator = {
       serviceWorker: {
-        register: vi.fn(async () => ({
-          pushManager: { subscribe },
-        })),
-        ready: Promise.resolve({ pushManager: { subscribe } }),
+        register,
+        ready: Promise.resolve(registration),
       },
     };
     vi.stubGlobal("window", { Notification, PushManager, navigator });
@@ -46,5 +53,26 @@ describe("ensureAdminPushSubscription", () => {
     const { ensureAdminPushSubscription } = await import("./webPushClient");
     await ensureAdminPushSubscription("", { requestPermission: true });
     expect(requestPermission).toHaveBeenCalledTimes(1);
+  });
+
+  it("registers the root service worker without a cache-buster and reuses an existing subscription", async () => {
+    const Notification = window.Notification as { permission: NotificationPermission };
+    Notification.permission = "granted";
+    fetchVapidPublicKey.mockResolvedValue("BAAAAA");
+    getSubscription.mockResolvedValue({
+      toJSON: () => ({
+        endpoint: "https://web.push.apple.com/phone",
+        keys: { p256dh: "p", auth: "a" },
+      }),
+    });
+    const { ensureAdminPushSubscription } = await import("./webPushClient");
+    await expect(ensureAdminPushSubscription("ws_1")).resolves.toBe(true);
+    expect(register).toHaveBeenCalledWith("/bookslot-push-sw.js", { scope: "/", updateViaCache: "none" });
+    expect(subscribe).not.toHaveBeenCalled();
+    expect(savePushSubscription).toHaveBeenCalledWith({
+      workspaceId: "ws_1",
+      endpoint: "https://web.push.apple.com/phone",
+      keys: { p256dh: "p", auth: "a" },
+    });
   });
 });
