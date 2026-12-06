@@ -3,6 +3,8 @@ import type { NextRequest } from "next/server";
 import { resolveHostLabel } from "@/lib/bookslot/resolveHostLabel";
 import { salonHostBlockedPath } from "@/lib/bookslot/salonHostPaths";
 import { adminRouteAuthFailure } from "@/lib/auth/adminRouteAccess";
+import { loginNextPath } from "@/lib/auth/loginNextPath";
+import { safeNextPath } from "@/lib/auth/safeNextPath";
 
 const PLATFORM_ROOT = process.env.PLATFORM_ROOT_DOMAIN ?? "bookslot.online";
 
@@ -55,7 +57,7 @@ export function middleware(req: NextRequest) {
     const failure = adminRouteAuthFailure(token);
     if (failure === "unauthenticated") {
       const url = new URL("/auth/login", req.url);
-      url.searchParams.set("next", pathname);
+      url.searchParams.set("next", safeNextPath(loginNextPath(pathname, req.nextUrl.search), pathname));
       return NextResponse.redirect(url);
     }
     if (failure === "forbidden") {
