@@ -2,10 +2,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   BOOKSLOT_PUSH_SW,
   newPendingReservationIds,
+  arrayBufferToUrlBase64,
   bookingNotificationTag,
   shouldShowLocalOsAlert,
   pushPromptLaterKey,
   pushSubscribeBody,
+  pushSubscribeBodyFromBrowser,
   readPushPromptLater,
   shouldRegisterPushServiceWorker,
   shouldShowPushPrompt,
@@ -27,6 +29,27 @@ describe("urlBase64ToUint8Array", () => {
 
   it("decodes URL-safe base64 without padding", () => {
     expect(Array.from(urlBase64ToUint8Array("__8"))).toEqual([255, 255]);
+  });
+});
+
+describe("pushSubscribeBodyFromBrowser", () => {
+  it("fills keys from getKey when toJSON omits them", () => {
+    const p256 = urlBase64ToUint8Array("p256");
+    const auth = urlBase64ToUint8Array("auth");
+    expect(
+      pushSubscribeBodyFromBrowser("ws_1", {
+        endpoint: "https://web.push.apple.com/phone",
+        toJSON: () => ({ endpoint: "https://web.push.apple.com/phone" }),
+        getKey: (name: string) => (name === "p256dh" ? p256.buffer : auth.buffer),
+      }),
+    ).toEqual({
+      workspaceId: "ws_1",
+      endpoint: "https://web.push.apple.com/phone",
+      keys: {
+        p256dh: arrayBufferToUrlBase64(p256.buffer),
+        auth: arrayBufferToUrlBase64(auth.buffer),
+      },
+    });
   });
 });
 
@@ -85,7 +108,7 @@ describe("bookingNotificationTag", () => {
 });
 
 describe("shouldShowPushPrompt", () => {
-  it("asks this browser even if another device already saved a subscription", () => {
+  it("hides after this browser grants permission even if subscribe is still in flight", () => {
     expect(shouldShowPushPrompt({ permission: "default", dismissedThisSession: false })).toBe(true);
     expect(
       shouldShowPushPrompt({
@@ -101,7 +124,7 @@ describe("shouldShowPushPrompt", () => {
         subscribed: false,
         accountHasSubscription: true,
       }),
-    ).toBe(true);
+    ).toBe(false);
     expect(
       shouldShowPushPrompt({
         permission: "granted",

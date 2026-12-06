@@ -78,10 +78,11 @@ export function PushEnableStrip() {
   async function onAllow() {
     setPending(true);
     try {
-      const ok = await ensureAdminPushSubscription(workspaceId, { requestPermission: true });
-      if (ok) {
+      await ensureAdminPushSubscription(workspaceId, { requestPermission: true });
+      const permission = readNotificationPermission();
+      if (permission === "granted") {
         setPhase("enabled");
-      } else if (readNotificationPermission() === "denied") {
+      } else if (permission === "denied") {
         setPhase("hidden");
       }
     } finally {
@@ -105,7 +106,6 @@ export function PushEnableStrip() {
       <div className="min-w-0 space-y-1">
         <p className="text-sm font-semibold tracking-tight">{t.account.pushEnableTitle}</p>
         <p className="text-sm text-muted-foreground">{t.account.pushEnableBody}</p>
-        <p className="text-sm text-muted-foreground">{t.account.pushEnableQuiet}</p>
       </div>
       <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
         <button

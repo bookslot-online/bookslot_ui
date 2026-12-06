@@ -31,6 +31,29 @@ export function urlBase64ToUint8Array(base64String: string): Uint8Array {
   return output;
 }
 
+export function vapidKeyForSubscribe(base64String: string): ArrayBuffer {
+  const bytes = urlBase64ToUint8Array(base64String);
+  const copy = new ArrayBuffer(bytes.byteLength);
+  new Uint8Array(copy).set(bytes);
+  return copy;
+}
+
+export function arrayBufferToUrlBase64(buffer: ArrayBuffer | null): string {
+  if (!buffer) return "";
+  const bytes = new Uint8Array(buffer);
+  let binary = "";
+  for (let i = 0; i < bytes.byteLength; i += 1) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+
+export type BrowserPushSubscription = {
+  endpoint?: string;
+  toJSON: () => PushSubscribeSource;
+  getKey: (name: "p256dh" | "auth") => ArrayBuffer | null;
+};
+
 export function pushSubscribeBody(workspaceId: string, subscription: PushSubscribeSource): PushSubscribeBody {
   return {
     workspaceId,
@@ -40,6 +63,20 @@ export function pushSubscribeBody(workspaceId: string, subscription: PushSubscri
       auth: subscription.keys?.auth ?? subscription.auth ?? "",
     },
   };
+}
+
+export function pushSubscribeBodyFromBrowser(
+  workspaceId: string,
+  subscription: BrowserPushSubscription,
+): PushSubscribeBody {
+  const json = subscription.toJSON();
+  const p256dh =
+    json.keys?.p256dh ?? json.p256dh ?? arrayBufferToUrlBase64(subscription.getKey("p256dh"));
+  const auth = json.keys?.auth ?? json.auth ?? arrayBufferToUrlBase64(subscription.getKey("auth"));
+  return pushSubscribeBody(workspaceId, {
+    endpoint: json.endpoint ?? subscription.endpoint ?? "",
+    keys: { p256dh, auth },
+  });
 }
 
 /** First snapshot is the baseline; later additions are new bookings to alert on. */
@@ -76,8 +113,8 @@ export function shouldShowPushPrompt(state: {
 }): boolean {
   if (state.dismissedThisSession) return false;
   if (state.permission === "denied" || state.permission === "unsupported") return false;
-  if (state.subscribed) return false;
-  return state.permission === "default" || state.permission === "granted";
+  if (state.permission === "granted") return false;
+  return state.permission === "default";
 }
 
 export function shouldRegisterPushServiceWorker(pathname: string): boolean {

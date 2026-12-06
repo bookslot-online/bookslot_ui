@@ -113,7 +113,6 @@ const ADMIN_ALERT_KEYS = [
 const ACCOUNT_PUSH_KEYS = [
   "pushEnableTitle",
   "pushEnableBody",
-  "pushEnableQuiet",
   "pushEnableAllow",
   "pushEnableLater",
   "pushEnabled",
@@ -135,8 +134,8 @@ describe("bookslotTranslations signup phone booking alerts copy", () => {
       }
     }
     const uk = bookslotTranslations("uk").account;
-    expect(uk.pushEnableBody.toLowerCase()).toMatch(/броню|запис/);
-    expect(uk.pushEnableQuiet.toLowerCase()).toMatch(/інш/);
+    expect(uk.pushEnableBody.toLowerCase()).toMatch(/резервац/);
+    expect(uk.pushEnableTitle.toLowerCase()).toMatch(/сповіщен/);
   });
 });
 
