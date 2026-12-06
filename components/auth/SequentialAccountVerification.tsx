@@ -27,7 +27,7 @@ import {
   formatVerificationResendWait,
   retryAfterSecondsFromUnknown,
 } from "@/lib/auth/verificationResendWait";
-import { skippedPhoneVerificationResult } from "@/lib/auth/skippedPhoneVerification";
+import { runSkippedPhoneVerification } from "@/lib/auth/skippedPhoneVerification";
 import { onboardingStrings } from "@/lib/i18n/onboarding-strings";
 
 export type AccountVerificationPurpose = EmailVerificationPurpose;
@@ -166,13 +166,20 @@ export function SequentialAccountVerification({
   };
 
   const skipPhoneStep = () => {
-    if (step !== "phone" || pending) return;
+    if (step !== "phone") return;
     if (!emailToken) {
       setError(copy.emailVerificationChallengeExpired);
       return;
     }
     setError(null);
-    void Promise.resolve(onComplete(skippedPhoneVerificationResult(emailToken)));
+    void runSkippedPhoneVerification({
+      pending,
+      inFlightRef: verifyInFlightRef,
+      emailToken,
+      onComplete,
+      begin: () => setPendingAction("verify"),
+      end: () => setPendingAction(null),
+    });
   };
 
   const verifyCode = useCallback(async () => {
