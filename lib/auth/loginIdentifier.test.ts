@@ -1,5 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { loginRequestBody } from "./loginIdentifier";
+import { identifierInputMode, loginRequestBody } from "./loginIdentifier";
+
+describe("identifierInputMode", () => {
+  it("defaults to text for empty or email-like values", () => {
+    expect(identifierInputMode("")).toBe("text");
+    expect(identifierInputMode("  ")).toBe("text");
+    expect(identifierInputMode("owner@studio.com")).toBe("text");
+    expect(identifierInputMode("bookslot_owner")).toBe("text");
+  });
+
+  it("switches to tel when the value looks like digits or a leading plus", () => {
+    expect(identifierInputMode("+")).toBe("tel");
+    expect(identifierInputMode("+420")).toBe("tel");
+    expect(identifierInputMode("+420 731 484 878")).toBe("tel");
+    expect(identifierInputMode("731484878")).toBe("tel");
+    expect(identifierInputMode("(420) 731-484-878")).toBe("tel");
+  });
+});
 
 describe("loginRequestBody", () => {
   it("sends email, never a username login", () => {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildRegisterPayload } from "./buildRegisterPayload";
+import { buildRegisterPayload, registerPhoneFieldsFromVerification } from "./buildRegisterPayload";
+import { skippedPhoneVerificationResult } from "./skippedPhoneVerification";
 import { isValidPhoneNumber, normalizePhoneInput } from "@/lib/phone/phoneVerificationApi";
 import { formatVerificationResendWait, retryAfterSecondsFromUnknown } from "./verificationResendWait";
 import { onboardingStrings } from "@/lib/i18n/onboarding-strings";
@@ -61,6 +62,53 @@ describe("buildRegisterPayload", () => {
     expect(payload.phone).toBe("+380509998877");
     expect(payload.emailVerificationToken).toBe("e");
     expect(payload.phoneVerificationToken).toBe("p");
+  });
+
+  it("skip vs verify: empty phone token never sends an unverified form number", () => {
+    const skipped = skippedPhoneVerificationResult("email-tok");
+    const skipFields = registerPhoneFieldsFromVerification(skipped);
+    const skipPayload = buildRegisterPayload({
+      email: "a@b.com",
+      password: "secret123",
+      firstName: "A",
+      lastName: "",
+      phone: "+380501112233",
+      ...skipFields,
+      emailVerificationToken: skipped.emailVerificationToken,
+    });
+    expect(skipPayload.phone).toBe("");
+    expect(skipPayload.phoneVerificationToken).toBe("");
+    expect(skipPayload.emailVerificationToken).toBe("email-tok");
+
+    const verifiedFields = registerPhoneFieldsFromVerification({
+      phone: "+380509998877",
+      phoneVerificationToken: "phone-tok",
+    });
+    const verifyPayload = buildRegisterPayload({
+      email: "a@b.com",
+      password: "secret123",
+      firstName: "A",
+      lastName: "",
+      ...verifiedFields,
+      emailVerificationToken: "email-tok",
+    });
+    expect(verifyPayload.phone).toBe("+380509998877");
+    expect(verifyPayload.phoneVerificationToken).toBe("phone-tok");
+  });
+
+  it("drops form phone when the phone verification token is blank", () => {
+    const payload = buildRegisterPayload({
+      email: "a@b.com",
+      password: "secret123",
+      firstName: "A",
+      lastName: "",
+      phone: "+380501112233",
+      verifiedPhone: "+380501112233",
+      emailVerificationToken: "email-tok",
+      phoneVerificationToken: "",
+    });
+    expect(payload.phone).toBe("");
+    expect(payload.phoneVerificationToken).toBe("");
   });
 });
 

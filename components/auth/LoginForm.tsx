@@ -8,7 +8,7 @@ import { readLocaleFromAuth } from "@/lib/auth/jwtWorkspace";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { persistAuthPickerLocale } from "@/lib/i18n/detectPreferredLocale";
 import { readLocaleCookie } from "@/lib/i18n/localeCookie";
-import { loginRequestBody } from "@/lib/auth/loginIdentifier";
+import { identifierInputMode, loginRequestBody } from "@/lib/auth/loginIdentifier";
 import { hasPlatformAdminAccess } from "@/lib/auth/jwtRoles";
 import { readWorkspaceIdFromToken } from "@/lib/auth/jwtWorkspace";
 import { safeNextPath } from "@/lib/auth/safeNextPath";
@@ -116,17 +116,21 @@ export function LoginForm() {
 
       {!mfa ? (
         <form className="mt-8 space-y-5" onSubmit={onLogin} suppressHydrationWarning>
-          <label className="block text-sm font-medium">
-            {t.auth.identifier}
-            <input
-              className="field-control focus-ring mt-1.5"
-              value={identifier}
-              onChange={(ev) => setIdentifier(ev.target.value)}
-              autoComplete="username"
-              inputMode="email"
-              suppressHydrationWarning
-            />
-          </label>
+          <div>
+            <label className="block text-sm font-medium">
+              {t.auth.identifier}
+              <input
+                className="field-control focus-ring mt-1.5"
+                value={identifier}
+                onChange={(ev) => setIdentifier(ev.target.value)}
+                autoComplete="username"
+                inputMode={identifierInputMode(identifier)}
+                placeholder={t.auth.identifierPlaceholder}
+                suppressHydrationWarning
+              />
+            </label>
+            <p className="mt-1.5 text-sm text-muted-foreground">{t.auth.identifierHint}</p>
+          </div>
           <AuthPasswordInput
             label={t.auth.password}
             value={password}

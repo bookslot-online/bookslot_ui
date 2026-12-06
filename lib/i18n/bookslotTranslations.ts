@@ -31,6 +31,14 @@ export type BookslotAdminTranslations = {
   statusNoShow: string;
   statusBlocked: string;
   noReservations: string;
+  filterNew: string;
+  filterAll: string;
+  noNewReservations: string;
+  cancelBookingTitle: string;
+  cancelBookingBody: string;
+  cancelBookingKeep: string;
+  cancelBookingOnly: string;
+  cancelAndRemove: string;
   busyBlockAdd: string;
   busyBlockHint: string;
   busyBlockDate: string;
@@ -298,6 +306,11 @@ export type BookslotAccountTranslations = {
   saved: string;
   loadFailed: string;
   saveFailed: string;
+  pushEnableTitle: string;
+  pushEnableBody: string;
+  pushEnableAllow: string;
+  pushEnableLater: string;
+  pushEnabled: string;
 };
 
 export type BookslotSecurityTranslations = {
@@ -329,6 +342,8 @@ export type BookslotTranslations = {
     loginTitle: string;
     loginSubtitle: string;
     identifier: string;
+    identifierPlaceholder: string;
+    identifierHint: string;
     password: string;
     submit: string;
     mfaTitle: string;
@@ -403,6 +418,14 @@ const adminCs: BookslotAdminTranslations = {
   statusNoShow: "No-show",
   statusBlocked: "Obsazeno",
   noReservations: "Žádné rezervace v tomto období.",
+  filterNew: "Nové rezervace",
+  filterAll: "Vše",
+  noNewReservations: "Žádné nové rezervace.",
+  cancelBookingTitle: "Zrušit rezervaci?",
+  cancelBookingBody: "Rezervace se zruší. Můžete ji teď i odstranit z kalendáře.",
+  cancelBookingKeep: "Zpět",
+  cancelBookingOnly: "Zrušit rezervaci",
+  cancelAndRemove: "Zrušit a odstranit",
   busyBlockAdd: "Přidat event",
   busyBlockHint: "Zavřete čas mimo příjem klientů — bez klienta a služby. Třeba kurz angličtiny: nastavte čas, zapněte opakování a hotovo.",
   busyBlockDate: "Datum",
@@ -688,6 +711,14 @@ const adminEn: BookslotAdminTranslations = {
   statusNoShow: "No-show",
   statusBlocked: "Busy",
   noReservations: "No reservations in this period.",
+  filterNew: "New bookings",
+  filterAll: "All",
+  noNewReservations: "No new bookings.",
+  cancelBookingTitle: "Cancel this booking?",
+  cancelBookingBody: "This booking will be cancelled. You can also remove it from the calendar now.",
+  cancelBookingKeep: "Back",
+  cancelBookingOnly: "Cancel booking",
+  cancelAndRemove: "Cancel and remove",
   busyBlockAdd: "Add event",
   busyBlockHint: "Block time when you are not seeing clients — no client or service needed. For example a weekly English class: pick the time, turn on repeat, and you are done.",
   busyBlockDate: "Date",
@@ -973,6 +1004,14 @@ const adminUk: BookslotAdminTranslations = {
   statusNoShow: "No-show",
   statusBlocked: "Зайнято",
   noReservations: "Немає бронювань за цей період.",
+  filterNew: "Нові записи",
+  filterAll: "Усі",
+  noNewReservations: "Немає нових записів.",
+  cancelBookingTitle: "Скасувати запис?",
+  cancelBookingBody: "Запис буде скасовано. Можна також прибрати його з календаря зараз.",
+  cancelBookingKeep: "Назад",
+  cancelBookingOnly: "Скасувати запис",
+  cancelAndRemove: "Скасувати й прибрати",
   busyBlockAdd: "Додати івент",
   busyBlockHint: "Закрийте час поза прийомом клієнтів — без клієнта й послуги. Наприклад, щотижневе заняття англійської: оберіть час, увімкніть повтор і готово.",
   busyBlockDate: "Дата",
@@ -1258,6 +1297,14 @@ const adminRu: BookslotAdminTranslations = {
   statusNoShow: "No-show",
   statusBlocked: "Занято",
   noReservations: "Нет бронирований за этот период.",
+  filterNew: "Новые записи",
+  filterAll: "Все",
+  noNewReservations: "Нет новых записей.",
+  cancelBookingTitle: "Отменить запись?",
+  cancelBookingBody: "Запись будет отменена. Можно также убрать её из календаря сейчас.",
+  cancelBookingKeep: "Назад",
+  cancelBookingOnly: "Отменить запись",
+  cancelAndRemove: "Отменить и убрать",
   busyBlockAdd: "Добавить ивент",
   busyBlockHint: "Закройте время вне приёма клиентов — без клиента и услуги. Например, еженедельное занятие английским: выберите время, включите повтор и готово.",
   busyBlockDate: "Дата",
@@ -1543,6 +1590,14 @@ const adminDe: BookslotAdminTranslations = {
   statusNoShow: "No-show",
   statusBlocked: "Belegt",
   noReservations: "Keine Reservierungen in diesem Zeitraum.",
+  filterNew: "Neue Buchungen",
+  filterAll: "Alle",
+  noNewReservations: "Keine neuen Buchungen.",
+  cancelBookingTitle: "Buchung stornieren?",
+  cancelBookingBody: "Die Buchung wird storniert. Sie können sie jetzt auch aus dem Kalender entfernen.",
+  cancelBookingKeep: "Zurück",
+  cancelBookingOnly: "Buchung stornieren",
+  cancelAndRemove: "Stornieren und entfernen",
   busyBlockAdd: "Event hinzufügen",
   busyBlockHint: "Blockieren Sie Zeit außerhalb der Kundenzeiten — ohne Kundin und Leistung. Z. B. wöchentlicher Englischkurs: Zeit wählen, Wiederholung aktivieren, fertig.",
   busyBlockDate: "Datum",
@@ -1828,6 +1883,14 @@ const adminFr: BookslotAdminTranslations = {
   statusNoShow: "No-show",
   statusBlocked: "Occupé",
   noReservations: "Aucune réservation sur cette période.",
+  filterNew: "Nouvelles réservations",
+  filterAll: "Tout",
+  noNewReservations: "Aucune nouvelle réservation.",
+  cancelBookingTitle: "Annuler la réservation ?",
+  cancelBookingBody: "La réservation sera annulée. Vous pouvez aussi la retirer du calendrier maintenant.",
+  cancelBookingKeep: "Retour",
+  cancelBookingOnly: "Annuler la réservation",
+  cancelAndRemove: "Annuler et retirer",
   busyBlockAdd: "Ajouter un événement",
   busyBlockHint: "Bloquez du temps hors accueil client — sans cliente ni prestation. Par ex. un cours d’anglais hebdomadaire : choisissez l’heure, activez la répétition, c’est fait.",
   busyBlockDate: "Date",
@@ -2101,6 +2164,11 @@ const accountEn: BookslotAccountTranslations = {
   saved: "Saved",
   loadFailed: "Could not load your account.",
   saveFailed: "Could not save.",
+  pushEnableTitle: "Browser notifications",
+  pushEnableBody: "We can ping you here when someone books.",
+  pushEnableAllow: "Allow",
+  pushEnableLater: "Later",
+  pushEnabled: "Notifications on",
 };
 
 const accountUk: BookslotAccountTranslations = {
@@ -2121,6 +2189,11 @@ const accountUk: BookslotAccountTranslations = {
   saved: "Збережено",
   loadFailed: "Не вдалося завантажити акаунт.",
   saveFailed: "Не вдалося зберегти.",
+  pushEnableTitle: "Сповіщення в браузері",
+  pushEnableBody: "Можемо повідомити тут, коли хтось запишеться.",
+  pushEnableAllow: "Дозволити",
+  pushEnableLater: "Пізніше",
+  pushEnabled: "Сповіщення увімкнено",
 };
 
 const accountRu: BookslotAccountTranslations = {
@@ -2141,6 +2214,11 @@ const accountRu: BookslotAccountTranslations = {
   saved: "Сохранено",
   loadFailed: "Не удалось загрузить аккаунт.",
   saveFailed: "Не удалось сохранить.",
+  pushEnableTitle: "Уведомления в браузере",
+  pushEnableBody: "Можем сообщить здесь, когда кто-то запишется.",
+  pushEnableAllow: "Разрешить",
+  pushEnableLater: "Позже",
+  pushEnabled: "Уведомления включены",
 };
 
 const accountCs: BookslotAccountTranslations = {
@@ -2161,6 +2239,11 @@ const accountCs: BookslotAccountTranslations = {
   saved: "Uloženo",
   loadFailed: "Účet se nepodařilo načíst.",
   saveFailed: "Uložení se nezdařilo.",
+  pushEnableTitle: "Oznámení v prohlížeči",
+  pushEnableBody: "Tady vás upozorníme, když si někdo rezervuje.",
+  pushEnableAllow: "Povolit",
+  pushEnableLater: "Později",
+  pushEnabled: "Oznámení zapnuta",
 };
 
 const accountDe: BookslotAccountTranslations = {
@@ -2181,6 +2264,11 @@ const accountDe: BookslotAccountTranslations = {
   saved: "Gespeichert",
   loadFailed: "Konto konnte nicht geladen werden.",
   saveFailed: "Speichern fehlgeschlagen.",
+  pushEnableTitle: "Browser-Benachrichtigungen",
+  pushEnableBody: "Wir können Sie hier benachrichtigen, wenn jemand bucht.",
+  pushEnableAllow: "Erlauben",
+  pushEnableLater: "Später",
+  pushEnabled: "Benachrichtigungen an",
 };
 
 const accountFr: BookslotAccountTranslations = {
@@ -2201,6 +2289,11 @@ const accountFr: BookslotAccountTranslations = {
   saved: "Enregistré",
   loadFailed: "Impossible de charger le compte.",
   saveFailed: "Enregistrement impossible.",
+  pushEnableTitle: "Notifications du navigateur",
+  pushEnableBody: "Nous pouvons vous prévenir ici quand quelqu’un réserve.",
+  pushEnableAllow: "Autoriser",
+  pushEnableLater: "Plus tard",
+  pushEnabled: "Notifications activées",
 };
 
 const securityEn: BookslotSecurityTranslations = {
@@ -2352,6 +2445,8 @@ const cs: BookslotTranslations = {
     loginTitle: "Přihlášení",
     loginSubtitle: "Přihlaste se, abyste mohli spravovat studio.",
     identifier: "E-mail, telefon nebo přihlašovací jméno",
+    identifierPlaceholder: "e-mail nebo +420 555 010 404",
+    identifierHint: "Přihlaste se e-mailem nebo telefonem.",
     password: "Heslo",
     submit: "Přihlásit se",
     mfaTitle: "MFA — zadejte kód",
@@ -2395,6 +2490,8 @@ const en: BookslotTranslations = {
     loginTitle: "Log in",
     loginSubtitle: "Sign in to manage your studio.",
     identifier: "Email, phone, or login",
+    identifierPlaceholder: "email or +420 555 010 404",
+    identifierHint: "Sign in with email or phone.",
     password: "Password",
     submit: "Log in",
     mfaTitle: "MFA — enter the code",
@@ -2438,6 +2535,8 @@ const uk: BookslotTranslations = {
     loginTitle: "Увійти",
     loginSubtitle: "Увійдіть, щоб керувати студією.",
     identifier: "Email, телефон або логін",
+    identifierPlaceholder: "email або +420 555 010 404",
+    identifierHint: "Увійдіть з email або телефоном.",
     password: "Пароль",
     submit: "Увійти",
     mfaTitle: "MFA — код",
@@ -2481,6 +2580,8 @@ const ru: BookslotTranslations = {
     loginTitle: "Войти",
     loginSubtitle: "Войдите, чтобы управлять студией.",
     identifier: "Email, телефон или логин",
+    identifierPlaceholder: "email или +420 555 010 404",
+    identifierHint: "Войдите по email или телефону.",
     password: "Пароль",
     submit: "Войти",
     mfaTitle: "MFA — код",
@@ -2521,6 +2622,11 @@ const ru: BookslotTranslations = {
 
 const de: BookslotTranslations = {
   ...en,
+  auth: {
+    ...en.auth,
+    identifierPlaceholder: "E-Mail oder +420 555 010 404",
+    identifierHint: "Melden Sie sich mit E-Mail oder Telefon an.",
+  },
   admin: adminDe,
   account: accountDe,
   security: securityDe,
@@ -2528,6 +2634,11 @@ const de: BookslotTranslations = {
 
 const fr: BookslotTranslations = {
   ...en,
+  auth: {
+    ...en.auth,
+    identifierPlaceholder: "e-mail ou +420 555 010 404",
+    identifierHint: "Connectez-vous avec e-mail ou téléphone.",
+  },
   admin: adminFr,
   account: accountFr,
   security: securityFr,

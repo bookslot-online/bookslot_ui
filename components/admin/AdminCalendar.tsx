@@ -1,7 +1,8 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
-import { useMemo, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   BusyBlockDialog,
   type BusyBlockDraft,
@@ -9,6 +10,7 @@ import {
 } from "@/components/admin/BusyBlockDialog";
 import { CalendarEventDialog } from "@/components/admin/CalendarEventDialog";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
+import { PushEnableStrip } from "@/components/admin/PushEnableStrip";
 import {
   createAdminReservation,
   createBusyBlocks,
@@ -32,6 +34,13 @@ import {
   shiftAnchor,
 } from "@/lib/bookslot/calendarRange";
 import { groupByDay } from "@/lib/bookslot/calendarWeek";
+import {
+  applyDeepLink,
+  type CalendarFilter,
+  parseCalendarSearchParams,
+  reservationStatusForFilter,
+  shouldApplyAnchorFromSearch,
+} from "@/lib/bookslot/calendarSearch";
 import { eventBlockStyle, eventPillStyle, eventStatusLabel } from "@/lib/bookslot/eventStatus";
 import { useAdminReservations } from "@/lib/bookslot/hooks/useAdminReservations";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
@@ -39,9 +48,14 @@ import { adminNav } from "@/lib/i18n/adminNav";
 import { intlLocale } from "@/lib/i18n/bookslotTranslations";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 
-type StatusFilter = "ALL" | ReservationPublicDto["status"];
-
 const HOURS = Array.from({ length: 13 }, (_, i) => i + 8);
+
+const HIGHLIGHT_RING = "ring-2 ring-[var(--accent)] ring-offset-2 z-[2]";
+
+const CHIP_BASE = "focus-ring shrink-0 rounded-full text-xs font-semibold px-3 py-1.5";
+const CHIP_IDLE = `${CHIP_BASE} border border-[var(--surface-border)] bg-transparent text-foreground`;
+const CHIP_NEW_SELECTED = `${CHIP_BASE} bg-[var(--accent)] text-[var(--accent-foreground)] shadow-[0_4px_12px_color-mix(in_srgb,var(--accent)_30%,transparent)]`;
+const CHIP_OTHER_SELECTED = `${CHIP_BASE} border border-[color-mix(in_srgb,var(--accent)_45%,var(--surface-border))] bg-[color-mix(in_srgb,var(--accent)_8%,transparent)] text-foreground`;
 
 export function AdminCalendar() {
   const workspaceId = useMemo(() => currentAdminWorkspaceId(), []);
@@ -49,10 +63,20 @@ export function AdminCalendar() {
   const t = useBookslotTranslation();
   const calendarTitle = adminNav(locale).find((item) => item.href === "/admin/calendar")?.label ?? t.admin.calendar;
   const dateLocale = intlLocale(locale);
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const parsedSearch = useMemo(() => parseCalendarSearchParams(searchParams), [searchParams]);
+  const atQuery = searchParams.get("at");
+  const eventQuery = searchParams.get("event");
+  const prevAtEventRef = useRef({ at: atQuery, event: eventQuery });
   const [error, setError] = useState<string | null>(null);
   const [view, setView] = useState<CalendarView>("week");
-  const [anchor, setAnchor] = useState(() => new Date());
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
+  const [anchor, setAnchor] = useState(() => parsedSearch.at ?? new Date());
+  const [statusFilter, setStatusFilter] = useState<CalendarFilter>(parsedSearch.filter);
+  const appliedEventRef = useRef<string | null>(null);
+  const scrolledForId = useRef<string | null>(null);
+  const [highlightId, setHighlightId] = useState<string | null>(null);
   const [busyOpen, setBusyOpen] = useState(false);
   const [busyPending, setBusyPending] = useState(false);
   const [busyDraft, setBusyDraft] = useState<BusyBlockDraft>(() => defaultBusyDraft(new Date()));
@@ -64,32 +88,82 @@ export function AdminCalendar() {
   const range = useMemo(() => calendarVisibleRange(view, anchor), [view, anchor]);
   const iso = useMemo(() => rangeToIso(range), [range]);
   const { data: items = [], isLoading, refetch } = useAdminReservations(workspaceId, iso.fromIso, iso.toIso);
+  const statusForFilter = reservationStatusForFilter(statusFilter);
   const filtered = useMemo(
-    () => (statusFilter === "ALL" ? items : items.filter((r) => r.status === statusFilter)),
-    [items, statusFilter],
+    () => (statusForFilter === "ALL" ? items : items.filter((r) => r.status === statusForFilter)),
+    [items, statusForFilter],
   );
   const grouped = useMemo(() => groupByDay(filtered, range.days), [filtered, range.days]);
+  const pendingCount = useMemo(() => items.filter((r) => r.status === "PENDING").length, [items]);
 
-  async function setStatus(id: string, status: ReservationPublicDto["status"]) {
+  useEffect(() => {
+    setStatusFilter(parsedSearch.filter);
+  }, [parsedSearch.filter]);
+
+  useEffect(() => {
+    const prev = prevAtEventRef.current;
+    if (shouldApplyAnchorFromSearch(prev.at, atQuery, prev.event, eventQuery) && parsedSearch.at) {
+      setAnchor(parsedSearch.at);
+    }
+    prevAtEventRef.current = { at: atQuery, event: eventQuery };
+  }, [atQuery, eventQuery, parsedSearch.at]);
+
+  useEffect(() => {
+    if (isLoading) return;
+    const key = `${parsedSearch.eventId ?? ""}:${iso.fromIso}:${iso.toIso}`;
+    if (appliedEventRef.current === key) return;
+    appliedEventRef.current = key;
+    const result = applyDeepLink(parsedSearch, items);
+    if (result.openDialog && result.selectedId) {
+      const event = items.find((r) => r.id === result.selectedId) ?? null;
+      setSelectedEvent(event);
+      setHighlightId(result.selectedId);
+    } else if (parsedSearch.eventId) {
+      setHighlightId(null);
+    }
+  }, [isLoading, items, parsedSearch, iso.fromIso, iso.toIso]);
+
+  function replaceCalendarQuery(nextFilter: CalendarFilter) {
+    const next = new URLSearchParams(searchParams.toString());
+    next.set("filter", nextFilter);
+    const qs = next.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  }
+
+  function bindHighlightRef(id: string) {
+    return (el: HTMLElement | null) => {
+      if (!el || highlightId !== id) return;
+      if (scrolledForId.current === id) return;
+      scrolledForId.current = id;
+      el.scrollIntoView({ block: "center", inline: "nearest" });
+    };
+  }
+
+  function eventHighlightClass(id: string, idleZ = "z-[1]") {
+    return highlightId === id ? HIGHLIGHT_RING : idleZ;
+  }
+
+  async function setStatus(id: string, status: ReservationPublicDto["status"]): Promise<boolean> {
     setError(null);
     setStatusPending(true);
     try {
       await patchReservationStatus(id, status);
       setSelectedEvent(null);
       await refetch();
+      return true;
     } catch (e) {
       setError(e instanceof Error ? e.message : "status_failed");
+      return false;
     } finally {
       setStatusPending(false);
     }
   }
 
-  async function confirmDelete() {
-    if (!deleteId) return;
+  async function removeReservation(id: string) {
     setError(null);
     setDeletePending(true);
     try {
-      await deleteReservation(deleteId);
+      await deleteReservation(id);
       setDeleteId(null);
       setSelectedEvent(null);
       await refetch();
@@ -98,6 +172,11 @@ export function AdminCalendar() {
     } finally {
       setDeletePending(false);
     }
+  }
+
+  async function confirmDelete() {
+    if (!deleteId) return;
+    await removeReservation(deleteId);
   }
 
   function openBusy(day: Date, hour = 10) {
@@ -164,6 +243,7 @@ export function AdminCalendar() {
 
   return (
     <div className="space-y-4">
+      <PushEnableStrip />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="section-title">{calendarTitle}</h1>
         <div className="control-pill text-xs">
@@ -230,21 +310,48 @@ export function AdminCalendar() {
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-3 text-sm">
-        <label className="flex items-center gap-2">
-          {t.admin.status}
-          <select
-            className="field-control field-control-select py-1 text-xs"
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-          >
-            <option value="ALL">{t.admin.statusAll}</option>
-            <option value="PENDING">{t.admin.statusPending}</option>
-            <option value="CONFIRMED">{t.admin.statusConfirmed}</option>
-            <option value="CANCELLED">{t.admin.statusCancelled}</option>
-            <option value="NO_SHOW">{t.admin.statusNoShow}</option>
-            <option value="BLOCKED">{t.admin.statusBlocked}</option>
-          </select>
-        </label>
+        <div
+          className="flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap"
+          style={{ WebkitOverflowScrolling: "touch" }}
+        >
+          {(
+            [
+              { filter: "pending", label: t.admin.filterNew },
+              { filter: "all", label: t.admin.filterAll },
+              { filter: "confirmed", label: t.admin.statusConfirmed },
+              { filter: "cancelled", label: t.admin.statusCancelled },
+              { filter: "no_show", label: t.admin.statusNoShow },
+              { filter: "blocked", label: t.admin.statusBlocked },
+            ] as const
+          ).map((chip) => {
+            const selected = statusFilter === chip.filter;
+            const className =
+              selected && chip.filter === "pending"
+                ? CHIP_NEW_SELECTED
+                : selected
+                  ? CHIP_OTHER_SELECTED
+                  : CHIP_IDLE;
+            return (
+              <button
+                key={chip.filter}
+                type="button"
+                aria-pressed={selected}
+                className={className}
+                onClick={() => {
+                  setStatusFilter(chip.filter);
+                  replaceCalendarQuery(chip.filter);
+                }}
+              >
+                {chip.label}
+                {chip.filter === "pending" && pendingCount > 0 ? (
+                  <span className="ml-1 inline-flex min-w-[1.1rem] items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--accent-foreground)_22%,transparent)] px-1 text-[0.65rem] tabular-nums">
+                    {pendingCount}
+                  </span>
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
         <button type="button" className="btn-secondary" onClick={() => openBusy(anchor)}>
           <Plus className="size-4" strokeWidth={2} aria-hidden />
           <span>{t.admin.busyBlockAdd}</span>
@@ -253,7 +360,9 @@ export function AdminCalendar() {
       {isLoading && <p className="text-sm text-foreground/60">{t.common.loading}</p>}
       {error && <p className="text-sm text-red-600">{error}</p>}
       {!isLoading && !error && filtered.length === 0 && (
-        <p className="glass-panel rounded-xl px-4 py-6 text-sm text-foreground/70">{t.admin.noReservations}</p>
+        <p className="glass-panel rounded-xl px-4 py-6 text-sm text-foreground/70">
+          {statusFilter === "pending" ? t.admin.noNewReservations : t.admin.noReservations}
+        </p>
       )}
 
       {(view === "day" || view === "week") && !isLoading && (
@@ -299,8 +408,9 @@ export function AdminCalendar() {
                     return (
                     <button
                       key={r.id}
+                      ref={bindHighlightRef(r.id)}
                       type="button"
-                      className="absolute inset-x-1 z-[1] overflow-hidden rounded-lg px-1.5 py-1 text-left text-[11px]"
+                      className={`absolute inset-x-1 overflow-hidden rounded-lg px-1.5 py-1 text-left text-[11px] ${eventHighlightClass(r.id)}`}
                       style={{
                         ...eventBlockStyle(r.status),
                         top: blockOffsetPx(r.startsAt),
@@ -359,7 +469,8 @@ export function AdminCalendar() {
                       <span
                         role="button"
                         tabIndex={0}
-                        className="block truncate rounded px-1 py-0.5 text-[10px] hover:underline"
+                        ref={bindHighlightRef(r.id)}
+                        className={`block truncate rounded px-1 py-0.5 text-[10px] hover:underline ${eventHighlightClass(r.id, "")}`}
                         style={eventBlockStyle(r.status)}
                         onClick={(e) => {
                           e.stopPropagation();
@@ -387,7 +498,11 @@ export function AdminCalendar() {
       {view === "list" && (
         <ul className="space-y-2">
           {filtered.map((r) => (
-            <li key={r.id} className="glass-panel flex flex-wrap items-center justify-between gap-2 rounded-xl px-4 py-3 text-sm">
+            <li
+              key={r.id}
+              ref={bindHighlightRef(r.id)}
+              className={`glass-panel flex flex-wrap items-center justify-between gap-2 rounded-xl px-4 py-3 text-sm ${eventHighlightClass(r.id, "")}`}
+            >
               <button
                 type="button"
                 className="min-w-0 flex-1 text-left"
@@ -415,7 +530,7 @@ export function AdminCalendar() {
                   <button
                     type="button"
                     className="rounded-lg border border-red-500/40 px-2 py-1 text-xs text-red-600"
-                    onClick={() => void setStatus(r.id, "CANCELLED")}
+                    onClick={() => setSelectedEvent(r)}
                   >
                     {t.admin.cancel}
                   </button>
@@ -436,10 +551,16 @@ export function AdminCalendar() {
         event={deleteId ? null : selectedEvent}
         pending={statusPending || deletePending}
         onClose={() => {
-          if (!statusPending && !deletePending) setSelectedEvent(null);
+          if (!statusPending && !deletePending) {
+            setSelectedEvent(null);
+            setHighlightId(null);
+          }
         }}
-        onStatus={(id, status) => void setStatus(id, status)}
-        onDelete={(id) => setDeleteId(id)}
+        onStatus={(id, status) => setStatus(id, status)}
+        onDelete={(id, options) => {
+          if (options?.immediate) void removeReservation(id);
+          else setDeleteId(id);
+        }}
       />
       <ConfirmDialog
         open={Boolean(deleteId)}

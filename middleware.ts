@@ -1,17 +1,14 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { resolveHostLabel } from "@/lib/bookslot/resolveHostLabel";
-import { salonHostBlockedPath } from "@/lib/bookslot/salonHostPaths";
+import { isSalonHostPublicAsset, salonHostBlockedPath, shouldRewriteSalonHostPath } from "@/lib/bookslot/salonHostPaths";
 import { adminRouteAuthFailure } from "@/lib/auth/adminRouteAccess";
+import { loginNextPath } from "@/lib/auth/loginNextPath";
+import { safeNextPath } from "@/lib/auth/safeNextPath";
 
 const PLATFORM_ROOT = process.env.PLATFORM_ROOT_DOMAIN ?? "bookslot.online";
 
-const PUBLIC_PREFIXES = ["/_next", "/favicon", "/assets", "/.well-known", "/api"];
 const PUBLIC_AUTH = new Set(["/auth/login", "/auth/register", "/auth/forgot", "/auth/reset"]);
-
-function isPublicAsset(pathname: string) {
-  return PUBLIC_PREFIXES.some((p) => pathname.startsWith(p));
-}
 
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -39,7 +36,7 @@ export function middleware(req: NextRequest) {
     return NextResponse.next({ request: { headers: requestHeaders } });
   }
 
-  if (isPublicAsset(pathname)) {
+  if (isSalonHostPublicAsset(pathname)) {
     return NextResponse.next({ request: { headers: requestHeaders } });
   }
 
@@ -55,7 +52,7 @@ export function middleware(req: NextRequest) {
     const failure = adminRouteAuthFailure(token);
     if (failure === "unauthenticated") {
       const url = new URL("/auth/login", req.url);
-      url.searchParams.set("next", pathname);
+      url.searchParams.set("next", safeNextPath(loginNextPath(pathname, req.nextUrl.search), pathname));
       return NextResponse.redirect(url);
     }
     if (failure === "forbidden") {
@@ -78,17 +75,7 @@ export function middleware(req: NextRequest) {
     return NextResponse.next({ request: { headers: requestHeaders } });
   }
 
-  if (
-    label &&
-    !pathname.startsWith("/salon") &&
-    !pathname.startsWith("/admin") &&
-    !pathname.startsWith("/auth") &&
-    !pathname.startsWith("/onboarding") &&
-    !pathname.startsWith("/api") &&
-    pathname !== "/icon" &&
-    pathname !== "/apple-icon" &&
-    pathname !== "/favicon-mark"
-  ) {
+  if (label && shouldRewriteSalonHostPath(pathname)) {
     const url = req.nextUrl.clone();
     url.pathname = `/salon${pathname === "/" ? "" : pathname}`;
     return NextResponse.rewrite(url, { request: { headers: requestHeaders } });
