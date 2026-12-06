@@ -6,6 +6,7 @@ import {
   nextCancelBookingAction,
   type CancelBookingChoice,
 } from "@/lib/bookslot/cancelBookingAction";
+import { CANCEL_BOOKING_ONLY_CLASS } from "@/lib/bookslot/cancelBookingOnlyClass";
 import { eventPillStyle, eventStatusLabel } from "@/lib/bookslot/eventStatus";
 import { pickOwnerText } from "@/lib/bookslot/localized";
 import type { ReservationPublicDto } from "@/lib/bookslot/types";
@@ -13,9 +14,6 @@ import { intlLocale } from "@/lib/i18n/bookslotTranslations";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { useTheme } from "@/lib/theme/AppThemeProvider";
-
-const CANCEL_BOOKING_ONLY_CLASS =
-  "rounded-full border border-[color-mix(in_srgb,var(--danger)_45%,var(--surface-border))] bg-transparent text-[var(--danger)]";
 
 export function CalendarEventDialog({
   event,

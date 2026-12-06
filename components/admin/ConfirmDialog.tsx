@@ -9,7 +9,7 @@ export function ConfirmDialog({
   confirmLabel,
   cancelLabel,
   extraLabel,
-  extraClassName,
+  extraClassName = "btn-ghost",
   pending,
   confirmClassName = "btn-danger",
   onConfirm,
