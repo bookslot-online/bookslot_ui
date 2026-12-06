@@ -10,6 +10,7 @@ import {
 } from "@/components/admin/BusyBlockDialog";
 import { CalendarEventDialog } from "@/components/admin/CalendarEventDialog";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
+import { PushEnableStrip } from "@/components/admin/PushEnableStrip";
 import {
   createAdminReservation,
   createBusyBlocks,
@@ -242,6 +243,7 @@ export function AdminCalendar() {
 
   return (
     <div className="space-y-4">
+      <PushEnableStrip />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="section-title">{calendarTitle}</h1>
         <div className="control-pill text-xs">
