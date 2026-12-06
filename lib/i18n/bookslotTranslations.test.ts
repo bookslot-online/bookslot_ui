@@ -100,6 +100,43 @@ describe("bookslotTranslations media upload copy", () => {
   });
 });
 
+const AUTH_ALERT_KEYS = ["identifierPlaceholder", "identifierHint"] as const;
+const ADMIN_ALERT_KEYS = [
+  "filterNew",
+  "filterAll",
+  "noNewReservations",
+  "cancelBookingTitle",
+  "cancelBookingBody",
+  "cancelBookingKeep",
+  "cancelBookingOnly",
+  "cancelAndRemove",
+] as const;
+const ACCOUNT_PUSH_KEYS = [
+  "pushEnableTitle",
+  "pushEnableBody",
+  "pushEnableAllow",
+  "pushEnableLater",
+  "pushEnabled",
+] as const;
+
+describe("bookslotTranslations signup phone booking alerts copy", () => {
+  it("exposes non-empty auth, admin, and account keys for uk, en, cs, ru, de, fr", () => {
+    for (const locale of ["uk", "en", "cs", "ru", "de", "fr"] as const) {
+      const t = bookslotTranslations(locale);
+      for (const key of AUTH_ALERT_KEYS) {
+        expect(t.auth[key].trim().length, `${locale}.auth.${key}`).toBeGreaterThan(0);
+      }
+      expect(t.auth.identifierPlaceholder, `${locale}.auth.identifierPlaceholder`).toMatch(/\+420/);
+      for (const key of ADMIN_ALERT_KEYS) {
+        expect(t.admin[key].trim().length, `${locale}.admin.${key}`).toBeGreaterThan(0);
+      }
+      for (const key of ACCOUNT_PUSH_KEYS) {
+        expect(t.account[key].trim().length, `${locale}.account.${key}`).toBeGreaterThan(0);
+      }
+    }
+  });
+});
+
 describe("bookslotTranslations hero copy position", () => {
   it("exposes copy-position admin copy in every locale catalog", () => {
     for (const locale of APP_LOCALES) {

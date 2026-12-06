@@ -12,7 +12,7 @@ describe("onboardingStrings", () => {
     expect(onboardingStrings("fr").registerReassure.toLowerCase()).toMatch(/much time/);
     expect(onboardingStrings("cs").registerReassure).toMatch(/багато часу/);
     expect(onboardingStrings("uk").registerTitle).not.toMatch(/Registrace/);
-    expect(onboardingStrings("cs")).toEqual(onboardingStrings("uk"));
+    expect(onboardingStrings("cs").registerTitle).toEqual(onboardingStrings("uk").registerTitle);
   });
 
   it("explains each visual field in guest language", () => {
@@ -110,8 +110,37 @@ describe("onboardingStrings", () => {
 
 describe("onboarding chrome locales", () => {
   it("keeps cs/de/fr catalogs without clamping to a single language", () => {
-    expect(onboardingStrings("cs")).toEqual(onboardingStrings("uk"));
-    expect(onboardingStrings("de")).toEqual(onboardingStrings("en"));
-    expect(onboardingStrings("fr")).toEqual(onboardingStrings("en"));
+    expect(onboardingStrings("cs").registerTitle).toEqual(onboardingStrings("uk").registerTitle);
+    expect(onboardingStrings("de").registerTitle).toEqual(onboardingStrings("en").registerTitle);
+    expect(onboardingStrings("fr").registerTitle).toEqual(onboardingStrings("en").registerTitle);
+  });
+});
+
+const SIGNUP_PHONE_KEYS = [
+  "registerPhoneOptional",
+  "registerPhoneHelper",
+  "registerPhoneSkip",
+  "phoneVerifySkip",
+  "phoneVerifySkipHint",
+] as const;
+
+describe("onboarding optional phone copy", () => {
+  it("exposes non-empty signup phone keys for uk, en, cs, ru, de, fr", () => {
+    for (const locale of ["uk", "en", "cs", "ru", "de", "fr"] as const) {
+      const copy = onboardingStrings(locale);
+      for (const key of SIGNUP_PHONE_KEYS) {
+        const value = copy[key];
+        expect(value, `${locale}.${key}`).toEqual(expect.any(String));
+        expect(value.trim().length, `${locale}.${key}`).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("explains SMS notify in Ukrainian without guilt for skipping", () => {
+    const helper = onboardingStrings("uk").registerPhoneHelper;
+    expect(helper).toMatch(/SMS|смс|повідом/iu);
+    expect(helper).toMatch(/запис|брон|послуг/iu);
+    expect(helper).toMatch(/пропуст|можна не|необов/iu);
+    expect(helper.toLowerCase()).not.toMatch(/обов.?язков|на жаль|втратите|не зможете|must|required/iu);
   });
 });

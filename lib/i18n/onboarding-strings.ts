@@ -16,6 +16,11 @@ export type OnboardingCopy = {
   lastName: string;
   email: string;
   phone: string;
+  registerPhoneOptional: string;
+  registerPhoneHelper: string;
+  registerPhoneSkip: string;
+  phoneVerifySkip: string;
+  phoneVerifySkipHint: string;
   password: string;
   registerSubmit: string;
   loginLink: string;
@@ -215,7 +220,12 @@ const en: OnboardingCopy = {
   lastName: "Last name",
   email: "Email",
   phone: "Phone",
-  password: "Password",
+  registerPhoneOptional: "Phone (optional)",
+  registerPhoneHelper:
+    "We’ll check the number so we can text you when someone books a service through Bookslot. Skip if you like — email and in-app push still work.",
+  registerPhoneSkip: "Skip",
+  phoneVerifySkip: "Skip",
+  phoneVerifySkipHint: "You’ll still get email and in-app push.",
   registerSubmit: "Create account",
   loginLink: "Already have an account? Log in",
   passwordTooShort: "Password must be at least 8 characters.",
@@ -425,6 +435,12 @@ const uk: OnboardingCopy = {
   lastName: "Прізвище",
   email: "Email",
   phone: "Телефон",
+  registerPhoneOptional: "Телефон (за бажанням)",
+  registerPhoneHelper:
+    "Перевіримо номер, щоб надіслати SMS, коли хтось запишеться на послугу через Bookslot. Можна пропустити — email і сповіщення в застосунку все одно працюватимуть.",
+  registerPhoneSkip: "Пропустити",
+  phoneVerifySkip: "Пропустити",
+  phoneVerifySkipHint: "Email і сповіщення в застосунку все одно працюватимуть.",
   password: "Пароль",
   registerSubmit: "Зареєструватись",
   loginLink: "Уже є акаунт? Увійти",
@@ -635,6 +651,12 @@ const ru: OnboardingCopy = {
   lastName: "Фамилия",
   email: "Email",
   phone: "Телефон",
+  registerPhoneOptional: "Телефон (по желанию)",
+  registerPhoneHelper:
+    "Проверим номер, чтобы прислать SMS, когда кто-то запишется на услугу через Bookslot. Можно пропустить — письма и уведомления в приложении останутся.",
+  registerPhoneSkip: "Пропустить",
+  phoneVerifySkip: "Пропустить",
+  phoneVerifySkipHint: "Письма и уведомления в приложении всё равно будут.",
   password: "Пароль",
   registerSubmit: "Зарегистрироваться",
   loginLink: "Уже есть аккаунт? Войти",
@@ -836,15 +858,45 @@ const ru: OnboardingCopy = {
   livePaySkip: "Настраивайте сайт в админке, когда удобно.",
 };
 
+const de: OnboardingCopy = {
+  ...en,
+  registerPhoneOptional: "Telefon (optional)",
+  registerPhoneHelper:
+    "Wir prüfen die Nummer, damit wir per SMS Bescheid sagen können, wenn jemand über Bookslot bucht. Überspringen ist in Ordnung — E-Mail und Push bleiben.",
+  registerPhoneSkip: "Überspringen",
+  phoneVerifySkip: "Überspringen",
+  phoneVerifySkipHint: "E-Mail und Push funktionieren trotzdem.",
+};
+
+const fr: OnboardingCopy = {
+  ...en,
+  registerPhoneOptional: "Téléphone (facultatif)",
+  registerPhoneHelper:
+    "Nous vérifions le numéro pour vous envoyer un SMS quand quelqu’un réserve via Bookslot. Vous pouvez passer — e-mail et notifications restent.",
+  registerPhoneSkip: "Passer",
+  phoneVerifySkip: "Passer",
+  phoneVerifySkipHint: "L’e-mail et les notifications restent.",
+};
+
+const cs: OnboardingCopy = {
+  ...uk,
+  registerPhoneOptional: "Telefon (volitelně)",
+  registerPhoneHelper:
+    "Ověříme číslo, abychom vám mohli poslat SMS, když si někdo rezervuje službu přes Bookslot. Klidně přeskočte — e-mail a oznámení v aplikaci zůstanou.",
+  registerPhoneSkip: "Přeskočit",
+  phoneVerifySkip: "Přeskočit",
+  phoneVerifySkipHint: "E-mail a oznámení v aplikaci zůstanou.",
+};
+
 const byLocale: Partial<Record<AppLocale, OnboardingCopy>> = {
   en,
   uk,
   ru,
-  de: en,
-  fr: en,
+  de,
+  fr,
   es: en,
   "pt-BR": en,
-  cs: uk,
+  cs,
   pl: uk,
 };
 
