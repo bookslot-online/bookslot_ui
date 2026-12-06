@@ -308,6 +308,7 @@ export type BookslotAccountTranslations = {
   saveFailed: string;
   pushEnableTitle: string;
   pushEnableBody: string;
+  pushEnableQuiet: string;
   pushEnableAllow: string;
   pushEnableLater: string;
   pushEnabled: string;
@@ -340,10 +341,8 @@ export type BookslotSecurityTranslations = {
 export type BookslotTranslations = {
   auth: {
     loginTitle: string;
-    loginSubtitle: string;
     identifier: string;
     identifierPlaceholder: string;
-    identifierHint: string;
     password: string;
     submit: string;
     mfaTitle: string;
@@ -2164,8 +2163,9 @@ const accountEn: BookslotAccountTranslations = {
   saved: "Saved",
   loadFailed: "Could not load your account.",
   saveFailed: "Could not save.",
-  pushEnableTitle: "Browser notifications",
-  pushEnableBody: "We can ping you here when someone books.",
+  pushEnableTitle: "New bookings in the browser",
+  pushEnableBody: "We ask permission so you see it here when a client books a service.",
+  pushEnableQuiet: "We won’t send unrelated alerts.",
   pushEnableAllow: "Allow",
   pushEnableLater: "Later",
   pushEnabled: "Notifications on",
@@ -2189,8 +2189,9 @@ const accountUk: BookslotAccountTranslations = {
   saved: "Збережено",
   loadFailed: "Не вдалося завантажити акаунт.",
   saveFailed: "Не вдалося зберегти.",
-  pushEnableTitle: "Сповіщення в браузері",
-  pushEnableBody: "Можемо повідомити тут, коли хтось запишеться.",
+  pushEnableTitle: "Нові записи в браузері",
+  pushEnableBody: "Просимо дозвіл, щоб одразу бачити, коли клієнт бронює послугу.",
+  pushEnableQuiet: "Інших сповіщень не надсилаємо.",
   pushEnableAllow: "Дозволити",
   pushEnableLater: "Пізніше",
   pushEnabled: "Сповіщення увімкнено",
@@ -2214,8 +2215,9 @@ const accountRu: BookslotAccountTranslations = {
   saved: "Сохранено",
   loadFailed: "Не удалось загрузить аккаунт.",
   saveFailed: "Не удалось сохранить.",
-  pushEnableTitle: "Уведомления в браузере",
-  pushEnableBody: "Можем сообщить здесь, когда кто-то запишется.",
+  pushEnableTitle: "Новые записи в браузере",
+  pushEnableBody: "Просим разрешение, чтобы сразу видеть, когда клиент бронирует услугу.",
+  pushEnableQuiet: "Других уведомлений не будет.",
   pushEnableAllow: "Разрешить",
   pushEnableLater: "Позже",
   pushEnabled: "Уведомления включены",
@@ -2239,8 +2241,9 @@ const accountCs: BookslotAccountTranslations = {
   saved: "Uloženo",
   loadFailed: "Účet se nepodařilo načíst.",
   saveFailed: "Uložení se nezdařilo.",
-  pushEnableTitle: "Oznámení v prohlížeči",
-  pushEnableBody: "Tady vás upozorníme, když si někdo rezervuje.",
+  pushEnableTitle: "Nové rezervace v prohlížeči",
+  pushEnableBody: "Žádáme o povolení, abyste hned viděli, když si klient rezervuje službu.",
+  pushEnableQuiet: "Jiné zprávy neposíláme.",
   pushEnableAllow: "Povolit",
   pushEnableLater: "Později",
   pushEnabled: "Oznámení zapnuta",
@@ -2264,8 +2267,9 @@ const accountDe: BookslotAccountTranslations = {
   saved: "Gespeichert",
   loadFailed: "Konto konnte nicht geladen werden.",
   saveFailed: "Speichern fehlgeschlagen.",
-  pushEnableTitle: "Browser-Benachrichtigungen",
-  pushEnableBody: "Wir können Sie hier benachrichtigen, wenn jemand bucht.",
+  pushEnableTitle: "Neue Buchungen im Browser",
+  pushEnableBody: "Wir fragen nach der Erlaubnis, damit Sie es hier sehen, wenn ein Kunde bucht.",
+  pushEnableQuiet: "Andere Hinweise schicken wir nicht.",
   pushEnableAllow: "Erlauben",
   pushEnableLater: "Später",
   pushEnabled: "Benachrichtigungen an",
@@ -2289,8 +2293,9 @@ const accountFr: BookslotAccountTranslations = {
   saved: "Enregistré",
   loadFailed: "Impossible de charger le compte.",
   saveFailed: "Enregistrement impossible.",
-  pushEnableTitle: "Notifications du navigateur",
-  pushEnableBody: "Nous pouvons vous prévenir ici quand quelqu’un réserve.",
+  pushEnableTitle: "Nouvelles réservations dans le navigateur",
+  pushEnableBody: "Nous demandons l’autorisation pour vous prévenir ici quand un client réserve.",
+  pushEnableQuiet: "Pas d’autres notifications.",
   pushEnableAllow: "Autoriser",
   pushEnableLater: "Plus tard",
   pushEnabled: "Notifications activées",
@@ -2443,10 +2448,8 @@ const securityFr: BookslotSecurityTranslations = {
 const cs: BookslotTranslations = {
   auth: {
     loginTitle: "Přihlášení",
-    loginSubtitle: "Přihlaste se, abyste mohli spravovat studio.",
-    identifier: "E-mail, telefon nebo přihlašovací jméno",
-    identifierPlaceholder: "e-mail nebo +420 555 010 404",
-    identifierHint: "Přihlaste se e-mailem nebo telefonem.",
+    identifier: "E-mail nebo telefon",
+    identifierPlaceholder: "E-mail nebo telefon",
     password: "Heslo",
     submit: "Přihlásit se",
     mfaTitle: "MFA — zadejte kód",
@@ -2454,7 +2457,7 @@ const cs: BookslotTranslations = {
     registerLink: "Nemáte účet? Zaregistrujte se",
     loginFailed: "Neplatný e-mail, telefon nebo heslo.",
     mfaFailed: "Neplatný MFA kód",
-    identifierInvalid: "Zadejte e-mail, telefon nebo přihlašovací jméno.",
+    identifierInvalid: "Zadejte e-mail nebo telefon.",
     invalidEmail: "Zadejte platný e-mail.",
     forgotPassword: "Zapomněli jste heslo?",
     forgotTitle: "Obnova hesla",
@@ -2488,10 +2491,8 @@ const cs: BookslotTranslations = {
 const en: BookslotTranslations = {
   auth: {
     loginTitle: "Log in",
-    loginSubtitle: "Sign in to manage your studio.",
-    identifier: "Email, phone, or login",
-    identifierPlaceholder: "email or +420 555 010 404",
-    identifierHint: "Sign in with email or phone.",
+    identifier: "Email or phone",
+    identifierPlaceholder: "Email or phone",
     password: "Password",
     submit: "Log in",
     mfaTitle: "MFA — enter the code",
@@ -2499,7 +2500,7 @@ const en: BookslotTranslations = {
     registerLink: "No account yet? Create one",
     loginFailed: "Wrong email, phone, or password.",
     mfaFailed: "Invalid MFA code.",
-    identifierInvalid: "Enter an email, phone number, or login.",
+    identifierInvalid: "Enter an email or phone number.",
     invalidEmail: "Enter a valid email address.",
     forgotPassword: "Forgot your password?",
     forgotTitle: "Reset password",
@@ -2533,10 +2534,8 @@ const en: BookslotTranslations = {
 const uk: BookslotTranslations = {
   auth: {
     loginTitle: "Увійти",
-    loginSubtitle: "Увійдіть, щоб керувати студією.",
-    identifier: "Email, телефон або логін",
-    identifierPlaceholder: "email або +420 555 010 404",
-    identifierHint: "Увійдіть з email або телефоном.",
+    identifier: "Email або телефон",
+    identifierPlaceholder: "Email або телефон",
     password: "Пароль",
     submit: "Увійти",
     mfaTitle: "MFA — код",
@@ -2544,7 +2543,7 @@ const uk: BookslotTranslations = {
     registerLink: "Немає акаунту? Зареєструватись",
     loginFailed: "Невірний email, телефон або пароль.",
     mfaFailed: "Невірний MFA-код.",
-    identifierInvalid: "Вкажіть email, номер телефону або логін.",
+    identifierInvalid: "Вкажіть email або номер телефону.",
     invalidEmail: "Вкажіть коректну email-адресу.",
     forgotPassword: "Забули пароль?",
     forgotTitle: "Відновлення пароля",
@@ -2578,10 +2577,8 @@ const uk: BookslotTranslations = {
 const ru: BookslotTranslations = {
   auth: {
     loginTitle: "Войти",
-    loginSubtitle: "Войдите, чтобы управлять студией.",
-    identifier: "Email, телефон или логин",
-    identifierPlaceholder: "email или +420 555 010 404",
-    identifierHint: "Войдите по email или телефону.",
+    identifier: "Email или телефон",
+    identifierPlaceholder: "Email или телефон",
     password: "Пароль",
     submit: "Войти",
     mfaTitle: "MFA — код",
@@ -2589,7 +2586,7 @@ const ru: BookslotTranslations = {
     registerLink: "Нет аккаунта? Зарегистрироваться",
     loginFailed: "Неверный email, телефон или пароль.",
     mfaFailed: "Неверный MFA-код.",
-    identifierInvalid: "Укажите email, номер телефона или логин.",
+    identifierInvalid: "Укажите email или номер телефона.",
     invalidEmail: "Укажите корректный email-адрес.",
     forgotPassword: "Забыли пароль?",
     forgotTitle: "Восстановление пароля",
@@ -2624,8 +2621,9 @@ const de: BookslotTranslations = {
   ...en,
   auth: {
     ...en.auth,
-    identifierPlaceholder: "E-Mail oder +420 555 010 404",
-    identifierHint: "Melden Sie sich mit E-Mail oder Telefon an.",
+    identifier: "E-Mail oder Telefon",
+    identifierPlaceholder: "E-Mail oder Telefon",
+    identifierInvalid: "Geben Sie eine E-Mail oder Telefonnummer ein.",
   },
   admin: adminDe,
   account: accountDe,
@@ -2636,8 +2634,9 @@ const fr: BookslotTranslations = {
   ...en,
   auth: {
     ...en.auth,
-    identifierPlaceholder: "e-mail ou +420 555 010 404",
-    identifierHint: "Connectez-vous avec e-mail ou téléphone.",
+    identifier: "E-mail ou téléphone",
+    identifierPlaceholder: "E-mail ou téléphone",
+    identifierInvalid: "Saisissez un e-mail ou un numéro de téléphone.",
   },
   admin: adminFr,
   account: accountFr,

@@ -5,15 +5,14 @@ import {
   urlBase64ToUint8Array,
 } from "@/lib/bookslot/webPush";
 
-export const PUSH_SERVICE_WORKER_SCOPE = "/admin/";
+export const PUSH_SERVICE_WORKER_SCOPE = "/";
 
 export async function ensureAdminPushSubscription(
   workspaceId: string,
   options?: { requestPermission?: boolean },
 ): Promise<boolean> {
-  if (!workspaceId) return false;
   if (typeof window === "undefined") return false;
-  if (!("serviceWorker" in navigator) || !("PushManager" in window) || typeof Notification === "undefined") {
+  if (typeof Notification === "undefined") {
     return false;
   }
 
@@ -23,11 +22,14 @@ export async function ensureAdminPushSubscription(
       permission = await Notification.requestPermission();
     }
     if (permission !== "granted") return false;
+    if (!workspaceId) return false;
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+      return false;
+    }
 
-    const registration = await navigator.serviceWorker.register(BOOKSLOT_PUSH_SW, {
-      scope: PUSH_SERVICE_WORKER_SCOPE,
+    const registration = await navigator.serviceWorker.register(`${BOOKSLOT_PUSH_SW}?v=2`, {
+      scope: "/",
     });
-    await navigator.serviceWorker.ready;
     const publicKey = await fetchVapidPublicKey();
     if (!publicKey) return false;
 

@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   BOOKSLOT_PUSH_SW,
+  newPendingReservationIds,
+  bookingNotificationTag,
+  shouldShowLocalOsAlert,
   pushPromptLaterKey,
   pushSubscribeBody,
   readPushPromptLater,
@@ -56,13 +59,78 @@ describe("pushSubscribeBody", () => {
   });
 });
 
+describe("newPendingReservationIds", () => {
+  it("returns ids that appeared after the first snapshot", () => {
+    expect(newPendingReservationIds(null, ["a", "b"])).toEqual([]);
+    expect(newPendingReservationIds(["a"], ["a", "b"])).toEqual(["b"]);
+    expect(newPendingReservationIds(["a", "b"], ["b"])).toEqual([]);
+  });
+});
+
+describe("shouldShowLocalOsAlert", () => {
+  it("uses the page Notification only when this browser has no web-push subscription", () => {
+    expect(shouldShowLocalOsAlert({ permission: "granted", hasPushSubscription: false })).toBe(true);
+    expect(shouldShowLocalOsAlert({ permission: "granted", hasPushSubscription: true })).toBe(false);
+    expect(shouldShowLocalOsAlert({ permission: "default", hasPushSubscription: false })).toBe(false);
+  });
+});
+
+describe("bookingNotificationTag", () => {
+  it("is stable per reservation so the same booking cannot stack", () => {
+    expect(bookingNotificationTag("http://localhost:3000/admin/calendar?event=rsv_1&filter=pending")).toBe(
+      "bookslot-rsv_1",
+    );
+    expect(bookingNotificationTag("/admin/calendar")).toBe("bookslot-new-booking");
+  });
+});
+
 describe("shouldShowPushPrompt", () => {
-  it("shows only while permission is default and Later was not chosen this session", () => {
-    expect(shouldShowPushPrompt({ permission: "default", dismissedThisSession: false })).toBe(true);
-    expect(shouldShowPushPrompt({ permission: "default", dismissedThisSession: true })).toBe(false);
-    expect(shouldShowPushPrompt({ permission: "granted", dismissedThisSession: false })).toBe(false);
-    expect(shouldShowPushPrompt({ permission: "denied", dismissedThisSession: false })).toBe(false);
-    expect(shouldShowPushPrompt({ permission: "unsupported", dismissedThisSession: false })).toBe(false);
+  it("stays hidden until the account subscription list is known empty", () => {
+    expect(shouldShowPushPrompt({ permission: "default", dismissedThisSession: false })).toBe(false);
+    expect(
+      shouldShowPushPrompt({
+        permission: "default",
+        dismissedThisSession: false,
+        accountHasSubscription: true,
+      }),
+    ).toBe(false);
+    expect(
+      shouldShowPushPrompt({
+        permission: "default",
+        dismissedThisSession: false,
+        accountHasSubscription: false,
+      }),
+    ).toBe(true);
+    expect(
+      shouldShowPushPrompt({
+        permission: "granted",
+        dismissedThisSession: false,
+        subscribed: false,
+        accountHasSubscription: false,
+      }),
+    ).toBe(true);
+    expect(
+      shouldShowPushPrompt({
+        permission: "granted",
+        dismissedThisSession: false,
+        subscribed: true,
+        accountHasSubscription: false,
+      }),
+    ).toBe(false);
+    expect(
+      shouldShowPushPrompt({
+        permission: "default",
+        dismissedThisSession: true,
+        accountHasSubscription: false,
+      }),
+    ).toBe(false);
+    expect(
+      shouldShowPushPrompt({
+        permission: "denied",
+        dismissedThisSession: false,
+        accountHasSubscription: false,
+      }),
+    ).toBe(false);
   });
 });
 

@@ -7,7 +7,6 @@ describe("bookslotTranslations auth", () => {
     for (const locale of ["uk", "en", "cs"] as const) {
       const t = bookslotTranslations(locale);
       expect(t.auth.loginTitle.toLowerCase()).not.toMatch(/staff/);
-      expect(t.auth.loginSubtitle.toLowerCase()).not.toMatch(/beauty_server|staff/);
       expect(t.auth.registerLink.toLowerCase()).not.toMatch(/staff/);
     }
     expect(bookslotTranslations("uk").auth.loginTitle).toBe("Увійти");
@@ -100,7 +99,7 @@ describe("bookslotTranslations media upload copy", () => {
   });
 });
 
-const AUTH_ALERT_KEYS = ["identifierPlaceholder", "identifierHint"] as const;
+const AUTH_ALERT_KEYS = ["identifierPlaceholder"] as const;
 const ADMIN_ALERT_KEYS = [
   "filterNew",
   "filterAll",
@@ -114,6 +113,7 @@ const ADMIN_ALERT_KEYS = [
 const ACCOUNT_PUSH_KEYS = [
   "pushEnableTitle",
   "pushEnableBody",
+  "pushEnableQuiet",
   "pushEnableAllow",
   "pushEnableLater",
   "pushEnabled",
@@ -126,7 +126,7 @@ describe("bookslotTranslations signup phone booking alerts copy", () => {
       for (const key of AUTH_ALERT_KEYS) {
         expect(t.auth[key].trim().length, `${locale}.auth.${key}`).toBeGreaterThan(0);
       }
-      expect(t.auth.identifierPlaceholder, `${locale}.auth.identifierPlaceholder`).toMatch(/\+420/);
+      expect(t.auth.identifierPlaceholder, `${locale}.auth.identifierPlaceholder`).not.toMatch(/\+420/);
       for (const key of ADMIN_ALERT_KEYS) {
         expect(t.admin[key].trim().length, `${locale}.admin.${key}`).toBeGreaterThan(0);
       }
@@ -134,6 +134,9 @@ describe("bookslotTranslations signup phone booking alerts copy", () => {
         expect(t.account[key].trim().length, `${locale}.account.${key}`).toBeGreaterThan(0);
       }
     }
+    const uk = bookslotTranslations("uk").account;
+    expect(uk.pushEnableBody.toLowerCase()).toMatch(/броню|запис/);
+    expect(uk.pushEnableQuiet.toLowerCase()).toMatch(/інш/);
   });
 });
 

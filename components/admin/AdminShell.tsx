@@ -76,6 +76,23 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     media.addEventListener("change", onViewport);
     return () => media.removeEventListener("change", onViewport);
   }, []);
+
+  useEffect(() => {
+    if (!("serviceWorker" in navigator)) return;
+    const onMessage = (event: MessageEvent) => {
+      const data = event.data as { type?: string; url?: string } | null;
+      if (!data || data.type !== "bookslot:open" || typeof data.url !== "string") return;
+      try {
+        const next = new URL(data.url, window.location.origin);
+        if (next.origin !== window.location.origin) return;
+        router.push(`${next.pathname}${next.search}${next.hash}`);
+      } catch {
+        window.location.assign(data.url);
+      }
+    };
+    navigator.serviceWorker.addEventListener("message", onMessage);
+    return () => navigator.serviceWorker.removeEventListener("message", onMessage);
+  }, [router]);
   const [fetchedHostLabel, setFetchedHostLabel] = useState<string | null>(null);
   const [workspacePublished, setWorkspacePublished] = useState(true);
   const [billing, setBilling] = useState<BookslotBillingDto | null>(null);

@@ -55,22 +55,46 @@ export function ConfirmDialog({
       }}
     >
       {open ? (
-        <div className="app-confirm-dialog-panel">
+        <div className={`app-confirm-dialog-panel${showExtra ? " text-left" : ""}`}>
           <p className="text-base font-semibold tracking-tight">{title}</p>
           {body ? <p className="mt-2 text-sm text-muted-foreground">{body}</p> : null}
-          <div className="mt-6 flex flex-col-reverse sm:flex-row sm:flex-wrap sm:justify-end gap-2">
-            <button type="button" className="btn-secondary" disabled={pending} onClick={onCancel}>
-              {cancelLabel}
-            </button>
-            {showExtra ? (
-              <button type="button" className={extraClassName} disabled={pending} onClick={onExtra}>
+          {showExtra ? (
+            <div className="mt-6 space-y-2 border-t border-[var(--surface-border)] pt-4">
+              <button
+                type="button"
+                className="btn-secondary focus-ring min-h-11 w-full"
+                disabled={pending}
+                onClick={onCancel}
+              >
+                {cancelLabel}
+              </button>
+              <button
+                type="button"
+                className={`${extraClassName} focus-ring w-full`}
+                disabled={pending}
+                onClick={onExtra}
+              >
                 {pending ? "…" : extraLabel}
               </button>
-            ) : null}
-            <button type="button" className={confirmClassName} disabled={pending} onClick={onConfirm}>
-              {pending ? "…" : confirmLabel}
-            </button>
-          </div>
+              <button
+                type="button"
+                className={`${confirmClassName} focus-ring min-h-11 w-full`}
+                disabled={pending}
+                onClick={onConfirm}
+              >
+                {pending ? "…" : confirmLabel}
+              </button>
+            </div>
+          ) : (
+            <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
+              <button type="button" className="btn-secondary focus-ring" disabled={pending} onClick={onCancel}>
+                {cancelLabel}
+              </button>
+              <button type="button" className={confirmClassName} disabled={pending} onClick={onConfirm}>
+                {pending ? "…" : confirmLabel}
+              </button>
+            </div>
+          )}
         </div>
       ) : null}
     </dialog>

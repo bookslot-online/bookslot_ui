@@ -1,64 +1,83 @@
-# Task 3 report: Salon admin uses support workspace + banner
+# Task 3 report: Server new-booking notifier (email + SMS policy)
 
 **Status:** DONE  
-**Commit:** `18ebe1c` (`18ebe1ca6dad925f34fd4e8855f807fed4a0eaeb`) — `feat: pin salon admin to support workspace with banner`
+**Branch:** `feat/signup-phone-booking-alerts` (bookslot_server)  
+**Commit:** `748ed867d043e7f398ff4dc479cd33957a1ce424` — `feat: email admin on new public booking with sms fallback policy`  
+**Date:** 2026-12-06
 
 ## What shipped
 
-- `resolveCurrentAdminWorkspaceId` in `lib/auth/currentWorkspace.ts`; `currentAdminWorkspaceId()` uses JWT + `hasPlatformAdminAccess` + sessionStorage/query via Task 2 helpers.
-- `AdminShell` resolves support workspace after mount; platform admin is not bounced to `/admin/platform/sites` when a support (or jwt) workspace id is present.
-- `SupportStudioBanner` above salon-admin children for `platformAdmin && workspaceId && !platformRoute`. Back clears support id and pushes `/admin/platform/sites`.
-- Copy keys `supportBanner` / `supportBack` (en + uk).
+- After public `requestReservation` save, `BookslotNewBookingNotifier.notifyOwner` emails the workspace owner (`ownerUserId` → `User.login`). Guest is never notified. Failures are caught; booking stays PENDING.
+- Email: Velocity `templates/email/new-booking.html` + `EmailTemplateService.generateNewBooking`, i18n `newBooking.*` keys, CTA `{frontendUrl}/admin/calendar?event={id}&at={startsAt ISO}&filter=pending`.
+- SMS: `TransactionalSmsService` only when `app.notifications.sms.enabled=true` (default **false** in `application.yml` and test yml), verified admin phone, and (no push sub **or** push send failed). Body `newBooking.sms` with `{service} {date} {time} {link}`; date/time `dd.MM` / `HH:mm` in owner `zoneId` or UTC.
+- `BookslotPushSender` + `StubBookslotPushSender` (no subscriptions / skipped send) for Task 4.
+- Idempotency: `BookslotReservation.adminNotifiedAt` set after notify completes without throwing (email errors swallowed inside notifier).
 
 ## TDD evidence
 
-### RED
+### RED (before production types)
+
+`mvn -o -DskipTests compile test-compile` failed:
 
 ```
-npx vitest run lib/auth/currentWorkspace.test.ts lib/i18n/platform-claim-strings.test.ts
+cannot find symbol class BookslotNotificationProperties
+cannot find symbol class BookslotPushSender
+cannot find symbol class BookslotNewBookingNotifier
 ```
 
-```
- FAIL  lib/auth/currentWorkspace.test.ts
- TypeError: (0 , resolveCurrentAdminWorkspaceId) is not a function
- FAIL  lib/i18n/platform-claim-strings.test.ts
- expected undefined to be 'You are building {host}.bookslot.online. The client has not claimed it.'
- Test Files  2 failed (2)
-      Tests  4 failed | 2 passed (6)
-```
+in `BookslotNewBookingNotifierTest` and `BookslotReservationServiceTest`.
 
 ### GREEN
 
 ```
- ✓ lib/i18n/platform-claim-strings.test.ts (3 tests)
- ✓ lib/auth/currentWorkspace.test.ts (3 tests)
- Test Files  2 passed (2)
-      Tests  6 passed (6)
+BookslotNewBookingNotifierTest     Tests run: 7, Failures: 0
+BookslotReservationServiceTest     Tests run: 8, Failures: 0  (includes requestReservation_succeedsWhenNotifierThrows)
+AuthServiceImplTest                Tests run: 35, Failures: 0
+BookslotEmailBrandTest#htmlTemplatesHaveBookslotBrandAndNoSushiboss  Tests run: 1, Failures: 0
+Tests run: 51, Failures: 0  BUILD SUCCESS
 ```
+
+Covered: notifier throw does not fail booking; email to owner; SMS skipped when flag off / no phone / push succeeds; SMS sent when flag on + phone + no push sub.
 
 ## Concerns
 
-- `hostAvailabilityLine` only replaces `{label}`; banner maps `{host}` → `{label}` before calling it.
-- Banner shows for any platform admin with a workspace id (including jwt salon), not only a pinned support workspace.
-- `AdminShell` still imports untracked `AdminSidebarAppearance` and `lib/hydration/useHydrated.ts`; this commit does not add those files.
+- `StubBookslotPushSender` must be replaced (not a second `@Component`) in Task 4 or Spring will have two `BookslotPushSender` beans.
+- `adminNotifiedAt` is set even if email/SMS/push all skipped (e.g. missing owner), so a later owner bind will not retry notify.
+- Calendar `at=` query uses raw Instant ISO (colons unencoded), matching the spec.
+- `BookslotEmailBrandTest.fromDefaultsAreBookslot` still fails independently (`EmailServiceImpl` has no `noreply@bookslot.online` string); not part of this task.
 
-## Fix
+## Review fix (Important findings)
 
-Review follow-up: banner only when a support workspace is pinned; platform admin never sent to `/onboarding`; hydrate/sidebar import targets included.
+**Commit:** `198697a` — `fix: notify idempotency and sms fallback after push`
+
+- `adminNotifiedAt` is set only after the owner is resolved. Missing/blank owner skips notify and does **not** stamp the flag.
+- SMS fallback uses **one** `hasActiveSubscription` check plus the push send result. `sendPush` no longer re-checks the subscription (avoids SMS after a successful push).
+- Kept the existing `StubBookslotPushSender` bean; no second `BookslotPushSender`.
+
+### TDD
+
+RED (`notifyOwner_doesNotSetAdminNotifiedAtWhenOwnerMissing`, `notifyOwner_sendsSmsWhenPushSendFailed` / single subscription check):
 
 ```
-npx vitest run lib/auth/currentWorkspace.test.ts lib/admin/adminGate.test.ts lib/i18n/platform-claim-strings.test.ts
+BookslotNewBookingNotifierTest     Tests run: 9, Failures: 3
+BookslotReservationServiceTest     Tests run: 8, Failures: 0
+Tests run: 17, Failures: 3  BUILD FAILURE
 ```
 
-```
- RUN  v3.2.7 /Users/s4mdeveloper/git/bookslot_ui
+- missing owner → `adminNotifiedAt` was set (`expected: <null>`)
+- `hasActiveSubscription` wanted 1 time, was 2 times (send + post-send re-check)
 
- ✓ lib/admin/adminGate.test.ts (5 tests) 2ms
- ✓ lib/i18n/platform-claim-strings.test.ts (3 tests) 2ms
- ✓ lib/auth/currentWorkspace.test.ts (5 tests) 2ms
+GREEN:
 
- Test Files  3 passed (3)
-      Tests  13 passed (13)
-   Start at  14:15:03
-   Duration  300ms (transform 87ms, setup 0ms, collect 116ms, tests 6ms, environment 0ms, prepare 169ms)
+Command: `/Applications/IntelliJ IDEA.app/Contents/plugins/maven/lib/maven3/bin/mvn` -o -Dtest=BookslotNewBookingNotifierTest,BookslotReservationServiceTest test
+
 ```
+[INFO] Running com.panasiuk.pidkati.service.bookslot.BookslotNewBookingNotifierTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.713 s -- in com.panasiuk.pidkati.service.bookslot.BookslotNewBookingNotifierTest
+[INFO] Running com.panasiuk.pidkati.service.bookslot.BookslotReservationServiceTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.193 s -- in com.panasiuk.pidkati.service.bookslot.BookslotReservationServiceTest
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+```
+
+Covered: missing owner does not set `adminNotifiedAt`; push send failed → SMS sent (flag on + phone); one subscription check.

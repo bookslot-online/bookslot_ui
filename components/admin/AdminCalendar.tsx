@@ -8,6 +8,7 @@ import {
   type BusyBlockDraft,
   type CalendarEventSavePayload,
 } from "@/components/admin/BusyBlockDialog";
+import { CalendarEventBlockContent } from "@/components/admin/CalendarEventBlockContent";
 import { CalendarEventDialog } from "@/components/admin/CalendarEventDialog";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { PushEnableStrip } from "@/components/admin/PushEnableStrip";
@@ -43,6 +44,12 @@ import {
 } from "@/lib/bookslot/calendarSearch";
 import { eventBlockStyle, eventPillStyle, eventStatusLabel } from "@/lib/bookslot/eventStatus";
 import { useAdminReservations } from "@/lib/bookslot/hooks/useAdminReservations";
+import {
+  bookingNotificationTag,
+  newPendingReservationIds,
+  readNotificationPermission,
+  shouldShowLocalOsAlert,
+} from "@/lib/bookslot/webPush";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { adminNav } from "@/lib/i18n/adminNav";
 import { intlLocale } from "@/lib/i18n/bookslotTranslations";
@@ -95,10 +102,54 @@ export function AdminCalendar() {
   );
   const grouped = useMemo(() => groupByDay(filtered, range.days), [filtered, range.days]);
   const pendingCount = useMemo(() => items.filter((r) => r.status === "PENDING").length, [items]);
+  const pendingIds = useMemo(
+    () => items.filter((r) => r.status === "PENDING").map((r) => r.id),
+    [items],
+  );
+  const pendingIdsBaseline = useRef<string[] | null>(null);
 
   useEffect(() => {
     setStatusFilter(parsedSearch.filter);
   }, [parsedSearch.filter]);
+
+  useEffect(() => {
+    if (isLoading) return;
+    const fresh = newPendingReservationIds(pendingIdsBaseline.current, pendingIds);
+    if (pendingIdsBaseline.current == null) {
+      pendingIdsBaseline.current = pendingIds;
+      return;
+    }
+    pendingIdsBaseline.current = pendingIds;
+    if (fresh.length === 0) return;
+    void (async () => {
+      let hasPushSubscription = false;
+      try {
+        if ("serviceWorker" in navigator) {
+          const registration =
+            (await navigator.serviceWorker.getRegistration("/")) ??
+            (await navigator.serviceWorker.getRegistration("/admin/"));
+          hasPushSubscription = Boolean(registration && (await registration.pushManager.getSubscription()));
+        }
+      } catch {
+        hasPushSubscription = false;
+      }
+      if (
+        !shouldShowLocalOsAlert({
+          permission: readNotificationPermission(),
+          hasPushSubscription,
+        })
+      ) {
+        return;
+      }
+      try {
+        new Notification(t.admin.filterNew, {
+          tag: bookingNotificationTag(`/admin/calendar?event=${fresh[0]}`),
+        });
+      } catch {
+        /* Notification constructor blocked */
+      }
+    })();
+  }, [isLoading, pendingIds, t.admin.filterNew]);
 
   useEffect(() => {
     const prev = prevAtEventRef.current;
@@ -404,7 +455,7 @@ export function AdminCalendar() {
                     />
                   ))}
                   {dayItems.map((r) => {
-                    const blocked = r.status === "BLOCKED";
+                    const blockHeight = blockHeightPx(r.treatmentSnapshot?.durationMinutes);
                     return (
                     <button
                       key={r.id}
@@ -414,18 +465,21 @@ export function AdminCalendar() {
                       style={{
                         ...eventBlockStyle(r.status),
                         top: blockOffsetPx(r.startsAt),
-                        height: blockHeightPx(r.treatmentSnapshot?.durationMinutes),
+                        height: blockHeight,
                       }}
                       onClick={(e) => {
                         e.stopPropagation();
                         setSelectedEvent(r);
                       }}
                     >
-                      <span className="cal-event-title font-medium">
-                        {blocked
-                          ? r.guestGivenName || t.admin.statusBlocked
-                          : `${r.guestGivenName ?? ""} ${r.guestFamilyName ?? ""}`.trim()}
-                      </span>
+                      <CalendarEventBlockContent
+                        reservation={r}
+                        layout="week"
+                        blockedLabel={t.admin.statusBlocked}
+                        locale={locale}
+                        timeLocale={dateLocale}
+                        showMeta={blockHeight >= 44}
+                      />
                     </button>
                     );
                   })}
@@ -484,7 +538,13 @@ export function AdminCalendar() {
                           }
                         }}
                       >
-                        {r.guestGivenName}
+                        <CalendarEventBlockContent
+                          reservation={r}
+                          layout="month"
+                          blockedLabel={t.admin.statusBlocked}
+                          locale={locale}
+                          timeLocale={dateLocale}
+                        />
                       </span>
                     </li>
                   ))}
@@ -508,9 +568,13 @@ export function AdminCalendar() {
                 className="min-w-0 flex-1 text-left"
                 onClick={() => setSelectedEvent(r)}
               >
-                <span>
-                  {r.guestGivenName} {r.guestFamilyName}
-                </span>
+                <CalendarEventBlockContent
+                  reservation={r}
+                  layout="list"
+                  blockedLabel={t.admin.statusBlocked}
+                  locale={locale}
+                  timeLocale={dateLocale}
+                />
               </button>
               <span className="text-foreground/70">{new Date(r.startsAt).toLocaleString(dateLocale)}</span>
               <span style={eventPillStyle(r.status)}>

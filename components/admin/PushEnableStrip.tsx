@@ -1,8 +1,9 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { currentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
+import { fetchPushSubscriptions } from "@/lib/bookslot/webPushApi";
 import { ensureAdminPushSubscription } from "@/lib/bookslot/webPushClient";
 import {
   readNotificationPermission,
@@ -15,22 +16,72 @@ import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 
 const ENABLED_DISMISS_MS = 1600;
 
+function subscribeAuthStore(onStoreChange: () => void) {
+  window.addEventListener("auth:changed", onStoreChange);
+  window.addEventListener("storage", onStoreChange);
+  return () => {
+    window.removeEventListener("auth:changed", onStoreChange);
+    window.removeEventListener("storage", onStoreChange);
+  };
+}
+
 export function PushEnableStrip() {
   const t = useBookslotTranslation();
   const pathname = usePathname();
-  const workspaceId = useMemo(() => currentAdminWorkspaceId(), []);
+  const workspaceId = useSyncExternalStore(subscribeAuthStore, currentAdminWorkspaceId, () => "");
   const [phase, setPhase] = useState<"hidden" | "prompt" | "enabled">("hidden");
   const [pending, setPending] = useState(false);
 
   useEffect(() => {
     if (!shouldRegisterPushServiceWorker(pathname)) return;
+    setPhase("hidden");
+    if (!workspaceId) return;
+    const later = readPushPromptLater();
     const permission = readNotificationPermission();
-    if (permission === "granted") {
-      void ensureAdminPushSubscription(workspaceId);
-    }
-    if (shouldShowPushPrompt({ permission, dismissedThisSession: readPushPromptLater() })) {
-      setPhase("prompt");
-    }
+    let cancelled = false;
+    void (async () => {
+      let accountHasSubscription: boolean;
+      try {
+        accountHasSubscription = (await fetchPushSubscriptions(workspaceId)).length > 0;
+      } catch {
+        if (!cancelled) setPhase("hidden");
+        return;
+      }
+      if (cancelled) return;
+      if (accountHasSubscription) {
+        if (permission === "granted") void ensureAdminPushSubscription(workspaceId);
+        setPhase("hidden");
+        return;
+      }
+      if (permission === "granted") {
+        const ok = await ensureAdminPushSubscription(workspaceId);
+        if (cancelled) return;
+        setPhase(
+          shouldShowPushPrompt({
+            permission,
+            dismissedThisSession: later,
+            subscribed: ok,
+            accountHasSubscription: false,
+          })
+            ? "prompt"
+            : "hidden",
+        );
+        return;
+      }
+      setPhase(
+        shouldShowPushPrompt({
+          permission,
+          dismissedThisSession: later,
+          subscribed: false,
+          accountHasSubscription: false,
+        })
+          ? "prompt"
+          : "hidden",
+      );
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [pathname, workspaceId]);
 
   useEffect(() => {
@@ -69,6 +120,7 @@ export function PushEnableStrip() {
       <div className="min-w-0 space-y-1">
         <p className="text-sm font-semibold tracking-tight">{t.account.pushEnableTitle}</p>
         <p className="text-sm text-muted-foreground">{t.account.pushEnableBody}</p>
+        <p className="text-sm text-muted-foreground">{t.account.pushEnableQuiet}</p>
       </div>
       <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
         <button

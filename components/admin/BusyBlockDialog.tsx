@@ -14,6 +14,7 @@ import { pickOwnerText } from "@/lib/bookslot/localized";
 import { intlLocale } from "@/lib/i18n/bookslotTranslations";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 import { useTheme } from "@/lib/theme/AppThemeProvider";
+import { BUSY_BLOCK_NOTE_FIELD_EDIT_CLASS } from "@/components/admin/busyBlockNoteFieldClass";
 
 export type BusyBlockDraft = {
   date: string;
@@ -386,7 +387,7 @@ export function BusyBlockDialog({
                 {t.admin.busyBlockNote}
                 <textarea
                   rows={3}
-                  className="mt-1 min-h-[6.5rem] w-full resize-y rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2 text-foreground outline-none transition-[border-color,box-shadow] focus:border-[color-mix(in_srgb,var(--accent)_55%,var(--surface-border))] focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent)_22%,transparent)]"
+                  className={BUSY_BLOCK_NOTE_FIELD_EDIT_CLASS}
                   value={note}
                   placeholder={t.admin.busyBlockNotePlaceholder}
                   onChange={(e) => setNote(e.target.value)}

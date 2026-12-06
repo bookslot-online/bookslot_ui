@@ -42,11 +42,43 @@ export function pushSubscribeBody(workspaceId: string, subscription: PushSubscri
   };
 }
 
+/** First snapshot is the baseline; later additions are new bookings to alert on. */
+export function newPendingReservationIds(previous: string[] | null, next: string[]): string[] {
+  if (previous == null) return [];
+  const seen = new Set(previous);
+  return next.filter((id) => !seen.has(id));
+}
+
+/** Page-level OS banner only if this browser cannot receive web push. */
+export function shouldShowLocalOsAlert(state: {
+  permission: PushPermissionState;
+  hasPushSubscription: boolean;
+}): boolean {
+  return state.permission === "granted" && !state.hasPushSubscription;
+}
+
+export function bookingNotificationTag(calendarUrl: string): string {
+  try {
+    const url = new URL(calendarUrl, "http://localhost");
+    const event = url.searchParams.get("event");
+    return event ? `bookslot-${event}` : "bookslot-new-booking";
+  } catch {
+    return "bookslot-new-booking";
+  }
+}
+
 export function shouldShowPushPrompt(state: {
   permission: PushPermissionState;
   dismissedThisSession: boolean;
+  subscribed?: boolean;
+  /** Undefined until GET /push-subscriptions finishes — keep the strip hidden. */
+  accountHasSubscription?: boolean;
 }): boolean {
-  return state.permission === "default" && !state.dismissedThisSession;
+  if (state.dismissedThisSession) return false;
+  if (state.accountHasSubscription !== false) return false;
+  if (state.permission === "denied" || state.permission === "unsupported") return false;
+  if (state.permission === "granted" && state.subscribed) return false;
+  return state.permission === "default" || state.permission === "granted";
 }
 
 export function shouldRegisterPushServiceWorker(pathname: string): boolean {

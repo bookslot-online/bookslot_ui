@@ -13,6 +13,7 @@ export function useAdminReservations(workspaceId: string, fromIso: string, toIso
     queryKey: ["bookslot", "reservations", workspaceId, fromIso, toIso],
     queryFn: () => fetchReservations(workspaceId, fromIso, toIso),
     enabled: Boolean(workspaceId && fromIso && toIso),
+    refetchInterval: 8_000,
   });
   return { ...query, isLoading: isAdminReservationsPending(workspaceId, query.isLoading) };
 }

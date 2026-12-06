@@ -31,6 +31,11 @@ export async function fetchVapidPublicKey(): Promise<string> {
   return data.publicKey ?? "";
 }
 
+export async function fetchPushSubscriptions(workspaceId: string): Promise<PushSubscriptionDto[]> {
+  const url = `${pushSubscriptionsUrl()}?workspaceId=${encodeURIComponent(workspaceId)}`;
+  return fetchJSON<PushSubscriptionDto[]>(url);
+}
+
 export async function savePushSubscription(body: PushSubscribeBody): Promise<PushSubscriptionDto> {
   return fetchJSON<PushSubscriptionDto>(pushSubscriptionsUrl(), {
     method: "POST",

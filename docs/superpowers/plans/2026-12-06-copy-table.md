@@ -46,8 +46,9 @@ Reuse existing `statusConfirmed`, `statusCancelled`, `statusNoShow`, `statusBloc
 
 | Key | uk | en | cs | ru | de | fr |
 | --- | --- | --- | --- | --- | --- | --- |
-| `pushEnableTitle` | Сповіщення в браузері | Browser notifications | Oznámení v prohlížeči | Уведомления в браузере | Browser-Benachrichtigungen | Notifications du navigateur |
-| `pushEnableBody` | Можемо повідомити тут, коли хтось запишеться. | We can ping you here when someone books. | Tady vás upozorníme, když si někdo rezervuje. | Можем сообщить здесь, когда кто-то запишется. | Wir können Sie hier benachrichtigen, wenn jemand bucht. | Nous pouvons vous prévenir ici quand quelqu’un réserve. |
+| `pushEnableTitle` | Нові записи в браузері | New bookings in the browser | Nové rezervace v prohlížeči | Новые записи в браузере | Neue Buchungen im Browser | Nouvelles réservations dans le navigateur |
+| `pushEnableBody` | Просимо дозвіл, щоб одразу бачити, коли клієнт бронює послугу. | We ask permission so you see it here when a client books a service. | Žádáme o povolení, abyste hned viděli, když si klient rezervuje službu. | Просим разрешение, чтобы сразу видеть, когда клиент бронирует услугу. | Wir fragen nach der Erlaubnis, damit Sie es hier sehen, wenn ein Kunde bucht. | Nous demandons l’autorisation pour vous prévenir ici quand un client réserve. |
+| `pushEnableQuiet` | Інших сповіщень не надсилаємо. | We won’t send unrelated alerts. | Jiné zprávy neposíláme. | Других уведомлений не будет. | Andere Hinweise schicken wir nicht. | Pas d’autres notifications. |
 | `pushEnableAllow` | Дозволити | Allow | Povolit | Разрешить | Erlauben | Autoriser |
 | `pushEnableLater` | Пізніше | Later | Později | Позже | Später | Plus tard |
 | `pushEnabled` | Сповіщення увімкнено | Notifications on | Oznámení zapnuta | Уведомления включены | Benachrichtigungen an | Notifications activées |

@@ -112,7 +112,6 @@ export function LoginForm() {
     <section className="glass-panel-strong w-full rounded-[1.75rem] p-8 shadow-xl md:p-10">
       <p className="section-label">bookslot.online</p>
       <h1 className="section-title mt-2">{t.auth.loginTitle}</h1>
-      <p className="mt-2 text-sm text-muted-foreground">{t.auth.loginSubtitle}</p>
 
       {!mfa ? (
         <form className="mt-8 space-y-5" onSubmit={onLogin} suppressHydrationWarning>
@@ -129,7 +128,6 @@ export function LoginForm() {
                 suppressHydrationWarning
               />
             </label>
-            <p className="mt-1.5 text-sm text-muted-foreground">{t.auth.identifierHint}</p>
           </div>
           <AuthPasswordInput
             label={t.auth.password}

@@ -1,12 +1,16 @@
 "use client";
 
+import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import {
   nextCancelBookingAction,
   type CancelBookingChoice,
 } from "@/lib/bookslot/cancelBookingAction";
-import { CANCEL_BOOKING_ONLY_CLASS } from "@/lib/bookslot/cancelBookingOnlyClass";
+import {
+  CANCEL_BOOKING_ONLY_CLASS,
+  EVENT_DELETE_OUTLINE_CLASS,
+} from "@/lib/bookslot/cancelBookingOnlyClass";
 import { eventPillStyle, eventStatusLabel } from "@/lib/bookslot/eventStatus";
 import { pickOwnerText } from "@/lib/bookslot/localized";
 import type { ReservationPublicDto } from "@/lib/bookslot/types";
@@ -14,6 +18,7 @@ import { intlLocale } from "@/lib/i18n/bookslotTranslations";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { useTheme } from "@/lib/theme/AppThemeProvider";
+import { BUSY_BLOCK_NOTE_FIELD_READ_CLASS } from "@/components/admin/busyBlockNoteFieldClass";
 
 export function CalendarEventDialog({
   event,
@@ -68,13 +73,17 @@ export function CalendarEventDialog({
   }
 
   const blocked = event?.status === "BLOCKED";
+  const busyNote = blocked ? event?.guestGivenName?.trim() ?? "" : "";
   const title = blocked
-    ? event.guestGivenName || t.admin.statusBlocked
+    ? busyNote || t.admin.statusBlocked
     : `${event?.guestGivenName ?? ""} ${event?.guestFamilyName ?? ""}`.trim() || t.admin.eventDetails;
+  const showBusyNoteBlock = Boolean(busyNote);
+  const showGuestTitle = !blocked || !showBusyNoteBlock;
   const service = event ? pickOwnerText(event.treatmentSnapshot?.titlesByLocale) : "";
   const duration = event?.treatmentSnapshot?.durationMinutes;
   const when = event ? formatEventWhen(event.startsAt, duration, dateLocale) : "";
   const statusLabel = event ? eventStatusLabel(event.status, t.admin) : "";
+  const showCancelAction = event?.status !== "CANCELLED";
 
   return (
     <>
@@ -92,8 +101,26 @@ export function CalendarEventDialog({
     >
       {event ? (
         <div className="app-confirm-dialog-panel space-y-3 text-left">
-          <p className="text-base font-semibold tracking-tight text-foreground">{t.admin.eventDetails}</p>
-          <p className="text-lg font-semibold tracking-tight text-foreground">{title}</p>
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="text-base font-semibold tracking-tight text-foreground">{t.admin.eventDetails}</p>
+              {showGuestTitle ? (
+                <p className="mt-1 text-lg font-semibold tracking-tight text-foreground">{title}</p>
+              ) : null}
+            </div>
+            <button
+              type="button"
+              className="focus-ring inline-flex size-10 shrink-0 items-center justify-center rounded-full text-foreground/70 transition hover:bg-[color-mix(in_srgb,var(--foreground)_12%,transparent)] hover:text-foreground disabled:opacity-40"
+              aria-label={t.common.close}
+              disabled={pending}
+              onClick={onClose}
+            >
+              <X className="size-4" strokeWidth={1.8} aria-hidden />
+            </button>
+          </div>
+          {showBusyNoteBlock ? (
+            <EventNoteField label={t.admin.busyBlockNote} text={busyNote} />
+          ) : null}
           <dl className="space-y-2 text-sm">
             <div>
               <dt className="text-muted-foreground">{t.admin.status}</dt>
@@ -105,7 +132,9 @@ export function CalendarEventDialog({
             </div>
             <Detail label={t.admin.busyBlockDate} value={when} />
             {blocked ? (
-              service && service !== title ? <Detail label={t.admin.busyBlockNote} value={service} /> : null
+              service && service !== busyNote && service !== title ? (
+                <Detail label={t.admin.serviceName} value={service} />
+              ) : null
             ) : (
               <>
                 {service ? <Detail label={t.admin.serviceName} value={service} /> : null}
@@ -113,40 +142,37 @@ export function CalendarEventDialog({
               </>
             )}
           </dl>
-          <div className="mt-4 flex flex-wrap justify-end gap-2">
-            <button type="button" className="btn-secondary" disabled={pending} onClick={onClose}>
-              {t.common.close}
-            </button>
+          <div className="mt-4 space-y-3 border-t border-[var(--surface-border)] pt-4">
             {event.status === "PENDING" ? (
               <button
                 type="button"
-                className="btn-primary"
+                className="btn-primary focus-ring min-h-11 w-full"
                 disabled={pending}
                 onClick={() => onStatus(event.id, "CONFIRMED")}
               >
                 {t.admin.confirm}
               </button>
             ) : null}
-            {event.status !== "CANCELLED" ? (
+            <div className={`grid gap-2 ${showCancelAction ? "grid-cols-2" : "grid-cols-1"}`}>
+              {showCancelAction ? (
+                <button
+                  type="button"
+                  className={`${CANCEL_BOOKING_ONLY_CLASS} focus-ring w-full`}
+                  disabled={pending}
+                  onClick={() => setCancelOpen(true)}
+                >
+                  {t.admin.cancel}
+                </button>
+              ) : null}
               <button
                 type="button"
-                className="btn-ghost"
-                style={{ color: "var(--danger)" }}
+                className={`${EVENT_DELETE_OUTLINE_CLASS} focus-ring w-full`}
                 disabled={pending}
-                onClick={() => setCancelOpen(true)}
+                onClick={() => onDelete(event.id)}
               >
-                {t.admin.cancel}
+                {t.admin.delete}
               </button>
-            ) : null}
-            <button
-              type="button"
-              className="btn-ghost"
-              style={{ color: "var(--danger)" }}
-              disabled={pending}
-              onClick={() => onDelete(event.id)}
-            >
-              {t.admin.delete}
-            </button>
+            </div>
           </div>
         </div>
       ) : null}
@@ -180,6 +206,22 @@ function Detail({ label, value }: { label: string; value: string }) {
       <dt className="text-muted-foreground">{label}</dt>
       <dd className="mt-0.5 text-foreground">{value}</dd>
     </div>
+  );
+}
+
+function EventNoteField({ label, text }: { label: string; text: string }) {
+  return (
+    <label className="block min-w-0 text-sm text-foreground">
+      {label}
+      <textarea
+        readOnly
+        rows={3}
+        tabIndex={-1}
+        aria-readonly="true"
+        className={BUSY_BLOCK_NOTE_FIELD_READ_CLASS}
+        value={text}
+      />
+    </label>
   );
 }
 
