@@ -6,6 +6,67 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(self.clients.claim());
 });
 
+const PUSH_CONTEXT_DB = "bookslot-push";
+const PUSH_CONTEXT_STORE = "context";
+const PUSH_CONTEXT_KEY = "current";
+
+function openContextDb() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(PUSH_CONTEXT_DB, 1);
+    request.onupgradeneeded = () => {
+      if (!request.result.objectStoreNames.contains(PUSH_CONTEXT_STORE)) {
+        request.result.createObjectStore(PUSH_CONTEXT_STORE);
+      }
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function savePushContext(context) {
+  const db = await openContextDb();
+  await new Promise((resolve, reject) => {
+    const tx = db.transaction(PUSH_CONTEXT_STORE, "readwrite");
+    tx.objectStore(PUSH_CONTEXT_STORE).put(context, PUSH_CONTEXT_KEY);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+  db.close();
+}
+
+async function loadPushContext() {
+  const db = await openContextDb();
+  const context = await new Promise((resolve, reject) => {
+    const tx = db.transaction(PUSH_CONTEXT_STORE, "readonly");
+    const request = tx.objectStore(PUSH_CONTEXT_STORE).get(PUSH_CONTEXT_KEY);
+    request.onsuccess = () => resolve(request.result || null);
+    request.onerror = () => reject(request.error);
+  });
+  db.close();
+  return context;
+}
+
+function arrayBufferToUrlBase64(buffer) {
+  if (!buffer) return "";
+  const bytes = new Uint8Array(buffer);
+  let binary = "";
+  for (let i = 0; i < bytes.byteLength; i += 1) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+
+function urlBase64ToUint8Array(base64String) {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const rawData = atob(base64);
+  const output = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; i += 1) {
+    output[i] = rawData.charCodeAt(i);
+  }
+  return output;
+}
+
 function absoluteUrl(raw) {
   try {
     return new URL(raw || "/admin/calendar", self.registration.scope).href;
@@ -33,6 +94,7 @@ async function openCalendar(url) {
   for (const client of windows) {
     try {
       if (new URL(client.url).origin !== origin) continue;
+      if (!new URL(client.url).pathname.startsWith("/admin")) continue;
     } catch {
       continue;
     }
@@ -51,28 +113,33 @@ async function openCalendar(url) {
   }
 }
 
-function showPushNotification(event) {
-  let payload = {};
+function parsePushPayload(event) {
   try {
-    payload = event.data ? event.data.json() : {};
+    return event.data ? event.data.json() : {};
   } catch {
-    payload = { body: event.data ? event.data.text() : "" };
+    return { body: event.data ? event.data.text() : "" };
   }
+}
+
+function showPushNotification(event) {
+  const payload = parsePushPayload(event);
   const title = payload.title || "Вітаємо, у вас новий запис!";
-  const options = {
-    body: payload.body || "Відкрийте календар щоб підтвердити резервацію",
+  const body = payload.body || "Відкрийте календар щоб підтвердити резервацію";
+  const data = { url: absoluteUrl(payload.url) };
+  const tag = payload.tag || "bookslot-new-booking";
+  const full = {
+    body,
     icon: new URL("/brand/bookslot-mark.png", self.registration.scope).href,
     badge: new URL("/brand/bookslot-mark.png", self.registration.scope).href,
-    data: { url: absoluteUrl(payload.url) },
-    tag: payload.tag || "bookslot-new-booking",
+    data,
+    tag,
     renotify: true,
     silent: false,
-    vibrate: [200, 100, 200],
+    requireInteraction: true,
   };
-  if (payload.brand) {
-    options.subtitle = payload.brand;
-  }
-  return self.registration.showNotification(title, options);
+  return self.registration.showNotification(title, full).catch(() =>
+    self.registration.showNotification(title, { body, data, tag, silent: false }),
+  );
 }
 
 self.addEventListener("push", (event) => {
@@ -85,17 +152,53 @@ self.addEventListener("notificationclick", (event) => {
   event.waitUntil(openCalendar(url));
 });
 
-self.addEventListener("pushsubscriptionchange", (event) => {
-  const options = event.oldSubscription && event.oldSubscription.options
-    ? { userVisibleOnly: true, applicationServerKey: event.oldSubscription.options.applicationServerKey }
-    : { userVisibleOnly: true };
+self.addEventListener("message", (event) => {
+  const data = event.data;
+  if (!data || data.type !== "bookslot:push-context") return;
   event.waitUntil(
-    self.registration.pushManager
-      .subscribe(options)
-      .then(() => self.clients.matchAll({ includeUncontrolled: true, type: "window" }))
-      .then((clients) => {
-        clients.forEach((client) => client.postMessage({ type: "bookslot:push-resubscribe" }));
-      })
-      .catch(() => undefined),
+    savePushContext({
+      workspaceId: data.workspaceId || "",
+      apiBase: data.apiBase || "",
+      token: data.token || "",
+      vapidPublicKey: data.vapidPublicKey || "",
+    }),
+  );
+});
+
+self.addEventListener("pushsubscriptionchange", (event) => {
+  event.waitUntil(
+    (async () => {
+      const context = await loadPushContext().catch(() => null);
+      const applicationServerKey = context && context.vapidPublicKey
+        ? urlBase64ToUint8Array(context.vapidPublicKey)
+        : event.oldSubscription && event.oldSubscription.options
+          ? event.oldSubscription.options.applicationServerKey
+          : undefined;
+      const subscription = await self.registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey,
+      });
+      if (context && context.workspaceId) {
+        const json = subscription.toJSON ? subscription.toJSON() : {};
+        const body = {
+          workspaceId: context.workspaceId,
+          endpoint: json.endpoint || subscription.endpoint,
+          keys: {
+            p256dh: (json.keys && json.keys.p256dh) || arrayBufferToUrlBase64(subscription.getKey && subscription.getKey("p256dh")),
+            auth: (json.keys && json.keys.auth) || arrayBufferToUrlBase64(subscription.getKey && subscription.getKey("auth")),
+          },
+        };
+        const headers = { "Content-Type": "application/json" };
+        if (context.token) headers.Authorization = "Bearer " + context.token;
+        await fetch((context.apiBase || "") + "/api/v1/bookslot/admin/push-subscriptions", {
+          method: "POST",
+          credentials: "include",
+          headers,
+          body: JSON.stringify(body),
+        });
+      }
+      const clients = await self.clients.matchAll({ includeUncontrolled: true, type: "window" });
+      clients.forEach((client) => client.postMessage({ type: "bookslot:push-resubscribe" }));
+    })().catch(() => undefined),
   );
 });

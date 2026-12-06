@@ -1,7 +1,7 @@
 "use client";
 
 import { Eye, EyeOff } from "lucide-react";
-import { useId, useState } from "react";
+import { useId, useState, type CSSProperties } from "react";
 
 type Props = {
   label: string;
@@ -37,10 +37,14 @@ export function AuthPasswordInput({
       <div className="relative mt-2 w-full">
         <input
           id={inputId}
+          key={revealed ? "shown" : "hidden"}
           type="text"
-          data-masked={revealed ? undefined : ""}
+          data-masked={revealed ? "false" : "true"}
           spellCheck={false}
+          autoCapitalize="none"
+          autoCorrect="off"
           className="auth-password-field field-control focus-ring w-full pe-11"
+          style={{ WebkitTextSecurity: revealed ? "none" : "disc" } as CSSProperties}
           value={value}
           onChange={(ev) => onChange(ev.target.value)}
           autoComplete={autoComplete}

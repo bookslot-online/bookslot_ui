@@ -278,10 +278,16 @@ html.light input[type="number"]::-webkit-outer-spin-button {
   padding-bottom: 0.5rem;
 }
 
-/* Mask as discs without type=password — native bullets misalign in custom fonts. */
-.auth-password-field[data-masked] {
+/* Mask as discs without type=password — native bullets misalign in custom fonts.
+   iOS WebKit keeps the previous -webkit-text-security until it is set to none. */
+.auth-password-field[data-masked="true"] {
   -webkit-text-security: disc;
   -moz-text-security: disc;
+}
+
+.auth-password-field[data-masked="false"] {
+  -webkit-text-security: none;
+  -moz-text-security: none;
 }
 
 @keyframes register-password-hint-in {

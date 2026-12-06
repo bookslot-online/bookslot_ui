@@ -10,15 +10,21 @@ vi.mock("./webPushApi", () => ({
 
 describe("ensureAdminPushSubscription", () => {
   const requestPermission = vi.fn();
-  const subscribe = vi.fn();
-  const getSubscription = vi.fn();
+  const installingSubscribe = vi.fn();
+  const installingGetSubscription = vi.fn();
+  const readySubscribe = vi.fn();
+  const readyGetSubscription = vi.fn();
   const register = vi.fn();
+  const postMessage = vi.fn();
 
   beforeEach(() => {
     requestPermission.mockReset();
-    subscribe.mockReset();
-    getSubscription.mockReset();
+    installingSubscribe.mockReset();
+    installingGetSubscription.mockReset();
+    readySubscribe.mockReset();
+    readyGetSubscription.mockReset();
     register.mockReset();
+    postMessage.mockReset();
     fetchVapidPublicKey.mockReset();
     savePushSubscription.mockReset();
     const Notification = {
@@ -26,18 +32,31 @@ describe("ensureAdminPushSubscription", () => {
       requestPermission,
     };
     const PushManager = function PushManager() {};
-    const registration = {
-      pushManager: { subscribe, getSubscription },
+    const installingRegistration = {
+      pushManager: { subscribe: installingSubscribe, getSubscription: installingGetSubscription },
       update: vi.fn(async () => undefined),
+      installing: { state: "installing", addEventListener: vi.fn() },
+      waiting: null,
+      active: null,
     };
-    register.mockResolvedValue(registration);
+    const readyRegistration = {
+      pushManager: { subscribe: readySubscribe, getSubscription: readyGetSubscription },
+      update: vi.fn(async () => undefined),
+      active: { postMessage },
+    };
+    register.mockResolvedValue(installingRegistration);
     const navigator = {
       serviceWorker: {
         register,
-        ready: Promise.resolve(registration),
+        ready: Promise.resolve(readyRegistration),
       },
     };
-    vi.stubGlobal("window", { Notification, PushManager, navigator });
+    const localStorage = {
+      getItem: () => "token",
+      setItem: () => undefined,
+      removeItem: () => undefined,
+    };
+    vi.stubGlobal("window", { Notification, PushManager, navigator, localStorage });
     vi.stubGlobal("Notification", Notification);
     vi.stubGlobal("PushManager", PushManager);
     vi.stubGlobal("navigator", navigator);
@@ -55,24 +74,35 @@ describe("ensureAdminPushSubscription", () => {
     expect(requestPermission).toHaveBeenCalledTimes(1);
   });
 
-  it("registers the root service worker without a cache-buster and reuses an existing subscription", async () => {
+  it("subscribes on the controlling worker from serviceWorker.ready, not the installing registration", async () => {
     const Notification = window.Notification as { permission: NotificationPermission };
     Notification.permission = "granted";
     fetchVapidPublicKey.mockResolvedValue("BAAAAA");
-    getSubscription.mockResolvedValue({
+    readyGetSubscription.mockResolvedValue({
+      endpoint: "https://web.push.apple.com/phone",
       toJSON: () => ({
         endpoint: "https://web.push.apple.com/phone",
         keys: { p256dh: "p", auth: "a" },
       }),
+      getKey: () => null,
     });
     const { ensureAdminPushSubscription } = await import("./webPushClient");
     await expect(ensureAdminPushSubscription("ws_1")).resolves.toBe(true);
     expect(register).toHaveBeenCalledWith("/bookslot-push-sw.js", { scope: "/", updateViaCache: "none" });
-    expect(subscribe).not.toHaveBeenCalled();
+    expect(installingGetSubscription).not.toHaveBeenCalled();
+    expect(readyGetSubscription).toHaveBeenCalledTimes(1);
+    expect(readySubscribe).not.toHaveBeenCalled();
     expect(savePushSubscription).toHaveBeenCalledWith({
       workspaceId: "ws_1",
       endpoint: "https://web.push.apple.com/phone",
       keys: { p256dh: "p", auth: "a" },
     });
+    expect(postMessage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: "bookslot:push-context",
+        workspaceId: "ws_1",
+        vapidPublicKey: "BAAAAA",
+      }),
+    );
   });
 });

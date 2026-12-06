@@ -1,3 +1,5 @@
+import { getBearerToken } from "@/lib/auth/authSession";
+import { getApiBase } from "@/lib/apiBase";
 import { fetchVapidPublicKey, savePushSubscription } from "@/lib/bookslot/webPushApi";
 import {
   BOOKSLOT_PUSH_SW,
@@ -7,43 +9,36 @@ import {
 
 export const PUSH_SERVICE_WORKER_SCOPE = "/";
 
-let subscribeInFlight: Promise<boolean> | null = null;
+const subscribeInFlight = new Map<string, Promise<boolean>>();
 
 export async function registerBookslotPushWorker(): Promise<ServiceWorkerRegistration | null> {
   if (typeof window === "undefined") return null;
   if (!("serviceWorker" in navigator)) return null;
-  const registration = await navigator.serviceWorker.register(BOOKSLOT_PUSH_SW, {
+  await navigator.serviceWorker.register(BOOKSLOT_PUSH_SW, {
     scope: PUSH_SERVICE_WORKER_SCOPE,
     updateViaCache: "none",
   });
+  const registration = await navigator.serviceWorker.ready;
   try {
     await registration.update();
   } catch {
     /* offline or HTTP cache blocked the update */
   }
-  const worker = registration.installing ?? registration.waiting ?? registration.active;
-  if (worker && worker.state !== "activated") {
-    await new Promise<void>((resolve) => {
-      const done = () => {
-        if (worker.state === "activated" || worker.state === "redundant") resolve();
-      };
-      worker.addEventListener("statechange", done);
-      done();
-    });
-  }
-  return registration;
+  return navigator.serviceWorker.ready;
 }
 
 export async function ensureAdminPushSubscription(
   workspaceId: string,
   options?: { requestPermission?: boolean },
 ): Promise<boolean> {
-  if (!subscribeInFlight) {
-    subscribeInFlight = ensureAdminPushSubscriptionOnce(workspaceId, options).finally(() => {
-      subscribeInFlight = null;
-    });
-  }
-  return subscribeInFlight;
+  const key = `${workspaceId}:${options?.requestPermission ? "ask" : "quiet"}`;
+  const existing = subscribeInFlight.get(key);
+  if (existing) return existing;
+  const pending = ensureAdminPushSubscriptionOnce(workspaceId, options).finally(() => {
+    subscribeInFlight.delete(key);
+  });
+  subscribeInFlight.set(key, pending);
+  return pending;
 }
 
 async function ensureAdminPushSubscriptionOnce(
@@ -90,6 +85,19 @@ async function ensureAdminPushSubscriptionOnce(
       return false;
     }
     await savePushSubscription(body);
+    let token = "";
+    try {
+      token = getBearerToken() ?? "";
+    } catch {
+      token = "";
+    }
+    registration.active?.postMessage({
+      type: "bookslot:push-context",
+      workspaceId,
+      apiBase: getApiBase(),
+      token,
+      vapidPublicKey: publicKey,
+    });
     return true;
   } catch (error) {
     console.warn("Bookslot push subscribe failed", error);
