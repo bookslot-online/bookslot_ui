@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   applyDeepLink,
   parseCalendarSearchParams,
+  shouldApplyAnchorFromSearch,
 } from "./calendarSearch";
 
 function params(query: string): URLSearchParams {
@@ -67,5 +68,26 @@ describe("applyDeepLink", () => {
     const result = applyDeepLink(parsed, [{ id: "res-1" }]);
     expect(result.selectedId).toBeNull();
     expect(result.openDialog).toBe(false);
+  });
+});
+
+describe("shouldApplyAnchorFromSearch", () => {
+  const at = "2026-12-06T10:00:00.000Z";
+  const event = "res-1";
+
+  it("does not re-apply when only the filter chip would change", () => {
+    expect(shouldApplyAnchorFromSearch(at, at, event, event)).toBe(false);
+  });
+
+  it("applies when the at query string changes", () => {
+    expect(shouldApplyAnchorFromSearch(at, "2026-12-13T10:00:00.000Z", event, event)).toBe(true);
+  });
+
+  it("applies when the event query string changes", () => {
+    expect(shouldApplyAnchorFromSearch(at, at, event, "res-2")).toBe(true);
+  });
+
+  it("does not apply when at and event stay absent", () => {
+    expect(shouldApplyAnchorFromSearch(null, null, null, null)).toBe(false);
   });
 });

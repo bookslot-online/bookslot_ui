@@ -44,6 +44,15 @@ export function parseCalendarSearchParams(params: Pick<URLSearchParams, "get">):
   };
 }
 
+export function shouldApplyAnchorFromSearch(
+  prevAt: string | null,
+  nextAt: string | null,
+  prevEvent: string | null,
+  nextEvent: string | null,
+): boolean {
+  return prevAt !== nextAt || prevEvent !== nextEvent;
+}
+
 export function applyDeepLink(
   parsed: Pick<ParsedCalendarSearch, "eventId" | "at">,
   reservations: ReadonlyArray<{ id: string }>,

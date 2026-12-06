@@ -38,6 +38,7 @@ import {
   type CalendarFilter,
   parseCalendarSearchParams,
   reservationStatusForFilter,
+  shouldApplyAnchorFromSearch,
 } from "@/lib/bookslot/calendarSearch";
 import { eventBlockStyle, eventPillStyle, eventStatusLabel } from "@/lib/bookslot/eventStatus";
 import { useAdminReservations } from "@/lib/bookslot/hooks/useAdminReservations";
@@ -65,6 +66,9 @@ export function AdminCalendar() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const parsedSearch = useMemo(() => parseCalendarSearchParams(searchParams), [searchParams]);
+  const atQuery = searchParams.get("at");
+  const eventQuery = searchParams.get("event");
+  const prevAtEventRef = useRef({ at: atQuery, event: eventQuery });
   const [error, setError] = useState<string | null>(null);
   const [view, setView] = useState<CalendarView>("week");
   const [anchor, setAnchor] = useState(() => parsedSearch.at ?? new Date());
@@ -93,8 +97,15 @@ export function AdminCalendar() {
 
   useEffect(() => {
     setStatusFilter(parsedSearch.filter);
-    if (parsedSearch.at) setAnchor(parsedSearch.at);
-  }, [parsedSearch.filter, parsedSearch.at]);
+  }, [parsedSearch.filter]);
+
+  useEffect(() => {
+    const prev = prevAtEventRef.current;
+    if (shouldApplyAnchorFromSearch(prev.at, atQuery, prev.event, eventQuery) && parsedSearch.at) {
+      setAnchor(parsedSearch.at);
+    }
+    prevAtEventRef.current = { at: atQuery, event: eventQuery };
+  }, [atQuery, eventQuery, parsedSearch.at]);
 
   useEffect(() => {
     if (isLoading) return;
@@ -538,7 +549,10 @@ export function AdminCalendar() {
         event={deleteId ? null : selectedEvent}
         pending={statusPending || deletePending}
         onClose={() => {
-          if (!statusPending && !deletePending) setSelectedEvent(null);
+          if (!statusPending && !deletePending) {
+            setSelectedEvent(null);
+            setHighlightId(null);
+          }
         }}
         onStatus={(id, status) => setStatus(id, status)}
         onDelete={(id, options) => {
