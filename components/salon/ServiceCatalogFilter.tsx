@@ -2,6 +2,7 @@
 
 import { Search } from "lucide-react";
 import type { UiCopy } from "@/lib/i18n/ui-strings";
+import { scrollBookingFieldIntoView } from "@/components/salon/booking/useBookingDialogViewport";
 
 export function ServiceCatalogFilter({
   query,
@@ -28,6 +29,7 @@ export function ServiceCatalogFilter({
           type="search"
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
+          onFocus={compact ? (event) => scrollBookingFieldIntoView(event.currentTarget) : undefined}
           placeholder={copy.servicesSearchPlaceholder}
           aria-label={copy.servicesSearchPlaceholder}
         />

@@ -1814,6 +1814,76 @@ html.dark:has(.salon-page) body {
   color: var(--foreground);
 }
 
+/*
+  Phone: floating card centered in the visual viewport (not a bottom sheet).
+  Overlay tracks visualViewport so the iOS/Telegram keyboard shrinks the
+  available box instead of covering fields or bouncing the sheet.
+*/
+@media (max-width: 767.98px) {
+  .salon-dialog[open] {
+    position: fixed;
+    inset: auto;
+    top: var(--vv-top, 0px);
+    left: var(--vv-left, 0px);
+    width: var(--vv-width, 100%);
+    height: var(--vv-height, 100%);
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.85rem;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  .salon-dialog[open].salon-dialog--keyboard {
+    align-items: flex-start;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .salon-dialog[open] .booking-sheet {
+    width: min(100%, 26.5rem);
+    max-height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    border-radius: 1.5rem;
+    box-shadow:
+      0 18px 48px color-mix(in srgb, var(--foreground) 16%, transparent),
+      0 0 0 1px color-mix(in srgb, var(--foreground) 6%, transparent);
+  }
+
+  .salon-dialog[open] .booking-sheet-chrome {
+    position: relative;
+    top: auto;
+  }
+
+  .salon-dialog[open] .booking-sheet-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .salon-dialog[open] .booking-sheet-footer {
+    position: relative;
+    bottom: auto;
+  }
+
+  .salon-dialog[open] .salon-service-toolbar-pin {
+    flex-shrink: 0;
+  }
+
+  .salon-dialog[open] .salon-service-scroll {
+    min-height: 0;
+    overscroll-behavior: contain;
+  }
+}
+
 .salon-dialog::backdrop {
   background: color-mix(in srgb, #14110f 65%, transparent);
   backdrop-filter: blur(10px);

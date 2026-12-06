@@ -30,6 +30,7 @@ import { BookingDateCard } from "./BookingDateCard";
 import { BookingTimeStep } from "./BookingTimeStep";
 import { parseLocalDayKey } from "@/lib/bookslot/monthGrid";
 import { isBookingContactReady } from "@/lib/bookslot/bookingContactReady";
+import { scrollBookingFieldIntoView } from "./useBookingDialogViewport";
 
 type Step = "service" | "date" | "time" | "contact" | "done";
 
@@ -453,6 +454,7 @@ export function BookingSheet({
               className="field-control focus-ring mt-1.5"
               value={givenName}
               onChange={(e) => setGivenName(e.target.value)}
+              onFocus={(e) => scrollBookingFieldIntoView(e.currentTarget)}
               autoComplete="given-name"
             />
           </label>
@@ -462,6 +464,7 @@ export function BookingSheet({
               className="field-control focus-ring mt-1.5"
               value={familyName}
               onChange={(e) => setFamilyName(e.target.value)}
+              onFocus={(e) => scrollBookingFieldIntoView(e.currentTarget)}
               autoComplete="family-name"
             />
           </label>
@@ -474,6 +477,7 @@ export function BookingSheet({
                 setPhone(e.target.value);
                 if (error === copy.phoneInvalid) setError(null);
               }}
+              onFocus={(e) => scrollBookingFieldIntoView(e.currentTarget)}
               type="tel"
               inputMode="tel"
               autoComplete="tel"
@@ -534,7 +538,7 @@ export function BookingSheet({
 
   return (
     <div
-      className="booking-sheet glass-panel-strong flex w-full flex-col rounded-t-[1.5rem] md:max-w-[26.5rem] md:rounded-[1.5rem]"
+      className="booking-sheet glass-panel-strong flex w-full min-h-0 flex-col rounded-[1.5rem] md:max-w-[26.5rem]"
       onClick={(e) => e.stopPropagation()}
       role="document"
     >
