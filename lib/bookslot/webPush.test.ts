@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  BOOKSLOT_PUSH_SW,
   pushPromptLaterKey,
   pushSubscribeBody,
   readPushPromptLater,
@@ -8,6 +9,13 @@ import {
   urlBase64ToUint8Array,
   writePushPromptLater,
 } from "./webPush";
+
+describe("BOOKSLOT_PUSH_SW", () => {
+  it("is a public root path, not under /salon", () => {
+    expect(BOOKSLOT_PUSH_SW).toBe("/bookslot-push-sw.js");
+    expect(BOOKSLOT_PUSH_SW.startsWith("/salon")).toBe(false);
+  });
+});
 
 describe("urlBase64ToUint8Array", () => {
   it("decodes standard base64 application server keys", () => {

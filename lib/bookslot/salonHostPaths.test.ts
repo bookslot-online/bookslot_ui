@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { salonHostBlockedPath } from "./salonHostPaths";
+import { BOOKSLOT_PUSH_SW } from "./webPush";
+import { salonHostBlockedPath, shouldRewriteSalonHostPath } from "./salonHostPaths";
 
 describe("salonHostBlockedPath", () => {
   it("allows admin on a salon host and still blocks auth and onboarding", () => {
@@ -8,5 +9,16 @@ describe("salonHostBlockedPath", () => {
     expect(salonHostBlockedPath("/onboarding")).toBe(true);
     expect(salonHostBlockedPath("/auth/login")).toBe(true);
     expect(salonHostBlockedPath("/claim/abc")).toBe(true);
+  });
+});
+
+describe("shouldRewriteSalonHostPath", () => {
+  it("keeps the web-push service worker at the public root on a salon host", () => {
+    expect(shouldRewriteSalonHostPath(BOOKSLOT_PUSH_SW)).toBe(false);
+    expect(shouldRewriteSalonHostPath("/bookslot-push-sw.js")).toBe(false);
+  });
+
+  it("still rewrites the salon home path", () => {
+    expect(shouldRewriteSalonHostPath("/")).toBe(true);
   });
 });
