@@ -19,6 +19,7 @@ import { formatPatronDisplayName } from "@/lib/bookslot/patronDisplay";
 import { formatPatronVisitSummary } from "@/lib/bookslot/patronVisitSummary";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { intlLocale } from "@/lib/i18n/bookslotTranslations";
+import { normalizeAppLocale } from "@/lib/i18n/locales";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 
 const EMPTY_FIELDS = { givenName: "", familyName: "", phone: "", email: "", note: "" };
@@ -54,7 +55,7 @@ export default function AdminClientsPage() {
       phone: patron.phoneE164,
       email: patron.email ?? "",
       note: patron.note ?? "",
-      locale: patron.locale || locale,
+      locale: normalizeAppLocale(patron.locale || locale),
     });
     setError(null);
   }

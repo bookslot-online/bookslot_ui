@@ -16,6 +16,7 @@ import { deletePatron, fetchPatron, fetchPatronReservations, patchPatron, type P
 import type { ReservationPublicDto } from "@/lib/bookslot/types";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { intlLocale } from "@/lib/i18n/bookslotTranslations";
+import { normalizeAppLocale } from "@/lib/i18n/locales";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 
 export default function AdminClientDetailPage() {
@@ -48,7 +49,7 @@ export default function AdminClientDetailPage() {
         setFamilyName(p.familyName ?? "");
         setPhone(p.phoneE164);
         setEmail(p.email ?? "");
-        setClientLocale(p.locale || locale);
+        setClientLocale(normalizeAppLocale(p.locale || locale));
         setNote(p.note ?? "");
         setVisits(r);
       })
