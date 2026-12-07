@@ -8,6 +8,7 @@ import {
   pushPromptLaterKey,
   pushSubscribeBody,
   pushSubscribeBodyFromBrowser,
+  shouldTreatPushAsEnabled,
   readPushPromptLater,
   shouldRegisterPushServiceWorker,
   shouldShowPushPrompt,
@@ -40,6 +41,28 @@ describe("pushSubscribeBodyFromBrowser", () => {
       pushSubscribeBodyFromBrowser("ws_1", {
         endpoint: "https://web.push.apple.com/phone",
         toJSON: () => ({ endpoint: "https://web.push.apple.com/phone" }),
+        getKey: (name: string) => (name === "p256dh" ? p256.buffer : auth.buffer),
+      }),
+    ).toEqual({
+      workspaceId: "ws_1",
+      endpoint: "https://web.push.apple.com/phone",
+      keys: {
+        p256dh: arrayBufferToUrlBase64(p256.buffer),
+        auth: arrayBufferToUrlBase64(auth.buffer),
+      },
+    });
+  });
+
+  it("uses getKey when toJSON().keys.p256dh is an empty string", () => {
+    const p256 = urlBase64ToUint8Array("p256");
+    const auth = urlBase64ToUint8Array("auth");
+    expect(
+      pushSubscribeBodyFromBrowser("ws_1", {
+        endpoint: "https://web.push.apple.com/phone",
+        toJSON: () => ({
+          endpoint: "https://web.push.apple.com/phone",
+          keys: { p256dh: "", auth: "" },
+        }),
         getKey: (name: string) => (name === "p256dh" ? p256.buffer : auth.buffer),
       }),
     ).toEqual({
@@ -104,6 +127,16 @@ describe("bookingNotificationTag", () => {
       "bookslot-rsv_1",
     );
     expect(bookingNotificationTag("/admin/calendar")).toBe("bookslot-new-booking");
+  });
+});
+
+describe("shouldTreatPushAsEnabled", () => {
+  it("is true only when permission is granted and subscribe succeeded", () => {
+    expect(shouldTreatPushAsEnabled("granted", true)).toBe(true);
+    expect(shouldTreatPushAsEnabled("granted", false)).toBe(false);
+    expect(shouldTreatPushAsEnabled("default", true)).toBe(false);
+    expect(shouldTreatPushAsEnabled("denied", true)).toBe(false);
+    expect(shouldTreatPushAsEnabled("unsupported", true)).toBe(false);
   });
 });
 

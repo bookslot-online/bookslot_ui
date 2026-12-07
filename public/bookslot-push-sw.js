@@ -184,8 +184,14 @@ self.addEventListener("pushsubscriptionchange", (event) => {
           workspaceId: context.workspaceId,
           endpoint: json.endpoint || subscription.endpoint,
           keys: {
-            p256dh: (json.keys && json.keys.p256dh) || arrayBufferToUrlBase64(subscription.getKey && subscription.getKey("p256dh")),
-            auth: (json.keys && json.keys.auth) || arrayBufferToUrlBase64(subscription.getKey && subscription.getKey("auth")),
+            p256dh:
+              arrayBufferToUrlBase64(subscription.getKey && subscription.getKey("p256dh")) ||
+              (json.keys && json.keys.p256dh) ||
+              "",
+            auth:
+              arrayBufferToUrlBase64(subscription.getKey && subscription.getKey("auth")) ||
+              (json.keys && json.keys.auth) ||
+              "",
           },
         };
         const headers = { "Content-Type": "application/json" };

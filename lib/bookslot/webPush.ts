@@ -65,18 +65,34 @@ export function pushSubscribeBody(workspaceId: string, subscription: PushSubscri
   };
 }
 
+function nonBlankPushKey(value: string | undefined | null): string {
+  return value?.trim() ?? "";
+}
+
 export function pushSubscribeBodyFromBrowser(
   workspaceId: string,
   subscription: BrowserPushSubscription,
 ): PushSubscribeBody {
   const json = subscription.toJSON();
   const p256dh =
-    json.keys?.p256dh ?? json.p256dh ?? arrayBufferToUrlBase64(subscription.getKey("p256dh"));
-  const auth = json.keys?.auth ?? json.auth ?? arrayBufferToUrlBase64(subscription.getKey("auth"));
+    nonBlankPushKey(arrayBufferToUrlBase64(subscription.getKey("p256dh"))) ||
+    nonBlankPushKey(json.keys?.p256dh) ||
+    nonBlankPushKey(json.p256dh);
+  const auth =
+    nonBlankPushKey(arrayBufferToUrlBase64(subscription.getKey("auth"))) ||
+    nonBlankPushKey(json.keys?.auth) ||
+    nonBlankPushKey(json.auth);
   return pushSubscribeBody(workspaceId, {
     endpoint: json.endpoint ?? subscription.endpoint ?? "",
     keys: { p256dh, auth },
   });
+}
+
+export function shouldTreatPushAsEnabled(
+  permission: PushPermissionState,
+  subscribeOk: boolean,
+): boolean {
+  return permission === "granted" && subscribeOk;
 }
 
 /** First snapshot is the baseline; later additions are new bookings to alert on. */

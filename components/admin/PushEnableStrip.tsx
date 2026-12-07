@@ -9,6 +9,7 @@ import {
   readPushPromptLater,
   shouldRegisterPushServiceWorker,
   shouldShowPushPrompt,
+  shouldTreatPushAsEnabled,
   writePushPromptLater,
 } from "@/lib/bookslot/webPush";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
@@ -78,9 +79,9 @@ export function PushEnableStrip() {
   async function onAllow() {
     setPending(true);
     try {
-      await ensureAdminPushSubscription(workspaceId, { requestPermission: true });
+      const ok = await ensureAdminPushSubscription(workspaceId, { requestPermission: true });
       const permission = readNotificationPermission();
-      if (permission === "granted") {
+      if (shouldTreatPushAsEnabled(permission, ok)) {
         setPhase("enabled");
       } else if (permission === "denied") {
         setPhase("hidden");
