@@ -41,6 +41,7 @@ function SitesPageInner() {
   const [origin, setOrigin] = useState("");
   const [pack, setPack] = useState<{ storefront: string; claim: string; expires?: string } | null>(null);
   const [copied, setCopied] = useState(false);
+  const [copyPop, setCopyPop] = useState(0);
   const [rotateTarget, setRotateTarget] = useState<PlatformWorkspaceDto | null>(null);
   const [rotatePending, setRotatePending] = useState(false);
   const [publishId, setPublishId] = useState<string | null>(null);
@@ -134,6 +135,7 @@ function SitesPageInner() {
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
+      setCopyPop((n) => n + 1);
     } catch {
       setError(copy.loadError);
     }
@@ -310,7 +312,12 @@ function SitesPageInner() {
               </p>
             ) : null}
             <div className="mt-4 flex flex-wrap gap-2">
-              <button type="button" className="btn-primary" onClick={() => void copyMessage()}>
+              <button
+                type="button"
+                className={`btn-primary ${copied ? "copy-btn-pop" : ""}`}
+                key={copyPop}
+                onClick={() => void copyMessage()}
+              >
                 {copied ? copy.copied : copy.copyWhatsApp}
               </button>
               <button type="button" className="btn-secondary" onClick={() => setPack(null)}>

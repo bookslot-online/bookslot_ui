@@ -137,7 +137,7 @@ const en: PlatformClaimCopy = {
   claimLinkLabel: "Claim site",
   claimLinkHint: "Link valid until {date} (14 days). The site will not disappear after that.",
   copyWhatsApp: "Copy message",
-  copied: "Copied. Paste it wherever you write the client.",
+  copied: "Copied",
   rotateConfirm: "The old link will stop working. Copy the new one into chat.",
   rotateSubmit: "Issue a new link",
   navProspects: "Prospects",
@@ -176,7 +176,7 @@ const en: PlatformClaimCopy = {
   inAppBrowserBody: "Sign-in and email often break here. Tap ⋯ and Open in Safari (or Chrome).",
   openAdmin: "Open admin",
   whatsappPack:
-    "Привіт! Зібрав вам сайт — можна одразу подивитись, як виглядатиме для клієнтів:\n\n👉 Сайт: {storefrontUrl}\n\nЯкщо все ок — заберіть його собі (стане вашим, лінк діє 14 днів):\n\n🔐 Забрати сайт: {claimUrl}\n\nТам створите акаунт. Після цього ви керуєте сайтом, а я лишаюсь на підстрахуванні, якщо треба щось підкрутити.",
+    "Hello.\n\nI built a site for you — and yes, it's completely free.\n\nI know my account has 0 followers, but I promise this isn't a scam or anything like that.\n\nThe site is here:\n{storefrontUrl}\n\nYour clients can pick and book the services you offer. In the admin panel you'll see a calendar with bookings, and more from there.\n\nAdmin access, then you can tailor the site to you:\n{claimUrl}\n\nIf you have questions or find a bug, just message me.",
 };
 
 const uk: PlatformClaimCopy = {
@@ -222,7 +222,7 @@ const uk: PlatformClaimCopy = {
   claimLinkLabel: "Забрати сайт",
   claimLinkHint: "Лінк діє до {date} (14 днів). Сайт після цього не зникне.",
   copyWhatsApp: "Скопіювати повідомлення",
-  copied: "Скопійовано. Вставте туди, де пишете клієнту.",
+  copied: "Скопійовано",
   rotateConfirm: "Старий лінк перестане працювати. Скопіюєте новий у чат.",
   rotateSubmit: "Видати новий лінк",
   navProspects: "Проспекти",
@@ -261,7 +261,7 @@ const uk: PlatformClaimCopy = {
   inAppBrowserBody: "Так часто ламається пошта і вхід. Натисніть ⋯ і «Відкрити в Safari» (або Chrome).",
   openAdmin: "Відкрити кабінет",
   whatsappPack:
-    "Привіт! Зібрав вам сайт — можна одразу подивитись, як виглядатиме для клієнтів:\n\n👉 Сайт: {storefrontUrl}\n\nЯкщо все ок — заберіть його собі (стане вашим, лінк діє 14 днів):\n\n🔐 Забрати сайт: {claimUrl}\n\nТам створите акаунт. Після цього ви керуєте сайтом, а я лишаюсь на підстрахуванні, якщо треба щось підкрутити.",
+    "Доброго дня.\n\nЯ зробив для вас сайт — і так, це абсолютно безкоштовно.\n\nРозумію, що в мене на акаунті 0 підписників, але обіцяю: це не скам і нічого подібного.\n\nСайт тут:\n{storefrontUrl}\n\nЧерез нього клієнти зможуть вибирати й бронювати послуги, які ви надаєте. А ви в адмін-панелі бачитимете календар з бронюваннями і далі зможете користуватись іншими функціями.\n\nДоступ до адмін-панелі і можливість підлаштувати сайт під себе:\n{claimUrl}\n\nЯкщо будуть питання або знайдете баг — пишіть одразу мені.",
 };
 
 const byLocale: Partial<Record<AppLocale, PlatformClaimCopy>> = {

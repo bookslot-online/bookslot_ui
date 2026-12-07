@@ -10,7 +10,7 @@ describe("platformClaimStrings", () => {
     const pack = whatsappPack(uk.whatsappPack, "https://marianails.bookslot.online", "https://bookslot.online/claim/abc");
     expect(pack).toContain("https://marianails.bookslot.online");
     expect(pack).toContain("https://bookslot.online/claim/abc");
-    expect(pack).toMatch(/14 днів/);
+    expect(pack).toMatch(/безкоштовно/);
   });
 
   it("queue empty and subtitle copy is a full sentence", () => {
@@ -24,8 +24,8 @@ describe("platformClaimStrings", () => {
     );
     expect(en.emptyBody).not.toMatch(/WhatsApp/i);
     expect(uk.emptyBody).not.toMatch(/WhatsApp/i);
-    expect(en.copied).toBe("Copied. Paste it wherever you write the client.");
-    expect(uk.copied).toBe("Скопійовано. Вставте туди, де пишете клієнту.");
+    expect(en.copied).toBe("Copied");
+    expect(uk.copied).toBe("Скопійовано");
     expect(en.listSubtitle).toBe("Build the site, send two links. The client claims it.");
     expect(uk.listSubtitle).toBe("Зберіть сайт, надішліть дві ссилки. Клієнт забирає його собі.");
     expect(en.actionFinish).toBe("Continue");

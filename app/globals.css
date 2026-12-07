@@ -1384,6 +1384,25 @@ html.light input[type="number"]::-webkit-outer-spin-button {
   }
 }
 
+@keyframes copy-btn-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(0.96);
+  }
+  70% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.copy-btn-pop {
+  animation: copy-btn-pop 0.35s ease;
+}
+
 .niche-marquee {
   overflow: hidden;
   mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
