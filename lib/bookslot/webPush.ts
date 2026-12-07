@@ -129,7 +129,9 @@ export function shouldShowPushPrompt(state: {
 }): boolean {
   if (state.dismissedThisSession) return false;
   if (state.permission === "denied" || state.permission === "unsupported") return false;
-  if (state.permission === "granted") return false;
+  if (state.permission === "granted") {
+    return state.subscribed === false;
+  }
   return state.permission === "default";
 }
 

@@ -141,7 +141,7 @@ describe("shouldTreatPushAsEnabled", () => {
 });
 
 describe("shouldShowPushPrompt", () => {
-  it("hides after this browser grants permission even if subscribe is still in flight", () => {
+  it("hides granted only when subscribed or subscribe is still in flight", () => {
     expect(shouldShowPushPrompt({ permission: "default", dismissedThisSession: false })).toBe(true);
     expect(
       shouldShowPushPrompt({
@@ -156,6 +156,12 @@ describe("shouldShowPushPrompt", () => {
         dismissedThisSession: false,
         subscribed: false,
         accountHasSubscription: true,
+      }),
+    ).toBe(true);
+    expect(
+      shouldShowPushPrompt({
+        permission: "granted",
+        dismissedThisSession: false,
       }),
     ).toBe(false);
     expect(
