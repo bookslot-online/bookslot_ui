@@ -82,16 +82,29 @@ export async function verifyPhoneVerificationCode(
   return res.json();
 }
 
-export const PHONE_NUMBER_REGEX = /^\+?[1-9]\d{7,14}$/;
+export const PHONE_NUMBER_REGEX = /^\+[1-9]\d{7,14}$/;
+const CZ_MOBILE_NATIONAL = /^[67]\d{8}$/;
+
+function czechE164OrNull(digits: string): string | null {
+  if (digits.startsWith("420") && digits.length === 12 && CZ_MOBILE_NATIONAL.test(digits.slice(3))) {
+    return `+${digits}`;
+  }
+  if (digits.startsWith("0") && digits.length === 10 && CZ_MOBILE_NATIONAL.test(digits.slice(1))) {
+    return `+420${digits.slice(1)}`;
+  }
+  if (CZ_MOBILE_NATIONAL.test(digits)) {
+    return `+420${digits}`;
+  }
+  return null;
+}
 
 export function normalizePhoneInput(value: string): string {
-  let digits = value.replace(/[\s()-]/g, "").trim();
-  if (digits.startsWith("00")) {
-    digits = "+" + digits.slice(2);
-  } else if (digits && !digits.startsWith("+")) {
-    digits = "+" + digits;
+  let compact = value.replace(/[\s()-]/g, "").trim();
+  if (compact.startsWith("00")) {
+    compact = "+" + compact.slice(2);
   }
-  return digits;
+  const digits = compact.startsWith("+") ? compact.slice(1).replace(/\D/g, "") : compact.replace(/\D/g, "");
+  return czechE164OrNull(digits) ?? (digits ? `+${digits}` : compact);
 }
 
 export function isValidPhoneNumber(value: string): boolean {

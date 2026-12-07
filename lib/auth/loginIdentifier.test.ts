@@ -31,6 +31,14 @@ describe("loginRequestBody", () => {
       phone: "+420731484878",
       password: "secret",
     });
+    expect(loginRequestBody("723140416", "secret")).toEqual({
+      phone: "+420723140416",
+      password: "secret",
+    });
+    expect(loginRequestBody("+723140416", "secret")).toEqual({
+      phone: "+420723140416",
+      password: "secret",
+    });
   });
 
   it("sends login when the identifier is a username", () => {

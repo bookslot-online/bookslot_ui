@@ -46,7 +46,7 @@ export async function fetchCurrentUser(): Promise<SanitizedUser> {
   return fetchJSON<SanitizedUser>(usersMeUrl(), undefined, true);
 }
 
-/** Server maps this as PUT `/api/v1/users/me` (same as SushiBoss). */
+/** Server maps this as PUT `/api/v1/users/me`. */
 export async function updateCurrentUser(body: UserMeUpdateBody): Promise<SanitizedUser> {
   return fetchJSON<SanitizedUser>(
     usersMeUrl(),

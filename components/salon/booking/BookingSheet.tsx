@@ -431,12 +431,13 @@ export function BookingSheet({
 
   const contactStep =
     step === "contact" && selected ? (
-      <div className="booking-step-contact space-y-4">
+      <div className="booking-step-contact">
         {date ? (
           <BookingDateCard
             dayKey={date}
             locale={intl}
             copy={copy}
+            compact
             timeLine={slot?.localTime}
             onChangeDate={() => {
               datePickPendingRef.current = false;
@@ -447,31 +448,31 @@ export function BookingSheet({
           />
         ) : null}
 
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="block text-sm font-medium sm:col-span-1">
+        <div className="booking-contact-fields">
+          <label className="booking-contact-field">
             {copy.firstName}
             <input
-              className="field-control focus-ring mt-1.5"
+              className="field-control focus-ring"
               value={givenName}
               onChange={(e) => setGivenName(e.target.value)}
               onFocus={(e) => scrollBookingFieldIntoView(e.currentTarget)}
               autoComplete="given-name"
             />
           </label>
-          <label className="block text-sm font-medium sm:col-span-1">
+          <label className="booking-contact-field">
             {copy.lastName}
             <input
-              className="field-control focus-ring mt-1.5"
+              className="field-control focus-ring"
               value={familyName}
               onChange={(e) => setFamilyName(e.target.value)}
               onFocus={(e) => scrollBookingFieldIntoView(e.currentTarget)}
               autoComplete="family-name"
             />
           </label>
-          <label className="block text-sm font-medium sm:col-span-2">
+          <label className="booking-contact-field booking-contact-field--phone">
             {copy.phone}
             <input
-              className="field-control focus-ring mt-1.5"
+              className="field-control focus-ring"
               value={phone}
               onChange={(e) => {
                 setPhone(e.target.value);
@@ -491,13 +492,15 @@ export function BookingSheet({
           </label>
         </div>
         {phone.trim().length > 0 && !phoneValid ? (
-          <p id="booking-phone-error" className="text-sm text-[var(--danger)]">
+          <p id="booking-phone-error" className="booking-contact-hint text-[var(--danger)]">
             {copy.phoneInvalid}
           </p>
         ) : null}
-        {error && error !== copy.phoneInvalid ? <p className="text-sm text-[var(--danger)]">{error}</p> : null}
+        {error && error !== copy.phoneInvalid ? (
+          <p className="booking-contact-hint text-[var(--danger)]">{error}</p>
+        ) : null}
         {!submitEnabled && confirmBlockedHint ? (
-          <p className="text-sm leading-relaxed text-muted-foreground">{confirmBlockedHint}</p>
+          <p className="booking-contact-hint text-muted-foreground">{confirmBlockedHint}</p>
         ) : null}
       </div>
     ) : null;
@@ -538,12 +541,13 @@ export function BookingSheet({
 
   return (
     <div
-      className="booking-sheet glass-panel-strong flex w-full min-h-0 flex-col rounded-[1.5rem] md:max-w-[26.5rem]"
+      className={`booking-sheet glass-panel-strong flex w-full min-h-0 flex-col rounded-[1.5rem] md:max-w-[26.5rem]${step === "contact" ? " booking-sheet--contact" : ""}`}
+      data-step={step}
       onClick={(e) => e.stopPropagation()}
       role="document"
     >
       <div className="booking-sheet-chrome">
-        <header className="booking-sheet-header flex items-start justify-between gap-3 px-5 pb-3 pt-5">
+        <header className="booking-sheet-header flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
             <p className="booking-sheet-kicker">
               <span>{copy.booking}</span>
@@ -573,7 +577,7 @@ export function BookingSheet({
         </header>
 
         {step !== "done" ? (
-          <nav className="booking-sheet-progress px-5 pb-4" aria-label={copy.ariaProgress}>
+          <nav className="booking-sheet-progress" aria-label={copy.ariaProgress}>
             <ol className="booking-progress">
               {steps.map((s, i) => {
                 const done = i < stepIndex;
@@ -627,7 +631,7 @@ export function BookingSheet({
       )}
 
       {(showContactFooter || showDoneFooter) && (
-        <footer className="booking-sheet-footer shrink-0 border-t border-[var(--surface-border)] px-5 py-4">
+        <footer className="booking-sheet-footer shrink-0">
           {showContactFooter ? (
             <div className="flex gap-3">
               <button

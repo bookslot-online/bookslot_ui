@@ -1,6 +1,7 @@
 "use client";
 
 import { CheckboxField } from "@/components/ui/Checkbox";
+import { TimeField } from "@/components/ui/TimeField";
 import { useEffect, useState } from "react";
 import { currentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
 import { fetchAdminWorkspace, patchAdminWorkspace } from "@/lib/bookslot/workspaceAdminApi";
@@ -71,29 +72,32 @@ export default function AdminOpeningHoursPage() {
         {hours.map((row, index) => {
           const dayName = t.admin.weekdays[index];
           return (
-            <div key={row.dayOfWeek} className="grid grid-cols-[7rem_auto_1fr_1fr] items-center gap-3 py-2">
-              <p className="text-sm font-medium">{dayName}</p>
-              <CheckboxField
-                checked={Boolean(row.closed)}
-                onChange={(e) => updateDay(index, { closed: e.target.checked })}
-                label={t.admin.closed}
-              />
-              <input
-                type="time"
-                disabled={Boolean(row.closed)}
-                className="field-control py-1 text-sm disabled:opacity-40"
-                value={row.opensAt ?? ""}
-                onChange={(e) => updateDay(index, { opensAt: e.target.value })}
-                aria-label={`${dayName} ${t.admin.from}`}
-              />
-              <input
-                type="time"
-                disabled={Boolean(row.closed)}
-                className="field-control py-1 text-sm disabled:opacity-40"
-                value={row.closesAt ?? ""}
-                onChange={(e) => updateDay(index, { closesAt: e.target.value })}
-                aria-label={`${dayName} ${t.admin.to}`}
-              />
+            <div key={row.dayOfWeek} className="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:gap-3">
+              <div className="flex min-w-0 items-center gap-2 sm:min-w-[13.5rem] sm:shrink-0">
+                <p className="min-w-0 flex-1 truncate text-sm font-medium sm:w-[6.75rem] sm:flex-none">{dayName}</p>
+                <CheckboxField
+                  labelClassName="flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap text-sm"
+                  checked={Boolean(row.closed)}
+                  onChange={(e) => updateDay(index, { closed: e.target.checked })}
+                  label={t.admin.closed}
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-2 sm:ml-auto sm:flex sm:w-auto sm:shrink-0">
+                <TimeField
+                  compact
+                  disabled={Boolean(row.closed)}
+                  value={row.opensAt ?? ""}
+                  onChange={(e) => updateDay(index, { opensAt: e.target.value })}
+                  aria-label={`${dayName} ${t.admin.from}`}
+                />
+                <TimeField
+                  compact
+                  disabled={Boolean(row.closed)}
+                  value={row.closesAt ?? ""}
+                  onChange={(e) => updateDay(index, { closesAt: e.target.value })}
+                  aria-label={`${dayName} ${t.admin.to}`}
+                />
+              </div>
             </div>
           );
         })}

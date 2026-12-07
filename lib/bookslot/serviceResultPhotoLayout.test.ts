@@ -73,5 +73,9 @@ describe("serviceResultPhotoLayout", () => {
     const spacious = serviceResultPhotoPreviewAspect("spacious").detail;
     expect(compact).toBeGreaterThan(standard);
     expect(standard).toBeGreaterThan(spacious);
+    expect(servicePhotoCardMediaRem("compact").width).toBeCloseTo(35.7, 5);
+    expect(compact).toBeCloseTo(35.7 / 22, 5);
+    expect(standard).toBeCloseTo(35.7 / 28, 5);
+    expect(spacious).toBeCloseTo(35.7 / 36, 5);
   });
 });

@@ -234,6 +234,7 @@ export function AdminCalendar() {
   }
 
   const showingToday = isCurrentVisibleRange(view, range);
+  const todayKey = localDayKey(new Date());
   const views: CalendarView[] = ["day", "week", "month", "list"];
   const viewLabel: Record<CalendarView, string> = {
     day: t.admin.day,
@@ -243,8 +244,8 @@ export function AdminCalendar() {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="admin-cal space-y-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <h1 className="section-title">{calendarTitle}</h1>
         <div className="control-pill text-xs">
           {views.map((mode) => (
@@ -260,11 +261,11 @@ export function AdminCalendar() {
           ))}
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+      <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
         <div
           role="group"
           aria-label={calendarTitle}
-          className="glass-panel inline-flex items-center rounded-full p-1"
+          className="glass-panel inline-flex w-fit items-center rounded-full p-1"
           onKeyDown={(e) => {
             if (e.key === "ArrowLeft") {
               e.preventDefault();
@@ -278,7 +279,7 @@ export function AdminCalendar() {
         >
           <button
             type="button"
-            className="focus-ring inline-flex size-10 items-center justify-center rounded-full text-foreground/75 transition hover:bg-[color-mix(in_srgb,var(--foreground)_7%,transparent)] hover:text-foreground active:scale-[0.96]"
+            className="focus-ring inline-flex size-11 items-center justify-center rounded-full text-foreground/75 transition hover:bg-[color-mix(in_srgb,var(--foreground)_7%,transparent)] hover:text-foreground active:scale-[0.96]"
             aria-label={t.admin.previous}
             onClick={() => setAnchor((d) => shiftAnchor(view, d, -1))}
           >
@@ -287,7 +288,7 @@ export function AdminCalendar() {
           <button
             type="button"
             aria-pressed={showingToday}
-            className={`focus-ring min-w-[6.75rem] rounded-full px-4 py-2 text-sm font-semibold tracking-tight transition active:scale-[0.98] ${
+            className={`focus-ring min-h-11 min-w-[6.75rem] rounded-full px-4 py-2 text-sm font-semibold tracking-tight transition active:scale-[0.98] ${
               showingToday
                 ? "bg-[var(--accent)] text-[var(--accent-foreground)] shadow-[0_4px_12px_color-mix(in_srgb,var(--accent)_30%,transparent)]"
                 : "text-foreground/85 hover:bg-[color-mix(in_srgb,var(--foreground)_7%,transparent)] hover:text-foreground"
@@ -298,22 +299,19 @@ export function AdminCalendar() {
           </button>
           <button
             type="button"
-            className="focus-ring inline-flex size-10 items-center justify-center rounded-full text-foreground/75 transition hover:bg-[color-mix(in_srgb,var(--foreground)_7%,transparent)] hover:text-foreground active:scale-[0.96]"
+            className="focus-ring inline-flex size-11 items-center justify-center rounded-full text-foreground/75 transition hover:bg-[color-mix(in_srgb,var(--foreground)_7%,transparent)] hover:text-foreground active:scale-[0.96]"
             aria-label={t.admin.next}
             onClick={() => setAnchor((d) => shiftAnchor(view, d, 1))}
           >
             <ChevronRight className="size-5" strokeWidth={2.25} />
           </button>
         </div>
-        <p className="text-[1.05rem] font-semibold tracking-tight text-foreground first-letter:uppercase">
+        <p className="min-w-0 text-[1.05rem] font-semibold tracking-tight text-foreground first-letter:uppercase">
           {formatVisibleRangeLabel(view, range, dateLocale)}
         </p>
       </div>
-      <div className="flex flex-wrap items-center gap-3 text-sm">
-        <div
-          className="flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap"
-          style={{ WebkitOverflowScrolling: "touch" }}
-        >
+      <div className="flex min-w-0 flex-col gap-3 text-sm sm:flex-row sm:flex-wrap sm:items-center">
+        <div className="admin-cal-chips">
           {(
             [
               { filter: "pending", label: t.admin.filterNew },
@@ -352,121 +350,155 @@ export function AdminCalendar() {
             );
           })}
         </div>
-        <button type="button" className="btn-secondary" onClick={() => openBusy(anchor)}>
+        <button
+          type="button"
+          className="btn-secondary w-full justify-center sm:w-auto"
+          onClick={() => openBusy(anchor)}
+        >
           <Plus className="size-4" strokeWidth={2} aria-hidden />
           <span>{t.admin.busyBlockAdd}</span>
         </button>
       </div>
       {isLoading && <p className="text-sm text-foreground/60">{t.common.loading}</p>}
       {error && <p className="text-sm text-red-600">{error}</p>}
-      {!isLoading && !error && filtered.length === 0 && (
+      {!isLoading && !error && filtered.length === 0 && view === "list" && (
         <p className="glass-panel rounded-xl px-4 py-6 text-sm text-foreground/70">
           {statusFilter === "pending" ? t.admin.noNewReservations : t.admin.noReservations}
         </p>
       )}
 
       {(view === "day" || view === "week") && !isLoading && (
-        <div className="overflow-x-auto">
-          <div
-            className="grid min-w-[48rem]"
-            style={{ gridTemplateColumns: `4rem repeat(${range.days.length}, minmax(0, 1fr))` }}
-          >
-            <div />
-            {range.days.map((day) => (
-              <p key={localDayKey(day)} className="px-2 pb-2 text-xs font-semibold uppercase text-muted-foreground">
-                {t.admin.weekdaysShort[(day.getDay() + 6) % 7]} {day.getDate()}
-              </p>
-            ))}
-            <div className="relative border-r border-[var(--surface-border)]">
-              {HOURS.map((h) => (
-                <p
-                  key={h}
-                  className="absolute right-1 text-[10px] text-muted-foreground"
-                  style={{ top: (h - 8) * 72 }}
-                >
-                  {String(h).padStart(2, "0")}:00
-                </p>
-              ))}
+        <div className={`admin-cal-board ${view === "week" ? "admin-cal-board--week" : "admin-cal-board--day"}`}>
+          <div className="admin-cal-board-inner">
+            <div className="admin-cal-gutter-fixed">
+              <div className="admin-cal-head" aria-hidden />
+              <div className="admin-cal-gutter-col">
+                {HOURS.map((h) => (
+                  <p key={h} className="admin-cal-hour-label" style={{ top: (h - 8) * 72 }}>
+                    {String(h).padStart(2, "0")}:00
+                  </p>
+                ))}
+              </div>
             </div>
-            {range.days.map((day) => {
-              const key = localDayKey(day);
-              const dayItems = (grouped[key] ?? []).filter((r) => instantLocalDayKey(r.startsAt) === key);
-              return (
-                <div key={key} className="relative min-h-[936px] border-l border-[var(--surface-border)]">
-                  {HOURS.map((h) => (
-                    <button
-                      key={h}
-                      type="button"
-                      className="absolute inset-x-0 border-t border-[var(--surface-border)]/60 hover:bg-[color-mix(in_srgb,var(--foreground)_5%,transparent)]"
-                      style={{ top: (h - 8) * 72, height: 72 }}
-                      aria-label={`${t.admin.busyBlockAdd} ${String(h).padStart(2, "0")}:00`}
-                      onClick={() => openBusy(day, h)}
-                    />
-                  ))}
-                  {dayItems.map((r) => {
-                    const blockHeight = blockHeightPx(r.treatmentSnapshot?.durationMinutes);
-                    return (
-                    <button
-                      key={r.id}
-                      ref={bindHighlightRef(r.id)}
-                      type="button"
-                      className={`absolute inset-x-1 overflow-hidden rounded-lg px-1.5 py-1 text-left text-[11px] ${eventHighlightClass(r.id)}`}
-                      style={{
-                        ...eventBlockStyle(r.status),
-                        top: blockOffsetPx(r.startsAt),
-                        height: blockHeight,
-                      }}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSelectedEvent(r);
-                      }}
+            <div className="admin-cal-board-scroll">
+              <div
+                className="admin-cal-grid"
+                style={{
+                  gridTemplateColumns: `repeat(${range.days.length}, minmax(var(--admin-cal-col), 1fr))`,
+                }}
+              >
+                {range.days.map((day) => {
+                  const key = localDayKey(day);
+                  const isToday = key === todayKey;
+                  return (
+                    <p
+                      key={key}
+                      className={`admin-cal-head ${isToday ? "admin-cal-head--today" : ""}`}
                     >
-                      <CalendarEventBlockContent
-                        reservation={r}
-                        layout="week"
-                        blockedLabel={t.admin.statusBlocked}
-                        locale={locale}
-                        timeLocale={dateLocale}
-                        showMeta={blockHeight >= 44}
-                      />
-                    </button>
-                    );
-                  })}
-                </div>
-              );
-            })}
+                      <span>{t.admin.weekdaysShort[(day.getDay() + 6) % 7]}</span>
+                      <span className="admin-cal-head-date">{day.getDate()}</span>
+                    </p>
+                  );
+                })}
+                {range.days.map((day) => {
+                  const key = localDayKey(day);
+                  const isToday = key === todayKey;
+                  const dayItems = (grouped[key] ?? []).filter((r) => instantLocalDayKey(r.startsAt) === key);
+                  return (
+                    <div
+                      key={key}
+                      className={`admin-cal-day-col ${isToday ? "admin-cal-day-col--today" : ""}`}
+                    >
+                      {HOURS.map((h) => (
+                        <button
+                          key={h}
+                          type="button"
+                          className="admin-cal-slot hover:bg-[color-mix(in_srgb,var(--foreground)_5%,transparent)]"
+                          style={{ top: (h - 8) * 72, height: 72 }}
+                          aria-label={`${t.admin.busyBlockAdd} ${String(h).padStart(2, "0")}:00`}
+                          onClick={() => openBusy(day, h)}
+                        />
+                      ))}
+                      {dayItems.map((r) => {
+                        const blockHeight = blockHeightPx(r.treatmentSnapshot?.durationMinutes);
+                        return (
+                          <button
+                            key={r.id}
+                            ref={bindHighlightRef(r.id)}
+                            type="button"
+                            className={`admin-cal-event ${eventHighlightClass(r.id)}`}
+                            style={{
+                              ...eventBlockStyle(r.status),
+                              top: blockOffsetPx(r.startsAt),
+                              height: blockHeight,
+                            }}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedEvent(r);
+                            }}
+                          >
+                            <CalendarEventBlockContent
+                              reservation={r}
+                              layout="week"
+                              blockedLabel={t.admin.statusBlocked}
+                              locale={locale}
+                              timeLocale={dateLocale}
+                              showMeta={blockHeight >= 44}
+                            />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </div>
       )}
 
       {view === "month" && !isLoading && (
-        <div className="grid grid-cols-7 gap-2">
+        <div className="admin-cal-month">
           {t.admin.weekdaysShort.map((label) => (
-            <p
-              key={label}
-              className="px-1 text-center text-xs font-semibold uppercase tracking-wide text-muted-foreground"
-            >
+            <p key={label} className="admin-cal-month-dow">
               {label}
             </p>
           ))}
           {Array.from({ length: range.days[0] ? (range.days[0].getDay() + 6) % 7 : 0 }).map((_, i) => (
-            <div key={`lead-${i}`} aria-hidden className="min-h-[7rem]" />
+            <div key={`lead-${i}`} aria-hidden className="admin-cal-month-cell opacity-0" />
           ))}
           {range.days.map((day) => {
             const key = localDayKey(day);
             const dayItems = grouped[key] ?? [];
+            const isToday = key === todayKey;
             return (
               <button
                 key={key}
                 type="button"
-                className="glass-panel min-h-[7rem] rounded-xl p-2 text-left"
+                className={`admin-cal-month-cell glass-panel ${isToday ? "ring-1 ring-[var(--accent)]" : ""}`}
                 onClick={() => {
                   setAnchor(day);
                   setView("day");
                 }}
               >
-                <p className="text-xs font-semibold">{day.getDate()}</p>
-                <ul className="mt-1 space-y-1">
+                <p className={`text-xs font-semibold ${isToday ? "text-[var(--accent)]" : ""}`}>
+                  {day.getDate()}
+                </p>
+                {dayItems.length > 0 ? (
+                  <div className="admin-cal-month-dots md:hidden" aria-hidden>
+                    {dayItems.slice(0, 4).map((r) => (
+                      <span
+                        key={r.id}
+                        className="admin-cal-month-dot"
+                        style={{ background: eventBlockStyle(r.status).background }}
+                      />
+                    ))}
+                    {dayItems.length > 4 ? (
+                      <span className="admin-cal-month-more">+{dayItems.length - 4}</span>
+                    ) : null}
+                  </div>
+                ) : null}
+                <ul className="mt-1 hidden space-y-1 md:block">
                   {dayItems.slice(0, 3).map((r) => (
                     <li key={r.id}>
                       <span
@@ -510,7 +542,7 @@ export function AdminCalendar() {
             <li
               key={r.id}
               ref={bindHighlightRef(r.id)}
-              className={`glass-panel flex flex-wrap items-center justify-between gap-2 rounded-xl px-4 py-3 text-sm ${eventHighlightClass(r.id, "")}`}
+              className={`admin-cal-list-item glass-panel rounded-xl px-4 py-3 text-sm ${eventHighlightClass(r.id, "")}`}
             >
               <button
                 type="button"
@@ -525,15 +557,23 @@ export function AdminCalendar() {
                   timeLocale={dateLocale}
                 />
               </button>
-              <span className="text-foreground/70">{new Date(r.startsAt).toLocaleString(dateLocale)}</span>
+              <span className="text-foreground/70">
+                {new Date(r.startsAt).toLocaleString(dateLocale, {
+                  weekday: "short",
+                  day: "numeric",
+                  month: "short",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
+              </span>
               <span style={eventPillStyle(r.status)}>
                 {eventStatusLabel(r.status, t.admin)}
               </span>
-              <div className="flex gap-1">
+              <div className="flex flex-wrap gap-1">
                 {r.status === "PENDING" && (
                   <button
                     type="button"
-                    className="rounded-lg border border-[var(--surface-border)] px-2 py-1 text-xs"
+                    className="min-h-10 rounded-lg border border-[var(--surface-border)] px-3 py-1 text-xs sm:min-h-0"
                     onClick={() => void setStatus(r.id, "CONFIRMED")}
                   >
                     {t.admin.confirm}
@@ -542,7 +582,7 @@ export function AdminCalendar() {
                 {r.status !== "CANCELLED" && (
                   <button
                     type="button"
-                    className="rounded-lg border border-red-500/40 px-2 py-1 text-xs text-red-600"
+                    className="min-h-10 rounded-lg border border-red-500/40 px-3 py-1 text-xs text-red-600 sm:min-h-0"
                     onClick={() => setSelectedEvent(r)}
                   >
                     {t.admin.cancel}
@@ -550,7 +590,7 @@ export function AdminCalendar() {
                 )}
                 <button
                   type="button"
-                  className="rounded-lg border border-red-500/40 px-2 py-1 text-xs text-red-600"
+                  className="min-h-10 rounded-lg border border-red-500/40 px-3 py-1 text-xs text-red-600 sm:min-h-0"
                   onClick={() => setDeleteId(r.id)}
                 >
                   {t.admin.delete}

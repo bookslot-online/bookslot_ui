@@ -19,6 +19,7 @@ export function BookingDateCard({
   copy,
   onChangeDate,
   timeLine,
+  compact = false,
 }: {
   dayKey: string;
   locale: string;
@@ -26,11 +27,12 @@ export function BookingDateCard({
   onChangeDate: () => void;
   /** e.g. selected slot time on the contact step */
   timeLine?: string;
+  compact?: boolean;
 }) {
   const tile = formatDateTile(dayKey, locale);
 
   return (
-    <div className="booking-time-date-card">
+    <div className={`booking-time-date-card${compact ? " booking-time-date-card--compact" : ""}`}>
       <div className="booking-time-date-tile" aria-hidden>
         <span className="booking-time-date-tile-month">{tile.month}</span>
         <span className="booking-time-date-tile-day">{tile.day}</span>
@@ -46,7 +48,7 @@ export function BookingDateCard({
         aria-label={`${copy.bookingChangeDate} — ${copy.date}`}
       >
         <CalendarDays className="size-4 shrink-0" aria-hidden />
-        <span>{copy.bookingChangeDate}</span>
+        <span className="booking-time-date-edit-label">{copy.bookingChangeDate}</span>
         <ChevronLeft className="size-3.5 shrink-0 rotate-180 opacity-70" aria-hidden />
       </button>
     </div>

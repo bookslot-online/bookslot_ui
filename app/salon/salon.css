@@ -896,19 +896,24 @@ html.dark:has(.salon-page) body {
 
 #services {
   --salon-service-media-seam-clip: 4px;
+  /* Width/height of the desktop photo pane (see servicePhotoCardMediaRem). */
+  --salon-service-photo-aspect: calc(35.7 / 28);
 }
 
 #services[data-service-detail-size="compact"] {
   --salon-service-panel-h: 20rem;
+  --salon-service-photo-aspect: calc(35.7 / 22);
 }
 
 #services[data-service-detail-size="standard"],
 #services:not([data-service-detail-size]) {
   --salon-service-panel-h: 24rem;
+  --salon-service-photo-aspect: calc(35.7 / 28);
 }
 
 #services[data-service-detail-size="spacious"] {
   --salon-service-panel-h: 28rem;
+  --salon-service-photo-aspect: calc(35.7 / 36);
 }
 
 @media (min-width: 768px) {
@@ -1428,6 +1433,31 @@ html.dark:has(.salon-page) body {
   min-height: 18rem;
 }
 
+/* Stacked phone/tablet: same crop as the desktop photo pane so heads/sky stay in frame. */
+@media (max-width: 767px) {
+  .salon-service-editorial:not(.salon-service-editorial--copy-only) > .salon-service-carousel {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: var(--salon-service-photo-aspect);
+  }
+
+  .salon-service-row-detail-panel:not(.salon-service-row-detail-panel--copy-only) {
+    height: auto;
+    max-height: none;
+  }
+
+  .salon-service-row-detail-panel:not(.salon-service-row-detail-panel--copy-only) .salon-service-media,
+  .salon-service-row-detail-panel:not(.salon-service-row-detail-panel--copy-only) .salon-service-media-empty,
+  .salon-service-row-detail-panel:not(.salon-service-row-detail-panel--copy-only) .salon-service-carousel {
+    flex: 0 0 auto;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: var(--salon-service-photo-aspect);
+  }
+}
+
 .salon-service-carousel-slide {
   position: absolute;
   inset: 0;
@@ -1840,8 +1870,50 @@ html.dark:has(.salon-page) body {
 
   .salon-dialog[open].salon-dialog--keyboard {
     align-items: flex-start;
+    padding-top: 0.4rem;
+    padding-bottom: 0.4rem;
+  }
+
+  .salon-dialog[open].salon-dialog--keyboard .booking-sheet-header {
+    padding-top: 0.7rem;
+    padding-bottom: 0.3rem;
+  }
+
+  .salon-dialog[open].salon-dialog--keyboard .booking-sheet-title {
+    margin-top: 0.15rem;
+    font-size: 1.02rem;
+  }
+
+  .salon-dialog[open].salon-dialog--keyboard .booking-sheet-subtitle,
+  .salon-dialog[open].salon-dialog--keyboard .booking-sheet-progress {
+    display: none;
+  }
+
+  .salon-dialog[open].salon-dialog--keyboard .booking-sheet-footer {
+    padding-top: 0.55rem;
+    padding-bottom: 0.55rem;
+  }
+
+  .salon-dialog[open].salon-dialog--keyboard .booking-sheet-body:has(.booking-step-contact) {
     padding-top: 0.5rem;
     padding-bottom: 0.5rem;
+  }
+
+  .salon-dialog[open].salon-dialog--keyboard .booking-time-date-edit-label {
+    display: none;
+  }
+
+  .booking-sheet--contact .booking-sheet-header {
+    padding-top: 0.85rem;
+    padding-bottom: 0.4rem;
+  }
+
+  .booking-sheet--contact .booking-sheet-progress {
+    padding-bottom: 0.6rem;
+  }
+
+  .booking-sheet--contact .booking-sheet-subtitle {
+    margin-top: 0.15rem;
   }
 
   .salon-dialog[open] .booking-sheet {
@@ -1947,6 +2019,7 @@ html.dark:has(.salon-page) body {
 
 .booking-sheet-header {
   border-bottom: 0;
+  padding: 1.15rem 1.25rem 0.65rem;
 }
 
 .booking-sheet-kicker {
@@ -2017,6 +2090,7 @@ html.dark:has(.salon-page) body {
 }
 
 .booking-sheet-progress {
+  padding: 0 1.25rem 0.85rem;
   border-bottom: 1px solid color-mix(in srgb, var(--surface-border) 85%, transparent);
 }
 
@@ -2345,6 +2419,24 @@ html.dark:has(.salon-page) body {
   background: color-mix(in srgb, var(--accent) 10%, var(--surface));
 }
 
+.booking-time-date-card--compact {
+  padding: 0.4rem 0.5rem;
+  gap: 0.45rem;
+}
+
+.booking-time-date-card--compact .booking-time-date-tile {
+  width: 2.35rem;
+  padding: 0.2rem 0.15rem 0.22rem;
+}
+
+.booking-time-date-card--compact .booking-time-date-tile-day {
+  font-size: 1rem;
+}
+
+.booking-time-date-card--compact .booking-time-date-meta {
+  margin-top: 0.08rem;
+}
+
 .booking-time-panel {
   display: flex;
   flex-direction: column;
@@ -2449,10 +2541,16 @@ html.dark:has(.salon-page) body {
   position: sticky;
   bottom: 0;
   z-index: 3;
+  padding: 0.85rem 1.25rem;
   border-top: 1px solid color-mix(in srgb, var(--surface-border) 88%, transparent);
   background: color-mix(in srgb, var(--surface-strong) 96%, transparent);
   backdrop-filter: blur(16px);
   box-shadow: 0 -8px 24px color-mix(in srgb, var(--foreground) 6%, transparent);
+}
+
+.booking-sheet--contact .booking-sheet-footer {
+  padding-top: 0.7rem;
+  padding-bottom: 0.7rem;
 }
 
 .booking-sheet-body {
@@ -2467,4 +2565,40 @@ html.dark:has(.salon-page) body {
 .booking-sheet-body:has(.booking-step-contact) {
   padding-top: 0.75rem;
   padding-bottom: 0.85rem;
+}
+
+.booking-step-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.booking-contact-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55rem 0.65rem;
+}
+
+.booking-contact-field {
+  display: block;
+  min-width: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.booking-contact-field--phone {
+  grid-column: 1 / -1;
+}
+
+.booking-contact-field .field-control {
+  margin-top: 0.35rem;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.booking-contact-hint {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.4;
 }

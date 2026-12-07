@@ -115,7 +115,7 @@ const SALON_MAX_REM = 70;
 const SALON_GUTTER_REM = 1;
 const SERVICE_PHOTO_COLUMN = 1.05 / (1.05 + 0.95);
 
-/** Photo pane size on the public desktop service card (same split + height tokens as salon.css). */
+/** Photo pane size on the public desktop service card (same split + height tokens as salon.css `--salon-service-photo-aspect`). */
 export function servicePhotoCardMediaRem(detailSize: ServiceCatalogDetailSize): { width: number; height: number } {
   return {
     width: (SALON_MAX_REM - SALON_GUTTER_REM * 2) * SERVICE_PHOTO_COLUMN,

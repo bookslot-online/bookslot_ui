@@ -4,6 +4,7 @@ import { Clock } from "lucide-react";
 import type { OnboardingCopy } from "@/lib/i18n/onboarding-strings";
 import type { WeeklyHourBlock } from "@/lib/bookslot/types";
 import { CheckboxField } from "@/components/ui/Checkbox";
+import { TimeField } from "@/components/ui/TimeField";
 
 export function StepHours({
   copy,
@@ -41,18 +42,16 @@ export function StepHours({
               <div className="mt-2 grid gap-3 sm:grid-cols-2">
                 <label className="block text-xs font-medium">
                   {copy.opensAt}
-                  <input
-                    type="time"
-                    className="field-control focus-ring mt-1"
+                  <TimeField
+                    className="focus-ring mt-1"
                     value={row.opensAt ?? ""}
                     onChange={(ev) => updateDay(index, { opensAt: ev.target.value })}
                   />
                 </label>
                 <label className="block text-xs font-medium">
                   {copy.closesAt}
-                  <input
-                    type="time"
-                    className="field-control focus-ring mt-1"
+                  <TimeField
+                    className="focus-ring mt-1"
                     value={row.closesAt ?? ""}
                     onChange={(ev) => updateDay(index, { closesAt: ev.target.value })}
                   />

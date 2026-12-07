@@ -18,7 +18,7 @@ describe("meApi", () => {
     fetchJSON.mockResolvedValue({ login: "maria" });
   });
 
-  it("targets the sushiboss current-user path", () => {
+  it("targets the current-user path", () => {
     expect(USERS_ME_PATH).toBe("/api/v1/users/me");
   });
 

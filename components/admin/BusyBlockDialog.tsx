@@ -121,7 +121,7 @@ export function BusyBlockDialog({
   return (
     <dialog
       ref={ref}
-      className={`app-confirm-dialog${resolvedTheme ? ` ${resolvedTheme}` : ""}`}
+      className={`app-confirm-dialog app-confirm-dialog--sheet${resolvedTheme ? ` ${resolvedTheme}` : ""}`}
       onCancel={(event) => {
         event.preventDefault();
         if (!pending) onClose();

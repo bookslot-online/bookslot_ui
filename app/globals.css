@@ -244,6 +244,98 @@ body {
   border-color: color-mix(in srgb, var(--danger) 55%, var(--surface-border));
 }
 
+/*
+  Native time inputs reserve space for the clock glyph and inner edit padding,
+  so HH:MM sits off-center — especially in compact pills on iOS/Android.
+*/
+.time-field {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 2.5rem;
+  padding: 0;
+  text-align: center;
+  text-align-last: center;
+  font-size: 1rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.time-field-compact {
+  width: 100%;
+  min-width: 4.75rem;
+  height: 2.5rem;
+  border-radius: 999px;
+}
+
+@media (min-width: 640px) {
+  .time-field-compact {
+    width: 5.75rem;
+    min-width: 5.75rem;
+    max-width: 5.75rem;
+    flex-shrink: 0;
+  }
+}
+
+.time-field::-webkit-datetime-edit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+}
+
+.time-field::-webkit-datetime-edit-fields-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+}
+
+.time-field::-webkit-date-and-time-value {
+  text-align: center;
+}
+
+.time-field::-webkit-datetime-edit-text {
+  padding: 0;
+}
+
+.time-field::-webkit-datetime-edit-hour-field,
+.time-field::-webkit-datetime-edit-minute-field,
+.time-field::-webkit-datetime-edit-second-field,
+.time-field::-webkit-datetime-edit-ampm-field {
+  padding: 0;
+}
+
+.time-field::-webkit-inner-spin-button {
+  display: none;
+  -webkit-appearance: none;
+}
+
+.time-field::-webkit-clear-button {
+  display: none;
+  -webkit-appearance: none;
+}
+
+.time-field::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  color: transparent;
+  opacity: 0;
+  cursor: pointer;
+}
+
 html.light input[type="number"] {
   color-scheme: light;
 }
@@ -1440,5 +1532,331 @@ html.light input[type="number"]::-webkit-outer-spin-button {
 
   .btn-primary--invite::after {
     content: none;
+  }
+}
+
+/* Admin calendar — phone / tablet board */
+.admin-cal {
+  min-width: 0;
+}
+
+.admin-cal .control-pill {
+  width: 100%;
+}
+
+.admin-cal .control-pill button {
+  flex: 1 1 0;
+  min-height: 2.5rem;
+  padding-inline: 0.4rem;
+  font-size: 0.7rem;
+}
+
+@media (min-width: 640px) {
+  .admin-cal .control-pill {
+    width: auto;
+  }
+
+  .admin-cal .control-pill button {
+    flex: 0 0 auto;
+    padding-inline: 0.85rem;
+    font-size: 0.75rem;
+  }
+}
+
+.admin-cal-chips {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding-block: 0.15rem 0.35rem;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 1.35rem), transparent);
+}
+
+.admin-cal-chips::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .admin-cal-chips {
+    flex-wrap: wrap;
+    overflow: visible;
+    mask-image: none;
+  }
+}
+
+.admin-cal-board {
+  --admin-cal-gutter: 2.85rem;
+  --admin-cal-col: 7.5rem;
+  --admin-cal-hour: 4.5rem;
+  --admin-cal-hours: 13;
+  --admin-cal-head-h: 2.65rem;
+  position: relative;
+  min-width: 0;
+}
+
+.admin-cal-board--week {
+  margin-inline: -1rem;
+}
+
+@media (min-width: 768px) {
+  .admin-cal-board--week {
+    margin-inline: 0;
+    --admin-cal-col: 0px;
+    --admin-cal-head-h: 1.85rem;
+  }
+}
+
+.admin-cal-board-inner {
+  display: flex;
+  min-width: 0;
+  align-items: stretch;
+}
+
+.admin-cal-gutter-fixed {
+  flex: 0 0 var(--admin-cal-gutter);
+  z-index: 4;
+  background: color-mix(in srgb, var(--background) 94%, var(--accent));
+}
+
+.admin-cal-board-scroll {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+}
+
+@media (min-width: 768px) {
+  .admin-cal-board-scroll {
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+}
+
+.admin-cal-grid {
+  display: grid;
+  min-width: 100%;
+}
+
+.admin-cal-board--week .admin-cal-grid {
+  width: max-content;
+  min-width: 100%;
+}
+
+@media (min-width: 768px) {
+  .admin-cal-board--week .admin-cal-grid {
+    width: 100%;
+  }
+}
+
+.admin-cal-board--day .admin-cal-grid {
+  width: 100%;
+  --admin-cal-col: 0px;
+}
+
+.admin-cal-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 0.05rem;
+  min-height: var(--admin-cal-head-h);
+  padding: 0 0.4rem 0.4rem;
+  font-size: 0.68rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+  scroll-snap-align: start;
+}
+
+.admin-cal-head-date {
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  color: var(--foreground);
+}
+
+.admin-cal-head--today .admin-cal-head-date {
+  color: var(--accent);
+}
+
+@media (min-width: 768px) {
+  .admin-cal-head {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.35rem;
+    font-size: 0.75rem;
+  }
+
+  .admin-cal-head-date {
+    font-size: inherit;
+    font-weight: 650;
+  }
+}
+
+.admin-cal-gutter-col,
+.admin-cal-day-col {
+  position: relative;
+  min-height: calc(var(--admin-cal-hours) * var(--admin-cal-hour));
+}
+
+.admin-cal-gutter-col {
+  border-right: 1px solid var(--surface-border);
+}
+
+.admin-cal-day-col {
+  border-left: 1px solid var(--surface-border);
+  scroll-snap-align: start;
+}
+
+.admin-cal-day-col--today {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.admin-cal-hour-label {
+  position: absolute;
+  right: 0.2rem;
+  margin-top: 0.15rem;
+  font-size: 0.625rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+}
+
+.admin-cal-slot {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 1px solid color-mix(in srgb, var(--surface-border) 60%, transparent);
+}
+
+.admin-cal-event {
+  position: absolute;
+  inset-inline: 0.2rem;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  padding: 0.2rem 0.35rem;
+  text-align: left;
+  font-size: 0.6875rem;
+}
+
+.admin-cal-board--week::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  width: 1.5rem;
+  pointer-events: none;
+  background: linear-gradient(
+    to right,
+    transparent,
+    color-mix(in srgb, var(--background) 94%, var(--accent))
+  );
+}
+
+@media (min-width: 768px) {
+  .admin-cal-board--week::after {
+    content: none;
+  }
+}
+
+.admin-cal-month {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+
+.admin-cal-month-dow {
+  padding: 0 0.1rem;
+  text-align: center;
+  font-size: 0.62rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.admin-cal-month-cell {
+  min-height: 4.35rem;
+  min-width: 0;
+  border-radius: 0.85rem;
+  padding: 0.35rem;
+  text-align: left;
+}
+
+.admin-cal-month-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  margin-top: 0.35rem;
+}
+
+.admin-cal-month-dot {
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 70%, var(--foreground));
+}
+
+.admin-cal-month-more {
+  font-size: 0.58rem;
+  font-weight: 650;
+  color: var(--muted-foreground);
+}
+
+@media (min-width: 768px) {
+  .admin-cal-month {
+    gap: 0.5rem;
+  }
+
+  .admin-cal-month-dow {
+    font-size: 0.75rem;
+  }
+
+  .admin-cal-month-cell {
+    min-height: 7rem;
+    padding: 0.5rem;
+    border-radius: 0.75rem;
+  }
+
+  .admin-cal-month-dots {
+    display: none;
+  }
+}
+
+.admin-cal-list-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .admin-cal-list-item {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+}
+
+@media (max-width: 639px) {
+  .app-confirm-dialog--sheet[open] {
+    align-items: flex-end;
+    padding: 0.65rem;
+  }
+
+  .app-confirm-dialog--sheet .app-confirm-dialog-panel {
+    width: 100%;
+    max-height: min(88dvh, 46rem);
+    overflow: auto;
+    border-radius: 1.35rem 1.35rem 1.05rem 1.05rem;
   }
 }
