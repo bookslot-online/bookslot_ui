@@ -9,6 +9,7 @@ import {
   type CalendarEventSavePayload,
 } from "@/components/admin/BusyBlockDialog";
 import { CalendarEventBlockContent } from "@/components/admin/CalendarEventBlockContent";
+import { ChipScroll } from "@/components/ui/ChipScroll";
 import { CalendarEventDialog } from "@/components/admin/CalendarEventDialog";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import {
@@ -261,11 +262,11 @@ export function AdminCalendar() {
           ))}
         </div>
       </div>
-      <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+      <div className="flex min-w-0 flex-col gap-2 md:flex-row md:flex-wrap md:items-center md:gap-4">
         <div
           role="group"
           aria-label={calendarTitle}
-          className="glass-panel inline-flex w-fit items-center rounded-full p-1"
+          className="glass-panel flex w-full items-center rounded-full p-1 md:inline-flex md:w-fit"
           onKeyDown={(e) => {
             if (e.key === "ArrowLeft") {
               e.preventDefault();
@@ -288,7 +289,7 @@ export function AdminCalendar() {
           <button
             type="button"
             aria-pressed={showingToday}
-            className={`focus-ring min-h-11 min-w-[6.75rem] rounded-full px-4 py-2 text-sm font-semibold tracking-tight transition active:scale-[0.98] ${
+            className={`focus-ring min-h-11 flex-1 rounded-full px-4 py-2 text-sm font-semibold tracking-tight transition active:scale-[0.98] md:flex-none md:min-w-[6.75rem] ${
               showingToday
                 ? "bg-[var(--accent)] text-[var(--accent-foreground)] shadow-[0_4px_12px_color-mix(in_srgb,var(--accent)_30%,transparent)]"
                 : "text-foreground/85 hover:bg-[color-mix(in_srgb,var(--foreground)_7%,transparent)] hover:text-foreground"
@@ -311,7 +312,7 @@ export function AdminCalendar() {
         </p>
       </div>
       <div className="flex min-w-0 flex-col gap-3 text-sm sm:flex-row sm:flex-wrap sm:items-center">
-        <div className="admin-cal-chips">
+        <ChipScroll aria-label={t.admin.filterAll}>
           {(
             [
               { filter: "pending", label: t.admin.filterNew },
@@ -349,7 +350,7 @@ export function AdminCalendar() {
               </button>
             );
           })}
-        </div>
+        </ChipScroll>
         <button
           type="button"
           className="btn-secondary w-full justify-center sm:w-auto"

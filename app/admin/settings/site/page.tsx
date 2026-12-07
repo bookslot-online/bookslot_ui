@@ -28,6 +28,7 @@ import { assertHeroMediaSize, assertLogoSourceFile, BOOKSLOT_LOGO_MAX_BYTES } fr
 import { isHeroVideo } from "@/lib/bookslot/assetUrl";
 import { SalonBrandThemeFieldset } from "@/components/theme/SalonBrandThemeFieldset";
 import { CheckboxField } from "@/components/ui/Checkbox";
+import { ChipScroll } from "@/components/ui/ChipScroll";
 import {
   normalizeHex,
   pruneSalonBrandColors,
@@ -492,10 +493,7 @@ export default function AdminSiteSettingsPage() {
       </p>
       {error && <p className="text-sm text-red-600">{error}</p>}
       {saved && <p className="text-sm text-emerald-600">{t.admin.saved}</p>}
-      <nav
-        aria-label={heading}
-        className="sticky top-[4.125rem] z-20 -mx-1 flex gap-2 overflow-x-auto rounded-2xl border border-[var(--surface-border)] bg-[color-mix(in_srgb,var(--background)_96%,var(--accent))] px-2 py-2"
-      >
+      <ChipScroll as="nav" aria-label={heading} className="sticky top-[4.125rem] z-20 -mx-1">
         {(
           [
             ["site-profile", t.admin.siteSectionProfile],
@@ -520,7 +518,7 @@ export default function AdminSiteSettingsPage() {
             {label}
           </a>
         ))}
-      </nav>
+      </ChipScroll>
       <div className="salon-brand-themed space-y-4" style={salonThemeStyle(brandColors)}>
         <SettingsSection id="site-profile" title={t.admin.siteSectionProfile} hint={t.admin.siteSectionProfileHint}>
         <div className="space-y-4">

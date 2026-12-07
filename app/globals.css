@@ -1563,28 +1563,57 @@ html.light input[type="number"]::-webkit-outer-spin-button {
   }
 }
 
-.admin-cal-chips {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 0.5rem;
+.chip-scroll {
   min-width: 0;
   overflow-x: auto;
   overscroll-behavior-x: contain;
-  padding-block: 0.15rem 0.35rem;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
-  mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 1.35rem), transparent);
+  border-radius: 1rem;
+  border: 1px solid var(--surface-border);
+  background: color-mix(in srgb, var(--background) 96%, var(--accent));
+  padding: 0.5rem;
 }
 
-.admin-cal-chips::-webkit-scrollbar {
+.chip-scroll::-webkit-scrollbar {
   display: none;
 }
 
-@media (min-width: 640px) {
-  .admin-cal-chips {
-    flex-wrap: wrap;
-    overflow: visible;
-    mask-image: none;
+.chip-scroll-track {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+  width: max-content;
+  padding-inline-end: 1.15rem;
+}
+
+.chip-scroll--overflow:not(.chip-scroll--end) {
+  mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 1.35rem), transparent);
+}
+
+.chip-scroll--hint .chip-scroll-track {
+  animation: chip-scroll-hint 1.75s cubic-bezier(0.22, 1, 0.36, 1) 0.35s 1 both;
+}
+
+@keyframes chip-scroll-hint {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  32% {
+    transform: translateX(-1.15rem);
+  }
+  52% {
+    transform: translateX(0);
+  }
+  70% {
+    transform: translateX(-0.55rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip-scroll--hint .chip-scroll-track {
+    animation: none;
   }
 }
 
