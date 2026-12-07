@@ -74,6 +74,21 @@ describe("ensureAdminPushSubscription", () => {
     expect(requestPermission).toHaveBeenCalledTimes(1);
   });
 
+  it("does not call requestPermission when the runtime cannot subscribe", async () => {
+    vi.stubGlobal("navigator", {
+      userAgent: "Mozilla/5.0 DuckDuckGo/8",
+      serviceWorker: { register, ready: Promise.resolve({}) },
+    });
+    vi.stubGlobal("window", {
+      Notification: { permission: "default", requestPermission },
+      PushManager: function PushManager() {},
+      navigator: { userAgent: "Mozilla/5.0 DuckDuckGo/8", serviceWorker: { register } },
+    });
+    const { ensureAdminPushSubscription } = await import("./webPushClient");
+    await expect(ensureAdminPushSubscription("ws_1", { requestPermission: true })).resolves.toBe(false);
+    expect(requestPermission).not.toHaveBeenCalled();
+  });
+
   it("subscribes on the controlling worker from serviceWorker.ready, not the installing registration", async () => {
     const Notification = window.Notification as { permission: NotificationPermission };
     Notification.permission = "granted";

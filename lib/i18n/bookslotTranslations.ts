@@ -312,7 +312,12 @@ export type BookslotAccountTranslations = {
   pushEnableLater: string;
   pushEnabled: string;
   pushEnableFailed: string;
-  pushUnsupportedBody: string;
+  pushIosHomeScreenTitle: string;
+  pushIosHomeScreenBody: string;
+  pushIosHomeScreenAction: string;
+  pushBrowserBlockedTitle: string;
+  pushBrowserBlockedBody: string;
+  pushDuckDuckGoBody: string;
 };
 
 export type BookslotSecurityTranslations = {
@@ -2164,15 +2169,22 @@ const accountEn: BookslotAccountTranslations = {
   saved: "Saved",
   loadFailed: "Could not load your account.",
   saveFailed: "Could not save.",
-  pushEnableTitle: "Enable notifications",
-  pushEnableBody: "We’ll send a notification when you get a new reservation.",
+  pushEnableTitle: "Turn on notifications",
+  pushEnableBody: "We’ll send a lock-screen alert when you get a new reservation.",
   pushEnableAllow: "Allow",
   pushEnableLater: "Later",
-  pushEnabled: "Notifications on",
+  pushIosHomeScreenTitle: "Alerts from the Home Screen",
+  pushIosHomeScreenBody:
+    "You’ll get lock-screen alerts only after you add Bookslot from Safari to the Home Screen, then open that icon.",
+  pushIosHomeScreenAction: "Add to Home Screen",
+  pushBrowserBlockedTitle: "Alerts aren’t available here",
+  pushBrowserBlockedBody:
+    "This browser can’t send lock-screen alerts. Open Bookslot in Chrome on Android, or in Safari on iPhone as a Home Screen app.",
+  pushDuckDuckGoBody:
+    "DuckDuckGo can’t send lock-screen alerts. Open Bookslot in Chrome on Android, or in Safari on iPhone as a Home Screen app.",
   pushEnableFailed:
-    "The phone allowed alerts, but Bookslot could not save the subscription. Try Allow again, or open from the Home Screen app.",
-  pushUnsupportedBody:
-    "This browser (including DuckDuckGo) cannot receive lock-screen alerts. On iPhone: Safari → Share → Add to Home Screen, then Allow inside that app. On Mac: Safari or Chrome.",
+    "Permission is on, but we couldn’t save the alerts. Try again, or open Bookslot from the Home Screen app.",
+  pushEnabled: "Notifications on",
 };
 
 const accountUk: BookslotAccountTranslations = {
@@ -2194,14 +2206,21 @@ const accountUk: BookslotAccountTranslations = {
   loadFailed: "Не вдалося завантажити акаунт.",
   saveFailed: "Не вдалося зберегти.",
   pushEnableTitle: "Увімкнути сповіщення",
-  pushEnableBody: "Ми надішлемо сповіщення, коли у вас з’явиться нова резервація.",
+  pushEnableBody: "Ми надішлемо сповіщення на екран блокування, коли з’явиться нова резервація.",
   pushEnableAllow: "Дозволити",
   pushEnableLater: "Пізніше",
-  pushEnabled: "Сповіщення увімкнено",
+  pushIosHomeScreenTitle: "Сповіщення з екрана «Додому»",
+  pushIosHomeScreenBody:
+    "Сповіщення на екран блокування з’являться лише після того, як ви додасте Bookslot з Safari на екран «Додому» і відкриєте цей значок.",
+  pushIosHomeScreenAction: "Додати на екран «Додому»",
+  pushBrowserBlockedTitle: "Сповіщення тут недоступні",
+  pushBrowserBlockedBody:
+    "Цей браузер не вміє надсилати сповіщення на екран блокування. Відкрийте Bookslot у Chrome на Android або в Safari на iPhone як додаток з екрана «Додому».",
+  pushDuckDuckGoBody:
+    "DuckDuckGo не вміє надсилати сповіщення на екран блокування. Відкрийте Bookslot у Chrome на Android або в Safari на iPhone як додаток з екрана «Додому».",
   pushEnableFailed:
-    "Телефон дозволив сповіщення, але Bookslot не зберіг підписку. Натисніть «Дозволити» ще раз або відкрийте додаток з Домашнього екрана.",
-  pushUnsupportedBody:
-    "Цей браузер (зокрема DuckDuckGo) не вміє показувати сповіщення на екрані блокування. На iPhone: Safari → Поділитися → На екран «Додому», потім Дозволити в тому додатку. На Mac: Safari або Chrome.",
+    "Дозвіл є, але сповіщення ще не збережено. Спробуйте ще раз або відкрийте Bookslot з екрана «Додому».",
+  pushEnabled: "Сповіщення увімкнено",
 };
 
 const accountRu: BookslotAccountTranslations = {
@@ -2223,14 +2242,21 @@ const accountRu: BookslotAccountTranslations = {
   loadFailed: "Не удалось загрузить аккаунт.",
   saveFailed: "Не удалось сохранить.",
   pushEnableTitle: "Включить уведомления",
-  pushEnableBody: "Мы отправим уведомление, когда у вас появится новая резервация.",
+  pushEnableBody: "Мы отправим уведомление на экран блокировки, когда появится новая резервация.",
   pushEnableAllow: "Разрешить",
   pushEnableLater: "Позже",
-  pushEnabled: "Уведомления включены",
+  pushIosHomeScreenTitle: "Уведомления с экрана «Домой»",
+  pushIosHomeScreenBody:
+    "Уведомления на экран блокировки появятся только после того, как вы добавите Bookslot из Safari на экран «Домой» и откроете этот значок.",
+  pushIosHomeScreenAction: "Добавить на экран «Домой»",
+  pushBrowserBlockedTitle: "Уведомления здесь недоступны",
+  pushBrowserBlockedBody:
+    "Этот браузер не умеет отправлять уведомления на экран блокировки. Откройте Bookslot в Chrome на Android или в Safari на iPhone как приложение с экрана «Домой».",
+  pushDuckDuckGoBody:
+    "DuckDuckGo не умеет отправлять уведомления на экран блокировки. Откройте Bookslot в Chrome на Android или в Safari на iPhone как приложение с экрана «Домой».",
   pushEnableFailed:
-    "Телефон разрешил уведомления, но Bookslot не сохранил подписку. Нажмите «Разрешить» ещё раз или откройте приложение с Домашнего экрана.",
-  pushUnsupportedBody:
-    "Этот браузер (в том числе DuckDuckGo) не показывает уведомления на экране блокировки. На iPhone: Safari → Поделиться → На экран «Домой», затем Разрешить в том приложении. На Mac: Safari или Chrome.",
+    "Разрешение есть, но уведомления ещё не сохранены. Попробуйте ещё раз или откройте Bookslot с экрана «Домой».",
+  pushEnabled: "Уведомления включены",
 };
 
 const accountCs: BookslotAccountTranslations = {
@@ -2252,14 +2278,21 @@ const accountCs: BookslotAccountTranslations = {
   loadFailed: "Účet se nepodařilo načíst.",
   saveFailed: "Uložení se nezdařilo.",
   pushEnableTitle: "Zapnout oznámení",
-  pushEnableBody: "Pošleme oznámení, až budete mít novou rezervaci.",
+  pushEnableBody: "Pošleme oznámení na zámek obrazovky, až budete mít novou rezervaci.",
   pushEnableAllow: "Povolit",
   pushEnableLater: "Později",
-  pushEnabled: "Oznámení zapnuta",
+  pushIosHomeScreenTitle: "Oznámení z plochy",
+  pushIosHomeScreenBody:
+    "Oznámení na zámek obrazovky se objeví, až Bookslot z Safari přidáte na plochu a otevřete právě tu ikonu.",
+  pushIosHomeScreenAction: "Přidat na plochu",
+  pushBrowserBlockedTitle: "Oznámení tady nefungují",
+  pushBrowserBlockedBody:
+    "Tento prohlížeč neumí posílat oznámení na zámek obrazovky. Otevřete Bookslot v Chromu na Androidu, nebo v Safari na iPhonu jako aplikaci z plochy.",
+  pushDuckDuckGoBody:
+    "DuckDuckGo neumí posílat oznámení na zámek obrazovky. Otevřete Bookslot v Chromu na Androidu, nebo v Safari na iPhonu jako aplikaci z plochy.",
   pushEnableFailed:
-    "Telefon povolil oznámení, ale Bookslot neuložil odběr. Klepněte znovu na Povolit, nebo otevřete aplikaci z plochy.",
-  pushUnsupportedBody:
-    "Tento prohlížeč (včetně DuckDuckGo) neumí zámek obrazovky. Na iPhonu: Safari → Sdílet → Na plochu, pak Povolit v té aplikaci. Na Macu: Safari nebo Chrome.",
+    "Povolení je, ale oznámení se neuložila. Zkuste to znovu, nebo otevřete Bookslot z plochy.",
+  pushEnabled: "Oznámení zapnuta",
 };
 
 const accountDe: BookslotAccountTranslations = {
@@ -2281,14 +2314,21 @@ const accountDe: BookslotAccountTranslations = {
   loadFailed: "Konto konnte nicht geladen werden.",
   saveFailed: "Speichern fehlgeschlagen.",
   pushEnableTitle: "Benachrichtigungen aktivieren",
-  pushEnableBody: "Wir senden eine Benachrichtigung, wenn Sie eine neue Reservierung erhalten.",
+  pushEnableBody: "Wir senden eine Meldung auf den Sperrbildschirm, wenn Sie eine neue Reservierung erhalten.",
   pushEnableAllow: "Erlauben",
   pushEnableLater: "Später",
-  pushEnabled: "Benachrichtigungen an",
+  pushIosHomeScreenTitle: "Hinweise vom Home-Bildschirm",
+  pushIosHomeScreenBody:
+    "Sperrbildschirm-Hinweise erscheinen erst, wenn Sie Bookslot aus Safari auf den Home-Bildschirm legen und dieses Symbol öffnen.",
+  pushIosHomeScreenAction: "Zum Home-Bildschirm",
+  pushBrowserBlockedTitle: "Hinweise hier nicht möglich",
+  pushBrowserBlockedBody:
+    "Dieser Browser kann keine Sperrbildschirm-Hinweise senden. Öffnen Sie Bookslot in Chrome auf Android oder in Safari auf dem iPhone als App vom Home-Bildschirm.",
+  pushDuckDuckGoBody:
+    "DuckDuckGo kann keine Sperrbildschirm-Hinweise senden. Öffnen Sie Bookslot in Chrome auf Android oder in Safari auf dem iPhone als App vom Home-Bildschirm.",
   pushEnableFailed:
-    "Das Telefon hat Meldungen erlaubt, Bookslot konnte das Abo aber nicht speichern. Erneut auf Erlauben tippen oder die App vom Home-Bildschirm öffnen.",
-  pushUnsupportedBody:
-    "Dieser Browser (auch DuckDuckGo) kann keine Sperrbildschirm-Hinweise. Am iPhone: Safari → Teilen → Zum Home-Bildschirm, dann Erlauben in der App. Am Mac: Safari oder Chrome.",
+    "Die Erlaubnis ist da, aber die Hinweise wurden nicht gespeichert. Bitte erneut versuchen oder Bookslot vom Home-Bildschirm öffnen.",
+  pushEnabled: "Benachrichtigungen an",
 };
 
 const accountFr: BookslotAccountTranslations = {
@@ -2310,14 +2350,21 @@ const accountFr: BookslotAccountTranslations = {
   loadFailed: "Impossible de charger le compte.",
   saveFailed: "Enregistrement impossible.",
   pushEnableTitle: "Activer les notifications",
-  pushEnableBody: "Nous enverrons une notification lorsque vous aurez une nouvelle réservation.",
+  pushEnableBody: "Nous enverrons une alerte sur l’écran verrouillé lorsqu’une nouvelle réservation arrivera.",
   pushEnableAllow: "Autoriser",
   pushEnableLater: "Plus tard",
-  pushEnabled: "Notifications activées",
+  pushIosHomeScreenTitle: "Alertes depuis l’écran d’accueil",
+  pushIosHomeScreenBody:
+    "Les alertes sur l’écran verrouillé n’arrivent qu’après avoir ajouté Bookslot depuis Safari à l’écran d’accueil, puis ouvert cette icône.",
+  pushIosHomeScreenAction: "Ajouter à l’écran d’accueil",
+  pushBrowserBlockedTitle: "Alertes indisponibles ici",
+  pushBrowserBlockedBody:
+    "Ce navigateur ne peut pas envoyer d’alertes sur l’écran verrouillé. Ouvrez Bookslot dans Chrome sur Android, ou dans Safari sur iPhone comme app de l’écran d’accueil.",
+  pushDuckDuckGoBody:
+    "DuckDuckGo ne peut pas envoyer d’alertes sur l’écran verrouillé. Ouvrez Bookslot dans Chrome sur Android, ou dans Safari sur iPhone comme app de l’écran d’accueil.",
   pushEnableFailed:
-    "Le téléphone a autorisé les alertes, mais Bookslot n’a pas enregistré l’abonnement. Touchez Autoriser à nouveau, ou ouvrez l’app depuis l’écran d’accueil.",
-  pushUnsupportedBody:
-    "Ce navigateur (dont DuckDuckGo) ne peut pas afficher d’alertes écran verrouillé. Sur iPhone : Safari → Partager → Sur l’écran d’accueil, puis Autoriser dans l’app. Sur Mac : Safari ou Chrome.",
+    "L’autorisation est là, mais les alertes n’ont pas été enregistrées. Réessayez, ou ouvrez Bookslot depuis l’app de l’écran d’accueil.",
+  pushEnabled: "Notifications activées",
 };
 
 const securityEn: BookslotSecurityTranslations = {

@@ -117,7 +117,12 @@ const ACCOUNT_PUSH_KEYS = [
   "pushEnableLater",
   "pushEnabled",
   "pushEnableFailed",
-  "pushUnsupportedBody",
+  "pushIosHomeScreenTitle",
+  "pushIosHomeScreenBody",
+  "pushIosHomeScreenAction",
+  "pushBrowserBlockedTitle",
+  "pushBrowserBlockedBody",
+  "pushDuckDuckGoBody",
 ] as const;
 
 describe("bookslotTranslations signup phone booking alerts copy", () => {
@@ -134,10 +139,18 @@ describe("bookslotTranslations signup phone booking alerts copy", () => {
       for (const key of ACCOUNT_PUSH_KEYS) {
         expect(t.account[key].trim().length, `${locale}.account.${key}`).toBeGreaterThan(0);
       }
+      expect(t.account.pushIosHomeScreenBody, `${locale} ios body`).not.toMatch(/DuckDuckGo/i);
+      expect(t.account.pushEnableBody, `${locale} enable body`).not.toMatch(/DuckDuckGo/i);
+      expect(t.account.pushBrowserBlockedBody, `${locale} blocked body`).not.toMatch(/DuckDuckGo/i);
+      expect(t.account.pushDuckDuckGoBody, `${locale} ddg body`).toMatch(/DuckDuckGo/);
     }
     const uk = bookslotTranslations("uk").account;
     expect(uk.pushEnableBody.toLowerCase()).toMatch(/резервац/);
     expect(uk.pushEnableTitle.toLowerCase()).toMatch(/сповіщен/);
+    expect(uk.pushIosHomeScreenBody.toLowerCase()).not.toMatch(/duckduckgo/);
+    expect(uk.pushEnableBody.toLowerCase()).not.toMatch(/duckduckgo/);
+    expect(uk.pushBrowserBlockedBody.toLowerCase()).not.toMatch(/duckduckgo/);
+    expect(uk.pushDuckDuckGoBody).toMatch(/DuckDuckGo/);
   });
 });
 

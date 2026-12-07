@@ -1,7 +1,11 @@
+import { isInAppBrowser } from "@/lib/bookslot/inAppBrowser";
+
 export const PUSH_PROMPT_LATER_KEY = "bookslot.pushPrompt.later";
 export const BOOKSLOT_PUSH_SW = "/bookslot-push-sw.js";
 
 export type PushPermissionState = NotificationPermission | "unsupported";
+
+export type WebPushRuntimeKind = "supported" | "ios-safari-needs-home-screen" | "browser-blocked";
 
 export type PushSubscribeSource = {
   endpoint?: string;
@@ -120,14 +124,83 @@ export function bookingNotificationTag(calendarUrl: string): string {
   }
 }
 
-export function isWebPushRuntimeSupported(): boolean {
+export function isDuckDuckGoUserAgent(ua: string | null | undefined): boolean {
+  return /DuckDuckGo/i.test(ua ?? "");
+}
+
+export function isIosDevice(ua: string, maxTouchPoints = 0): boolean {
+  if (/iPhone|iPad|iPod/i.test(ua)) return true;
+  return /Macintosh/i.test(ua) && maxTouchPoints > 1;
+}
+
+export function isIosSafariBrowser(ua: string): boolean {
+  if (/CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo/i.test(ua)) return false;
+  return /Safari/i.test(ua) && /Version\//i.test(ua);
+}
+
+function currentUserAgent(): string {
+  if (typeof navigator === "undefined") return "";
+  return navigator.userAgent ?? "";
+}
+
+function pushApisPresent(): boolean {
   if (typeof window === "undefined") return false;
   if (typeof Notification === "undefined") return false;
   if (!("serviceWorker" in navigator)) return false;
   if (!("PushManager" in window)) return false;
-  const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
-  if (/DuckDuckGo/i.test(ua)) return false;
   return true;
+}
+
+export function isStandaloneDisplay(): boolean {
+  if (typeof window === "undefined" || typeof navigator === "undefined") return false;
+  const nav = navigator as Navigator & { standalone?: boolean };
+  if (nav.standalone === true) return true;
+  try {
+    if (window.matchMedia?.("(display-mode: standalone)").matches) return true;
+    if (window.matchMedia?.("(display-mode: fullscreen)").matches) return true;
+  } catch {
+    /* matchMedia unavailable */
+  }
+  return false;
+}
+
+export function webPushRuntimeKind(): WebPushRuntimeKind {
+  if (typeof window === "undefined") return "browser-blocked";
+  const ua = currentUserAgent();
+  const maxTouchPoints = typeof navigator !== "undefined" ? (navigator.maxTouchPoints ?? 0) : 0;
+  if (isDuckDuckGoUserAgent(ua) || isInAppBrowser(ua)) return "browser-blocked";
+
+  const ios = isIosDevice(ua, maxTouchPoints);
+  const safari = isIosSafariBrowser(ua);
+  const standalone = isStandaloneDisplay();
+
+  if (ios && safari && !standalone) return "ios-safari-needs-home-screen";
+  if (ios && !safari) return "browser-blocked";
+  if (pushApisPresent()) return "supported";
+  return "browser-blocked";
+}
+
+export function isWebPushRuntimeSupported(): boolean {
+  return webPushRuntimeKind() === "supported";
+}
+
+export type PushPromptSurface =
+  | "enable"
+  | "failed"
+  | "ios-home-screen"
+  | "duckduckgo"
+  | "browser-blocked";
+
+export function pushPromptSurface(
+  runtimeKind: WebPushRuntimeKind,
+  options?: { subscribeFailed?: boolean; userAgent?: string },
+): PushPromptSurface {
+  if (options?.subscribeFailed && runtimeKind === "supported") return "failed";
+  if (runtimeKind === "ios-safari-needs-home-screen") return "ios-home-screen";
+  if (runtimeKind === "browser-blocked") {
+    return isDuckDuckGoUserAgent(options?.userAgent ?? currentUserAgent()) ? "duckduckgo" : "browser-blocked";
+  }
+  return "enable";
 }
 
 export function shouldShowPushPrompt(state: {
@@ -136,10 +209,17 @@ export function shouldShowPushPrompt(state: {
   subscribed?: boolean;
   /** Kept for callers; another device must not hide this browser's prompt. */
   accountHasSubscription?: boolean;
+  runtimeKind?: WebPushRuntimeKind;
 }): boolean {
   if (state.dismissedThisSession) return false;
   if (state.permission === "denied") return false;
-  if (state.permission === "unsupported") return true;
+  if (
+    state.runtimeKind === "ios-safari-needs-home-screen" ||
+    state.runtimeKind === "browser-blocked" ||
+    state.permission === "unsupported"
+  ) {
+    return true;
+  }
   if (state.permission === "granted") {
     return state.subscribed === false;
   }

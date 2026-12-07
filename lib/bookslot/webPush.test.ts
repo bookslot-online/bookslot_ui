@@ -14,8 +14,57 @@ import {
   shouldShowPushPrompt,
   isWebPushRuntimeSupported,
   urlBase64ToUint8Array,
+  webPushRuntimeKind,
+  pushPromptSurface,
   writePushPromptLater,
 } from "./webPush";
+
+const IPHONE_SAFARI =
+  "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
+const IPHONE_CHROME =
+  "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0.6778.73 Mobile/15E148 Safari/604.1";
+const IPHONE_DDG =
+  "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 DuckDuckGo/7 Safari/605.1.15";
+const ANDROID_CHROME =
+  "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
+const ANDROID_DDG =
+  "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 DuckDuckGo/5 Chrome/120.0.0.0 Mobile Safari/537.36";
+const MAC_SAFARI =
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15";
+const INSTAGRAM_IPHONE =
+  "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 300.0.0";
+
+function stubPushRuntime(options: {
+  userAgent: string;
+  standalone?: boolean;
+  displayMode?: "browser" | "standalone" | "fullscreen";
+  apis?: boolean;
+  maxTouchPoints?: number;
+}) {
+  const apis = options.apis ?? false;
+  const PushManager = apis ? function PushManager() {} : undefined;
+  const displayMode = options.displayMode ?? "browser";
+  const navigator = {
+    userAgent: options.userAgent,
+    standalone: options.standalone ?? false,
+    serviceWorker: apis ? {} : undefined,
+    maxTouchPoints: options.maxTouchPoints ?? 0,
+  };
+  vi.stubGlobal("window", {
+    PushManager,
+    matchMedia: (query: string) => ({
+      matches:
+        (displayMode === "standalone" && query.includes("standalone")) ||
+        (displayMode === "fullscreen" && query.includes("fullscreen")),
+    }),
+    navigator,
+  });
+  if (apis) {
+    vi.stubGlobal("Notification", { permission: "default" });
+    vi.stubGlobal("PushManager", PushManager);
+  }
+  vi.stubGlobal("navigator", navigator);
+}
 
 describe("BOOKSLOT_PUSH_SW", () => {
   it("is a public root path, not under /salon", () => {
@@ -197,28 +246,129 @@ describe("shouldShowPushPrompt", () => {
         dismissedThisSession: true,
       }),
     ).toBe(false);
+    expect(
+      shouldShowPushPrompt({
+        permission: "unsupported",
+        dismissedThisSession: false,
+        runtimeKind: "ios-safari-needs-home-screen",
+      }),
+    ).toBe(true);
+    expect(
+      shouldShowPushPrompt({
+        permission: "unsupported",
+        dismissedThisSession: false,
+        runtimeKind: "browser-blocked",
+      }),
+    ).toBe(true);
+    expect(
+      shouldShowPushPrompt({
+        permission: "unsupported",
+        dismissedThisSession: true,
+        runtimeKind: "ios-safari-needs-home-screen",
+      }),
+    ).toBe(false);
+    expect(
+      shouldShowPushPrompt({
+        permission: "denied",
+        dismissedThisSession: false,
+        runtimeKind: "supported",
+      }),
+    ).toBe(false);
   });
 });
 
-describe("isWebPushRuntimeSupported", () => {
+describe("webPushRuntimeKind", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  it("is false when PushManager is missing (DuckDuckGo)", () => {
-    vi.stubGlobal("window", { navigator: { serviceWorker: {} } });
-    vi.stubGlobal("Notification", { permission: "default" });
-    vi.stubGlobal("navigator", { serviceWorker: {} });
+  it("classifies iPhone Safari in a normal tab as needing Home Screen, not DuckDuckGo", () => {
+    stubPushRuntime({ userAgent: IPHONE_SAFARI, standalone: false, apis: false });
+    expect(webPushRuntimeKind()).toBe("ios-safari-needs-home-screen");
     expect(isWebPushRuntimeSupported()).toBe(false);
   });
 
-  it("is false when the user agent is DuckDuckGo even if PushManager exists", () => {
-    const PushManager = function PushManager() {};
-    vi.stubGlobal("window", { PushManager, navigator: { serviceWorker: {}, userAgent: "Mozilla/5.0 DuckDuckGo/8" } });
-    vi.stubGlobal("Notification", { permission: "default" });
-    vi.stubGlobal("navigator", { serviceWorker: {}, userAgent: "Mozilla/5.0 DuckDuckGo/8" });
-    vi.stubGlobal("PushManager", PushManager);
+  it("classifies iPhone Safari Home Screen with Push APIs as supported", () => {
+    stubPushRuntime({ userAgent: IPHONE_SAFARI, standalone: true, apis: true });
+    expect(webPushRuntimeKind()).toBe("supported");
+    expect(isWebPushRuntimeSupported()).toBe(true);
+  });
+
+  it("classifies iPhone Safari Home Screen via display-mode standalone as supported", () => {
+    stubPushRuntime({
+      userAgent: IPHONE_SAFARI,
+      standalone: false,
+      displayMode: "standalone",
+      apis: true,
+    });
+    expect(webPushRuntimeKind()).toBe("supported");
+  });
+
+  it("classifies Android Chrome with Push APIs as supported", () => {
+    stubPushRuntime({ userAgent: ANDROID_CHROME, apis: true });
+    expect(webPushRuntimeKind()).toBe("supported");
+    expect(isWebPushRuntimeSupported()).toBe(true);
+  });
+
+  it("classifies macOS Safari with Push APIs as supported", () => {
+    stubPushRuntime({ userAgent: MAC_SAFARI, apis: true });
+    expect(webPushRuntimeKind()).toBe("supported");
+  });
+
+  it("blocks DuckDuckGo even when PushManager exists", () => {
+    stubPushRuntime({ userAgent: ANDROID_DDG, apis: true });
+    expect(webPushRuntimeKind()).toBe("browser-blocked");
     expect(isWebPushRuntimeSupported()).toBe(false);
+  });
+
+  it("blocks DuckDuckGo on iPhone instead of showing Safari Home Screen copy", () => {
+    stubPushRuntime({ userAgent: IPHONE_DDG, standalone: false, apis: false });
+    expect(webPushRuntimeKind()).toBe("browser-blocked");
+  });
+
+  it("blocks Chrome on iPhone because only the Safari Home Screen app can receive lock-screen push", () => {
+    stubPushRuntime({ userAgent: IPHONE_CHROME, standalone: false, apis: false });
+    expect(webPushRuntimeKind()).toBe("browser-blocked");
+  });
+
+  it("blocks Instagram in-app browser", () => {
+    stubPushRuntime({ userAgent: INSTAGRAM_IPHONE, apis: false });
+    expect(webPushRuntimeKind()).toBe("browser-blocked");
+  });
+
+  it("treats iPadOS desktop-UA Safari in a tab as needing Home Screen", () => {
+    stubPushRuntime({
+      userAgent: MAC_SAFARI,
+      standalone: false,
+      apis: false,
+      maxTouchPoints: 5,
+    });
+    expect(webPushRuntimeKind()).toBe("ios-safari-needs-home-screen");
+  });
+
+  it("is false when PushManager is missing on a non-iOS-Safari desktop", () => {
+    vi.stubGlobal("window", { navigator: { serviceWorker: {}, userAgent: "Mozilla/5.0 Chrome/120" } });
+    vi.stubGlobal("Notification", { permission: "default" });
+    vi.stubGlobal("navigator", { serviceWorker: {}, userAgent: "Mozilla/5.0 Chrome/120" });
+    expect(isWebPushRuntimeSupported()).toBe(false);
+    expect(webPushRuntimeKind()).toBe("browser-blocked");
+  });
+});
+
+describe("pushPromptSurface", () => {
+  it("does not use DuckDuckGo copy for iPhone Safari in a tab", () => {
+    expect(pushPromptSurface("ios-safari-needs-home-screen", { userAgent: IPHONE_SAFARI })).toBe(
+      "ios-home-screen",
+    );
+  });
+
+  it("uses DuckDuckGo copy only when the UA is DuckDuckGo", () => {
+    expect(pushPromptSurface("browser-blocked", { userAgent: ANDROID_DDG })).toBe("duckduckgo");
+    expect(pushPromptSurface("browser-blocked", { userAgent: IPHONE_CHROME })).toBe("browser-blocked");
+  });
+
+  it("keeps Allow surface for Android Chrome", () => {
+    expect(pushPromptSurface("supported", { userAgent: ANDROID_CHROME })).toBe("enable");
   });
 });
 
