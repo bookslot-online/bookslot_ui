@@ -120,6 +120,16 @@ export function bookingNotificationTag(calendarUrl: string): string {
   }
 }
 
+export function isWebPushRuntimeSupported(): boolean {
+  if (typeof window === "undefined") return false;
+  if (typeof Notification === "undefined") return false;
+  if (!("serviceWorker" in navigator)) return false;
+  if (!("PushManager" in window)) return false;
+  const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
+  if (/DuckDuckGo/i.test(ua)) return false;
+  return true;
+}
+
 export function shouldShowPushPrompt(state: {
   permission: PushPermissionState;
   dismissedThisSession: boolean;
@@ -128,7 +138,8 @@ export function shouldShowPushPrompt(state: {
   accountHasSubscription?: boolean;
 }): boolean {
   if (state.dismissedThisSession) return false;
-  if (state.permission === "denied" || state.permission === "unsupported") return false;
+  if (state.permission === "denied") return false;
+  if (state.permission === "unsupported") return true;
   if (state.permission === "granted") {
     return state.subscribed === false;
   }
@@ -141,7 +152,7 @@ export function shouldRegisterPushServiceWorker(pathname: string): boolean {
 }
 
 export function readNotificationPermission(): PushPermissionState {
-  if (typeof Notification === "undefined") return "unsupported";
+  if (!isWebPushRuntimeSupported()) return "unsupported";
   return Notification.permission;
 }
 

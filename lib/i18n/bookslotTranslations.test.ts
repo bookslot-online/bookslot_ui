@@ -116,6 +116,8 @@ const ACCOUNT_PUSH_KEYS = [
   "pushEnableAllow",
   "pushEnableLater",
   "pushEnabled",
+  "pushEnableFailed",
+  "pushUnsupportedBody",
 ] as const;
 
 describe("bookslotTranslations signup phone booking alerts copy", () => {

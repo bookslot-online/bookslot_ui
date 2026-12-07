@@ -31,6 +31,13 @@ export function PushEnableStrip() {
   const workspaceId = useSyncExternalStore(subscribeAuthStore, currentAdminWorkspaceId, () => "");
   const [phase, setPhase] = useState<"hidden" | "prompt" | "enabled">("hidden");
   const [pending, setPending] = useState(false);
+  const [subscribeFailed, setSubscribeFailed] = useState(false);
+  const permission = useSyncExternalStore(
+    subscribeAuthStore,
+    readNotificationPermission,
+    () => "unsupported" as const,
+  );
+  const unsupported = permission === "unsupported";
 
   useEffect(() => {
     if (!shouldRegisterPushServiceWorker(pathname)) return;
@@ -78,6 +85,7 @@ export function PushEnableStrip() {
 
   async function onAllow() {
     setPending(true);
+    setSubscribeFailed(false);
     try {
       const ok = await ensureAdminPushSubscription(workspaceId, { requestPermission: true });
       const permission = readNotificationPermission();
@@ -85,6 +93,8 @@ export function PushEnableStrip() {
         setPhase("enabled");
       } else if (permission === "denied") {
         setPhase("hidden");
+      } else {
+        setSubscribeFailed(true);
       }
     } finally {
       setPending(false);
@@ -106,17 +116,25 @@ export function PushEnableStrip() {
     <div className="glass-panel mb-4 flex flex-col gap-3 rounded-xl px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-4">
       <div className="min-w-0 space-y-1">
         <p className="text-sm font-semibold tracking-tight">{t.account.pushEnableTitle}</p>
-        <p className="text-sm text-muted-foreground">{t.account.pushEnableBody}</p>
+        <p className="text-sm text-muted-foreground">
+          {unsupported
+            ? t.account.pushUnsupportedBody
+            : subscribeFailed
+              ? t.account.pushEnableFailed
+              : t.account.pushEnableBody}
+        </p>
       </div>
       <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
-        <button
-          type="button"
-          className="btn-primary focus-ring min-h-11 w-full sm:w-auto"
-          disabled={pending}
-          onClick={() => void onAllow()}
-        >
-          {t.account.pushEnableAllow}
-        </button>
+        {unsupported ? null : (
+          <button
+            type="button"
+            className="btn-primary focus-ring min-h-11 w-full sm:w-auto"
+            disabled={pending}
+            onClick={() => void onAllow()}
+          >
+            {t.account.pushEnableAllow}
+          </button>
+        )}
         <button
           type="button"
           className="btn-ghost focus-ring min-h-11 w-full sm:w-auto"

@@ -3,6 +3,7 @@ import { getApiBase } from "@/lib/apiBase";
 import { fetchVapidPublicKey, savePushSubscription } from "@/lib/bookslot/webPushApi";
 import {
   BOOKSLOT_PUSH_SW,
+  isWebPushRuntimeSupported,
   pushSubscribeBodyFromBrowser,
   vapidKeyForSubscribe,
 } from "@/lib/bookslot/webPush";
@@ -46,7 +47,7 @@ async function ensureAdminPushSubscriptionOnce(
   options?: { requestPermission?: boolean },
 ): Promise<boolean> {
   if (typeof window === "undefined") return false;
-  if (typeof Notification === "undefined") {
+  if (!isWebPushRuntimeSupported()) {
     return false;
   }
 
@@ -64,7 +65,10 @@ async function ensureAdminPushSubscriptionOnce(
     const registration = await registerBookslotPushWorker();
     if (!registration) return false;
     const publicKey = await fetchVapidPublicKey();
-    if (!publicKey) return false;
+    if (!publicKey) {
+      console.warn("Bookslot push subscribe failed: empty VAPID public key from API");
+      return false;
+    }
 
     const applicationServerKey = vapidKeyForSubscribe(publicKey);
     let subscription = await registration.pushManager.getSubscription();

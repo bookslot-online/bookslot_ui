@@ -12,6 +12,7 @@ import {
   readPushPromptLater,
   shouldRegisterPushServiceWorker,
   shouldShowPushPrompt,
+  isWebPushRuntimeSupported,
   urlBase64ToUint8Array,
   writePushPromptLater,
 } from "./webPush";
@@ -184,6 +185,40 @@ describe("shouldShowPushPrompt", () => {
         dismissedThisSession: false,
       }),
     ).toBe(false);
+    expect(
+      shouldShowPushPrompt({
+        permission: "unsupported",
+        dismissedThisSession: false,
+      }),
+    ).toBe(true);
+    expect(
+      shouldShowPushPrompt({
+        permission: "unsupported",
+        dismissedThisSession: true,
+      }),
+    ).toBe(false);
+  });
+});
+
+describe("isWebPushRuntimeSupported", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("is false when PushManager is missing (DuckDuckGo)", () => {
+    vi.stubGlobal("window", { navigator: { serviceWorker: {} } });
+    vi.stubGlobal("Notification", { permission: "default" });
+    vi.stubGlobal("navigator", { serviceWorker: {} });
+    expect(isWebPushRuntimeSupported()).toBe(false);
+  });
+
+  it("is false when the user agent is DuckDuckGo even if PushManager exists", () => {
+    const PushManager = function PushManager() {};
+    vi.stubGlobal("window", { PushManager, navigator: { serviceWorker: {}, userAgent: "Mozilla/5.0 DuckDuckGo/8" } });
+    vi.stubGlobal("Notification", { permission: "default" });
+    vi.stubGlobal("navigator", { serviceWorker: {}, userAgent: "Mozilla/5.0 DuckDuckGo/8" });
+    vi.stubGlobal("PushManager", PushManager);
+    expect(isWebPushRuntimeSupported()).toBe(false);
   });
 });
 
