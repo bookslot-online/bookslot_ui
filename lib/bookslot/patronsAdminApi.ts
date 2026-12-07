@@ -12,6 +12,7 @@ export type PatronAdminDto = {
   phoneE164: string;
   email?: string;
   note?: string;
+  locale?: string;
   visitCount?: number;
   lastVisitAt?: string | null;
   nextVisitAt?: string | null;

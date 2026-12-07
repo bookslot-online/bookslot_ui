@@ -3,11 +3,13 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
+import { ClientLanguageSelect } from "@/components/admin/ClientLanguageSelect";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { eventPillStyle, eventStatusLabel } from "@/lib/bookslot/eventStatus";
 import { formatDurationForLocale } from "@/lib/bookslot/formatDuration";
 import { formatMinorUnits } from "@/lib/bookslot/localized";
 import { mapPatronAdminError } from "@/lib/bookslot/mapPatronAdminError";
+import { clientLanguageLabel } from "@/lib/bookslot/clientLanguage";
 import { formatPatronDisplayName } from "@/lib/bookslot/patronDisplay";
 import { formatPatronVisitWhen, patronVisitServiceTitle } from "@/lib/bookslot/patronVisitDetails";
 import { deletePatron, fetchPatron, fetchPatronReservations, patchPatron, type PatronAdminDto } from "@/lib/bookslot/patronsAdminApi";
@@ -30,6 +32,7 @@ export default function AdminClientDetailPage() {
   const [familyName, setFamilyName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
+  const [clientLocale, setClientLocale] = useState(locale);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [pending, setPending] = useState(false);
@@ -45,6 +48,7 @@ export default function AdminClientDetailPage() {
         setFamilyName(p.familyName ?? "");
         setPhone(p.phoneE164);
         setEmail(p.email ?? "");
+        setClientLocale(p.locale || locale);
         setNote(p.note ?? "");
         setVisits(r);
       })
@@ -62,6 +66,7 @@ export default function AdminClientDetailPage() {
         familyName: familyName.trim(),
         phoneE164: phone.trim(),
         email: email.trim(),
+        locale: clientLocale,
         note: note.trim(),
       });
       setPatron(p);
@@ -105,6 +110,9 @@ export default function AdminClientDetailPage() {
           </h1>
           <p className="text-sm text-muted-foreground">{patron.phoneE164}</p>
           {patron.email ? <p className="text-sm text-muted-foreground">{patron.email}</p> : null}
+          {clientLanguageLabel(patron.locale) ? (
+            <p className="text-sm text-muted-foreground">{clientLanguageLabel(patron.locale)}</p>
+          ) : null}
         </>
       )}
       {error && <p className="text-sm text-red-600">{error}</p>}
@@ -137,6 +145,11 @@ export default function AdminClientDetailPage() {
             required
           />
         </label>
+        <ClientLanguageSelect
+          label={t.admin.clientLanguage}
+          value={clientLocale}
+          onChange={setClientLocale}
+        />
         <label className="text-sm sm:col-span-2">
           {t.admin.email}
           <input

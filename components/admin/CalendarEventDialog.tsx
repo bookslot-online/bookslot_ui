@@ -13,6 +13,7 @@ import {
 } from "@/lib/bookslot/cancelBookingOnlyClass";
 import { eventPillStyle, eventStatusLabel } from "@/lib/bookslot/eventStatus";
 import { pickOwnerText } from "@/lib/bookslot/localized";
+import { clientLanguageLabel } from "@/lib/bookslot/clientLanguage";
 import type { ReservationPublicDto } from "@/lib/bookslot/types";
 import { intlLocale } from "@/lib/i18n/bookslotTranslations";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
@@ -83,6 +84,7 @@ export function CalendarEventDialog({
   const duration = event?.treatmentSnapshot?.durationMinutes;
   const when = event ? formatEventWhen(event.startsAt, duration, dateLocale) : "";
   const statusLabel = event ? eventStatusLabel(event.status, t.admin) : "";
+  const language = event ? clientLanguageLabel(event.visitorLocale) : "";
   const showCancelAction = event?.status !== "CANCELLED";
 
   return (
@@ -139,6 +141,7 @@ export function CalendarEventDialog({
               <>
                 {service ? <Detail label={t.admin.serviceName} value={service} /> : null}
                 {event.guestPhone ? <Detail label={t.admin.phone} value={event.guestPhone} /> : null}
+                {language ? <Detail label={t.admin.clientLanguage} value={language} /> : null}
               </>
             )}
           </dl>

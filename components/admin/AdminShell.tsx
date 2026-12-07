@@ -18,6 +18,7 @@ import { hostStorefrontAbsoluteUrl } from "@/lib/bookslot/demoSalonUrl";
 import { platformApexUrl } from "@/lib/bookslot/platformOrigin";
 import { fetchAdminBilling, type BookslotBillingDto } from "@/lib/bookslot/billingApi";
 import { fetchAdminWorkspace } from "@/lib/bookslot/workspaceAdminApi";
+import { persistAdminInterfaceLocale } from "@/lib/users/meApi";
 import { BillingBanner } from "@/components/admin/BillingBanner";
 import { PushEnableStrip } from "@/components/admin/PushEnableStrip";
 import { SupportStudioBanner } from "@/components/admin/SupportStudioBanner";
@@ -111,6 +112,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const navItems = adminNav(locale);
   const groups = [...new Set(navItems.map((i) => i.group))];
   const token = useSyncExternalStore(subscribeAuth, peekStoredAuthToken, () => null);
+
+  useEffect(() => {
+    if (!token) return;
+    void persistAdminInterfaceLocale(locale).catch(() => undefined);
+  }, [locale, token]);
+
   const mounted = useHydrated();
   const platformAdmin = hasPlatformAdminAccess(mounted ? token : null);
   const supportOpts = {

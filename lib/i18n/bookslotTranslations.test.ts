@@ -49,6 +49,7 @@ describe("bookslotTranslations account and security", () => {
   it("uses Ukrainian for clients, not Czech", () => {
     const t = bookslotTranslations("uk");
     expect(t.admin.clients).toBe("Клієнти");
+    expect(t.admin.clientLanguage).toBe("Мова");
     expect(t.admin.addClient).toBe("Додати клієнта");
     expect(t.admin.givenName).toMatch(/Ім/);
     expect(t.admin.salonProfile).toMatch(/студі/i);

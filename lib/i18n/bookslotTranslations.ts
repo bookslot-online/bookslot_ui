@@ -105,6 +105,7 @@ export type BookslotAdminTranslations = {
   noClients: string;
   clientNote: string;
   email: string;
+  clientLanguage: string;
   noVisits: string;
   visits: string;
   lastVisit: string;
@@ -497,6 +498,7 @@ const adminCs: BookslotAdminTranslations = {
   noClients: "Zatím žádní klienti.",
   clientNote: "Poznámka",
   email: "E-mail",
+  clientLanguage: "Jazyk",
   noVisits: "Zatím žádné návštěvy.",
   visits: "návštěv",
   lastVisit: "Poslední",
@@ -790,6 +792,7 @@ const adminEn: BookslotAdminTranslations = {
   noClients: "No clients yet.",
   clientNote: "Note",
   email: "Email",
+  clientLanguage: "Language",
   noVisits: "No visits yet.",
   visits: "visits",
   lastVisit: "Last",
@@ -1083,6 +1086,7 @@ const adminUk: BookslotAdminTranslations = {
   noClients: "Поки немає клієнтів.",
   clientNote: "Нотатка",
   email: "Email",
+  clientLanguage: "Мова",
   noVisits: "Поки немає візитів.",
   visits: "візитів",
   lastVisit: "Останній",
@@ -1376,6 +1380,7 @@ const adminRu: BookslotAdminTranslations = {
   noClients: "Пока нет клиентов.",
   clientNote: "Заметка",
   email: "Email",
+  clientLanguage: "Язык",
   noVisits: "Пока нет визитов.",
   visits: "визитов",
   lastVisit: "Последний",
@@ -1669,6 +1674,7 @@ const adminDe: BookslotAdminTranslations = {
   noClients: "Noch keine Kunden.",
   clientNote: "Notiz",
   email: "E-Mail",
+  clientLanguage: "Sprache",
   noVisits: "Noch keine Besuche.",
   visits: "Besuche",
   lastVisit: "Letzter",
@@ -1962,6 +1968,7 @@ const adminFr: BookslotAdminTranslations = {
   noClients: "Aucun client pour le moment.",
   clientNote: "Note",
   email: "E-mail",
+  clientLanguage: "Langue",
   noVisits: "Aucune visite pour le moment.",
   visits: "visites",
   lastVisit: "Dernière",

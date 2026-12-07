@@ -4,7 +4,13 @@ const { fetchJSON } = vi.hoisted(() => ({ fetchJSON: vi.fn() }));
 
 vi.mock("@/lib/api", () => ({ fetchJSON }));
 
-import { USERS_ME_PATH, fetchCurrentUser, isAccountSaveEnabled, updateCurrentUser } from "./meApi";
+import {
+  USERS_ME_PATH,
+  fetchCurrentUser,
+  isAccountSaveEnabled,
+  persistAdminInterfaceLocale,
+  updateCurrentUser,
+} from "./meApi";
 
 describe("meApi", () => {
   beforeEach(() => {
@@ -37,5 +43,22 @@ describe("meApi", () => {
       },
       true,
     );
+  });
+
+  it("saves the admin interface locale to the user profile", async () => {
+    await persistAdminInterfaceLocale("en");
+    expect(fetchJSON).toHaveBeenCalledWith(
+      expect.stringMatching(/\/api\/v1\/users\/me$/),
+      {
+        method: "PUT",
+        body: JSON.stringify({ locale: "en" }),
+      },
+      true,
+    );
+  });
+
+  it("does not PUT a blank admin interface locale", async () => {
+    await persistAdminInterfaceLocale("   ");
+    expect(fetchJSON).not.toHaveBeenCalled();
   });
 });

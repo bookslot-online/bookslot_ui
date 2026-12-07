@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Pencil, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
+import { ClientLanguageSelect } from "@/components/admin/ClientLanguageSelect";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { currentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
 import {
@@ -13,13 +14,14 @@ import {
   type PatronAdminDto,
 } from "@/lib/bookslot/patronsAdminApi";
 import { mapPatronAdminError } from "@/lib/bookslot/mapPatronAdminError";
+import { clientLanguageLabel } from "@/lib/bookslot/clientLanguage";
 import { formatPatronDisplayName } from "@/lib/bookslot/patronDisplay";
 import { formatPatronVisitSummary } from "@/lib/bookslot/patronVisitSummary";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { intlLocale } from "@/lib/i18n/bookslotTranslations";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 
-const EMPTY = { givenName: "", familyName: "", phone: "", email: "", note: "" };
+const EMPTY_FIELDS = { givenName: "", familyName: "", phone: "", email: "", note: "" };
 
 export default function AdminClientsPage() {
   const workspaceId = currentAdminWorkspaceId();
@@ -30,7 +32,7 @@ export default function AdminClientsPage() {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [editing, setEditing] = useState<PatronAdminDto | null>(null);
-  const [form, setForm] = useState(EMPTY);
+  const [form, setForm] = useState({ ...EMPTY_FIELDS, locale });
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [deletePending, setDeletePending] = useState(false);
 
@@ -52,13 +54,14 @@ export default function AdminClientsPage() {
       phone: patron.phoneE164,
       email: patron.email ?? "",
       note: patron.note ?? "",
+      locale: patron.locale || locale,
     });
     setError(null);
   }
 
   function resetEditor() {
     setEditing(null);
-    setForm(EMPTY);
+    setForm({ ...EMPTY_FIELDS, locale });
   }
 
   async function saveClient(e: React.FormEvent) {
@@ -72,6 +75,7 @@ export default function AdminClientsPage() {
         phoneE164: form.phone.trim(),
         email: form.email.trim(),
         note: form.note.trim(),
+        locale: form.locale,
       };
       if (editing) {
         await patchPatron(editing.id, body);
@@ -141,6 +145,11 @@ export default function AdminClientsPage() {
             required
           />
         </label>
+        <ClientLanguageSelect
+          label={t.admin.clientLanguage}
+          value={form.locale}
+          onChange={(next) => setForm((f) => ({ ...f, locale: next }))}
+        />
         <label className="text-sm sm:col-span-3">
           {t.admin.email}
           <input
@@ -195,6 +204,11 @@ export default function AdminClientsPage() {
                     },
                   })}
                 </span>
+                {clientLanguageLabel(p.locale) ? (
+                  <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                    {clientLanguageLabel(p.locale)}
+                  </span>
+                ) : null}
                 {p.note ? <span className="mt-0.5 block truncate text-xs text-muted-foreground">{p.note}</span> : null}
                 <span className="mt-0.5 block text-muted-foreground sm:hidden">{p.phoneE164}</span>
               </Link>

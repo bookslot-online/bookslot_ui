@@ -57,3 +57,10 @@ export async function updateCurrentUser(body: UserMeUpdateBody): Promise<Sanitiz
     true,
   );
 }
+
+/** Admin UI language must live on the user record so booking push/email ignore the visitor locale. */
+export async function persistAdminInterfaceLocale(locale: string): Promise<void> {
+  const next = locale.trim();
+  if (!next) return;
+  await updateCurrentUser({ locale: next });
+}
