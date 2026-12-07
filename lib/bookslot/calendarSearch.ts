@@ -1,6 +1,6 @@
 export const CALENDAR_FILTERS = [
-  "pending",
   "all",
+  "pending",
   "confirmed",
   "cancelled",
   "no_show",
@@ -38,7 +38,7 @@ export function parseCalendarSearchParams(params: Pick<URLSearchParams, "get">):
   const filterRaw = params.get("filter");
   const eventRaw = params.get("event");
   return {
-    filter: isCalendarFilter(filterRaw) ? filterRaw : "pending",
+    filter: isCalendarFilter(filterRaw) ? filterRaw : "all",
     eventId: eventRaw?.trim() ? eventRaw.trim() : null,
     at: parseAt(params.get("at")),
   };
@@ -69,10 +69,10 @@ export function reservationStatusForFilter(
   filter: CalendarFilter,
 ): "ALL" | "PENDING" | "CONFIRMED" | "CANCELLED" | "NO_SHOW" | "BLOCKED" {
   switch (filter) {
-    case "pending":
-      return "PENDING";
     case "all":
       return "ALL";
+    case "pending":
+      return "PENDING";
     case "confirmed":
       return "CONFIRMED";
     case "cancelled":

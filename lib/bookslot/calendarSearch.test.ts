@@ -10,9 +10,9 @@ function params(query: string): URLSearchParams {
 }
 
 describe("parseCalendarSearchParams", () => {
-  it("defaults filter to pending when the query is empty", () => {
+  it("defaults filter to all when the query is empty", () => {
     expect(parseCalendarSearchParams(params(""))).toEqual({
-      filter: "pending",
+      filter: "all",
       eventId: null,
       at: null,
     });
@@ -28,15 +28,15 @@ describe("parseCalendarSearchParams", () => {
   });
 
   it("accepts every calendar filter token", () => {
-    for (const filter of ["pending", "all", "confirmed", "cancelled", "no_show", "blocked"] as const) {
+    for (const filter of ["all", "pending", "confirmed", "cancelled", "no_show", "blocked"] as const) {
       expect(parseCalendarSearchParams(params(`filter=${filter}`)).filter).toBe(filter);
     }
   });
 
-  it("falls back to pending for unknown or empty filter values", () => {
-    expect(parseCalendarSearchParams(params("filter=PENDING")).filter).toBe("pending");
-    expect(parseCalendarSearchParams(params("filter=")).filter).toBe("pending");
-    expect(parseCalendarSearchParams(params("filter=no-show")).filter).toBe("pending");
+  it("falls back to all for unknown or empty filter values", () => {
+    expect(parseCalendarSearchParams(params("filter=PENDING")).filter).toBe("all");
+    expect(parseCalendarSearchParams(params("filter=")).filter).toBe("all");
+    expect(parseCalendarSearchParams(params("filter=no-show")).filter).toBe("all");
   });
 
   it("ignores blank event and invalid at without throwing", () => {

@@ -315,8 +315,8 @@ export function AdminCalendar() {
         <ChipScroll aria-label={t.admin.filterAll}>
           {(
             [
-              { filter: "pending", label: t.admin.filterNew },
               { filter: "all", label: t.admin.filterAll },
+              { filter: "pending", label: t.admin.filterNew },
               { filter: "confirmed", label: t.admin.statusConfirmed },
               { filter: "cancelled", label: t.admin.statusCancelled },
               { filter: "no_show", label: t.admin.statusNoShow },
