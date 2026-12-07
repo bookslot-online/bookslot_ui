@@ -121,6 +121,9 @@ export type BookslotAdminTranslations = {
   formatBullets: string;
   formatNumbers: string;
   phone: string;
+  callGuest: string;
+  copyPhone: string;
+  phoneCopied: string;
   phonePlaceholder: string;
   addressLine: string;
   addressLinePlaceholder: string;
@@ -514,6 +517,9 @@ const adminCs: BookslotAdminTranslations = {
   formatBullets: "Seznam",
   formatNumbers: "Číslovaný seznam",
   phone: "Telefon",
+  callGuest: "Zavolat",
+  copyPhone: "Kopírovat číslo",
+  phoneCopied: "Zkopírováno",
   phonePlaceholder: "+420 555 010 404",
   addressLine: "Adresa",
   addressLinePlaceholder: "Začněte psát adresu",
@@ -808,6 +814,9 @@ const adminEn: BookslotAdminTranslations = {
   formatBullets: "List",
   formatNumbers: "Numbered list",
   phone: "Phone",
+  callGuest: "Call",
+  copyPhone: "Copy number",
+  phoneCopied: "Copied",
   phonePlaceholder: "+420 555 010 404",
   addressLine: "Address",
   addressLinePlaceholder: "Start typing an address",
@@ -1102,6 +1111,9 @@ const adminUk: BookslotAdminTranslations = {
   formatBullets: "Список",
   formatNumbers: "Нумерований список",
   phone: "Телефон",
+  callGuest: "Зателефонувати",
+  copyPhone: "Копіювати номер",
+  phoneCopied: "Скопійовано",
   phonePlaceholder: "+420 555 010 404",
   addressLine: "Адреса",
   addressLinePlaceholder: "Почніть вводити адресу",
@@ -1396,6 +1408,9 @@ const adminRu: BookslotAdminTranslations = {
   formatBullets: "Список",
   formatNumbers: "Нумерованный список",
   phone: "Телефон",
+  callGuest: "Позвонить",
+  copyPhone: "Копировать номер",
+  phoneCopied: "Скопировано",
   phonePlaceholder: "+420 555 010 404",
   addressLine: "Адрес",
   addressLinePlaceholder: "Начните вводить адрес",
@@ -1690,6 +1705,9 @@ const adminDe: BookslotAdminTranslations = {
   formatBullets: "Liste",
   formatNumbers: "Nummerierte Liste",
   phone: "Telefon",
+  callGuest: "Anrufen",
+  copyPhone: "Nummer kopieren",
+  phoneCopied: "Kopiert",
   phonePlaceholder: "+420 555 010 404",
   addressLine: "Adresse",
   addressLinePlaceholder: "Adresse eingeben",
@@ -1984,6 +2002,9 @@ const adminFr: BookslotAdminTranslations = {
   formatBullets: "Liste",
   formatNumbers: "Liste numérotée",
   phone: "Téléphone",
+  callGuest: "Appeler",
+  copyPhone: "Copier le numéro",
+  phoneCopied: "Copié",
   phonePlaceholder: "+420 555 010 404",
   addressLine: "Adresse",
   addressLinePlaceholder: "Commencez à saisir l’adresse",

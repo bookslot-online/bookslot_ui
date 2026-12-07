@@ -1,6 +1,6 @@
 "use client";
 
-import { X } from "lucide-react";
+import { Check, Copy, Phone, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import {
@@ -20,6 +20,8 @@ import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { useTheme } from "@/lib/theme/AppThemeProvider";
 import { BUSY_BLOCK_NOTE_FIELD_READ_CLASS } from "@/components/admin/busyBlockNoteFieldClass";
+import { formatPhoneForDisplay, telHref } from "@/lib/phone/callLink";
+import { normalizePhoneInput } from "@/lib/phone/phoneVerificationApi";
 
 export function CalendarEventDialog({
   event,
@@ -140,7 +142,15 @@ export function CalendarEventDialog({
             ) : (
               <>
                 {service ? <Detail label={t.admin.serviceName} value={service} /> : null}
-                {event.guestPhone ? <Detail label={t.admin.phone} value={event.guestPhone} /> : null}
+                {event.guestPhone ? (
+                  <PhoneDetail
+                    label={t.admin.phone}
+                    phone={event.guestPhone}
+                    callLabel={t.admin.callGuest}
+                    copyLabel={t.admin.copyPhone}
+                    copiedLabel={t.admin.phoneCopied}
+                  />
+                ) : null}
                 {language ? <Detail label={t.admin.clientLanguage} value={language} /> : null}
               </>
             )}
@@ -208,6 +218,86 @@ function Detail({ label, value }: { label: string; value: string }) {
     <div>
       <dt className="text-muted-foreground">{label}</dt>
       <dd className="mt-0.5 text-foreground">{value}</dd>
+    </div>
+  );
+}
+
+function PhoneDetail({
+  label,
+  phone,
+  callLabel,
+  copyLabel,
+  copiedLabel,
+}: {
+  label: string;
+  phone: string;
+  callLabel: string;
+  copyLabel: string;
+  copiedLabel: string;
+}) {
+  const href = telHref(phone);
+  const display = formatPhoneForDisplay(phone);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const id = window.setTimeout(() => setCopied(false), 1600);
+    return () => window.clearTimeout(id);
+  }, [copied]);
+
+  async function copyNumber() {
+    const value = normalizePhoneInput(phone);
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  return (
+    <div>
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="mt-1 flex items-stretch gap-2">
+        {href ? (
+          <a
+            href={href}
+            className="focus-ring group flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-2xl border border-[var(--surface-border)] bg-[color-mix(in_srgb,var(--foreground)_5%,transparent)] px-3 py-1.5 text-foreground no-underline transition hover:border-[color-mix(in_srgb,var(--accent)_50%,var(--surface-border))] hover:bg-[color-mix(in_srgb,var(--accent)_14%,transparent)] active:scale-[0.99]"
+            aria-label={`${callLabel} ${display}`}
+          >
+            <span
+              className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--accent)_22%,transparent)] text-[color-mix(in_srgb,var(--accent)_88%,var(--foreground))]"
+              aria-hidden
+            >
+              <Phone className="size-3.5" strokeWidth={2} />
+            </span>
+            <span className="min-w-0 truncate font-medium tabular-nums tracking-tight">{display}</span>
+            <span className="ml-auto shrink-0 text-xs font-semibold tracking-wide text-[color-mix(in_srgb,var(--accent)_85%,var(--foreground))]">
+              {callLabel}
+            </span>
+          </a>
+        ) : (
+          <span className="mt-0.5 text-foreground">{phone}</span>
+        )}
+        {href ? (
+          <button
+            type="button"
+            className="focus-ring inline-flex size-11 shrink-0 items-center justify-center rounded-2xl border border-[var(--surface-border)] text-foreground/70 transition hover:bg-[color-mix(in_srgb,var(--foreground)_10%,transparent)] hover:text-foreground"
+            aria-label={copied ? copiedLabel : copyLabel}
+            title={copied ? copiedLabel : copyLabel}
+            onClick={() => void copyNumber()}
+          >
+            {copied ? (
+              <Check className="size-4 text-[color-mix(in_srgb,var(--accent)_90%,var(--foreground))]" strokeWidth={2} aria-hidden />
+            ) : (
+              <Copy className="size-3.5" strokeWidth={1.8} aria-hidden />
+            )}
+          </button>
+        ) : null}
+        <span className="sr-only" aria-live="polite">
+          {copied ? copiedLabel : ""}
+        </span>
+      </dd>
     </div>
   );
 }
