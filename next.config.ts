@@ -1,4 +1,8 @@
 import type { NextConfig } from "next";
+import {
+  BOOKSLOT_IMAGE_REMOTE_PATTERNS,
+  BOOKSLOT_SECURITY_HEADERS,
+} from "./lib/security/httpHeaders";
 
 const nextConfig: NextConfig = {
   reactStrictMode: false,
@@ -7,7 +11,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/:path*",
-        headers: [{ key: "Permissions-Policy", value: "autoplay=*" }],
+        headers: BOOKSLOT_SECURITY_HEADERS,
       },
       {
         source: "/bookslot-push-sw.js",
@@ -27,11 +31,7 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
-    remotePatterns: [
-      { protocol: "https", hostname: "**", pathname: "/**" },
-      { protocol: "http", hostname: "localhost", pathname: "/**" },
-      { protocol: "http", hostname: "localhost", port: "9999", pathname: "/**" },
-    ],
+    remotePatterns: BOOKSLOT_IMAGE_REMOTE_PATTERNS,
   },
   cacheComponents: true,
   partialPrefetching: true,
