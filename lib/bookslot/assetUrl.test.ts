@@ -10,7 +10,7 @@ describe("assetUrl", () => {
 
   it("resolves public API paths against the server API origin", () => {
     expect(resolveBookslotServerSrc("/api/v1/bookslot/public/portfolio-files/ws/pf_abc.jpg")).toBe(
-      "http://localhost:9999/api/v1/bookslot/public/portfolio-files/ws/pf_abc.jpg",
+      "http://127.0.0.1:9999/api/v1/bookslot/public/portfolio-files/ws/pf_abc.jpg",
     );
   });
 

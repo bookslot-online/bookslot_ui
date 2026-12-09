@@ -2,7 +2,7 @@
 
 **Status:** Complete  
 **Branch:** `feat/legal-privacy-accessibility`  
-**Commit:** pending (see git after `feat: ask before loading Google Maps and persist cookie choice`)
+**Commit:** `3241236` `feat: ask before loading Google Maps and persist cookie choice`
 
 ## What shipped
 
