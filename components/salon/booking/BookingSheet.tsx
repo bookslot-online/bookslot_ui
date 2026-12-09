@@ -19,6 +19,7 @@ import {
 import type { ServiceCatalogLayoutOptions } from "@/lib/bookslot/serviceCatalogLayout";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { isValidPhoneNumber, normalizePhoneInput } from "@/lib/phone/phoneVerificationApi";
+import { ConsentCheckbox } from "@/components/legal/ConsentCheckbox";
 import { requestReservation } from "@/lib/bookslot/reservationsApi";
 import { mapReservationError } from "@/lib/bookslot/mapReservationError";
 import { maxBookingDateLocal, minBookingDateLocal } from "@/lib/bookslot/minBookingDate";
@@ -80,6 +81,7 @@ export function BookingSheet({
   const [givenName, setGivenName] = useState("");
   const [familyName, setFamilyName] = useState("");
   const [phone, setPhone] = useState("");
+  const [guestConsent, setGuestConsent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [slotChecking, setSlotChecking] = useState(false);
@@ -217,6 +219,7 @@ export function BookingSheet({
       setError(copy.phoneInvalid);
       return;
     }
+    if (!guestConsent) return;
     setError(null);
     setPending(true);
     try {
@@ -236,6 +239,7 @@ export function BookingSheet({
         guestFamilyName: familyName,
         guestPhone: normalizePhoneInput(phone),
         visitorLocale: locale,
+        guestConsentAt: new Date().toISOString(),
       });
       setReservationId(res.id);
       setBookedWhen({ dayKey: date, localTime: slot.localTime });
@@ -496,6 +500,13 @@ export function BookingSheet({
             {copy.phoneInvalid}
           </p>
         ) : null}
+        <ConsentCheckbox
+          id="booking-guest-consent"
+          checked={guestConsent}
+          onChange={setGuestConsent}
+        >
+          {copy.bookingConsent}
+        </ConsentCheckbox>
         {error && error !== copy.phoneInvalid ? (
           <p className="booking-contact-hint text-[var(--danger)]">{error}</p>
         ) : null}
@@ -646,7 +657,7 @@ export function BookingSheet({
               </button>
               <button
                 type="button"
-                disabled={!submitEnabled || pending || !isBookingContactReady(givenName, phoneValid)}
+                disabled={!submitEnabled || pending || !isBookingContactReady(givenName, phoneValid, guestConsent)}
                 className="btn-primary focus-ring flex-[2]"
                 onClick={() => void submitReservation()}
               >

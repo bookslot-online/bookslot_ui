@@ -73,6 +73,7 @@ export type UiCopy = {
   bookingTimeEvening: string;
   bookingChangeDate: string;
   fieldRequired: string;
+  bookingConsent: string;
 };
 
 const en: UiCopy = {
@@ -148,6 +149,7 @@ const en: UiCopy = {
   bookingTimeEvening: "Evening",
   bookingChangeDate: "Change",
   fieldRequired: "Fill out this field.",
+  bookingConsent: "I agree that this salon and Bookslot may use my name and phone to make this appointment.",
 };
 
 const cs: UiCopy = {
@@ -223,6 +225,7 @@ const cs: UiCopy = {
   bookingTimeEvening: "Večer",
   bookingChangeDate: "Změnit",
   fieldRequired: "Vyplňte toto pole.",
+  bookingConsent: "Souhlasím, aby toto studio a Bookslot použily mé jméno a telefon k vytvoření této rezervace.",
 };
 
 const uk: UiCopy = {
@@ -298,6 +301,7 @@ const uk: UiCopy = {
   bookingTimeEvening: "Вечір",
   bookingChangeDate: "Змінити",
   fieldRequired: "Заповніть це поле.",
+  bookingConsent: "Я погоджуюсь, що ця студія і Bookslot можуть використати моє ім’я та телефон, щоб зробити цей запис.",
 };
 
 const ru: UiCopy = {
@@ -373,6 +377,7 @@ const ru: UiCopy = {
   bookingTimeEvening: "Вечер",
   bookingChangeDate: "Изменить",
   fieldRequired: "Заполните это поле.",
+  bookingConsent: "Я соглашаюсь, что эта студия и Bookslot могут использовать моё имя и телефон, чтобы сделать эту запись.",
 };
 
 const de: UiCopy = {
@@ -419,6 +424,7 @@ const de: UiCopy = {
   bookingTimeEvening: "Abend",
   bookingChangeDate: "Ändern",
   fieldRequired: "Bitte füllen Sie dieses Feld aus.",
+  bookingConsent: "Ich stimme zu, dass dieses Studio und Bookslot meinen Namen und meine Telefonnummer für diesen Termin verwenden dürfen.",
 };
 
 const fr: UiCopy = {
@@ -464,6 +470,7 @@ const fr: UiCopy = {
   bookingTimeEvening: "Soir",
   bookingChangeDate: "Modifier",
   fieldRequired: "Veuillez renseigner ce champ.",
+  bookingConsent: "J’accepte que ce salon et Bookslot utilisent mon nom et mon téléphone pour prendre ce rendez-vous.",
 };
 
 const es: UiCopy = {
@@ -509,6 +516,7 @@ const es: UiCopy = {
   bookingTimeEvening: "Noche",
   bookingChangeDate: "Cambiar",
   fieldRequired: "Rellene este campo.",
+  bookingConsent: "Acepto que este salón y Bookslot usen mi nombre y teléfono para hacer esta cita.",
 };
 
 const pl: UiCopy = {
@@ -550,6 +558,7 @@ const pl: UiCopy = {
   bookingTimeEvening: "Wieczór",
   bookingChangeDate: "Zmień",
   fieldRequired: "Wypełnij to pole.",
+  bookingConsent: "Zgadzam się, aby to studio i Bookslot użyły mojego imienia i telefonu do tej rezerwacji.",
 };
 
 const byLocale: Record<AppLocale, UiCopy> = {

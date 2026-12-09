@@ -35,6 +35,15 @@ describe("uiStrings", () => {
     }
   });
 
+  it("includes guest booking consent copy in every locale", () => {
+    expect(uiStrings("en").bookingConsent).toBe(
+      "I agree that this salon and Bookslot may use my name and phone to make this appointment.",
+    );
+    for (const locale of APP_LOCALES) {
+      expect(uiStrings(locale).bookingConsent.length, `${locale}.bookingConsent`).toBeGreaterThan(0);
+    }
+  });
+
   it("explains that a booking lands in the studio calendar", () => {
     expect(uiStrings("uk").bookingAppearsInCalendar).toMatch(/студі/iu);
     expect(uiStrings("uk").bookingAppearsInCalendar).not.toMatch(/салон/u);

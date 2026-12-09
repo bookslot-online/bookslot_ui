@@ -22,7 +22,16 @@ export function ConsentCheckbox({ id, checked, onChange, children, error }: Cons
         aria-invalid={error ? true : undefined}
         className="field-control focus-ring mt-0.5 size-4 min-h-4 w-4 shrink-0 p-0"
       />
-      <span className="min-w-0 font-normal">{children}</span>
+      <span
+        className="min-w-0 font-normal"
+        onClick={(event) => {
+          if ((event.target as HTMLElement).closest("a")) {
+            event.stopPropagation();
+          }
+        }}
+      >
+        {children}
+      </span>
     </label>
   );
 }

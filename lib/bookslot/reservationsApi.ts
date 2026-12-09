@@ -11,6 +11,7 @@ export type CreateReservationBody = {
   guestFamilyName: string;
   guestPhone: string;
   visitorLocale: string;
+  guestConsentAt: string;
 };
 
 export async function requestReservation(body: CreateReservationBody): Promise<ReservationPublicDto> {
