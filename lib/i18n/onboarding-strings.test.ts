@@ -1,7 +1,22 @@
 import { describe, expect, it } from "vitest";
+import { APP_LOCALES } from "./locales";
 import { onboardingStrings } from "./onboarding-strings";
 
 describe("onboardingStrings", () => {
+  it("covers register consent copy in every locale", () => {
+    const en = onboardingStrings("en");
+    expect(
+      en.registerConsent.replace("{terms}", en.registerConsentTerms).replace("{privacy}", en.registerConsentPrivacy),
+    ).toBe("I agree to the Terms and Privacy Policy.");
+    for (const locale of APP_LOCALES) {
+      const t = onboardingStrings(locale);
+      expect(t.registerConsent).toContain("{terms}");
+      expect(t.registerConsent).toContain("{privacy}");
+      expect(t.registerConsentTerms.trim().length).toBeGreaterThan(2);
+      expect(t.registerConsentPrivacy.trim().length).toBeGreaterThan(2);
+    }
+  });
+
   it("uses Ukrainian and English, never Czech staff copy", () => {
     expect(onboardingStrings("uk").registerTitle).toMatch(/акаунт/i);
     expect(onboardingStrings("en").registerTitle.toLowerCase()).toMatch(/first/);

@@ -38,6 +38,9 @@ export type OnboardingCopy = {
   emailTaken: string;
   loginTaken: string;
   registerFailed: string;
+  registerConsent: string;
+  registerConsentTerms: string;
+  registerConsentPrivacy: string;
   networkError: string;
   profileVerificationStepEmail: string;
   profileVerificationStepPhone: string;
@@ -243,6 +246,9 @@ const en: OnboardingCopy = {
   emailTaken: "This email is already in use. Please try another one.",
   loginTaken: "This login is already taken.",
   registerFailed: "Registration failed. Try again.",
+  registerConsent: "I agree to the {terms} and {privacy}.",
+  registerConsentTerms: "Terms",
+  registerConsentPrivacy: "Privacy Policy",
   networkError: "No connection. Try again.",
   profileVerificationStepEmail: "Step 1 of 2: email code",
   profileVerificationStepPhone: "Step 2 of 2: phone code",
@@ -459,6 +465,9 @@ const uk: OnboardingCopy = {
   emailTaken: "Цей email уже використовується. Спробуйте інший.",
   loginTaken: "Цей логін уже зайнятий.",
   registerFailed: "Реєстрація не вдалася. Спробуйте ще раз.",
+  registerConsent: "Я погоджуюся з {terms} та {privacy}.",
+  registerConsentTerms: "Умовами використання",
+  registerConsentPrivacy: "Політикою конфіденційності",
   networkError: "Немає зв’язку. Спробуйте ще раз.",
   profileVerificationStepEmail: "Крок 1 з 2: код на email",
   profileVerificationStepPhone: "Крок 2 з 2: код на телефон",
@@ -675,6 +684,9 @@ const ru: OnboardingCopy = {
   emailTaken: "Этот email уже используется. Попробуйте другой.",
   loginTaken: "Этот логин уже занят.",
   registerFailed: "Регистрация не удалась. Попробуйте ещё раз.",
+  registerConsent: "Я соглашаюсь с {terms} и {privacy}.",
+  registerConsentTerms: "Условиями использования",
+  registerConsentPrivacy: "Политикой конфиденциальности",
   networkError: "Нет связи. Попробуйте ещё раз.",
   profileVerificationStepEmail: "Шаг 1 из 2: код на email",
   profileVerificationStepPhone: "Шаг 2 из 2: код на телефон",
@@ -861,6 +873,9 @@ const ru: OnboardingCopy = {
 
 const de: OnboardingCopy = {
   ...en,
+  registerConsent: "Ich stimme den {terms} und der {privacy} zu.",
+  registerConsentTerms: "Nutzungsbedingungen",
+  registerConsentPrivacy: "Datenschutzerklärung",
   registerPhoneOptional: "Telefon (optional)",
   registerPhoneHelper:
     "Wir prüfen die Nummer, damit wir per SMS Bescheid sagen können, wenn jemand über Bookslot bucht. Überspringen ist in Ordnung — E-Mail und Push bleiben.",
@@ -871,6 +886,9 @@ const de: OnboardingCopy = {
 
 const fr: OnboardingCopy = {
   ...en,
+  registerConsent: "J’accepte les {terms} et la {privacy}.",
+  registerConsentTerms: "conditions d’utilisation",
+  registerConsentPrivacy: "politique de confidentialité",
   registerPhoneOptional: "Téléphone (facultatif)",
   registerPhoneHelper:
     "Nous vérifions le numéro pour vous envoyer un SMS quand quelqu’un réserve via Bookslot. Vous pouvez passer — e-mail et notifications restent.",
@@ -881,6 +899,9 @@ const fr: OnboardingCopy = {
 
 const cs: OnboardingCopy = {
   ...uk,
+  registerConsent: "Souhlasím s {terms} a {privacy}.",
+  registerConsentTerms: "podmínkami použití",
+  registerConsentPrivacy: "zásadami ochrany soukromí",
   registerPhoneOptional: "Telefon (volitelně)",
   registerPhoneHelper:
     "Ověříme číslo, abychom vám mohli poslat SMS, když si někdo rezervuje službu přes Bookslot. Klidně přeskočte — e-mail a oznámení v aplikaci zůstanou.",

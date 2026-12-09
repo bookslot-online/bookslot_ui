@@ -9,6 +9,7 @@ export type RegisterFormFields = {
   verifiedPhone?: string;
   emailVerificationToken: string;
   phoneVerificationToken: string;
+  termsAcceptedAt?: string;
 };
 
 export type RegisterRequestPayload = {
@@ -20,6 +21,7 @@ export type RegisterRequestPayload = {
   phone: string;
   emailVerificationToken: string;
   phoneVerificationToken: string;
+  termsAcceptedAt?: string;
 };
 
 export function registerPhoneFieldsFromVerification(result: {
@@ -43,7 +45,7 @@ export function buildRegisterPayload(fields: RegisterFormFields): RegisterReques
   const phone = phoneVerificationToken.trim()
     ? (fields.verifiedPhone ?? fields.phone).trim()
     : "";
-  return {
+  const payload: RegisterRequestPayload = {
     login: loginFromEmail(email),
     email,
     password: fields.password,
@@ -53,4 +55,8 @@ export function buildRegisterPayload(fields: RegisterFormFields): RegisterReques
     emailVerificationToken: fields.emailVerificationToken,
     phoneVerificationToken,
   };
+  if (fields.termsAcceptedAt) {
+    payload.termsAcceptedAt = fields.termsAcceptedAt;
+  }
+  return payload;
 }

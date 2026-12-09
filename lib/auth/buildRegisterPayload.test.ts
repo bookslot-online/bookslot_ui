@@ -15,6 +15,7 @@ describe("buildRegisterPayload", () => {
       phone: "  +380501112233 ",
       emailVerificationToken: "email-tok",
       phoneVerificationToken: "phone-tok",
+      termsAcceptedAt: "2026-12-09T12:00:00.000Z",
     });
 
     expect(payload).toEqual({
@@ -26,6 +27,7 @@ describe("buildRegisterPayload", () => {
       phone: "+380501112233",
       emailVerificationToken: "email-tok",
       phoneVerificationToken: "phone-tok",
+      termsAcceptedAt: "2026-12-09T12:00:00.000Z",
     });
     expect(payload).toHaveProperty("emailVerificationToken", "email-tok");
     expect(payload).toHaveProperty("phoneVerificationToken", "phone-tok");

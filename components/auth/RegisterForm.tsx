@@ -20,6 +20,7 @@ import {
 } from "@/lib/auth/passwordPolicy";
 import { AuthPasswordInput } from "@/components/auth/AuthPasswordInput";
 import { PasswordRequirements } from "@/components/auth/PasswordRequirements";
+import { ConsentCheckbox } from "@/components/legal/ConsentCheckbox";
 import { safeNextPath } from "@/lib/auth/safeNextPath";
 import { clearOnboardingDraft } from "@/lib/bookslot/onboardingDraft";
 import { clearOnboardingUiStep } from "@/lib/bookslot/onboardingStep";
@@ -61,6 +62,7 @@ function registerErrorMessage(err: unknown, copy: ReturnType<typeof onboardingSt
     if (code.includes("PHONE_REQUIRED")) return copy.registerFailed;
     if (code.includes("LOGIN_TAKEN")) return copy.loginTaken;
     if (code.includes("PASSWORD_")) return copy.passwordPolicyIncomplete;
+    if (code.includes("TERMS_REQUIRED")) return copy.registerFailed;
     return copy.registerFailed;
   }
   return copy.networkError;
@@ -85,6 +87,8 @@ export function RegisterForm() {
   const [checkingEmail, setCheckingEmail] = useState(false);
   const [phoneAvailable, setPhoneAvailable] = useState<boolean | null>(null);
   const [checkingPhone, setCheckingPhone] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [termsError, setTermsError] = useState(false);
 
   const availabilityCopy = {
     phoneInvalidFormat: copy.phoneInvalidFormat,
@@ -97,6 +101,7 @@ export function RegisterForm() {
   const passwordValid = passwordMeetsPolicy(password);
   const canSubmit =
     passwordValid &&
+    acceptedTerms &&
     canSubmitRegisterWithoutVerification({
       phone,
       email,
@@ -195,6 +200,7 @@ export function RegisterForm() {
           lastName: "",
           ...registerPhoneFieldsFromVerification(tokens),
           emailVerificationToken: tokens.emailVerificationToken,
+          ...(acceptedTerms ? { termsAcceptedAt: new Date().toISOString() } : {}),
         }),
       ),
     });
@@ -222,6 +228,11 @@ export function RegisterForm() {
 
   async function leaveFormForVerification(phoneValue: string) {
     setError(null);
+    if (!acceptedTerms) {
+      setTermsError(true);
+      return;
+    }
+    setTermsError(false);
     if (!firstName.trim()) {
       setError(copy.nameRequired);
       return;
@@ -280,6 +291,11 @@ export function RegisterForm() {
 
   async function completeRegistration(result: AccountVerificationResult) {
     setError(null);
+    if (!acceptedTerms) {
+      setTermsError(true);
+      setPhase("form");
+      return;
+    }
     setPending(true);
     try {
       await postRegister(result);
@@ -401,6 +417,31 @@ export function RegisterForm() {
             {error}
           </p>
         ) : null}
+        <ConsentCheckbox
+          id="register-consent"
+          checked={acceptedTerms}
+          onChange={(next) => {
+            setAcceptedTerms(next);
+            if (next) setTermsError(false);
+          }}
+          error={termsError}
+        >
+          {copy.registerConsent.split("{terms}")[0]}
+          <Link
+            href="/terms"
+            className="focus-ring rounded-sm font-medium text-[var(--accent)] underline-offset-4 hover:underline"
+          >
+            {copy.registerConsentTerms}
+          </Link>
+          {copy.registerConsent.split("{terms}")[1]?.split("{privacy}")[0]}
+          <Link
+            href="/privacy"
+            className="focus-ring rounded-sm font-medium text-[var(--accent)] underline-offset-4 hover:underline"
+          >
+            {copy.registerConsentPrivacy}
+          </Link>
+          {copy.registerConsent.split("{privacy}")[1]}
+        </ConsentCheckbox>
         <button
           type="submit"
           className="btn-primary focus-ring w-full"
@@ -413,7 +454,7 @@ export function RegisterForm() {
         <button
           type="button"
           className="min-h-11 w-full text-center text-sm font-medium text-muted-foreground underline-offset-4 hover:underline disabled:opacity-40"
-          disabled={pending}
+          disabled={pending || !acceptedTerms}
           onClick={() => void leaveFormForVerification("")}
         >
           {copy.registerPhoneSkip}
