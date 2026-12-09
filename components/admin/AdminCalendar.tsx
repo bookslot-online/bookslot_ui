@@ -645,7 +645,7 @@ export function AdminCalendar() {
 
 function mapCalendarSaveError(
   raw: string,
-  copy: { slotConflict: string; patronExists: string },
+  copy: { slotConflict: string; patronExists: string; clientConsent: string },
 ): string {
   if (raw.includes("slot_conflict")) return copy.slotConflict;
   return mapPatronAdminError(raw, copy);

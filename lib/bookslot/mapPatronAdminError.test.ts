@@ -11,6 +11,16 @@ describe("mapPatronAdminError", () => {
     expect(mapPatronAdminError("patron_exists", uk)).toBe(uk.patronExists);
   });
 
+  it("maps staff_consent_required to client consent copy", () => {
+    const en = bookslotTranslations("en").admin;
+    expect(mapPatronAdminError("staff_consent_required", en)).toBe(
+      "I have this person’s permission to save their details.",
+    );
+    expect(mapPatronAdminError('{"message":"staff_consent_required"}', en)).toBe(
+      "I have this person’s permission to save their details.",
+    );
+  });
+
   it("keeps unrelated errors", () => {
     const en = bookslotTranslations("en").admin;
     expect(mapPatronAdminError("phone_required", en)).toBe("phone_required");
