@@ -8,6 +8,8 @@ import type { PlatformCopy } from "@/lib/i18n/platform-strings";
 import { PlatformHeader, PlatformWordmark } from "@/components/platform/PlatformHeader";
 import { HeroSitePreview } from "@/components/platform/HeroSitePreview";
 import { NicheMarquee } from "@/components/platform/NicheMarquee";
+import { LegalFooterLinks } from "@/components/legal/LegalFooterLinks";
+import { legalStrings } from "@/lib/i18n/legal-strings";
 
 const COPYRIGHT_YEAR = 2026;
 const CONTACT_EMAIL = "support@bookslot.online";
@@ -38,6 +40,7 @@ export function PlatformLanding({
   locale: AppLocale;
 }) {
   const sampleHost = SAMPLE_HOST[locale] ?? "your-name.bookslot.online";
+  const legal = legalStrings(locale);
 
   return (
     <div className="auth-mesh min-h-screen" lang={locale}>
@@ -105,7 +108,7 @@ export function PlatformLanding({
 
       <footer className="border-t border-[var(--surface-border)] bg-[color-mix(in_srgb,var(--background)_88%,transparent)]">
         <div className="mx-auto max-w-[70rem] px-4 py-14 md:px-8">
-          <div className="grid grid-cols-1 gap-10 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
             <div>
               <PlatformWordmark label={copy.brandLabel} />
               <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">{copy.footerTagline}</p>
@@ -138,12 +141,21 @@ export function PlatformLanding({
                 <Link href="/auth/register">{copy.menuRegister}</Link>
               </li>
             </FooterColumn>
+            <div>
+              <p className="text-sm font-semibold">{legal.legalNavLabel}</p>
+              <div className="mt-4">
+                <LegalFooterLinks locale={locale} />
+              </div>
+            </div>
           </div>
           <div className="mt-12 flex flex-col gap-2 border-t border-[var(--surface-border)] pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+            <p>© {COPYRIGHT_YEAR} Denys Panasiuk · Bookslot</p>
             <p>
-              © {COPYRIGHT_YEAR} {copy.brandLabel}. {copy.footerRights}
+              <Link href="/privacy" className="underline-offset-4 hover:underline hover:text-foreground">
+                {legal.privacyTitle}
+              </Link>
+              <span> · bookslot.online</span>
             </p>
-            <p>bookslot.online</p>
           </div>
         </div>
       </footer>

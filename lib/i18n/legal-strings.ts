@@ -60,6 +60,7 @@ export type LegalCopy = {
   reportDetails: string;
   reportSubmit: string;
   reportSuccess: string;
+  salonOperatorLine: string;
   formErrorRequired: string;
   formErrorRateLimited: string;
   formErrorGeneric: string;
@@ -132,6 +133,7 @@ const en = withImprint({
   reportDetails: "Details",
   reportSubmit: "Send report",
   reportSuccess: "We received your report. We will email you at the address you gave.",
+  salonOperatorLine: "This website is operated by {name}. Bookslot provides the booking software.",
   formErrorRequired: "Please fill in the required fields.",
   formErrorRateLimited: "Too many requests. Try again later.",
   formErrorGeneric: "Could not send. Try again or email support@bookslot.online.",
@@ -224,6 +226,7 @@ const uk = withImprint({
   reportDetails: "Подробиці",
   reportSubmit: "Надіслати повідомлення",
   reportSuccess: "Ми отримали ваше повідомлення. Напишемо на адресу, яку ви вказали.",
+  salonOperatorLine: "Цей сайт веде {name}. Bookslot надає програмне забезпечення для запису.",
   formErrorRequired: "Заповніть обов’язкові поля.",
   formErrorRateLimited: "Забагато запитів. Спробуйте пізніше.",
   formErrorGeneric: "Не вдалося надіслати. Спробуйте ще раз або напишіть на support@bookslot.online.",
@@ -316,6 +319,7 @@ const ru = withImprint({
   reportDetails: "Подробности",
   reportSubmit: "Отправить сообщение",
   reportSuccess: "Мы получили ваше сообщение. Напишем на адрес, который вы указали.",
+  salonOperatorLine: "Этот сайт ведёт {name}. Bookslot предоставляет программное обеспечение для записи.",
   formErrorRequired: "Заполните обязательные поля.",
   formErrorRateLimited: "Слишком много запросов. Попробуйте позже.",
   formErrorGeneric: "Не удалось отправить. Попробуйте ещё раз или напишите на support@bookslot.online.",
@@ -408,6 +412,7 @@ const de = withImprint({
   reportDetails: "Einzelheiten",
   reportSubmit: "Meldung senden",
   reportSuccess: "Wir haben Ihre Meldung erhalten. Wir schreiben an die angegebene Adresse.",
+  salonOperatorLine: "Diese Website wird von {name} betrieben. Bookslot stellt die Buchungssoftware bereit.",
   formErrorRequired: "Bitte füllen Sie die Pflichtfelder aus.",
   formErrorRateLimited: "Zu viele Anfragen. Versuchen Sie es später erneut.",
   formErrorGeneric: "Senden fehlgeschlagen. Versuchen Sie es erneut oder schreiben Sie an support@bookslot.online.",
@@ -500,6 +505,7 @@ const fr = withImprint({
   reportDetails: "Détails",
   reportSubmit: "Envoyer le signalement",
   reportSuccess: "Nous avons reçu votre signalement. Nous vous écrirons à l’adresse indiquée.",
+  salonOperatorLine: "Ce site est exploité par {name}. Bookslot fournit le logiciel de réservation.",
   formErrorRequired: "Veuillez remplir les champs obligatoires.",
   formErrorRateLimited: "Trop de demandes. Réessayez plus tard.",
   formErrorGeneric: "Envoi impossible. Réessayez ou écrivez à support@bookslot.online.",
@@ -592,6 +598,7 @@ const es = withImprint({
   reportDetails: "Detalles",
   reportSubmit: "Enviar denuncia",
   reportSuccess: "Recibimos su denuncia. Le escribiremos a la dirección indicada.",
+  salonOperatorLine: "Este sitio web lo opera {name}. Bookslot proporciona el software de reservas.",
   formErrorRequired: "Rellene los campos obligatorios.",
   formErrorRateLimited: "Demasiadas solicitudes. Inténtelo más tarde.",
   formErrorGeneric: "No se pudo enviar. Inténtelo de nuevo o escriba a support@bookslot.online.",
@@ -684,6 +691,7 @@ const ptBR = withImprint({
   reportDetails: "Detalhes",
   reportSubmit: "Enviar denúncia",
   reportSuccess: "Recebemos a sua denúncia. Escreveremos para o endereço informado.",
+  salonOperatorLine: "Este site é operado por {name}. O Bookslot fornece o software de reservas.",
   formErrorRequired: "Preencha os campos obrigatórios.",
   formErrorRateLimited: "Muitos pedidos. Tente novamente mais tarde.",
   formErrorGeneric: "Não foi possível enviar. Tente de novo ou escreva para support@bookslot.online.",
@@ -776,6 +784,7 @@ const cs = withImprint({
   reportDetails: "Podrobnosti",
   reportSubmit: "Odeslat hlášení",
   reportSuccess: "Hlášení jsme přijali. Napíšeme na uvedenou adresu.",
+  salonOperatorLine: "Tento web provozuje {name}. Bookslot poskytuje rezervační software.",
   formErrorRequired: "Vyplňte povinná pole.",
   formErrorRateLimited: "Příliš mnoho požadavků. Zkuste to později.",
   formErrorGeneric: "Odeslání se nezdařilo. Zkuste to znovu nebo napište na support@bookslot.online.",
@@ -868,6 +877,7 @@ const pl = withImprint({
   reportDetails: "Szczegóły",
   reportSubmit: "Wyślij zgłoszenie",
   reportSuccess: "Otrzymaliśmy zgłoszenie. Napiszemy na podany adres.",
+  salonOperatorLine: "Tę stronę prowadzi {name}. Bookslot dostarcza oprogramowanie do rezerwacji.",
   formErrorRequired: "Wypełnij wymagane pola.",
   formErrorRateLimited: "Zbyt wiele żądań. Spróbuj później.",
   formErrorGeneric: "Nie udało się wysłać. Spróbuj ponownie lub napisz na support@bookslot.online.",
@@ -926,6 +936,15 @@ const byLocale: Record<AppLocale, LegalCopy> = {
 
 export function legalStrings(locale: AppLocale): LegalCopy {
   return byLocale[locale] ?? byLocale.en;
+}
+
+export const LEGAL_COPYRIGHT_YEAR = 2026;
+
+export function salonFooterCopy(title: string, locale: AppLocale, year = LEGAL_COPYRIGHT_YEAR) {
+  return {
+    copyright: `© ${year} ${title}`,
+    operatorLine: legalStrings(locale).salonOperatorLine.replaceAll("{name}", title),
+  };
 }
 
 export function legalLocaleFromRequest(

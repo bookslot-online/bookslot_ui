@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, type ReactNode } from "react";
+import Link from "next/link";
 import {
   clearSalonBrandThemeVars,
   normalizeHex,
@@ -28,9 +29,8 @@ import { SalonAbout } from "@/components/salon/SalonAbout";
 import { SalonSocialLinks } from "@/components/salon/SalonSocialLinks";
 import { SalonBookingMount } from "@/components/salon/SalonBookingMount";
 import type { ServiceCatalogLayoutOptions } from "@/lib/bookslot/serviceCatalogLayout";
+import { legalStrings, salonFooterCopy } from "@/lib/i18n/legal-strings";
 import "@/app/salon/salon.css";
-
-const COPYRIGHT_YEAR = 2026;
 
 function treatmentsWithPhotos(
   treatments: TreatmentPublicDto[],
@@ -83,6 +83,8 @@ export function StorefrontView({
     return () => clearSalonBrandThemeVars(root);
   }, [brandColors]);
   const title = pickLocalized(workspace.titlesByLocale, locale);
+  const footer = salonFooterCopy(title, locale);
+  const legal = legalStrings(locale);
   const tabTitle = title.trim() || workspace.hostLabel;
   const iconVersion = salonIconVersion(workspace.logoAssetPath, brandAccent, salonMarkLetter(tabTitle));
   const tagline = pickLocalized(workspace.taglineByLocale, locale);
@@ -176,7 +178,23 @@ export function StorefrontView({
                 whatsapp={workspace.whatsappHandle}
               />
             </div>
-            <p className="text-sm text-muted-foreground">© {COPYRIGHT_YEAR} Bookslot · bookslot.online</p>
+            <div className="flex max-w-sm flex-col gap-2 text-sm text-muted-foreground">
+              <p>{footer.copyright}</p>
+              <p>{footer.operatorLine}</p>
+              <p>
+                <Link href="/report" className="focus-ring rounded-sm underline-offset-4 hover:underline hover:text-foreground">
+                  {legal.reportTitle}
+                </Link>
+                {" · "}
+                <Link href="/terms" className="focus-ring rounded-sm underline-offset-4 hover:underline hover:text-foreground">
+                  {legal.termsTitle}
+                </Link>
+                {" · "}
+                <Link href="/privacy" className="focus-ring rounded-sm underline-offset-4 hover:underline hover:text-foreground">
+                  {legal.privacyTitle}
+                </Link>
+              </p>
+            </div>
           </div>
         </footer>
 

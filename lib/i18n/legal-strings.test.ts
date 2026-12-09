@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { legalStrings } from "./legal-strings";
+import { legalStrings, salonFooterCopy } from "./legal-strings";
 import { APP_LOCALES } from "./locales";
 
 describe("legalStrings", () => {
@@ -39,6 +39,7 @@ describe("legalStrings", () => {
       expect(t.reportKindPersonalData.trim().length).toBeGreaterThan(2);
       expect(t.reportKindIllegal.trim().length).toBeGreaterThan(2);
       expect(t.reportKindOther.trim().length).toBeGreaterThan(2);
+      expect(t.salonOperatorLine).toContain("{name}");
     }
   });
 
@@ -119,6 +120,7 @@ describe("legalStrings", () => {
       expect(t.deleteRequestSubmit, `${locale}.deleteRequestSubmit`).not.toBe(en.deleteRequestSubmit);
       expect(t.reportTitle, `${locale}.reportTitle`).not.toBe(en.reportTitle);
       expect(t.reportSubmit, `${locale}.reportSubmit`).not.toBe(en.reportSubmit);
+      expect(t.salonOperatorLine, `${locale}.salonOperatorLine`).not.toBe(en.salonOperatorLine);
       expect(t.reportKindCopyright, `${locale}.reportKindCopyright`).not.toBe(en.reportKindCopyright);
       expect(t.backHome, `${locale}.backHome`).not.toBe(en.backHome);
       expect(t.effectiveDateLabel, `${locale}.effectiveDateLabel`).not.toBe(en.effectiveDateLabel);
@@ -140,6 +142,16 @@ describe("legalStrings", () => {
       expect(t.imprintAddress).toBe(en.imprintAddress);
       expect(t.effectiveDate).toBe("2026-12-09");
     }
+  });
+});
+
+describe("salonFooterCopy", () => {
+  it("names the salon as publisher and does not use © 2026 Bookslot as copyright", () => {
+    const copy = salonFooterCopy("Velvet Studio", "en");
+    expect(copy.copyright).toBe("© 2026 Velvet Studio");
+    expect(copy.copyright).not.toContain("© 2026 Bookslot");
+    expect(copy.operatorLine).toContain("Velvet Studio");
+    expect(copy.operatorLine).toMatch(/Bookslot provides the booking software/);
   });
 });
 
