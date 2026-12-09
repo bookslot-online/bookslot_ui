@@ -11,7 +11,6 @@ import {
   canLeaveRegisterFormForVerification,
   canSubmitRegisterWithoutVerification,
   registerEmailFieldError,
-  registerPhoneFieldError,
 } from "@/lib/auth/registerFieldErrors";
 import {
   passwordMeetsPolicy,
@@ -25,7 +24,6 @@ import { safeNextPath } from "@/lib/auth/safeNextPath";
 import { clearOnboardingDraft } from "@/lib/bookslot/onboardingDraft";
 import { clearOnboardingUiStep } from "@/lib/bookslot/onboardingStep";
 import { checkEmailAvailability, isValidEmailAddress } from "@/lib/email/emailVerificationApi";
-import { checkPhoneAvailability, isValidPhoneNumber } from "@/lib/phone/phoneVerificationApi";
 import {
   SequentialAccountVerification,
   type AccountVerificationResult,
@@ -78,41 +76,30 @@ export function RegisterForm() {
   const [firstName, setFirstName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [phone, setPhone] = useState("");
   const [passwordHintUnmet, setPasswordHintUnmet] = useState<PasswordRequirementId[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [phase, setPhase] = useState<"form" | "verify">("form");
   const [emailAvailable, setEmailAvailable] = useState<boolean | null>(null);
   const [checkingEmail, setCheckingEmail] = useState(false);
-  const [phoneAvailable, setPhoneAvailable] = useState<boolean | null>(null);
-  const [checkingPhone, setCheckingPhone] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [termsError, setTermsError] = useState(false);
 
   const availabilityCopy = {
-    phoneInvalidFormat: copy.phoneInvalidFormat,
-    phoneVerificationPhoneTaken: copy.phoneVerificationPhoneTaken,
     emailTaken: copy.emailTaken,
     invalidEmail: copy.invalidEmail,
   };
   const emailError = registerEmailFieldError(email, emailAvailable, availabilityCopy);
-  const phoneError = registerPhoneFieldError(phone, phoneAvailable, availabilityCopy);
   const passwordValid = passwordMeetsPolicy(password);
   const canSubmit =
     passwordValid &&
     acceptedTerms &&
     canSubmitRegisterWithoutVerification({
-      phone,
       email,
-      phoneAvailable,
       emailAvailable,
-      checkingPhone,
       checkingEmail,
       copy: availabilityCopy,
     });
-  const phoneHelperId = "register-phone-helper";
-  const phoneErrorId = "register-phone-error";
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -158,36 +145,6 @@ export function RegisterForm() {
     };
   }, [email]);
 
-  useEffect(() => {
-    const ac = new AbortController();
-    setPhoneAvailable(null);
-    if (!phone.trim()) {
-      setCheckingPhone(false);
-      return () => ac.abort();
-    }
-    if (!isValidPhoneNumber(phone)) {
-      setCheckingPhone(false);
-      return () => ac.abort();
-    }
-    const timer = window.setTimeout(() => {
-      setCheckingPhone(true);
-      void checkPhoneAvailability(phone)
-        .then((available) => {
-          if (!ac.signal.aborted) setPhoneAvailable(available);
-        })
-        .catch(() => {
-          if (!ac.signal.aborted) setPhoneAvailable(null);
-        })
-        .finally(() => {
-          if (!ac.signal.aborted) setCheckingPhone(false);
-        });
-    }, 400);
-    return () => {
-      ac.abort();
-      window.clearTimeout(timer);
-    };
-  }, [phone]);
-
   async function postRegister(tokens: AccountVerificationResult) {
     const res = await fetch(`${API_BASE}/api/auth/register`, {
       method: "POST",
@@ -226,7 +183,7 @@ export function RegisterForm() {
     window.location.replace(safeNextPath(searchParams.get("next")));
   }
 
-  async function leaveFormForVerification(phoneValue: string) {
+  async function leaveFormForVerification() {
     setError(null);
     if (!acceptedTerms) {
       setTermsError(true);
@@ -250,31 +207,16 @@ export function RegisterForm() {
     try {
       const emailFree = await checkEmailAvailability(email);
       setEmailAvailable(emailFree);
-      let phoneFree: boolean | null = null;
-      if (phoneValue.trim()) {
-        phoneFree = await checkPhoneAvailability(phoneValue);
-        setPhoneAvailable(phoneFree);
-      } else {
-        setPhoneAvailable(null);
-      }
       const gates = {
-        phone: phoneValue,
         email,
-        phoneAvailable: phoneFree,
         emailAvailable: emailFree,
-        checkingPhone: false,
         checkingEmail: false,
         copy: availabilityCopy,
       };
-      const fieldError =
-        registerPhoneFieldError(phoneValue, phoneFree, availabilityCopy) ??
-        registerEmailFieldError(email, emailFree, availabilityCopy);
+      const fieldError = registerEmailFieldError(email, emailFree, availabilityCopy);
       if (!canSubmitRegisterWithoutVerification(gates) || !canLeaveRegisterFormForVerification(gates)) {
         setError(fieldError);
         return;
-      }
-      if (!phoneValue.trim()) {
-        setPhone("");
       }
       setPhase("verify");
     } catch (err) {
@@ -286,7 +228,7 @@ export function RegisterForm() {
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    await leaveFormForVerification(phone);
+    await leaveFormForVerification();
   }
 
   async function completeRegistration(result: AccountVerificationResult) {
@@ -323,7 +265,7 @@ export function RegisterForm() {
         <div className="mt-8 space-y-4">
           <SequentialAccountVerification
             email={email.trim()}
-            phone={phone}
+            phone=""
             purpose="REGISTER"
             onComplete={completeRegistration}
             onBack={() => {
@@ -389,29 +331,6 @@ export function RegisterForm() {
             passwordReqSpecial: copy.passwordReqSpecial,
           }}
         />
-        <label className="block text-sm font-medium">
-          {copy.registerPhoneOptional}
-          <input
-            type="tel"
-            inputMode="tel"
-            autoComplete="tel"
-            className="field-control focus-ring mt-2"
-            value={phone}
-            onChange={(ev) => setPhone(ev.target.value)}
-            placeholder={copy.phonePlaceholder}
-            aria-invalid={phoneError ? true : undefined}
-            aria-describedby={phoneError ? `${phoneHelperId} ${phoneErrorId}` : phoneHelperId}
-            suppressHydrationWarning
-          />
-        </label>
-        <p id={phoneHelperId} className="text-sm text-muted-foreground">
-          {copy.registerPhoneHelper}
-        </p>
-        {phoneError ? (
-          <p id={phoneErrorId} className="text-sm text-[var(--danger)]" role="alert">
-            {phoneError}
-          </p>
-        ) : null}
         {error ? (
           <p className="text-sm text-[var(--danger)]" role="alert">
             {error}
@@ -450,14 +369,6 @@ export function RegisterForm() {
         >
           <UserPlus className="size-4" aria-hidden />
           {copy.registerSubmit}
-        </button>
-        <button
-          type="button"
-          className="min-h-11 w-full text-center text-sm font-medium text-muted-foreground underline-offset-4 hover:underline disabled:opacity-40"
-          disabled={pending || !acceptedTerms}
-          onClick={() => void leaveFormForVerification("")}
-        >
-          {copy.registerPhoneSkip}
         </button>
         <p className="text-center text-sm text-muted-foreground">
           <Link

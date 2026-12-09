@@ -153,35 +153,8 @@ describe("onboarding chrome locales", () => {
   });
 });
 
-const SIGNUP_PHONE_KEYS = [
-  "registerPhoneOptional",
-  "registerPhoneHelper",
-  "registerPhoneSkip",
-  "phoneVerifySkip",
-  "phoneVerifySkipHint",
-] as const;
-
-describe("onboarding optional phone copy", () => {
-  it("exposes non-empty signup phone keys for uk, en, cs, ru, de, fr", () => {
-    for (const locale of ["uk", "en", "cs", "ru", "de", "fr"] as const) {
-      const copy = onboardingStrings(locale);
-      for (const key of SIGNUP_PHONE_KEYS) {
-        const value = copy[key];
-        expect(value, `${locale}.${key}`).toEqual(expect.any(String));
-        expect(value.trim().length, `${locale}.${key}`).toBeGreaterThan(0);
-      }
-    }
-  });
-
+describe("onboarding register copy", () => {
   it("keeps a non-empty English password label", () => {
     expect(onboardingStrings("en").password.trim().length).toBeGreaterThan(0);
-  });
-
-  it("explains SMS notify in Ukrainian without guilt for skipping", () => {
-    const helper = onboardingStrings("uk").registerPhoneHelper;
-    expect(helper).toMatch(/SMS|смс|повідом/iu);
-    expect(helper).toMatch(/запис|брон|послуг/iu);
-    expect(helper).toMatch(/пропуст|можна не|необов/iu);
-    expect(helper.toLowerCase()).not.toMatch(/обов.?язков|на жаль|втратите|не зможете|must|required/iu);
   });
 });

@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 import {
   BOOKSLOT_IMAGE_REMOTE_PATTERNS,
-  BOOKSLOT_SECURITY_HEADERS,
+  bookslotSecurityHeaders,
 } from "./lib/security/httpHeaders";
 
 const nextConfig: NextConfig = {
@@ -11,7 +11,9 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/:path*",
-        headers: BOOKSLOT_SECURITY_HEADERS,
+        headers: bookslotSecurityHeaders({
+          enforceHttps: process.env.NODE_ENV === "production",
+        }),
       },
       {
         source: "/bookslot-push-sw.js",

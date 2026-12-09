@@ -149,7 +149,7 @@ export function PlatformLanding({
             </div>
           </div>
           <div className="mt-12 flex flex-col gap-2 border-t border-[var(--surface-border)] pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-            <p>© {COPYRIGHT_YEAR} Denys Panasiuk · Bookslot</p>
+            <p>© {COPYRIGHT_YEAR} Bookslot</p>
             <p>
               <Link href="/privacy" className="underline-offset-4 hover:underline hover:text-foreground">
                 {legal.privacyTitle}

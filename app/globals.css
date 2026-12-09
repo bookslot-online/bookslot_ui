@@ -448,6 +448,10 @@ html.light input[type="number"]::-webkit-outer-spin-button {
   outline-offset: 2px;
 }
 
+.bookslot-checkbox[aria-invalid="true"] {
+  border-color: color-mix(in srgb, var(--danger) 55%, var(--surface-border));
+}
+
 .bookslot-checkbox:checked {
   border-color: color-mix(in srgb, var(--accent) 75%, #00000012);
   background: linear-gradient(

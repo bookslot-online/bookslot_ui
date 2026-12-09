@@ -3,6 +3,7 @@ import nextConfig from "../../next.config";
 import {
   BOOKSLOT_IMAGE_REMOTE_PATTERNS,
   BOOKSLOT_SECURITY_HEADERS,
+  bookslotSecurityHeaders,
 } from "./httpHeaders";
 
 describe("httpHeaders", () => {
@@ -17,6 +18,23 @@ describe("httpHeaders", () => {
     expect(map["Content-Security-Policy"]).toContain("frame-ancestors 'none'");
     expect(map["Content-Security-Policy"]).toContain("object-src 'none'");
     expect(map["Content-Security-Policy"]).toContain("maps.googleapis.com");
+    expect(map["Content-Security-Policy"]).toContain("upgrade-insecure-requests");
+  });
+
+  it("keeps HSTS and HTTPS upgrade only when HTTPS is enforced", () => {
+    const prod = Object.fromEntries(
+      bookslotSecurityHeaders({ enforceHttps: true }).map((h) => [h.key, h.value]),
+    );
+    expect(prod).toEqual(
+      Object.fromEntries(BOOKSLOT_SECURITY_HEADERS.map((h) => [h.key, h.value])),
+    );
+
+    const local = Object.fromEntries(
+      bookslotSecurityHeaders({ enforceHttps: false }).map((h) => [h.key, h.value]),
+    );
+    expect(local["Strict-Transport-Security"]).toBeUndefined();
+    expect(local["Content-Security-Policy"]).not.toContain("upgrade-insecure-requests");
+    expect(local["X-Frame-Options"]).toBe("DENY");
   });
 
   it("does not allow any remote image hostname", () => {
@@ -31,7 +49,9 @@ describe("httpHeaders", () => {
 
     const headerSets = nextConfig.headers ? await nextConfig.headers() : [];
     const pathHeaders = headerSets.find((set) => set.source === "/:path*");
-    expect(pathHeaders?.headers).toEqual(BOOKSLOT_SECURITY_HEADERS);
+    expect(pathHeaders?.headers).toEqual(
+      bookslotSecurityHeaders({ enforceHttps: process.env.NODE_ENV === "production" }),
+    );
 
     const swHeaders = headerSets.find((set) => set.source === "/bookslot-push-sw.js");
     expect(swHeaders?.headers).toEqual([

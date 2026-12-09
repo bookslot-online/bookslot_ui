@@ -16,9 +16,6 @@ export type OnboardingCopy = {
   lastName: string;
   email: string;
   phone: string;
-  registerPhoneOptional: string;
-  registerPhoneHelper: string;
-  registerPhoneSkip: string;
   phoneVerifySkip: string;
   phoneVerifySkipHint: string;
   password: string;
@@ -224,10 +221,6 @@ const en: OnboardingCopy = {
   lastName: "Last name",
   email: "Email",
   phone: "Phone",
-  registerPhoneOptional: "Phone (optional)",
-  registerPhoneHelper:
-    "We’ll check the number so we can text you when someone books a service through Bookslot. Skip if you like — email and in-app push still work.",
-  registerPhoneSkip: "Skip",
   phoneVerifySkip: "Skip",
   phoneVerifySkipHint: "You’ll still get email and in-app push.",
   password: "Password",
@@ -445,10 +438,6 @@ const uk: OnboardingCopy = {
   lastName: "Прізвище",
   email: "Email",
   phone: "Телефон",
-  registerPhoneOptional: "Телефон (за бажанням)",
-  registerPhoneHelper:
-    "Перевіримо номер, щоб надіслати SMS, коли хтось запишеться на послугу через Bookslot. Можна пропустити — email і сповіщення в застосунку все одно працюватимуть.",
-  registerPhoneSkip: "Пропустити",
   phoneVerifySkip: "Пропустити",
   phoneVerifySkipHint: "Email і сповіщення в застосунку все одно працюватимуть.",
   password: "Пароль",
@@ -666,10 +655,6 @@ const ru: OnboardingCopy = {
   lastName: "Фамилия",
   email: "Email",
   phone: "Телефон",
-  registerPhoneOptional: "Телефон (по желанию)",
-  registerPhoneHelper:
-    "Проверим номер, чтобы прислать SMS, когда кто-то запишется на услугу через Bookslot. Можно пропустить — письма и уведомления в приложении останутся.",
-  registerPhoneSkip: "Пропустить",
   phoneVerifySkip: "Пропустить",
   phoneVerifySkipHint: "Письма и уведомления в приложении всё равно будут.",
   password: "Пароль",
@@ -885,10 +870,6 @@ const de: OnboardingCopy = {
   registerConsent: "Ich stimme den {terms} und der {privacy} zu.",
   registerConsentTerms: "Nutzungsbedingungen",
   registerConsentPrivacy: "Datenschutzerklärung",
-  registerPhoneOptional: "Telefon (optional)",
-  registerPhoneHelper:
-    "Wir prüfen die Nummer, damit wir per SMS Bescheid sagen können, wenn jemand über Bookslot bucht. Überspringen ist in Ordnung — E-Mail und Push bleiben.",
-  registerPhoneSkip: "Überspringen",
   phoneVerifySkip: "Überspringen",
   phoneVerifySkipHint: "E-Mail und Push funktionieren trotzdem.",
 };
@@ -900,10 +881,6 @@ const fr: OnboardingCopy = {
   registerConsent: "J’accepte les {terms} et la {privacy}.",
   registerConsentTerms: "conditions d’utilisation",
   registerConsentPrivacy: "politique de confidentialité",
-  registerPhoneOptional: "Téléphone (facultatif)",
-  registerPhoneHelper:
-    "Nous vérifions le numéro pour vous envoyer un SMS quand quelqu’un réserve via Bookslot. Vous pouvez passer — e-mail et notifications restent.",
-  registerPhoneSkip: "Passer",
   phoneVerifySkip: "Passer",
   phoneVerifySkipHint: "L’e-mail et les notifications restent.",
 };
@@ -915,10 +892,6 @@ const cs: OnboardingCopy = {
   registerConsent: "Souhlasím s {terms} a {privacy}.",
   registerConsentTerms: "podmínkami použití",
   registerConsentPrivacy: "zásadami ochrany soukromí",
-  registerPhoneOptional: "Telefon (volitelně)",
-  registerPhoneHelper:
-    "Ověříme číslo, abychom vám mohli poslat SMS, když si někdo rezervuje službu přes Bookslot. Klidně přeskočte — e-mail a oznámení v aplikaci zůstanou.",
-  registerPhoneSkip: "Přeskočit",
   phoneVerifySkip: "Přeskočit",
   phoneVerifySkipHint: "E-mail a oznámení v aplikaci zůstanou.",
 };
