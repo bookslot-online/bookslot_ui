@@ -199,6 +199,7 @@ export type OnboardingCopy = {
   publishSummaryAddress: string;
   publishSummaryPhone: string;
   publish: string;
+  publishConsent: string;
   publishFailed: string;
   liveTitle: string;
   liveCopy: string;
@@ -412,6 +413,8 @@ const en: OnboardingCopy = {
   publishSummaryAddress: "Studio address",
   publishSummaryPhone: "Phone",
   publish: "Publish",
+  publishConsent:
+    "I am responsible for everything on this site, including photos, text, and client information. I have the right to use every image. Bookslot only provides the software.",
   publishFailed: "Could not publish. Try again.",
   liveTitle: "Your site is live",
   liveCopy:
@@ -631,6 +634,8 @@ const uk: OnboardingCopy = {
   publishSummaryAddress: "Адреса студії",
   publishSummaryPhone: "Телефон",
   publish: "Опублікувати",
+  publishConsent:
+    "Я відповідаю за все на цьому сайті, включно з фото, текстом і даними клієнтів. Я маю право використовувати кожне зображення. Bookslot лише надає програмне забезпечення.",
   publishFailed: "Не вдалося опублікувати. Спробуйте ще раз.",
   liveTitle: "Ваш сайт опубліковано",
   liveCopy:
@@ -850,6 +855,8 @@ const ru: OnboardingCopy = {
   publishSummaryAddress: "Адрес студии",
   publishSummaryPhone: "Телефон",
   publish: "Опубликовать",
+  publishConsent:
+    "Я отвечаю за всё на этом сайте, включая фото, текст и данные клиентов. У меня есть право использовать каждое изображение. Bookslot только предоставляет программное обеспечение.",
   publishFailed: "Не удалось опубликовать. Попробуйте ещё раз.",
   liveTitle: "Ваш сайт опубликован",
   liveCopy:
@@ -873,6 +880,8 @@ const ru: OnboardingCopy = {
 
 const de: OnboardingCopy = {
   ...en,
+  publishConsent:
+    "Ich bin für alles auf dieser Website verantwortlich, einschließlich Fotos, Texte und Kundeninformationen. Ich darf jedes Bild verwenden. Bookslot stellt nur die Software bereit.",
   registerConsent: "Ich stimme den {terms} und der {privacy} zu.",
   registerConsentTerms: "Nutzungsbedingungen",
   registerConsentPrivacy: "Datenschutzerklärung",
@@ -886,6 +895,8 @@ const de: OnboardingCopy = {
 
 const fr: OnboardingCopy = {
   ...en,
+  publishConsent:
+    "Je suis responsable de tout ce qui figure sur ce site, y compris les photos, les textes et les informations clients. J’ai le droit d’utiliser chaque image. Bookslot fournit uniquement le logiciel.",
   registerConsent: "J’accepte les {terms} et la {privacy}.",
   registerConsentTerms: "conditions d’utilisation",
   registerConsentPrivacy: "politique de confidentialité",
@@ -899,6 +910,8 @@ const fr: OnboardingCopy = {
 
 const cs: OnboardingCopy = {
   ...uk,
+  publishConsent:
+    "Jsem odpovědný/á za všechno na tomto webu, včetně fotek, textu a údajů o klientech. Mám právo používat každý obrázek. Bookslot pouze poskytuje software.",
   registerConsent: "Souhlasím s {terms} a {privacy}.",
   registerConsentTerms: "podmínkami použití",
   registerConsentPrivacy: "zásadami ochrany soukromí",

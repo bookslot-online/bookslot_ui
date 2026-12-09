@@ -107,6 +107,7 @@ export function OnboardingWizard() {
   const [pending, setPending] = useState(false);
   const [publishedOk, setPublishedOk] = useState(false);
   const [liveUrl, setLiveUrl] = useState<string | null>(null);
+  const [contentResponsibilityAccepted, setContentResponsibilityAccepted] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const [remoteAvailability, setRemoteAvailability] = useState<{
@@ -433,11 +434,12 @@ export function OnboardingWizard() {
         go(1);
         return;
       }
+      if (!contentResponsibilityAccepted) return;
       setPending(true);
       try {
         const withHours = await persistDefaultWeeklyHours(workspace);
         applyWorkspace(withHours);
-        await publishOnboardingWorkspace(withHours.id);
+        await publishOnboardingWorkspace(withHours.id, new Date().toISOString());
         clearOnboardingDraft();
         showLivePanel(withHours);
       } catch (err) {
@@ -453,7 +455,7 @@ export function OnboardingWizard() {
   const hasService = treatments.some(isCompleteOnboardingTreatment);
   const nextDisabled =
     pending ||
-    (step === 4 && publishedOk) ||
+    (step === 4 && (publishedOk || !contentResponsibilityAccepted)) ||
     (step === 1 && !workspace && (!valid || checking || fetchFailed || !availability?.available)) ||
     (step === 2 && !displayName.trim()) ||
     (step === 3 && !hasService) ||
@@ -548,6 +550,8 @@ export function OnboardingWizard() {
                 ? publishedPlatformAdminUrl(window.location.origin)
                 : null
             }
+            contentResponsibilityAccepted={contentResponsibilityAccepted}
+            onContentResponsibilityAccepted={setContentResponsibilityAccepted}
           />
         ) : null}
 

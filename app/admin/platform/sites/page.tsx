@@ -120,7 +120,7 @@ function SitesPageInner() {
     setError(null);
     setPublishId(row.workspace.id);
     try {
-      await publishPlatformWorkspace(row.workspace.id);
+      await publishPlatformWorkspace(row.workspace.id, new Date().toISOString());
       await load({ silent: true });
     } catch (err) {
       setError(platformPublishErrorMessage(err, copy.publishFailed, copy.publishNeedServices));

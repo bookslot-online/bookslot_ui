@@ -3,6 +3,15 @@ import { APP_LOCALES } from "./locales";
 import { onboardingStrings } from "./onboarding-strings";
 
 describe("onboardingStrings", () => {
+  it("covers publish content responsibility copy in every locale", () => {
+    expect(onboardingStrings("en").publishConsent).toBe(
+      "I am responsible for everything on this site, including photos, text, and client information. I have the right to use every image. Bookslot only provides the software.",
+    );
+    for (const locale of APP_LOCALES) {
+      expect(onboardingStrings(locale).publishConsent.trim().length, `${locale}.publishConsent`).toBeGreaterThan(0);
+    }
+  });
+
   it("covers register consent copy in every locale", () => {
     const en = onboardingStrings("en");
     expect(

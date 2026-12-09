@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { Check, ChevronRight, Clock, Globe, ImageIcon, Images } from "lucide-react";
+import { ConsentCheckbox } from "@/components/legal/ConsentCheckbox";
 import { LIVE_NEXT_STEP_HREFS, type LiveNextStepId } from "@/lib/bookslot/onboardingLiveNextSteps";
 import type { OnboardingCopy } from "@/lib/i18n/onboarding-strings";
 
@@ -22,6 +23,8 @@ export function StepPublish({
   phone,
   liveUrl,
   adminUrl,
+  contentResponsibilityAccepted,
+  onContentResponsibilityAccepted,
 }: {
   copy: OnboardingCopy;
   hostLabel: string;
@@ -32,6 +35,8 @@ export function StepPublish({
   phone: string;
   liveUrl?: string | null;
   adminUrl?: string | null;
+  contentResponsibilityAccepted: boolean;
+  onContentResponsibilityAccepted: (accepted: boolean) => void;
 }) {
   const urlRef = useRef<HTMLParagraphElement>(null);
   const copiedTimerRef = useRef<number | null>(null);
@@ -163,6 +168,13 @@ export function StepPublish({
           <dd className="font-medium">{phone || "—"}</dd>
         </div>
       </dl>
+      <ConsentCheckbox
+        id="onboarding-publish-consent"
+        checked={contentResponsibilityAccepted}
+        onChange={onContentResponsibilityAccepted}
+      >
+        {copy.publishConsent}
+      </ConsentCheckbox>
     </div>
   );
 }

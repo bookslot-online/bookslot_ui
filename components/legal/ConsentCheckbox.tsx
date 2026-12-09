@@ -20,7 +20,7 @@ export function ConsentCheckbox({ id, checked, onChange, children, error }: Cons
         checked={checked}
         onChange={(event) => onChange(event.target.checked)}
         aria-invalid={error ? true : undefined}
-        className="field-control focus-ring mt-0.5 size-4 min-h-4 w-4 shrink-0 p-0"
+        className="field-control focus-ring mt-0.5 size-4 !h-4 !w-4 min-h-4 min-w-4 !max-w-4 shrink-0 !p-0"
       />
       <span
         className="min-w-0 font-normal"

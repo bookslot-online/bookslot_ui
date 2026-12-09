@@ -31,7 +31,7 @@ export function SupportStudioBanner({
     setError(null);
     setPending(true);
     try {
-      await publishPlatformWorkspace(workspaceId);
+      await publishPlatformWorkspace(workspaceId, new Date().toISOString());
       onPublished();
     } catch (err) {
       setError(platformPublishErrorMessage(err, copy.publishFailed, copy.publishNeedServices));

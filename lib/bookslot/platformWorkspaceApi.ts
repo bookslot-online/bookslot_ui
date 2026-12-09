@@ -50,10 +50,16 @@ export async function issuePlatformClaimToken(workspaceId: string): Promise<Issu
   );
 }
 
-export async function publishPlatformWorkspace(workspaceId: string): Promise<void> {
+export async function publishPlatformWorkspace(
+  workspaceId: string,
+  contentResponsibilityAcceptedAt: string,
+): Promise<void> {
   await fetchJSON(
     `${API_BASE}/api/v1/bookslot/platform/workspaces/${encodeURIComponent(workspaceId)}:publish`,
-    { method: "POST", body: "{}" },
+    {
+      method: "POST",
+      body: JSON.stringify({ contentResponsibilityAcceptedAt }),
+    },
   );
 }
 

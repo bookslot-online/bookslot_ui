@@ -59,9 +59,15 @@ export type OnboardingPublishResponse = {
   published: boolean;
 };
 
-export async function publishOnboardingWorkspace(workspaceId: string): Promise<OnboardingPublishResponse> {
+export async function publishOnboardingWorkspace(
+  workspaceId: string,
+  contentResponsibilityAcceptedAt: string,
+): Promise<OnboardingPublishResponse> {
   return fetchJSON<OnboardingPublishResponse>(
     `${API_BASE}/api/v1/bookslot/onboarding/workspaces/${encodeURIComponent(workspaceId)}:publish`,
-    { method: "POST" },
+    {
+      method: "POST",
+      body: JSON.stringify({ contentResponsibilityAcceptedAt }),
+    },
   );
 }
