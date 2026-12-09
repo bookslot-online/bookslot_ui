@@ -1,3 +1,4 @@
+import { isLegalPath } from "@/lib/legal/legalPaths";
 import { BOOKSLOT_PUSH_SW } from "./webPush";
 
 const PUBLIC_PREFIXES = ["/_next", "/favicon", "/assets", "/brand", "/.well-known", "/api"];
@@ -22,7 +23,7 @@ export function isSalonHostPublicAsset(pathname: string): boolean {
 
 /** Whether a salon-host request should be rewritten under `/salon`. */
 export function shouldRewriteSalonHostPath(pathname: string): boolean {
-  if (isSalonHostPublicAsset(pathname)) {
+  if (isSalonHostPublicAsset(pathname) || isLegalPath(pathname)) {
     return false;
   }
   return (

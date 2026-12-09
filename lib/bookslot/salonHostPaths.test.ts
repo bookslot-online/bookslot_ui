@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BOOKSLOT_PUSH_SW } from "./webPush";
+import { isLegalPath } from "@/lib/legal/legalPaths";
 import { salonHostBlockedPath, shouldRewriteSalonHostPath } from "./salonHostPaths";
 
 describe("salonHostBlockedPath", () => {
@@ -22,5 +23,22 @@ describe("shouldRewriteSalonHostPath", () => {
 
   it("still rewrites the salon home path", () => {
     expect(shouldRewriteSalonHostPath("/")).toBe(true);
+  });
+
+  it("does not rewrite legal pages on a salon host", () => {
+    for (const path of [
+      "/privacy",
+      "/privacy/delete-request",
+      "/terms",
+      "/cookies",
+      "/refund",
+      "/licenses",
+      "/report",
+    ]) {
+      expect(isLegalPath(path)).toBe(true);
+      expect(shouldRewriteSalonHostPath(path)).toBe(false);
+    }
+    expect(shouldRewriteSalonHostPath("/")).toBe(true);
+    expect(shouldRewriteSalonHostPath("/services")).toBe(true);
   });
 });
