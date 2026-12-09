@@ -3,6 +3,12 @@ import { legalStrings, salonFooterCopy } from "./legal-strings";
 import { APP_LOCALES } from "./locales";
 
 describe("legalStrings", () => {
+  it("has an upload responsibility note", () => {
+    expect(legalStrings("en").uploadResponsibilityNote).toBe(
+      "Only upload photos you own or have a license to use. You are responsible for this site.",
+    );
+  });
+
   it("exposes required English legal headings and imprint", () => {
     const t = legalStrings("en");
     expect(t.privacyTitle).toMatch(/privacy/i);
@@ -121,6 +127,9 @@ describe("legalStrings", () => {
       expect(t.reportTitle, `${locale}.reportTitle`).not.toBe(en.reportTitle);
       expect(t.reportSubmit, `${locale}.reportSubmit`).not.toBe(en.reportSubmit);
       expect(t.salonOperatorLine, `${locale}.salonOperatorLine`).not.toBe(en.salonOperatorLine);
+      expect(t.uploadResponsibilityNote, `${locale}.uploadResponsibilityNote`).not.toBe(
+        en.uploadResponsibilityNote,
+      );
       expect(t.reportKindCopyright, `${locale}.reportKindCopyright`).not.toBe(en.reportKindCopyright);
       expect(t.backHome, `${locale}.backHome`).not.toBe(en.backHome);
       expect(t.effectiveDateLabel, `${locale}.effectiveDateLabel`).not.toBe(en.effectiveDateLabel);

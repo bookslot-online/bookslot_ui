@@ -39,6 +39,10 @@ describe("platformStrings", () => {
       expect(copy.priceLabel).not.toMatch(FREE_CLAIM);
     }
   });
+  it("does not claim every feature is included", () => {
+    expect(platformStrings("en").priceIncluded.toLowerCase()).not.toMatch(/every feature/);
+  });
+
   it("states one monthly plan with local currency", () => {
     expect(platformStrings("uk").priceAmount).toBe("299,99 ₴");
     expect(platformStrings("en").priceAmount).toBe("$5.99");
@@ -47,13 +51,13 @@ describe("platformStrings", () => {
     expect(platformStrings("fr").priceAmount).toBe("5,99 €");
     expect(platformStrings("en").pricePeriod).toMatch(/month/i);
     expect(platformStrings("en").priceBody).toMatch(/business live/i);
-    expect(platformStrings("en").priceIncluded).toMatch(/every feature/i);
+    expect(platformStrings("en").priceIncluded).toMatch(/site, services, calendar, and bookings/i);
     expect(platformStrings("uk").priceBody).toMatch(/бізнес/);
-    expect(platformStrings("uk").priceIncluded).toMatch(/усі функції/i);
+    expect(platformStrings("uk").priceIncluded).toMatch(/сайт/i);
+    expect(platformStrings("uk").priceIncluded).toMatch(/календар/i);
     for (const locale of ["uk", "ru", "en", "cs", "de", "fr"] as const) {
       const copy = platformStrings(locale);
       expect(copy.priceBody).not.toMatch(/[.。]$/);
-      expect(copy.priceIncluded).not.toMatch(/[.。]$/);
       expect(copy.subtitle).not.toMatch(/[.。]$/);
       expect(copy.footerTagline).not.toMatch(/[.。]$/);
       expect(copy.footerAudienceBlurb).not.toMatch(/[.。]$/);

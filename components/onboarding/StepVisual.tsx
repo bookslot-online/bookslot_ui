@@ -10,6 +10,7 @@ import { assertLogoSourceFile } from "@/lib/bookslot/uploadLimits";
 import { accentForeground, normalizeHex, salonThemeStyle } from "@/lib/theme/salonAccent";
 import { salonMarkLetter } from "@/lib/bookslot/salonTab";
 import type { OnboardingCopy } from "@/lib/i18n/onboarding-strings";
+import { UploadResponsibilityNote } from "@/components/legal/UploadResponsibilityNote";
 
 export function StepVisual({
   copy,
@@ -137,6 +138,7 @@ export function StepVisual({
           {copy.logoLimit}
         </p>
         <p className="text-xs leading-relaxed text-muted-foreground">{copy.logoFormatSuggested}</p>
+        <UploadResponsibilityNote />
       </section>
 
       <section className="space-y-2 rounded-2xl border border-[var(--surface-border)] p-4">
@@ -171,6 +173,7 @@ export function StepVisual({
           {copy.heroLimit}
         </p>
         <p className="text-xs leading-relaxed text-muted-foreground">{copy.heroFormatHint}</p>
+        <UploadResponsibilityNote />
       </section>
 
       <section className="space-y-3 rounded-2xl border border-[var(--surface-border)] p-4">

@@ -70,6 +70,7 @@ import {
   type HeroSlideLayout,
 } from "@/lib/bookslot/heroSlideLayout";
 import { salonMarkLetter } from "@/lib/bookslot/salonTab";
+import { UploadResponsibilityNote } from "@/components/legal/UploadResponsibilityNote";
 import "@/app/salon/salon.css";
 
 function SettingsSection({
@@ -564,6 +565,7 @@ export default function AdminSiteSettingsPage() {
           <div className="space-y-1 text-xs leading-relaxed text-muted-foreground">
             <p className="text-[color-mix(in_srgb,var(--foreground)_86%,transparent)]">{t.admin.logoFormatLimits}</p>
             <p>{t.admin.logoFormatSuggested}</p>
+            <UploadResponsibilityNote />
           </div>
           <CircularLogoCropDialog
             file={logoCropFile}

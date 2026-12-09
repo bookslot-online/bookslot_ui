@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, Crop, GripVertical, Star, Trash2, Upload } from "lucide-react";
+import { UploadResponsibilityNote } from "@/components/legal/UploadResponsibilityNote";
 import { ServiceResultPhotoFrame } from "@/components/media/ServiceResultPhotoFrame";
 import {
   serviceResultPhotoLayoutIsCustom,
@@ -311,8 +312,13 @@ export function SortableMediaEditor({
           <p className="text-[color-mix(in_srgb,var(--foreground)_86%,transparent)]">{labels.formatLimits}</p>
         ) : null}
         {labels.formatSuggested ? <p>{labels.formatSuggested}</p> : null}
+        <UploadResponsibilityNote />
       </div>
-    ) : null;
+    ) : (
+      <div className="mt-1.5">
+        <UploadResponsibilityNote />
+      </div>
+    );
 
   return (
     <div className="space-y-2">

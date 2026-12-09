@@ -40,23 +40,23 @@ describe("salon mark", () => {
 
 describe("salon icon href", () => {
   it("versions uploaded logos by their path and defaults by color and letter", () => {
-    expect(salonIconVersion("/assets/demo/velvet-mark.jpg", "#c9a27a", "V")).toBe(
-      "/assets/demo/velvet-mark.jpg:circle",
+    expect(salonIconVersion("/assets/demo/velvet-mark.svg", "#c9a27a", "V")).toBe(
+      "/assets/demo/velvet-mark.svg:circle",
     );
     expect(salonIconVersion("  ", "#c9a27a", "V")).toBe("#c9a27a:V:v7");
-    expect(salonIconHref("/assets/demo/velvet-mark.jpg:circle")).toBe(
-      "/icon?v=png2%3A%2Fassets%2Fdemo%2Fvelvet-mark.jpg%3Acircle",
+    expect(salonIconHref("/assets/demo/velvet-mark.svg:circle")).toBe(
+      "/icon?v=png2%3A%2Fassets%2Fdemo%2Fvelvet-mark.svg%3Acircle",
     );
-    expect(salonIcoHref("/assets/demo/velvet-mark.jpg:circle")).toBe(
-      "/favicon.ico?v=png2%3A%2Fassets%2Fdemo%2Fvelvet-mark.jpg%3Acircle",
+    expect(salonIcoHref("/assets/demo/velvet-mark.svg:circle")).toBe(
+      "/favicon.ico?v=png2%3A%2Fassets%2Fdemo%2Fvelvet-mark.svg%3Acircle",
     );
   });
 });
 
 describe("public asset paths", () => {
   it("resolves files inside public and rejects escapes", () => {
-    expect(resolvePublicAssetFile("/app/public", "/assets/demo/velvet-mark.jpg")).toBe(
-      "/app/public/assets/demo/velvet-mark.jpg",
+    expect(resolvePublicAssetFile("/app/public", "/assets/demo/velvet-mark.svg")).toBe(
+      "/app/public/assets/demo/velvet-mark.svg",
     );
     expect(resolvePublicAssetFile("/app/public", "/assets/../../package.json")).toBeNull();
     expect(resolvePublicAssetFile("/app/public", "/../package.json")).toBeNull();
@@ -64,7 +64,15 @@ describe("public asset paths", () => {
   });
 
   it("maps image extensions to content types", () => {
-    expect(imageContentType("/assets/demo/velvet-mark.jpg")).toBe("image/jpeg");
+    expect(imageContentType("/assets/demo/velvet-mark.svg")).toBe("image/svg+xml");
     expect(imageContentType("/logo.svg?v=1")).toBe("image/svg+xml");
+  });
+});
+
+describe("demo assets", () => {
+  it("demo assets are not jpeg photos", async () => {
+    const { readdirSync } = await import("node:fs");
+    const files = readdirSync("public/assets/demo");
+    expect(files.some((f) => f.endsWith(".jpg") || f.endsWith(".jpeg"))).toBe(false);
   });
 });
