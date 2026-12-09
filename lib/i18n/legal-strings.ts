@@ -118,7 +118,7 @@ const en = withImprint({
   deleteRequestPhone: "Phone",
   deleteRequestName: "Name (optional)",
   deleteRequestMessage: "Message (optional)",
-  deleteRequestSubmit: "Send deletion request",
+  deleteRequestSubmit: "Send request",
   deleteRequestSuccess: "We received your request. We will follow up using the phone number you gave.",
   reportTitle: "Report content",
   reportIntro:

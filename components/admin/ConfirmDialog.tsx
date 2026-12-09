@@ -90,7 +90,7 @@ export function ConfirmDialog({
               <button type="button" className="btn-secondary focus-ring" disabled={pending} onClick={onCancel}>
                 {cancelLabel}
               </button>
-              <button type="button" className={confirmClassName} disabled={pending} onClick={onConfirm}>
+              <button type="button" className={`${confirmClassName} focus-ring`} disabled={pending} onClick={onConfirm}>
                 {pending ? "…" : confirmLabel}
               </button>
             </div>

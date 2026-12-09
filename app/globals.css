@@ -5,7 +5,7 @@
   --background: #f7f3ef;
   --foreground: #1f1814;
   --muted: #6b5f56;
-  --muted-foreground: color-mix(in srgb, var(--foreground) 62%, transparent);
+  --muted-foreground: #534840;
   --surface: rgba(255, 255, 255, 0.78);
   --surface-strong: rgba(255, 255, 255, 0.92);
   --surface-border: rgba(166, 124, 82, 0.22);
@@ -41,7 +41,7 @@ html.dark {
   --background: #12100e;
   --foreground: #f3ebe3;
   --muted: #a8988c;
-  --muted-foreground: color-mix(in srgb, var(--foreground) 68%, transparent);
+  --muted-foreground: #d5c8bc;
   --surface: rgba(28, 24, 21, 0.82);
   --surface-strong: rgba(36, 31, 27, 0.94);
   --surface-border: rgba(201, 162, 122, 0.2);

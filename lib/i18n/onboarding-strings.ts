@@ -412,7 +412,7 @@ const en: OnboardingCopy = {
   publishSummaryCity: "City",
   publishSummaryAddress: "Studio address",
   publishSummaryPhone: "Phone",
-  publish: "Publish",
+  publish: "Publish site",
   publishConsent:
     "I am responsible for everything on this site, including photos, text, and client information. I have the right to use every image. Bookslot only provides the software.",
   publishFailed: "Could not publish. Try again.",
@@ -633,7 +633,7 @@ const uk: OnboardingCopy = {
   publishSummaryCity: "Місто",
   publishSummaryAddress: "Адреса студії",
   publishSummaryPhone: "Телефон",
-  publish: "Опублікувати",
+  publish: "Опублікувати сайт",
   publishConsent:
     "Я відповідаю за все на цьому сайті, включно з фото, текстом і даними клієнтів. Я маю право використовувати кожне зображення. Bookslot лише надає програмне забезпечення.",
   publishFailed: "Не вдалося опублікувати. Спробуйте ще раз.",
@@ -854,7 +854,7 @@ const ru: OnboardingCopy = {
   publishSummaryCity: "Город",
   publishSummaryAddress: "Адрес студии",
   publishSummaryPhone: "Телефон",
-  publish: "Опубликовать",
+  publish: "Опубликовать сайт",
   publishConsent:
     "Я отвечаю за всё на этом сайте, включая фото, текст и данные клиентов. У меня есть право использовать каждое изображение. Bookslot только предоставляет программное обеспечение.",
   publishFailed: "Не удалось опубликовать. Попробуйте ещё раз.",
