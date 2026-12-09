@@ -323,6 +323,9 @@ export type BookslotAccountTranslations = {
   pushBrowserBlockedTitle: string;
   pushBrowserBlockedBody: string;
   pushDuckDuckGoBody: string;
+  deleteAccount: string;
+  deleteAccountBody: string;
+  deleteAccountFailed: string;
 };
 
 export type BookslotSecurityTranslations = {
@@ -2220,6 +2223,10 @@ const accountEn: BookslotAccountTranslations = {
   pushEnableFailed:
     "Permission is on, but we couldn’t save the alerts. Try again, or open Bookslot from the Home Screen app.",
   pushEnabled: "Notifications on",
+  deleteAccount: "Delete my account",
+  deleteAccountBody:
+    "Your account stays available for 30 days. We’ll email you a link to cancel. After that, your salon site and guest names and phones are permanently deleted.",
+  deleteAccountFailed: "Could not start account deletion.",
 };
 
 const accountUk: BookslotAccountTranslations = {
@@ -2256,6 +2263,10 @@ const accountUk: BookslotAccountTranslations = {
   pushEnableFailed:
     "Дозвіл є, але сповіщення ще не збережено. Спробуйте ще раз або відкрийте Bookslot з екрана «Додому».",
   pushEnabled: "Сповіщення увімкнено",
+  deleteAccount: "Видалити мій акаунт",
+  deleteAccountBody:
+    "Акаунт залишиться доступним 30 днів. Ми надішлемо лист із посиланням, щоб скасувати. Після цього сайт салону та імена й телефони гостей буде видалено назавжди.",
+  deleteAccountFailed: "Не вдалося почати видалення акаунту.",
 };
 
 const accountRu: BookslotAccountTranslations = {
@@ -2292,6 +2303,10 @@ const accountRu: BookslotAccountTranslations = {
   pushEnableFailed:
     "Разрешение есть, но уведомления ещё не сохранены. Попробуйте ещё раз или откройте Bookslot с экрана «Домой».",
   pushEnabled: "Уведомления включены",
+  deleteAccount: "Удалить мой аккаунт",
+  deleteAccountBody:
+    "Аккаунт останется доступным 30 дней. Мы отправим письмо со ссылкой, чтобы отменить. После этого сайт салона и имена с телефонами гостей будут удалены навсегда.",
+  deleteAccountFailed: "Не удалось начать удаление аккаунта.",
 };
 
 const accountCs: BookslotAccountTranslations = {
@@ -2328,6 +2343,10 @@ const accountCs: BookslotAccountTranslations = {
   pushEnableFailed:
     "Povolení je, ale oznámení se neuložila. Zkuste to znovu, nebo otevřete Bookslot z plochy.",
   pushEnabled: "Oznámení zapnuta",
+  deleteAccount: "Smazat můj účet",
+  deleteAccountBody:
+    "Účet zůstane dostupný 30 dní. Pošleme e-mail s odkazem na zrušení. Poté se web salonu a jména a telefony hostů trvale smažou.",
+  deleteAccountFailed: "Odstranění účtu se nepodařilo spustit.",
 };
 
 const accountDe: BookslotAccountTranslations = {
@@ -2364,6 +2383,10 @@ const accountDe: BookslotAccountTranslations = {
   pushEnableFailed:
     "Die Erlaubnis ist da, aber die Hinweise wurden nicht gespeichert. Bitte erneut versuchen oder Bookslot vom Home-Bildschirm öffnen.",
   pushEnabled: "Benachrichtigungen an",
+  deleteAccount: "Mein Konto löschen",
+  deleteAccountBody:
+    "Ihr Konto bleibt 30 Tage verfügbar. Wir senden eine E-Mail mit einem Link zum Abbrechen. Danach werden Ihre Salon-Website sowie Gästenamen und -telefone endgültig gelöscht.",
+  deleteAccountFailed: "Kontolöschung konnte nicht gestartet werden.",
 };
 
 const accountFr: BookslotAccountTranslations = {
@@ -2400,6 +2423,34 @@ const accountFr: BookslotAccountTranslations = {
   pushEnableFailed:
     "L’autorisation est là, mais les alertes n’ont pas été enregistrées. Réessayez, ou ouvrez Bookslot depuis l’app de l’écran d’accueil.",
   pushEnabled: "Notifications activées",
+  deleteAccount: "Supprimer mon compte",
+  deleteAccountBody:
+    "Votre compte reste disponible 30 jours. Nous vous enverrons un e-mail avec un lien pour annuler. Ensuite, le site du salon ainsi que les noms et téléphones des clients seront définitivement supprimés.",
+  deleteAccountFailed: "Impossible de lancer la suppression du compte.",
+};
+
+const accountEs: BookslotAccountTranslations = {
+  ...accountEn,
+  deleteAccount: "Eliminar mi cuenta",
+  deleteAccountBody:
+    "Tu cuenta sigue disponible 30 días. Te enviaremos un correo con un enlace para cancelar. Después se eliminan de forma permanente el sitio del salón y los nombres y teléfonos de los clientes.",
+  deleteAccountFailed: "No se pudo iniciar la eliminación de la cuenta.",
+};
+
+const accountPtBr: BookslotAccountTranslations = {
+  ...accountEn,
+  deleteAccount: "Excluir minha conta",
+  deleteAccountBody:
+    "Sua conta permanece disponível por 30 dias. Enviaremos um e-mail com um link para cancelar. Depois disso, o site do salão e os nomes e telefones dos clientes são apagados de forma permanente.",
+  deleteAccountFailed: "Não foi possível iniciar a exclusão da conta.",
+};
+
+const accountPl: BookslotAccountTranslations = {
+  ...accountUk,
+  deleteAccount: "Usuń moje konto",
+  deleteAccountBody:
+    "Konto pozostanie dostępne przez 30 dni. Wyślemy e-mail z linkiem do anulowania. Potem strona salonu oraz imiona i telefony gości zostaną trwale usunięte.",
+  deleteAccountFailed: "Nie udało się rozpocząć usuwania konta.",
 };
 
 const securityEn: BookslotSecurityTranslations = {
@@ -2751,9 +2802,9 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
   ru,
   de,
   fr,
-  es: en,
-  "pt-BR": en,
-  pl: uk,
+  es: { ...en, account: accountEs },
+  "pt-BR": { ...en, account: accountPtBr },
+  pl: { ...uk, account: accountPl },
 };
 
 export function bookslotTranslations(locale: AppLocale): BookslotTranslations {
