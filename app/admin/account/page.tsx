@@ -7,6 +7,7 @@ import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 import { platformStrings } from "@/lib/i18n/platform-strings";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { clearAllAuthSessions, clearAuthCookie } from "@/lib/auth/authSession";
+import { afterDeleteAccountFailure } from "@/lib/users/deleteAccountDialogState";
 import { deleteMe } from "@/lib/users/deleteMeApi";
 
 export default function AdminAccountPage() {
@@ -26,8 +27,12 @@ export default function AdminAccountPage() {
       clearAuthCookie();
       window.location.replace("/");
     } catch (e: unknown) {
-      setPending(false);
-      setDeleteError(e instanceof Error ? e.message : t.account.deleteAccountFailed);
+      const next = afterDeleteAccountFailure(
+        e instanceof Error ? e.message : t.account.deleteAccountFailed,
+      );
+      setPending(next.pending);
+      setConfirmOpen(next.confirmOpen);
+      setDeleteError(next.deleteError);
     }
   };
 

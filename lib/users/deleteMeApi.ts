@@ -15,5 +15,5 @@ function deleteMeUrl(): string {
 
 /** Starts the 30-day grace deletion already implemented by DELETE /api/v1/users/me. */
 export async function deleteMe(): Promise<void> {
-  await fetchJSON(deleteMeUrl(), { method: "DELETE" }, true);
+  await fetchJSON(deleteMeUrl(), { method: "DELETE" });
 }

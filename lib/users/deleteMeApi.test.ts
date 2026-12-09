@@ -12,14 +12,14 @@ describe("deleteMeApi", () => {
     fetchJSON.mockResolvedValue(undefined);
   });
 
-  it("DELETEs /api/v1/users/me with the same auth skip as meApi", async () => {
+  it("DELETEs /api/v1/users/me and lets 401 redirect to login", async () => {
     await deleteMe();
 
     expect(fetchJSON).toHaveBeenCalledTimes(1);
     expect(fetchJSON).toHaveBeenCalledWith(
       expect.stringMatching(/\/api\/v1\/users\/me$/),
       { method: "DELETE" },
-      true,
     );
+    expect(fetchJSON.mock.calls[0]).toHaveLength(2);
   });
 });
