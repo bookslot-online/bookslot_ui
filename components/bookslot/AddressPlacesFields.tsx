@@ -5,6 +5,9 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent
 import { createPortal } from "react-dom";
 import { formatSalonAddress, mapsSearchUrl } from "@/lib/bookslot/salonAddress";
 import { getGoogleMapsApiKey, loadGoogleMapsPlaces } from "@/lib/bookslot/googleMapsLoader";
+import { useAppLocale } from "@/components/providers/LocaleProvider";
+import { legalStrings } from "@/lib/i18n/legal-strings";
+import { COOKIE_CONSENT_EVENT, hasMapsConsent } from "@/lib/legal/cookieConsent";
 import { parseGooglePlace } from "@/lib/bookslot/parseGooglePlace";
 import {
   fetchAddressPredictions,
@@ -54,6 +57,9 @@ export function AddressPlacesFields({
   openMapsLabel?: string;
   language: string;
 }) {
+  const { locale } = useAppLocale();
+  const mapsDisabledHint = legalStrings(locale).mapsDisabledHint;
+  const [mapsAllowed, setMapsAllowed] = useState(false);
   const listId = useId();
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -79,6 +85,15 @@ export function AddressPlacesFields({
   useEffect(() => setMounted(true), []);
 
   useEffect(() => {
+    function syncMapsConsent() {
+      setMapsAllowed(hasMapsConsent());
+    }
+    syncMapsConsent();
+    window.addEventListener(COOKIE_CONSENT_EVENT, syncMapsConsent);
+    return () => window.removeEventListener(COOKIE_CONSENT_EVENT, syncMapsConsent);
+  }, []);
+
+  useEffect(() => {
     if (!editing) setQuery(displayAddress(value));
   }, [editing, value.addressLine, value.city, value.mapsPlaceId]);
 
@@ -89,6 +104,11 @@ export function AddressPlacesFields({
   }, [value.mapsPlaceId]);
 
   useEffect(() => {
+    if (!mapsAllowed) {
+      setReady(false);
+      setLoadError(null);
+      return;
+    }
     if (!getGoogleMapsApiKey()) {
       setLoadError(loadErrorLabel);
       return;
@@ -106,7 +126,7 @@ export function AddressPlacesFields({
     return () => {
       cancelled = true;
     };
-  }, [language, loadErrorLabel]);
+  }, [language, loadErrorLabel, mapsAllowed]);
 
   useEffect(() => {
     if (!ready || !editing) return;
@@ -418,6 +438,7 @@ export function AddressPlacesFields({
           </div>
           {menu}
           {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
+          {!mapsAllowed ? <p className="text-xs text-muted-foreground">{mapsDisabledHint}</p> : null}
         </>
       )}
       {loadError ? <p className="text-xs text-amber-700 dark:text-amber-300">{loadError}</p> : null}

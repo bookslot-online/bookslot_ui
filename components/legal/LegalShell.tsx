@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import type { AppLocale } from "@/lib/i18n/locales";
+import { CookieSettingsButton } from "@/components/legal/CookieBanner";
 import { LEGAL_PAGE_LINKS, legalStrings } from "@/lib/i18n/legal-strings";
 
 export type LegalKind = "privacy" | "terms" | "cookies" | "refund" | "licenses";
@@ -32,6 +33,7 @@ export function LegalDocument({ kind, locale }: { kind: LegalKind; locale: AppLo
       {t[BODY_KEY[kind]].map((paragraph) => (
         <p key={paragraph}>{paragraph}</p>
       ))}
+      {kind === "cookies" ? <CookieSettingsButton /> : null}
     </LegalShell>
   );
 }

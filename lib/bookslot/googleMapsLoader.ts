@@ -1,3 +1,5 @@
+import { hasMapsConsent } from "@/lib/legal/cookieConsent";
+
 export {};
 
 declare global {
@@ -69,6 +71,9 @@ export function loadGoogleMapsPlaces(language: string): Promise<void> {
   }
   if (window.google?.maps?.places) {
     return Promise.resolve();
+  }
+  if (!hasMapsConsent()) {
+    return Promise.reject(new Error("maps_consent_required"));
   }
   if (loadPromise) return loadPromise;
 

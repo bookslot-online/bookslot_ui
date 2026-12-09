@@ -24,6 +24,21 @@ export type LegalCopy = {
   refundBody: readonly string[];
   cookiesBody: readonly string[];
   licensesBody: readonly string[];
+  cookieBannerTitle: string;
+  cookieBannerBody: string;
+  cookieNecessaryOnly: string;
+  cookieAcceptOptional: string;
+  cookieCustomize: string;
+  cookieSaveChoices: string;
+  cookiePolicyLink: string;
+  cookieMapsLabel: string;
+  cookieAnalyticsLabel: string;
+  cookieAdsLabel: string;
+  cookieNotUsed: string;
+  cookieNecessaryLabel: string;
+  cookieNecessaryAlways: string;
+  mapsDisabledHint: string;
+  cookieChangeChoices: string;
 };
 
 export const LEGAL_PAGE_LINKS = [
@@ -54,6 +69,22 @@ const en = withImprint({
   effectiveDateLabel: "Effective date",
   backHome: "Back to Bookslot",
   legalNavLabel: "Legal pages",
+  cookieBannerTitle: "Cookies",
+  cookieBannerBody:
+    "We use necessary storage to run Bookslot. Google Maps Places is optional for address autocomplete. Analytics and ads are not used.",
+  cookieNecessaryOnly: "Necessary only",
+  cookieAcceptOptional: "Accept optional",
+  cookieCustomize: "Customize",
+  cookieSaveChoices: "Save choices",
+  cookiePolicyLink: "Cookie policy",
+  cookieMapsLabel: "Google Maps Places",
+  cookieAnalyticsLabel: "Analytics",
+  cookieAdsLabel: "Ads",
+  cookieNotUsed: "Not used",
+  cookieNecessaryLabel: "Necessary",
+  cookieNecessaryAlways: "Always on",
+  mapsDisabledHint: "Enable Maps in cookie settings to use address autocomplete.",
+  cookieChangeChoices: "Change cookie choices",
   privacyBody: [
     "Bookslot is operated by Denys Panasiuk. Contact: support@bookslot.online. This policy describes how we handle personal data for the Bookslot software at bookslot.online. It is written for GDPR, EU ePrivacy, and Ukrainian personal-data rules as a strict baseline. It is not a claim that Bookslot is compliant in every country.",
     "Owner accounts. When you register as a salon owner we collect your name, email, phone, and password so we can run your account. Denys Panasiuk is the controller of owner-account data.",
@@ -104,6 +135,22 @@ const uk = withImprint({
   effectiveDateLabel: "Дата набрання чинності",
   backHome: "Назад до Bookslot",
   legalNavLabel: "Юридичні сторінки",
+  cookieBannerTitle: "Файли cookie",
+  cookieBannerBody:
+    "Ми використовуємо необхідне сховище, щоб Bookslot працював. Google Maps Places необов’язковий для автозаповнення адреси. Analytics і реклама не використовуються.",
+  cookieNecessaryOnly: "Лише необхідні",
+  cookieAcceptOptional: "Прийняти необов’язкові",
+  cookieCustomize: "Налаштувати",
+  cookieSaveChoices: "Зберегти вибір",
+  cookiePolicyLink: "Політика файлів cookie",
+  cookieMapsLabel: "Google Maps Places",
+  cookieAnalyticsLabel: "Analytics",
+  cookieAdsLabel: "Ads",
+  cookieNotUsed: "Не використовується",
+  cookieNecessaryLabel: "Необхідні",
+  cookieNecessaryAlways: "Завжди увімкнено",
+  mapsDisabledHint: "Увімкніть Maps у налаштуваннях cookie, щоб користуватись автозаповненням адреси.",
+  cookieChangeChoices: "Змінити вибір cookie",
   privacyBody: [
     "Bookslot веде Денис Панасюк (Denys Panasiuk). Контакт: support@bookslot.online. Ця політика описує, як ми обробляємо персональні дані програмного забезпечення Bookslot на bookslot.online. Текст написаний під GDPR, ePrivacy ЄС і правила захисту персональних даних України як сувору основу. Це не заява, що Bookslot відповідає законодавству кожної країни.",
     "Облікові записи власників. Коли ви реєструєтесь як власник салону, ми збираємо ім’я, електронну пошту, телефон і пароль, щоб вести ваш акаунт. Денис Панасюк є контролером даних облікових записів власників.",
@@ -154,6 +201,22 @@ const ru = withImprint({
   effectiveDateLabel: "Дата вступления в силу",
   backHome: "Назад к Bookslot",
   legalNavLabel: "Юридические страницы",
+  cookieBannerTitle: "Файлы cookie",
+  cookieBannerBody:
+    "Мы используем необходимое хранилище, чтобы Bookslot работал. Google Maps Places необязателен для автозаполнения адреса. Analytics и реклама не используются.",
+  cookieNecessaryOnly: "Только необходимые",
+  cookieAcceptOptional: "Принять необязательные",
+  cookieCustomize: "Настроить",
+  cookieSaveChoices: "Сохранить выбор",
+  cookiePolicyLink: "Политика cookie",
+  cookieMapsLabel: "Google Maps Places",
+  cookieAnalyticsLabel: "Analytics",
+  cookieAdsLabel: "Ads",
+  cookieNotUsed: "Не используется",
+  cookieNecessaryLabel: "Необходимые",
+  cookieNecessaryAlways: "Всегда включено",
+  mapsDisabledHint: "Включите Maps в настройках cookie, чтобы пользоваться автозаполнением адреса.",
+  cookieChangeChoices: "Изменить выбор cookie",
   privacyBody: [
     "Bookslot ведёт Денис Панасюк (Denys Panasiuk). Контакт: support@bookslot.online. Эта политика описывает, как мы обрабатываем персональные данные программного обеспечения Bookslot на bookslot.online. Текст написан под GDPR, ePrivacy ЕС и правила защиты персональных данных Украины как строгую основу. Это не заявление, что Bookslot соответствует законам каждой страны.",
     "Аккаунты владельцев. Когда вы регистрируетесь как владелец салона, мы собираем имя, электронную почту, телефон и пароль, чтобы вести ваш аккаунт. Денис Панасюк — контролёр данных аккаунтов владельцев.",
@@ -204,6 +267,22 @@ const de = withImprint({
   effectiveDateLabel: "Gültig ab",
   backHome: "Zurück zu Bookslot",
   legalNavLabel: "Rechtliche Seiten",
+  cookieBannerTitle: "Cookies",
+  cookieBannerBody:
+    "Wir nutzen notwendige Speicherung, damit Bookslot funktioniert. Google Maps Places ist optional für die Adressautovervollständigung. Analytics und Werbung werden nicht verwendet.",
+  cookieNecessaryOnly: "Nur notwendige",
+  cookieAcceptOptional: "Optionale akzeptieren",
+  cookieCustomize: "Anpassen",
+  cookieSaveChoices: "Auswahl speichern",
+  cookiePolicyLink: "Cookie-Richtlinie",
+  cookieMapsLabel: "Google Maps Places",
+  cookieAnalyticsLabel: "Analytics",
+  cookieAdsLabel: "Ads",
+  cookieNotUsed: "Nicht verwendet",
+  cookieNecessaryLabel: "Notwendig",
+  cookieNecessaryAlways: "Immer aktiv",
+  mapsDisabledHint: "Aktivieren Sie Maps in den Cookie-Einstellungen, um die Adressautovervollständigung zu nutzen.",
+  cookieChangeChoices: "Cookie-Auswahl ändern",
   privacyBody: [
     "Bookslot wird von Denys Panasiuk betrieben. Kontakt: support@bookslot.online. Diese Erklärung beschreibt, wie wir personenbezogene Daten für die Bookslot-Software auf bookslot.online verarbeiten. Sie ist für die DSGVO, die EU-ePrivacy-Vorschriften und die ukrainischen Datenschutzregeln als strengen Maßstab geschrieben. Sie ist keine Behauptung, Bookslot sei in jedem Land rechtskonform.",
     "Inhaber-Konten. Wenn Sie sich als Saloninhaber registrieren, erheben wir Name, E-Mail, Telefon und Passwort, um Ihr Konto zu führen. Denys Panasiuk ist der Verantwortliche für die Daten der Inhaber-Konten.",
@@ -254,6 +333,22 @@ const fr = withImprint({
   effectiveDateLabel: "Date d’entrée en vigueur",
   backHome: "Retour à Bookslot",
   legalNavLabel: "Pages juridiques",
+  cookieBannerTitle: "Cookies",
+  cookieBannerBody:
+    "Nous utilisons un stockage nécessaire pour faire fonctionner Bookslot. Google Maps Places est optionnel pour l’autocomplétion d’adresse. L’analytics et la publicité ne sont pas utilisés.",
+  cookieNecessaryOnly: "Nécessaires uniquement",
+  cookieAcceptOptional: "Accepter les optionnels",
+  cookieCustomize: "Personnaliser",
+  cookieSaveChoices: "Enregistrer les choix",
+  cookiePolicyLink: "Politique relative aux cookies",
+  cookieMapsLabel: "Google Maps Places",
+  cookieAnalyticsLabel: "Analytics",
+  cookieAdsLabel: "Ads",
+  cookieNotUsed: "Non utilisé",
+  cookieNecessaryLabel: "Nécessaires",
+  cookieNecessaryAlways: "Toujours activé",
+  mapsDisabledHint: "Activez Maps dans les paramètres de cookies pour utiliser l’autocomplétion d’adresse.",
+  cookieChangeChoices: "Modifier les choix de cookies",
   privacyBody: [
     "Bookslot est exploité par Denys Panasiuk. Contact : support@bookslot.online. Cette politique décrit comment nous traitons les données personnelles du logiciel Bookslot sur bookslot.online. Elle est rédigée pour le RGPD, l’ePrivacy de l’UE et les règles ukrainiennes sur les données personnelles comme base stricte. Elle n’affirme pas que Bookslot est conforme dans chaque pays.",
     "Comptes propriétaires. Lorsque vous vous inscrivez comme propriétaire de salon, nous collectons votre nom, e-mail, téléphone et mot de passe pour gérer votre compte. Denys Panasiuk est le responsable du traitement des données des comptes propriétaires.",
@@ -304,6 +399,22 @@ const es = withImprint({
   effectiveDateLabel: "Fecha de entrada en vigor",
   backHome: "Volver a Bookslot",
   legalNavLabel: "Páginas legales",
+  cookieBannerTitle: "Cookies",
+  cookieBannerBody:
+    "Usamos almacenamiento necesario para que Bookslot funcione. Google Maps Places es opcional para autocompletar direcciones. No usamos analytics ni anuncios.",
+  cookieNecessaryOnly: "Solo necesarias",
+  cookieAcceptOptional: "Aceptar opcionales",
+  cookieCustomize: "Personalizar",
+  cookieSaveChoices: "Guardar elección",
+  cookiePolicyLink: "Política de cookies",
+  cookieMapsLabel: "Google Maps Places",
+  cookieAnalyticsLabel: "Analytics",
+  cookieAdsLabel: "Ads",
+  cookieNotUsed: "No se usa",
+  cookieNecessaryLabel: "Necesarias",
+  cookieNecessaryAlways: "Siempre activas",
+  mapsDisabledHint: "Active Maps en la configuración de cookies para usar el autocompletado de direcciones.",
+  cookieChangeChoices: "Cambiar la elección de cookies",
   privacyBody: [
     "Bookslot lo opera Denys Panasiuk. Contacto: support@bookslot.online. Esta política describe cómo tratamos los datos personales del software Bookslot en bookslot.online. Está redactada para el RGPD, la ePrivacy de la UE y las normas ucranianas de datos personales como base estricta. No afirma que Bookslot cumpla la ley de cada país.",
     "Cuentas de titulares. Cuando se registra como titular de un salón, recogemos nombre, correo, teléfono y contraseña para gestionar su cuenta. Denys Panasiuk es el responsable del tratamiento de los datos de las cuentas de titulares.",
@@ -354,6 +465,22 @@ const ptBR = withImprint({
   effectiveDateLabel: "Data de vigência",
   backHome: "Voltar ao Bookslot",
   legalNavLabel: "Páginas jurídicas",
+  cookieBannerTitle: "Cookies",
+  cookieBannerBody:
+    "Usamos armazenamento necessário para o Bookslot funcionar. O Google Maps Places é opcional para autocompletar endereço. Analytics e anúncios não são usados.",
+  cookieNecessaryOnly: "Apenas necessárias",
+  cookieAcceptOptional: "Aceitar opcionais",
+  cookieCustomize: "Personalizar",
+  cookieSaveChoices: "Salvar escolhas",
+  cookiePolicyLink: "Política de cookies",
+  cookieMapsLabel: "Google Maps Places",
+  cookieAnalyticsLabel: "Analytics",
+  cookieAdsLabel: "Ads",
+  cookieNotUsed: "Não usado",
+  cookieNecessaryLabel: "Necessárias",
+  cookieNecessaryAlways: "Sempre ativas",
+  mapsDisabledHint: "Ative o Maps nas configurações de cookies para usar o preenchimento automático de endereço.",
+  cookieChangeChoices: "Alterar escolhas de cookies",
   privacyBody: [
     "O Bookslot é operado por Denys Panasiuk. Contato: support@bookslot.online. Esta política descreve como tratamos dados pessoais do software Bookslot em bookslot.online. Foi redigida para o GDPR, a ePrivacy da UE e as regras ucranianas de dados pessoais como base rigorosa. Não afirma que o Bookslot está em conformidade em todos os países.",
     "Contas de titulares. Ao se cadastrar como dono de salão, coletamos nome, e-mail, telefone e senha para administrar sua conta. Denys Panasiuk é o controlador dos dados das contas de titulares.",
@@ -404,6 +531,22 @@ const cs = withImprint({
   effectiveDateLabel: "Datum účinnosti",
   backHome: "Zpět na Bookslot",
   legalNavLabel: "Právní stránky",
+  cookieBannerTitle: "Cookies",
+  cookieBannerBody:
+    "Používáme nezbytné úložiště, aby Bookslot fungoval. Google Maps Places je volitelné pro doplňování adres. Analytics a reklamy se nepoužívají.",
+  cookieNecessaryOnly: "Pouze nezbytné",
+  cookieAcceptOptional: "Přijmout volitelné",
+  cookieCustomize: "Přizpůsobit",
+  cookieSaveChoices: "Uložit volbu",
+  cookiePolicyLink: "Zásady cookies",
+  cookieMapsLabel: "Google Maps Places",
+  cookieAnalyticsLabel: "Analytics",
+  cookieAdsLabel: "Ads",
+  cookieNotUsed: "Nepoužívá se",
+  cookieNecessaryLabel: "Nezbytné",
+  cookieNecessaryAlways: "Vždy zapnuto",
+  mapsDisabledHint: "Zapněte Maps v nastavení cookies, abyste mohli používat doplňování adresy.",
+  cookieChangeChoices: "Změnit volbu cookies",
   privacyBody: [
     "Bookslot provozuje Denys Panasiuk. Kontakt: support@bookslot.online. Tyto zásady popisují, jak zpracováváme osobní údaje softwaru Bookslot na bookslot.online. Jsou napsány pro GDPR, ePrivacy EU a ukrajinská pravidla o osobních údajích jako přísný základ. Nejde o tvrzení, že Bookslot splňuje právo každé země.",
     "Účty majitelů. Při registraci jako majitel salonu shromažďujeme jméno, e-mail, telefon a heslo, abychom vedli váš účet. Denys Panasiuk je správcem údajů účtů majitelů.",
@@ -454,6 +597,22 @@ const pl = withImprint({
   effectiveDateLabel: "Data wejścia w życie",
   backHome: "Wróć do Bookslot",
   legalNavLabel: "Strony prawne",
+  cookieBannerTitle: "Pliki cookie",
+  cookieBannerBody:
+    "Używamy niezbędnego magazynu, aby Bookslot działał. Google Maps Places jest opcjonalny do uzupełniania adresu. Analytics i reklamy nie są używane.",
+  cookieNecessaryOnly: "Tylko niezbędne",
+  cookieAcceptOptional: "Zaakceptuj opcjonalne",
+  cookieCustomize: "Dostosuj",
+  cookieSaveChoices: "Zapisz wybór",
+  cookiePolicyLink: "Polityka plików cookie",
+  cookieMapsLabel: "Google Maps Places",
+  cookieAnalyticsLabel: "Analytics",
+  cookieAdsLabel: "Ads",
+  cookieNotUsed: "Nie używane",
+  cookieNecessaryLabel: "Niezbędne",
+  cookieNecessaryAlways: "Zawsze włączone",
+  mapsDisabledHint: "Włącz Maps w ustawieniach cookie, aby korzystać z autouzupełniania adresu.",
+  cookieChangeChoices: "Zmień wybór cookie",
   privacyBody: [
     "Bookslot prowadzi Denys Panasiuk. Kontakt: support@bookslot.online. Ta polityka opisuje, jak przetwarzamy dane osobowe oprogramowania Bookslot na bookslot.online. Jest napisana pod RODO, ePrivacy UE i ukraińskie przepisy o danych osobowych jako rygorystyczną podstawę. To nie jest oświadczenie, że Bookslot jest zgodny z prawem każdego kraju.",
     "Konta właścicieli. Gdy rejestrujesz się jako właściciel salonu, zbieramy imię, e-mail, telefon i hasło, aby prowadzić konto. Denys Panasiuk jest administratorem danych kont właścicieli.",

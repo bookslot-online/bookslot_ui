@@ -9,6 +9,7 @@ import type { AppLocale } from "@/lib/i18n/locales";
 import { LocaleProvider } from "@/components/providers/LocaleProvider";
 import { NativeValidityI18n } from "@/components/providers/NativeValidityI18n";
 import { IosInputZoomFix } from "@/components/layout/IosInputZoomFix";
+import { CookieBanner } from "@/components/legal/CookieBanner";
 
 export function Providers({
   children,
@@ -38,6 +39,7 @@ export function Providers({
         <LocaleProvider initialLocale={initialLocale}>
           <NativeValidityI18n />
           {children}
+          <CookieBanner />
         </LocaleProvider>
       </AppThemeProvider>
     </QueryClientProvider>

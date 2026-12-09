@@ -24,6 +24,12 @@ describe("legalStrings", () => {
       expect(t.privacyTitle.trim().length).toBeGreaterThan(3);
       expect(t.termsBody.length).toBeGreaterThan(3);
       expect(t.imprintName).toContain("Denys Panasiuk");
+      expect(t.cookieNecessaryOnly.trim().length).toBeGreaterThan(2);
+      expect(t.cookieAcceptOptional.trim().length).toBeGreaterThan(2);
+      expect(t.cookieCustomize.trim().length).toBeGreaterThan(2);
+      expect(t.cookieNotUsed.trim().length).toBeGreaterThan(2);
+      expect(t.mapsDisabledHint.trim().length).toBeGreaterThan(8);
+      expect(t.cookieChangeChoices.trim().length).toBeGreaterThan(4);
     }
   });
 
@@ -107,6 +113,10 @@ describe("legalStrings", () => {
       expect(t.refundBody.join("\n"), `${locale}.refundBody`).not.toBe(en.refundBody.join("\n"));
       expect(t.cookiesBody.join("\n"), `${locale}.cookiesBody`).not.toBe(en.cookiesBody.join("\n"));
       expect(t.licensesBody.join("\n"), `${locale}.licensesBody`).not.toBe(en.licensesBody.join("\n"));
+      expect(t.cookieNecessaryOnly, `${locale}.cookieNecessaryOnly`).not.toBe(en.cookieNecessaryOnly);
+      expect(t.cookieAcceptOptional, `${locale}.cookieAcceptOptional`).not.toBe(en.cookieAcceptOptional);
+      expect(t.mapsDisabledHint, `${locale}.mapsDisabledHint`).not.toBe(en.mapsDisabledHint);
+      expect(t.cookieChangeChoices, `${locale}.cookieChangeChoices`).not.toBe(en.cookieChangeChoices);
       expect(t.privacyBody.length, `${locale}.privacyBody.length`).toBe(en.privacyBody.length);
       expect(t.termsBody.length, `${locale}.termsBody.length`).toBe(en.termsBody.length);
       expect(t.refundBody.length, `${locale}.refundBody.length`).toBe(en.refundBody.length);
