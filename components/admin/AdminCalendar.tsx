@@ -206,6 +206,7 @@ export function AdminCalendar() {
             familyName: payload.newClient.familyName,
             phoneE164: payload.newClient.phone,
             locale,
+            staffAttestedConsentAt: payload.newClient.staffAttestedConsentAt,
           });
           patronId = created.id;
         }

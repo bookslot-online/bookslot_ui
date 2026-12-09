@@ -100,6 +100,7 @@ export type BookslotAdminTranslations = {
   saveClient: string;
   deleteClientConfirm: string;
   patronExists: string;
+  clientConsent: string;
   givenName: string;
   familyName: string;
   noClients: string;
@@ -496,6 +497,7 @@ const adminCs: BookslotAdminTranslations = {
   saveClient: "Uložit klienta",
   deleteClientConfirm: "Smazat klienta?",
   patronExists: "Klient s tímto telefonem už existuje.",
+  clientConsent: "Mám od této osoby souhlas s uložením jejích údajů.",
   givenName: "Jméno",
   familyName: "Příjmení",
   noClients: "Zatím žádní klienti.",
@@ -793,6 +795,7 @@ const adminEn: BookslotAdminTranslations = {
   saveClient: "Save client",
   deleteClientConfirm: "Delete this client?",
   patronExists: "A client with this phone number already exists.",
+  clientConsent: "I have this person’s permission to save their details.",
   givenName: "First name",
   familyName: "Last name",
   noClients: "No clients yet.",
@@ -1090,6 +1093,7 @@ const adminUk: BookslotAdminTranslations = {
   saveClient: "Зберегти клієнта",
   deleteClientConfirm: "Видалити клієнта?",
   patronExists: "Клієнт із цим телефоном уже є.",
+  clientConsent: "Я маю дозвіл цієї людини зберігати її дані.",
   givenName: "Ім’я",
   familyName: "Прізвище",
   noClients: "Поки немає клієнтів.",
@@ -1387,6 +1391,7 @@ const adminRu: BookslotAdminTranslations = {
   saveClient: "Сохранить клиента",
   deleteClientConfirm: "Удалить клиента?",
   patronExists: "Клиент с этим телефоном уже есть.",
+  clientConsent: "У меня есть разрешение этого человека сохранить его данные.",
   givenName: "Имя",
   familyName: "Фамилия",
   noClients: "Пока нет клиентов.",
@@ -1684,6 +1689,7 @@ const adminDe: BookslotAdminTranslations = {
   saveClient: "Kunden speichern",
   deleteClientConfirm: "Diesen Kunden löschen?",
   patronExists: "Ein Kunde mit dieser Telefonnummer existiert bereits.",
+  clientConsent: "Ich habe die Erlaubnis dieser Person, ihre Daten zu speichern.",
   givenName: "Vorname",
   familyName: "Nachname",
   noClients: "Noch keine Kunden.",
@@ -1981,6 +1987,7 @@ const adminFr: BookslotAdminTranslations = {
   saveClient: "Enregistrer le client",
   deleteClientConfirm: "Supprimer ce client ?",
   patronExists: "Un client avec ce numéro de téléphone existe déjà.",
+  clientConsent: "J’ai l’autorisation de cette personne d’enregistrer ses informations.",
   givenName: "Prénom",
   familyName: "Nom",
   noClients: "Aucun client pour le moment.",

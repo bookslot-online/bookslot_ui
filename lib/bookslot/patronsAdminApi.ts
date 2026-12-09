@@ -13,6 +13,7 @@ export type PatronAdminDto = {
   email?: string;
   note?: string;
   locale?: string;
+  staffAttestedConsentAt?: string;
   visitCount?: number;
   lastVisitAt?: string | null;
   nextVisitAt?: string | null;
@@ -34,7 +35,9 @@ export async function fetchPatronReservations(id: string): Promise<ReservationPu
   );
 }
 
-export async function createPatron(body: Omit<PatronAdminDto, "id">): Promise<PatronAdminDto> {
+export async function createPatron(
+  body: Omit<PatronAdminDto, "id"> & { staffAttestedConsentAt?: string },
+): Promise<PatronAdminDto> {
   return fetchJSON<PatronAdminDto>(`${API_BASE}/api/v1/bookslot/admin/patrons`, {
     method: "POST",
     body: JSON.stringify(body),

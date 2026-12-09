@@ -5,6 +5,7 @@ import { Pencil, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { ClientLanguageSelect } from "@/components/admin/ClientLanguageSelect";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
+import { ConsentCheckbox } from "@/components/legal/ConsentCheckbox";
 import { currentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
 import {
   createPatron,
@@ -34,6 +35,7 @@ export default function AdminClientsPage() {
   const [pending, setPending] = useState(false);
   const [editing, setEditing] = useState<PatronAdminDto | null>(null);
   const [form, setForm] = useState({ ...EMPTY_FIELDS, locale });
+  const [staffConsent, setStaffConsent] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [deletePending, setDeletePending] = useState(false);
 
@@ -57,12 +59,14 @@ export default function AdminClientsPage() {
       note: patron.note ?? "",
       locale: normalizeAppLocale(patron.locale || locale),
     });
+    setStaffConsent(false);
     setError(null);
   }
 
   function resetEditor() {
     setEditing(null);
     setForm({ ...EMPTY_FIELDS, locale });
+    setStaffConsent(false);
   }
 
   async function saveClient(e: React.FormEvent) {
@@ -81,7 +85,12 @@ export default function AdminClientsPage() {
       if (editing) {
         await patchPatron(editing.id, body);
       } else {
-        await createPatron({ workspaceId, ...body });
+        if (!staffConsent) return;
+        await createPatron({
+          workspaceId,
+          ...body,
+          staffAttestedConsentAt: new Date().toISOString(),
+        });
       }
       resetEditor();
       await reload();
@@ -170,8 +179,19 @@ export default function AdminClientsPage() {
             onChange={(e) => setForm((f) => ({ ...f, note: e.target.value }))}
           />
         </label>
+        {!editing ? (
+          <div className="sm:col-span-3">
+            <ConsentCheckbox id="admin-client-consent" checked={staffConsent} onChange={setStaffConsent}>
+              {t.admin.clientConsent}
+            </ConsentCheckbox>
+          </div>
+        ) : null}
         <div className="flex flex-wrap gap-2 sm:col-span-3">
-          <button type="submit" disabled={pending} className="btn-primary disabled:opacity-50">
+          <button
+            type="submit"
+            disabled={pending || (!editing && !staffConsent)}
+            className="btn-primary disabled:opacity-50"
+          >
             {pending ? "…" : editing ? t.admin.saveClient : t.admin.addClient}
           </button>
           {editing ? (

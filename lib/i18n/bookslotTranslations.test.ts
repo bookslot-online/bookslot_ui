@@ -155,6 +155,20 @@ describe("bookslotTranslations signup phone booking alerts copy", () => {
   });
 });
 
+describe("bookslotTranslations admin client consent", () => {
+  it("includes staff attestation copy in every locale catalog", () => {
+    expect(bookslotTranslations("en").admin.clientConsent).toBe(
+      "I have this person’s permission to save their details.",
+    );
+    for (const locale of APP_LOCALES) {
+      expect(
+        bookslotTranslations(locale).admin.clientConsent.length,
+        `${locale}.admin.clientConsent`,
+      ).toBeGreaterThan(0);
+    }
+  });
+});
+
 describe("bookslotTranslations hero copy position", () => {
   it("exposes copy-position admin copy in every locale catalog", () => {
     for (const locale of APP_LOCALES) {

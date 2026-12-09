@@ -7,6 +7,7 @@ import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { BookingCalendar } from "@/components/salon/booking/BookingCalendar";
 import { AppSelect } from "@/components/ui/AppSelect";
 import { CheckboxField } from "@/components/ui/Checkbox";
+import { ConsentCheckbox } from "@/components/legal/ConsentCheckbox";
 import { fetchPatrons } from "@/lib/bookslot/patronsAdminApi";
 import { formatPatronDisplayName } from "@/lib/bookslot/patronDisplay";
 import { fetchAdminTreatments } from "@/lib/bookslot/treatmentsAdminApi";
@@ -32,7 +33,7 @@ export type CalendarEventSavePayload = BusyBlockDraft & {
   repeatWeeks: number;
   patronId: string;
   treatmentId: string;
-  newClient?: { givenName: string; familyName: string; phone: string };
+  newClient?: { givenName: string; familyName: string; phone: string; staffAttestedConsentAt: string };
 };
 
 export function BusyBlockDialog({
@@ -72,6 +73,7 @@ export function BusyBlockDialog({
   const [newGivenName, setNewGivenName] = useState("");
   const [newFamilyName, setNewFamilyName] = useState("");
   const [newPhone, setNewPhone] = useState("");
+  const [staffConsent, setStaffConsent] = useState(false);
   const [timeError, setTimeError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -104,6 +106,7 @@ export function BusyBlockDialog({
       setNewGivenName("");
       setNewFamilyName("");
       setNewPhone("");
+      setStaffConsent(false);
       setTimeError(null);
       setFormError(null);
       if (!dialog.open) dialog.showModal();
@@ -161,6 +164,9 @@ export function BusyBlockDialog({
                   setFormError(t.admin.phoneRequired);
                   return;
                 }
+                if (!staffConsent) {
+                  return;
+                }
               }
               if (!treatmentId) {
                 setFormError(t.admin.serviceRequired);
@@ -184,6 +190,7 @@ export function BusyBlockDialog({
                       givenName: newGivenName.trim(),
                       familyName: newFamilyName.trim(),
                       phone: newPhone.trim(),
+                      staffAttestedConsentAt: new Date().toISOString(),
                     }
                   : undefined,
             });
@@ -289,6 +296,15 @@ export function BusyBlockDialog({
                       }}
                     />
                   </label>
+                  <div className="col-span-2">
+                    <ConsentCheckbox
+                      id="calendar-new-client-consent"
+                      checked={staffConsent}
+                      onChange={setStaffConsent}
+                    >
+                      {t.admin.clientConsent}
+                    </ConsentCheckbox>
+                  </div>
                 </div>
               ) : null}
               {patrons.length === 0 && patronId !== NEW_CLIENT && !patronsQuery.isLoading ? (
@@ -418,7 +434,11 @@ export function BusyBlockDialog({
             <button type="button" className="btn-secondary" disabled={pending} onClick={onClose}>
               {t.common.cancel}
             </button>
-            <button type="submit" className="btn-primary" disabled={pending}>
+            <button
+              type="submit"
+              className="btn-primary"
+              disabled={pending || (kind === "reservation" && patronId === NEW_CLIENT && !staffConsent)}
+            >
               {pending ? "…" : t.admin.busyBlockAdd}
             </button>
           </div>
