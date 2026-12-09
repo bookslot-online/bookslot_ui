@@ -39,6 +39,30 @@ export type LegalCopy = {
   cookieNecessaryAlways: string;
   mapsDisabledHint: string;
   cookieChangeChoices: string;
+  deleteRequestTitle: string;
+  deleteRequestIntro: string;
+  deleteRequestHostLabel: string;
+  deleteRequestPhone: string;
+  deleteRequestName: string;
+  deleteRequestMessage: string;
+  deleteRequestSubmit: string;
+  deleteRequestSuccess: string;
+  reportTitle: string;
+  reportIntro: string;
+  reportHostLabel: string;
+  reportUrl: string;
+  reportKind: string;
+  reportKindCopyright: string;
+  reportKindPersonalData: string;
+  reportKindIllegal: string;
+  reportKindOther: string;
+  reportEmail: string;
+  reportDetails: string;
+  reportSubmit: string;
+  reportSuccess: string;
+  formErrorRequired: string;
+  formErrorRateLimited: string;
+  formErrorGeneric: string;
 };
 
 export const LEGAL_PAGE_LINKS = [
@@ -85,6 +109,32 @@ const en = withImprint({
   cookieNecessaryAlways: "Always on",
   mapsDisabledHint: "Enable Maps in cookie settings to use address autocomplete.",
   cookieChangeChoices: "Change cookie choices",
+  deleteRequestTitle: "Request deletion",
+  deleteRequestIntro:
+    "If you booked as a guest and do not have a login, send this form. A person will use your phone number to find and delete Bookslot records. This is a request, not instant deletion.",
+  deleteRequestHostLabel: "Salon site (optional)",
+  deleteRequestPhone: "Phone",
+  deleteRequestName: "Name (optional)",
+  deleteRequestMessage: "Message (optional)",
+  deleteRequestSubmit: "Send deletion request",
+  deleteRequestSuccess: "We received your request. We will follow up using the phone number you gave.",
+  reportTitle: "Report content",
+  reportIntro:
+    "Use this form to tell us about copyright, personal-data, illegal, or other problems on a salon site. Bookslot hosts the software; a person reviews notices and may unpublish after review.",
+  reportHostLabel: "Salon host label (optional)",
+  reportUrl: "URL (optional)",
+  reportKind: "What is wrong",
+  reportKindCopyright: "Copyright",
+  reportKindPersonalData: "Personal data",
+  reportKindIllegal: "Illegal content",
+  reportKindOther: "Other",
+  reportEmail: "Your email",
+  reportDetails: "Details",
+  reportSubmit: "Send report",
+  reportSuccess: "We received your report. We will email you at the address you gave.",
+  formErrorRequired: "Please fill in the required fields.",
+  formErrorRateLimited: "Too many requests. Try again later.",
+  formErrorGeneric: "Could not send. Try again or email support@bookslot.online.",
   privacyBody: [
     "Bookslot is operated by Denys Panasiuk. Contact: support@bookslot.online. This policy describes how we handle personal data for the Bookslot software at bookslot.online. It is written for GDPR, EU ePrivacy, and Ukrainian personal-data rules as a strict baseline. It is not a claim that Bookslot is compliant in every country.",
     "Owner accounts. When you register as a salon owner we collect your name, email, phone, and password so we can run your account. Denys Panasiuk is the controller of owner-account data.",
@@ -151,6 +201,32 @@ const uk = withImprint({
   cookieNecessaryAlways: "Завжди увімкнено",
   mapsDisabledHint: "Увімкніть Maps у налаштуваннях cookie, щоб користуватись автозаповненням адреси.",
   cookieChangeChoices: "Змінити вибір cookie",
+  deleteRequestTitle: "Запит на видалення",
+  deleteRequestIntro:
+    "Якщо ви бронювали як гість і не маєте входу, надішліть цю форму. Людина використає ваш номер телефону, щоб знайти й видалити записи Bookslot. Це запит, а не миттєве видалення.",
+  deleteRequestHostLabel: "Сайт салону (необов’язково)",
+  deleteRequestPhone: "Телефон",
+  deleteRequestName: "Ім’я (необов’язково)",
+  deleteRequestMessage: "Повідомлення (необов’язково)",
+  deleteRequestSubmit: "Надіслати запит на видалення",
+  deleteRequestSuccess: "Ми отримали ваш запит. Зв’яжемося за номером телефону, який ви вказали.",
+  reportTitle: "Повідомити про контент",
+  reportIntro:
+    "Ця форма для скарг про авторське право, персональні дані, незаконний чи інший проблемний контент на сайті салону. Bookslot надає програмне забезпечення; людина розглядає повідомлення і може зняти сайт з публікації після перевірки.",
+  reportHostLabel: "Мітка хоста салону (необов’язково)",
+  reportUrl: "URL (необов’язково)",
+  reportKind: "Що не так",
+  reportKindCopyright: "Авторське право",
+  reportKindPersonalData: "Персональні дані",
+  reportKindIllegal: "Незаконний контент",
+  reportKindOther: "Інше",
+  reportEmail: "Ваша електронна пошта",
+  reportDetails: "Подробиці",
+  reportSubmit: "Надіслати повідомлення",
+  reportSuccess: "Ми отримали ваше повідомлення. Напишемо на адресу, яку ви вказали.",
+  formErrorRequired: "Заповніть обов’язкові поля.",
+  formErrorRateLimited: "Забагато запитів. Спробуйте пізніше.",
+  formErrorGeneric: "Не вдалося надіслати. Спробуйте ще раз або напишіть на support@bookslot.online.",
   privacyBody: [
     "Bookslot веде Денис Панасюк (Denys Panasiuk). Контакт: support@bookslot.online. Ця політика описує, як ми обробляємо персональні дані програмного забезпечення Bookslot на bookslot.online. Текст написаний під GDPR, ePrivacy ЄС і правила захисту персональних даних України як сувору основу. Це не заява, що Bookslot відповідає законодавству кожної країни.",
     "Облікові записи власників. Коли ви реєструєтесь як власник салону, ми збираємо ім’я, електронну пошту, телефон і пароль, щоб вести ваш акаунт. Денис Панасюк є контролером даних облікових записів власників.",
@@ -217,6 +293,32 @@ const ru = withImprint({
   cookieNecessaryAlways: "Всегда включено",
   mapsDisabledHint: "Включите Maps в настройках cookie, чтобы пользоваться автозаполнением адреса.",
   cookieChangeChoices: "Изменить выбор cookie",
+  deleteRequestTitle: "Запрос на удаление",
+  deleteRequestIntro:
+    "Если вы бронировали как гость и у вас нет входа, отправьте эту форму. Человек использует ваш номер телефона, чтобы найти и удалить записи Bookslot. Это запрос, а не мгновенное удаление.",
+  deleteRequestHostLabel: "Сайт салона (необязательно)",
+  deleteRequestPhone: "Телефон",
+  deleteRequestName: "Имя (необязательно)",
+  deleteRequestMessage: "Сообщение (необязательно)",
+  deleteRequestSubmit: "Отправить запрос на удаление",
+  deleteRequestSuccess: "Мы получили ваш запрос. Свяжемся по номеру телефона, который вы указали.",
+  reportTitle: "Сообщить о контенте",
+  reportIntro:
+    "Эта форма для жалоб об авторском праве, персональных данных, незаконном или ином проблемном контенте на сайте салона. Bookslot предоставляет программное обеспечение; человек рассматривает уведомления и может снять сайт с публикации после проверки.",
+  reportHostLabel: "Метка хоста салона (необязательно)",
+  reportUrl: "URL (необязательно)",
+  reportKind: "Что не так",
+  reportKindCopyright: "Авторское право",
+  reportKindPersonalData: "Персональные данные",
+  reportKindIllegal: "Незаконный контент",
+  reportKindOther: "Другое",
+  reportEmail: "Ваша электронная почта",
+  reportDetails: "Подробности",
+  reportSubmit: "Отправить сообщение",
+  reportSuccess: "Мы получили ваше сообщение. Напишем на адрес, который вы указали.",
+  formErrorRequired: "Заполните обязательные поля.",
+  formErrorRateLimited: "Слишком много запросов. Попробуйте позже.",
+  formErrorGeneric: "Не удалось отправить. Попробуйте ещё раз или напишите на support@bookslot.online.",
   privacyBody: [
     "Bookslot ведёт Денис Панасюк (Denys Panasiuk). Контакт: support@bookslot.online. Эта политика описывает, как мы обрабатываем персональные данные программного обеспечения Bookslot на bookslot.online. Текст написан под GDPR, ePrivacy ЕС и правила защиты персональных данных Украины как строгую основу. Это не заявление, что Bookslot соответствует законам каждой страны.",
     "Аккаунты владельцев. Когда вы регистрируетесь как владелец салона, мы собираем имя, электронную почту, телефон и пароль, чтобы вести ваш аккаунт. Денис Панасюк — контролёр данных аккаунтов владельцев.",
@@ -283,6 +385,32 @@ const de = withImprint({
   cookieNecessaryAlways: "Immer aktiv",
   mapsDisabledHint: "Aktivieren Sie Maps in den Cookie-Einstellungen, um die Adressautovervollständigung zu nutzen.",
   cookieChangeChoices: "Cookie-Auswahl ändern",
+  deleteRequestTitle: "Löschung beantragen",
+  deleteRequestIntro:
+    "Wenn Sie als Gast gebucht haben und kein Login besitzen, senden Sie dieses Formular. Eine Person nutzt Ihre Telefonnummer, um Bookslot-Datensätze zu finden und zu löschen. Das ist ein Antrag, keine sofortige Löschung.",
+  deleteRequestHostLabel: "Salon-Website (optional)",
+  deleteRequestPhone: "Telefon",
+  deleteRequestName: "Name (optional)",
+  deleteRequestMessage: "Nachricht (optional)",
+  deleteRequestSubmit: "Löschantrag senden",
+  deleteRequestSuccess: "Wir haben Ihren Antrag erhalten. Wir melden uns über die angegebene Telefonnummer.",
+  reportTitle: "Inhalt melden",
+  reportIntro:
+    "Nutzen Sie dieses Formular für Urheberrecht, personenbezogene Daten, illegale oder andere Probleme auf einer Salon-Website. Bookslot stellt die Software bereit; eine Person prüft Hinweise und kann nach Prüfung die Veröffentlichung aufheben.",
+  reportHostLabel: "Salon-Hostlabel (optional)",
+  reportUrl: "URL (optional)",
+  reportKind: "Was ist falsch",
+  reportKindCopyright: "Urheberrecht",
+  reportKindPersonalData: "Personenbezogene Daten",
+  reportKindIllegal: "Illegaler Inhalt",
+  reportKindOther: "Sonstiges",
+  reportEmail: "Ihre E-Mail",
+  reportDetails: "Einzelheiten",
+  reportSubmit: "Meldung senden",
+  reportSuccess: "Wir haben Ihre Meldung erhalten. Wir schreiben an die angegebene Adresse.",
+  formErrorRequired: "Bitte füllen Sie die Pflichtfelder aus.",
+  formErrorRateLimited: "Zu viele Anfragen. Versuchen Sie es später erneut.",
+  formErrorGeneric: "Senden fehlgeschlagen. Versuchen Sie es erneut oder schreiben Sie an support@bookslot.online.",
   privacyBody: [
     "Bookslot wird von Denys Panasiuk betrieben. Kontakt: support@bookslot.online. Diese Erklärung beschreibt, wie wir personenbezogene Daten für die Bookslot-Software auf bookslot.online verarbeiten. Sie ist für die DSGVO, die EU-ePrivacy-Vorschriften und die ukrainischen Datenschutzregeln als strengen Maßstab geschrieben. Sie ist keine Behauptung, Bookslot sei in jedem Land rechtskonform.",
     "Inhaber-Konten. Wenn Sie sich als Saloninhaber registrieren, erheben wir Name, E-Mail, Telefon und Passwort, um Ihr Konto zu führen. Denys Panasiuk ist der Verantwortliche für die Daten der Inhaber-Konten.",
@@ -349,6 +477,32 @@ const fr = withImprint({
   cookieNecessaryAlways: "Toujours activé",
   mapsDisabledHint: "Activez Maps dans les paramètres de cookies pour utiliser l’autocomplétion d’adresse.",
   cookieChangeChoices: "Modifier les choix de cookies",
+  deleteRequestTitle: "Demander la suppression",
+  deleteRequestIntro:
+    "Si vous avez réservé en tant qu’invité sans compte, envoyez ce formulaire. Une personne utilisera votre numéro de téléphone pour trouver et supprimer les enregistrements Bookslot. C’est une demande, pas une suppression instantanée.",
+  deleteRequestHostLabel: "Site du salon (facultatif)",
+  deleteRequestPhone: "Téléphone",
+  deleteRequestName: "Nom (facultatif)",
+  deleteRequestMessage: "Message (facultatif)",
+  deleteRequestSubmit: "Envoyer la demande de suppression",
+  deleteRequestSuccess: "Nous avons reçu votre demande. Nous vous recontacterons via le numéro indiqué.",
+  reportTitle: "Signaler un contenu",
+  reportIntro:
+    "Utilisez ce formulaire pour signaler un problème de droit d’auteur, de données personnelles, de contenu illégal ou autre sur un site de salon. Bookslot fournit le logiciel ; une personne examine les notices et peut retirer la publication après examen.",
+  reportHostLabel: "Libellé d’hôte du salon (facultatif)",
+  reportUrl: "URL (facultatif)",
+  reportKind: "Quel est le problème",
+  reportKindCopyright: "Droit d’auteur",
+  reportKindPersonalData: "Données personnelles",
+  reportKindIllegal: "Contenu illégal",
+  reportKindOther: "Autre",
+  reportEmail: "Votre e-mail",
+  reportDetails: "Détails",
+  reportSubmit: "Envoyer le signalement",
+  reportSuccess: "Nous avons reçu votre signalement. Nous vous écrirons à l’adresse indiquée.",
+  formErrorRequired: "Veuillez remplir les champs obligatoires.",
+  formErrorRateLimited: "Trop de demandes. Réessayez plus tard.",
+  formErrorGeneric: "Envoi impossible. Réessayez ou écrivez à support@bookslot.online.",
   privacyBody: [
     "Bookslot est exploité par Denys Panasiuk. Contact : support@bookslot.online. Cette politique décrit comment nous traitons les données personnelles du logiciel Bookslot sur bookslot.online. Elle est rédigée pour le RGPD, l’ePrivacy de l’UE et les règles ukrainiennes sur les données personnelles comme base stricte. Elle n’affirme pas que Bookslot est conforme dans chaque pays.",
     "Comptes propriétaires. Lorsque vous vous inscrivez comme propriétaire de salon, nous collectons votre nom, e-mail, téléphone et mot de passe pour gérer votre compte. Denys Panasiuk est le responsable du traitement des données des comptes propriétaires.",
@@ -415,6 +569,32 @@ const es = withImprint({
   cookieNecessaryAlways: "Siempre activas",
   mapsDisabledHint: "Active Maps en la configuración de cookies para usar el autocompletado de direcciones.",
   cookieChangeChoices: "Cambiar la elección de cookies",
+  deleteRequestTitle: "Solicitar eliminación",
+  deleteRequestIntro:
+    "Si reservó como invitado y no tiene acceso, envíe este formulario. Una persona usará su teléfono para encontrar y borrar registros de Bookslot. Es una solicitud, no una eliminación instantánea.",
+  deleteRequestHostLabel: "Sitio del salón (opcional)",
+  deleteRequestPhone: "Teléfono",
+  deleteRequestName: "Nombre (opcional)",
+  deleteRequestMessage: "Mensaje (opcional)",
+  deleteRequestSubmit: "Enviar solicitud de eliminación",
+  deleteRequestSuccess: "Recibimos su solicitud. Le contactaremos con el número de teléfono que indicó.",
+  reportTitle: "Denunciar contenido",
+  reportIntro:
+    "Use este formulario para informar de derechos de autor, datos personales, contenido ilegal u otros problemas en un sitio de salón. Bookslot ofrece el software; una persona revisa los avisos y puede despublicar tras la revisión.",
+  reportHostLabel: "Etiqueta de host del salón (opcional)",
+  reportUrl: "URL (opcional)",
+  reportKind: "Qué está mal",
+  reportKindCopyright: "Derechos de autor",
+  reportKindPersonalData: "Datos personales",
+  reportKindIllegal: "Contenido ilegal",
+  reportKindOther: "Otro",
+  reportEmail: "Su correo",
+  reportDetails: "Detalles",
+  reportSubmit: "Enviar denuncia",
+  reportSuccess: "Recibimos su denuncia. Le escribiremos a la dirección indicada.",
+  formErrorRequired: "Rellene los campos obligatorios.",
+  formErrorRateLimited: "Demasiadas solicitudes. Inténtelo más tarde.",
+  formErrorGeneric: "No se pudo enviar. Inténtelo de nuevo o escriba a support@bookslot.online.",
   privacyBody: [
     "Bookslot lo opera Denys Panasiuk. Contacto: support@bookslot.online. Esta política describe cómo tratamos los datos personales del software Bookslot en bookslot.online. Está redactada para el RGPD, la ePrivacy de la UE y las normas ucranianas de datos personales como base estricta. No afirma que Bookslot cumpla la ley de cada país.",
     "Cuentas de titulares. Cuando se registra como titular de un salón, recogemos nombre, correo, teléfono y contraseña para gestionar su cuenta. Denys Panasiuk es el responsable del tratamiento de los datos de las cuentas de titulares.",
@@ -481,6 +661,32 @@ const ptBR = withImprint({
   cookieNecessaryAlways: "Sempre ativas",
   mapsDisabledHint: "Ative o Maps nas configurações de cookies para usar o preenchimento automático de endereço.",
   cookieChangeChoices: "Alterar escolhas de cookies",
+  deleteRequestTitle: "Pedir exclusão",
+  deleteRequestIntro:
+    "Se você agendou como convidado e não tem login, envie este formulário. Uma pessoa usará seu telefone para encontrar e apagar registros do Bookslot. Isto é um pedido, não uma exclusão instantânea.",
+  deleteRequestHostLabel: "Site do salão (opcional)",
+  deleteRequestPhone: "Telefone",
+  deleteRequestName: "Nome (opcional)",
+  deleteRequestMessage: "Mensagem (opcional)",
+  deleteRequestSubmit: "Enviar pedido de exclusão",
+  deleteRequestSuccess: "Recebemos o seu pedido. Entraremos em contato pelo telefone informado.",
+  reportTitle: "Denunciar conteúdo",
+  reportIntro:
+    "Use este formulário para relatar direitos autorais, dados pessoais, conteúdo ilegal ou outros problemas em um site de salão. O Bookslot fornece o software; uma pessoa analisa os avisos e pode despublicar após a revisão.",
+  reportHostLabel: "Rótulo de host do salão (opcional)",
+  reportUrl: "URL (opcional)",
+  reportKind: "O que está errado",
+  reportKindCopyright: "Direitos autorais",
+  reportKindPersonalData: "Dados pessoais",
+  reportKindIllegal: "Conteúdo ilegal",
+  reportKindOther: "Outro",
+  reportEmail: "Seu e-mail",
+  reportDetails: "Detalhes",
+  reportSubmit: "Enviar denúncia",
+  reportSuccess: "Recebemos a sua denúncia. Escreveremos para o endereço informado.",
+  formErrorRequired: "Preencha os campos obrigatórios.",
+  formErrorRateLimited: "Muitos pedidos. Tente novamente mais tarde.",
+  formErrorGeneric: "Não foi possível enviar. Tente de novo ou escreva para support@bookslot.online.",
   privacyBody: [
     "O Bookslot é operado por Denys Panasiuk. Contato: support@bookslot.online. Esta política descreve como tratamos dados pessoais do software Bookslot em bookslot.online. Foi redigida para o GDPR, a ePrivacy da UE e as regras ucranianas de dados pessoais como base rigorosa. Não afirma que o Bookslot está em conformidade em todos os países.",
     "Contas de titulares. Ao se cadastrar como dono de salão, coletamos nome, e-mail, telefone e senha para administrar sua conta. Denys Panasiuk é o controlador dos dados das contas de titulares.",
@@ -547,6 +753,32 @@ const cs = withImprint({
   cookieNecessaryAlways: "Vždy zapnuto",
   mapsDisabledHint: "Zapněte Maps v nastavení cookies, abyste mohli používat doplňování adresy.",
   cookieChangeChoices: "Změnit volbu cookies",
+  deleteRequestTitle: "Žádost o výmaz",
+  deleteRequestIntro:
+    "Pokud jste si rezervovali jako host bez přihlášení, odešlete tento formulář. Člověk použije vaše telefonní číslo k nalezení a smazání záznamů Bookslot. Jde o žádost, ne o okamžitý výmaz.",
+  deleteRequestHostLabel: "Web salonu (volitelné)",
+  deleteRequestPhone: "Telefon",
+  deleteRequestName: "Jméno (volitelné)",
+  deleteRequestMessage: "Zpráva (volitelné)",
+  deleteRequestSubmit: "Odeslat žádost o výmaz",
+  deleteRequestSuccess: "Žádost jsme přijali. Ozveme se na telefonní číslo, které jste uvedli.",
+  reportTitle: "Nahlásit obsah",
+  reportIntro:
+    "Tímto formulářem nahlaste autorská práva, osobní údaje, nezákonný nebo jiný problematický obsah na webu salonu. Bookslot poskytuje software; člověk oznámení posoudí a po kontrole může zrušit zveřejnění.",
+  reportHostLabel: "Hostitel salonu (volitelné)",
+  reportUrl: "URL (volitelné)",
+  reportKind: "Co je špatně",
+  reportKindCopyright: "Autorská práva",
+  reportKindPersonalData: "Osobní údaje",
+  reportKindIllegal: "Nezákonný obsah",
+  reportKindOther: "Jiné",
+  reportEmail: "Váš e-mail",
+  reportDetails: "Podrobnosti",
+  reportSubmit: "Odeslat hlášení",
+  reportSuccess: "Hlášení jsme přijali. Napíšeme na uvedenou adresu.",
+  formErrorRequired: "Vyplňte povinná pole.",
+  formErrorRateLimited: "Příliš mnoho požadavků. Zkuste to později.",
+  formErrorGeneric: "Odeslání se nezdařilo. Zkuste to znovu nebo napište na support@bookslot.online.",
   privacyBody: [
     "Bookslot provozuje Denys Panasiuk. Kontakt: support@bookslot.online. Tyto zásady popisují, jak zpracováváme osobní údaje softwaru Bookslot na bookslot.online. Jsou napsány pro GDPR, ePrivacy EU a ukrajinská pravidla o osobních údajích jako přísný základ. Nejde o tvrzení, že Bookslot splňuje právo každé země.",
     "Účty majitelů. Při registraci jako majitel salonu shromažďujeme jméno, e-mail, telefon a heslo, abychom vedli váš účet. Denys Panasiuk je správcem údajů účtů majitelů.",
@@ -613,6 +845,32 @@ const pl = withImprint({
   cookieNecessaryAlways: "Zawsze włączone",
   mapsDisabledHint: "Włącz Maps w ustawieniach cookie, aby korzystać z autouzupełniania adresu.",
   cookieChangeChoices: "Zmień wybór cookie",
+  deleteRequestTitle: "Wniosek o usunięcie",
+  deleteRequestIntro:
+    "Jeśli rezerwowałeś jako gość bez logowania, wyślij ten formularz. Osoba użyje Twojego numeru telefonu, aby znaleźć i usunąć zapisy Bookslot. To wniosek, nie natychmiastowe usunięcie.",
+  deleteRequestHostLabel: "Strona salonu (opcjonalnie)",
+  deleteRequestPhone: "Telefon",
+  deleteRequestName: "Imię (opcjonalnie)",
+  deleteRequestMessage: "Wiadomość (opcjonalnie)",
+  deleteRequestSubmit: "Wyślij wniosek o usunięcie",
+  deleteRequestSuccess: "Otrzymaliśmy wniosek. Skontaktujemy się pod podanym numerem telefonu.",
+  reportTitle: "Zgłoś treść",
+  reportIntro:
+    "Użyj tego formularza, aby zgłosić prawa autorskie, dane osobowe, nielegalną lub inną problematyczną treść na stronie salonu. Bookslot dostarcza oprogramowanie; osoba rozpatruje zgłoszenia i może wycofać publikację po przeglądzie.",
+  reportHostLabel: "Etykieta hosta salonu (opcjonalnie)",
+  reportUrl: "URL (opcjonalnie)",
+  reportKind: "Co jest nie tak",
+  reportKindCopyright: "Prawa autorskie",
+  reportKindPersonalData: "Dane osobowe",
+  reportKindIllegal: "Nielegalna treść",
+  reportKindOther: "Inne",
+  reportEmail: "Twój e-mail",
+  reportDetails: "Szczegóły",
+  reportSubmit: "Wyślij zgłoszenie",
+  reportSuccess: "Otrzymaliśmy zgłoszenie. Napiszemy na podany adres.",
+  formErrorRequired: "Wypełnij wymagane pola.",
+  formErrorRateLimited: "Zbyt wiele żądań. Spróbuj później.",
+  formErrorGeneric: "Nie udało się wysłać. Spróbuj ponownie lub napisz na support@bookslot.online.",
   privacyBody: [
     "Bookslot prowadzi Denys Panasiuk. Kontakt: support@bookslot.online. Ta polityka opisuje, jak przetwarzamy dane osobowe oprogramowania Bookslot na bookslot.online. Jest napisana pod RODO, ePrivacy UE i ukraińskie przepisy o danych osobowych jako rygorystyczną podstawę. To nie jest oświadczenie, że Bookslot jest zgodny z prawem każdego kraju.",
     "Konta właścicieli. Gdy rejestrujesz się jako właściciel salonu, zbieramy imię, e-mail, telefon i hasło, aby prowadzić konto. Denys Panasiuk jest administratorem danych kont właścicieli.",

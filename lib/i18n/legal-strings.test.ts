@@ -10,6 +10,8 @@ describe("legalStrings", () => {
     expect(t.refundTitle).toMatch(/refund/i);
     expect(t.cookiesTitle).toMatch(/cookie/i);
     expect(t.licensesTitle).toMatch(/license/i);
+    expect(t.deleteRequestTitle).toMatch(/delet/i);
+    expect(t.reportTitle).toMatch(/report/i);
     expect(t.imprintName).toBe("Denys Panasiuk · Bookslot · support@bookslot.online");
     expect(t.imprintAddress).toBe("Contact address: available on request at support@bookslot.online");
     expect(t.privacyBody.join(" ")).toMatch(/processor/i);
@@ -30,6 +32,13 @@ describe("legalStrings", () => {
       expect(t.cookieNotUsed.trim().length).toBeGreaterThan(2);
       expect(t.mapsDisabledHint.trim().length).toBeGreaterThan(8);
       expect(t.cookieChangeChoices.trim().length).toBeGreaterThan(4);
+      expect(t.deleteRequestTitle.trim().length).toBeGreaterThan(3);
+      expect(t.deleteRequestSubmit.trim().length).toBeGreaterThan(3);
+      expect(t.reportTitle.trim().length).toBeGreaterThan(3);
+      expect(t.reportKindCopyright.trim().length).toBeGreaterThan(2);
+      expect(t.reportKindPersonalData.trim().length).toBeGreaterThan(2);
+      expect(t.reportKindIllegal.trim().length).toBeGreaterThan(2);
+      expect(t.reportKindOther.trim().length).toBeGreaterThan(2);
     }
   });
 
@@ -106,6 +115,11 @@ describe("legalStrings", () => {
       expect(t.refundTitle, `${locale}.refundTitle`).not.toBe(en.refundTitle);
       expect(t.cookiesTitle, `${locale}.cookiesTitle`).not.toBe(en.cookiesTitle);
       expect(t.licensesTitle, `${locale}.licensesTitle`).not.toBe(en.licensesTitle);
+      expect(t.deleteRequestTitle, `${locale}.deleteRequestTitle`).not.toBe(en.deleteRequestTitle);
+      expect(t.deleteRequestSubmit, `${locale}.deleteRequestSubmit`).not.toBe(en.deleteRequestSubmit);
+      expect(t.reportTitle, `${locale}.reportTitle`).not.toBe(en.reportTitle);
+      expect(t.reportSubmit, `${locale}.reportSubmit`).not.toBe(en.reportSubmit);
+      expect(t.reportKindCopyright, `${locale}.reportKindCopyright`).not.toBe(en.reportKindCopyright);
       expect(t.backHome, `${locale}.backHome`).not.toBe(en.backHome);
       expect(t.effectiveDateLabel, `${locale}.effectiveDateLabel`).not.toBe(en.effectiveDateLabel);
       expect(t.privacyBody.join("\n"), `${locale}.privacyBody`).not.toBe(en.privacyBody.join("\n"));
@@ -137,6 +151,8 @@ describe("legal pages", () => {
       import("../../app/cookies/page"),
       import("../../app/refund/page"),
       import("../../app/licenses/page"),
+      import("../../app/privacy/delete-request/page"),
+      import("../../app/report/page"),
     ]);
     for (const mod of pages) {
       expect(mod.default).toEqual(expect.any(Function));
