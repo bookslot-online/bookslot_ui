@@ -26,7 +26,7 @@ export function ContentReportForm({ locale }: { locale: AppLocale }) {
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
     setError(null);
-    if (!email.trim() || !details.trim()) {
+    if (!email.trim() || !details.trim() || (!hostLabel.trim() && !url.trim())) {
       setError(t.formErrorRequired);
       return;
     }

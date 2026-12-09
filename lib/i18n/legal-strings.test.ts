@@ -63,6 +63,12 @@ describe("legalStrings", () => {
     expect(privacy).toMatch(/\/privacy\/delete-request/);
     expect(privacy).toMatch(/support@bookslot\.online/);
     expect(privacy).toMatch(/every country/i);
+    expect(privacy).toMatch(/do not sell/i);
+    expect(privacy).toMatch(/Recipients are hosting, email and SMS/);
+    expect(privacy).toMatch(/Maps only if consented/);
+    expect(privacy).toMatch(/Stripe when billing is live/);
+    expect(privacy).toMatch(/salon deletes the client/);
+    expect(privacy).toMatch(/owner account is purged/);
 
     const terms = t.termsBody.join(" ");
     expect(terms).toMatch(/publisher/i);
@@ -88,6 +94,7 @@ describe("legalStrings", () => {
     expect(cookies).toMatch(/app_locale/);
     expect(cookies).toMatch(/\btheme\b/);
     expect(cookies).toMatch(/bookslot_cookie_consent/);
+    expect(cookies).toMatch(/`bookslot_cookie_consent` in localStorage is necessary/);
     expect(cookies).toMatch(/OAuth/);
     expect(cookies).toMatch(/Google Maps Places/);
     expect(cookies).toMatch(/not used/i);

@@ -55,7 +55,7 @@ const en: BillingCopy = {
   bookingsPaused: "Guest bookings are paused until you subscribe.",
   freeNowTitle: "Bookslot is free for now",
   freeNowBody:
-    "Use every feature while we roll out payments. We will let you know in advance before anything is charged.",
+    "The live product is your site, services, calendar, and bookings. We will let you know in advance before anything is charged.",
 };
 
 const uk: BillingCopy = {
@@ -84,7 +84,7 @@ const uk: BillingCopy = {
   bookingsPaused: "Записи гостей зупинені, поки немає підписки.",
   freeNowTitle: "Bookslot зараз безкоштовний",
   freeNowBody:
-    "Користуйтесь усіма можливостями — оплату ще не підключено. Попередимо заздалегідь, перш ніж з’являться платежі.",
+    "Живий продукт — це ваш сайт, послуги, календар і записи. Попередимо заздалегідь, перш ніж з’являться платежі.",
 };
 
 const ru: BillingCopy = {
@@ -113,7 +113,7 @@ const ru: BillingCopy = {
   bookingsPaused: "Записи гостей остановлены, пока нет подписки.",
   freeNowTitle: "Bookslot сейчас бесплатный",
   freeNowBody:
-    "Пользуйтесь всеми возможностями — оплату ещё не подключили. Заранее сообщим, когда появятся способы оплаты.",
+    "Живой продукт — это ваш сайт, услуги, календарь и записи. Заранее сообщим, когда появятся способы оплаты.",
 };
 
 const cs: BillingCopy = {
@@ -142,7 +142,7 @@ const cs: BillingCopy = {
   bookingsPaused: "Rezervace hostů jsou pozastaveny, dokud se nepředplatíte.",
   freeNowTitle: "Bookslot je zatím zdarma",
   freeNowBody:
-    "Využívejte všechny funkce — platby zatím nepřidáváme. Dáme vám vědět předem, než se objeví účtování.",
+    "Živý produkt je váš web, služby, kalendář a rezervace. Dáme vám vědět předem, než se objeví účtování.",
 };
 
 const de: BillingCopy = {
@@ -171,7 +171,7 @@ const de: BillingCopy = {
   bookingsPaused: "Gästebuchungen sind pausiert, bis Sie ein Abo abschließen.",
   freeNowTitle: "Bookslot ist derzeit kostenlos",
   freeNowBody:
-    "Nutzen Sie alle Funktionen — Zahlungen sind noch nicht aktiv. Wir informieren Sie rechtzeitig, bevor etwas kostet.",
+    "Das Live-Produkt ist Ihre Website, Leistungen, Kalender und Buchungen. Wir informieren Sie rechtzeitig, bevor etwas kostet.",
 };
 
 const fr: BillingCopy = {
@@ -200,7 +200,7 @@ const fr: BillingCopy = {
   bookingsPaused: "Les réservations clients sont en pause jusqu’à l’abonnement.",
   freeNowTitle: "Bookslot est gratuit pour l’instant",
   freeNowBody:
-    "Profitez de toutes les fonctions — les paiements ne sont pas encore activés. Nous vous préviendrons avant toute facturation.",
+    "Le produit en ligne, c’est votre site, vos prestations, le calendrier et les réservations. Nous vous préviendrons avant toute facturation.",
 };
 
 const byLocale: Partial<Record<AppLocale, BillingCopy>> = {

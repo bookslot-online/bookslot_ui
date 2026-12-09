@@ -42,6 +42,7 @@ describe("uiStrings", () => {
     for (const locale of APP_LOCALES) {
       expect(uiStrings(locale).bookingConsent.length, `${locale}.bookingConsent`).toBeGreaterThan(0);
     }
+    expect(uiStrings("pt-BR").bookingConsent).not.toBe(uiStrings("es").bookingConsent);
   });
 
   it("explains that a booking lands in the studio calendar", () => {

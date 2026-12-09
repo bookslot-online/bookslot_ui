@@ -26,6 +26,19 @@ describe("onboardingStrings", () => {
     }
   });
 
+  it("keeps unique consent copy for pl vs uk and pt-BR vs es", () => {
+    const consentKeys = [
+      "registerConsent",
+      "registerConsentTerms",
+      "registerConsentPrivacy",
+      "publishConsent",
+    ] as const;
+    for (const key of consentKeys) {
+      expect(onboardingStrings("pl")[key], `pl.${key}`).not.toBe(onboardingStrings("uk")[key]);
+      expect(onboardingStrings("pt-BR")[key], `pt-BR.${key}`).not.toBe(onboardingStrings("es")[key]);
+    }
+  });
+
   it("uses Ukrainian and English, never Czech staff copy", () => {
     expect(onboardingStrings("uk").registerTitle).toMatch(/акаунт/i);
     expect(onboardingStrings("en").registerTitle.toLowerCase()).toMatch(/first/);

@@ -923,16 +923,43 @@ const cs: OnboardingCopy = {
   phoneVerifySkipHint: "E-mail a oznámení v aplikaci zůstanou.",
 };
 
+const es: OnboardingCopy = {
+  ...en,
+  publishConsent:
+    "Soy responsable de todo en este sitio, incluidas las fotos, el texto y la información de los clientes. Tengo derecho a usar cada imagen. Bookslot solo proporciona el software.",
+  registerConsent: "Acepto los {terms} y la {privacy}.",
+  registerConsentTerms: "Términos",
+  registerConsentPrivacy: "Política de privacidad",
+};
+
+const ptBR: OnboardingCopy = {
+  ...en,
+  publishConsent:
+    "Sou responsável por tudo neste site, incluindo fotos, texto e informações de clientes. Tenho o direito de usar cada imagem. O Bookslot apenas fornece o software.",
+  registerConsent: "Aceito os {terms} e a {privacy}.",
+  registerConsentTerms: "Termos",
+  registerConsentPrivacy: "Política de privacidade",
+};
+
+const pl: OnboardingCopy = {
+  ...uk,
+  publishConsent:
+    "Odpowiadam za wszystko na tej stronie, w tym zdjęcia, tekst i dane klientów. Mam prawo używać każdego obrazu. Bookslot jedynie dostarcza oprogramowanie.",
+  registerConsent: "Zgadzam się na {terms} i {privacy}.",
+  registerConsentTerms: "Regulamin",
+  registerConsentPrivacy: "Politykę prywatności",
+};
+
 const byLocale: Partial<Record<AppLocale, OnboardingCopy>> = {
   en,
   uk,
   ru,
   de,
   fr,
-  es: en,
-  "pt-BR": en,
+  es,
+  "pt-BR": ptBR,
   cs,
-  pl: uk,
+  pl,
 };
 
 export function onboardingStrings(locale: AppLocale): OnboardingCopy {

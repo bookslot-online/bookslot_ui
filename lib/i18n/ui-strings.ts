@@ -561,6 +561,12 @@ const pl: UiCopy = {
   bookingConsent: "Zgadzam się, aby to studio i Bookslot użyły mojego imienia i telefonu do tej rezerwacji.",
 };
 
+const ptBR: UiCopy = {
+  ...es,
+  bookingConsent:
+    "Concordo que este salão e o Bookslot usem meu nome e telefone para fazer este agendamento.",
+};
+
 const byLocale: Record<AppLocale, UiCopy> = {
   uk,
   ru,
@@ -568,7 +574,7 @@ const byLocale: Record<AppLocale, UiCopy> = {
   de,
   fr,
   es,
-  "pt-BR": es,
+  "pt-BR": ptBR,
   cs,
   pl,
 };

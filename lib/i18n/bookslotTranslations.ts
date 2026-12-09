@@ -2802,9 +2802,21 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
   ru,
   de,
   fr,
-  es: { ...en, account: accountEs },
-  "pt-BR": { ...en, account: accountPtBr },
-  pl: { ...uk, account: accountPl },
+  es: {
+    ...en,
+    account: accountEs,
+    admin: { ...en.admin, clientConsent: "Tengo el permiso de esta persona para guardar sus datos." },
+  },
+  "pt-BR": {
+    ...en,
+    account: accountPtBr,
+    admin: { ...en.admin, clientConsent: "Tenho a permissão desta pessoa para salvar os dados dela." },
+  },
+  pl: {
+    ...uk,
+    account: accountPl,
+    admin: { ...uk.admin, clientConsent: "Mam zgodę tej osoby na zapisanie jej danych." },
+  },
 };
 
 export function bookslotTranslations(locale: AppLocale): BookslotTranslations {

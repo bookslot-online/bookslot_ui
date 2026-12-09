@@ -167,6 +167,18 @@ describe("bookslotTranslations admin client consent", () => {
       ).toBeGreaterThan(0);
     }
   });
+
+  it("does not inherit EN or UK clientConsent for es, pt-BR, or pl", () => {
+    const en = bookslotTranslations("en").admin.clientConsent;
+    const uk = bookslotTranslations("uk").admin.clientConsent;
+    const es = bookslotTranslations("es").admin.clientConsent;
+    const ptBr = bookslotTranslations("pt-BR").admin.clientConsent;
+    const pl = bookslotTranslations("pl").admin.clientConsent;
+    expect(es).not.toBe(en);
+    expect(ptBr).not.toBe(en);
+    expect(ptBr).not.toBe(es);
+    expect(pl).not.toBe(uk);
+  });
 });
 
 describe("bookslotTranslations hero copy position", () => {

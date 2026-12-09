@@ -34,6 +34,11 @@ describe("billingStrings", () => {
     }
   });
 
+  it("does not claim every feature in English free-now copy", () => {
+    expect(billingStrings("en").freeNowBody).not.toMatch(/every feature/i);
+    expect(billingStrings("en").freeNowBody).toMatch(/site, services, calendar, and bookings/i);
+  });
+
   it("falls back unknown locales to uk, never Czech", () => {
     const missing = billingStrings("missing" as AppLocale);
     expect(missing).toEqual(billingStrings("uk"));
