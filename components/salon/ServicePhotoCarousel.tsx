@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { ServiceResultPhotoFrame } from "@/components/media/ServiceResultPhotoFrame";
 import { BookslotImage } from "@/components/public/BookslotImage";
+import { isHeroVideo, resolveBookslotSrc } from "@/lib/bookslot/assetUrl";
 import type { UiCopy } from "@/lib/i18n/ui-strings";
 import { type ServiceResultPhotoLayout } from "@/lib/bookslot/serviceResultPhotoLayout";
 
@@ -44,12 +45,13 @@ export function ServicePhotoCarousel({
 
   useEffect(() => {
     if (count < 2 || paused || lightbox) return;
+    if (isHeroVideo(photos[current] ?? "")) return;
     if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       return;
     }
     const timer = window.setTimeout(() => go(1), IMAGE_MS);
     return () => window.clearTimeout(timer);
-  }, [count, current, go, paused, lightbox]);
+  }, [count, current, go, paused, lightbox, photos]);
 
   useEffect(() => {
     if (!lightbox) return;
@@ -114,6 +116,7 @@ export function ServicePhotoCarousel({
               layout={layouts?.[i]}
               alt={i === current ? alt : ""}
               sizes="(max-width: 768px) 100vw, 70vw"
+              autoPlay={i === current}
             />
           </div>
         ))}
@@ -193,12 +196,25 @@ export function ServicePhotoCarousel({
               <div className="salon-lightbox-stage">
                 {photos.map((src, i) => (
                   <div key={`${src}:full:${i}`} className={`salon-lightbox-slide ${i === current ? "is-active" : ""}`}>
-                    <BookslotImage
-                      src={src}
-                      alt={i === current ? alt : ""}
-                      fit="contain"
-                      sizes="100vw"
-                    />
+                    {isHeroVideo(src) ? (
+                      <video
+                        src={resolveBookslotSrc(src)}
+                        className="absolute inset-0 size-full object-contain"
+                        muted
+                        playsInline
+                        loop
+                        autoPlay={i === current}
+                        controls
+                        preload="metadata"
+                      />
+                    ) : (
+                      <BookslotImage
+                        src={src}
+                        alt={i === current ? alt : ""}
+                        fit="contain"
+                        sizes="100vw"
+                      />
+                    )}
                   </div>
                 ))}
               </div>

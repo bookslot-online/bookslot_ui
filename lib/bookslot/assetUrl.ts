@@ -20,6 +20,7 @@ export function isHeroVideo(src: string): boolean {
 export function usesNextImageOptimizer(src: string, resolved: string): boolean {
   if (src.startsWith("/api/") || src.startsWith("blob:") || src.startsWith("data:")) return false;
   if (/\.svg(\?|#|$)/i.test(src) || /\.svg(\?|#|$)/i.test(resolved)) return false;
+  if (isHeroVideo(src) || isHeroVideo(resolved)) return false;
   try {
     const u = new URL(resolved);
     if (u.pathname.includes("/api/v1/bookslot/public/portfolio-files/")) return false;
