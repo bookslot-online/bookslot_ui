@@ -27,8 +27,8 @@ describe("claimOutcomeFromPublicStatus", () => {
 });
 
 describe("shouldAttemptClaim", () => {
-  it("POSTs when a session exists for unclaimed or already-claimed bounce", () => {
-    expect(shouldAttemptClaim("UNCLAIMED", true)).toBe(true);
+  it("POSTs only the already-claimed bounce; unclaimed waits for owner consent", () => {
+    expect(shouldAttemptClaim("UNCLAIMED", true)).toBe(false);
     expect(shouldAttemptClaim("CLAIMED", true)).toBe(true);
     expect(shouldAttemptClaim("UNCLAIMED", false)).toBe(false);
     expect(shouldAttemptClaim("EXPIRED", true)).toBe(false);
@@ -43,5 +43,6 @@ describe("claimOutcomeFromApiError", () => {
     expect(claimOutcomeFromApiError("already_claimed", 409, "")).toBe("claimed");
     expect(claimOutcomeFromApiError("workspace_already_exists", 409, "")).toBe("already_owned");
     expect(claimOutcomeFromApiError("claim_forbidden_for_admin", 403, "")).toBe("already_owned");
+    expect(claimOutcomeFromApiError("content_responsibility_required", 400, "")).toBe("unclaimed");
   });
 });

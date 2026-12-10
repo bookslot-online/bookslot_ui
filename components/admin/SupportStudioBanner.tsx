@@ -2,13 +2,10 @@
 
 import { useState } from "react";
 import { Globe } from "lucide-react";
-import { ConsentCheckbox } from "@/components/legal/ConsentCheckbox";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
-import { acceptContentResponsibilityIso } from "@/lib/bookslot/acceptContentResponsibilityIso";
 import { hostAvailabilityLine } from "@/lib/bookslot/hostAvailabilityCopy";
 import { publishPlatformWorkspace } from "@/lib/bookslot/platformWorkspaceApi";
 import { platformPublishErrorMessage } from "@/lib/bookslot/platformPublishError";
-import { onboardingStrings } from "@/lib/i18n/onboarding-strings";
 import { platformClaimStrings } from "@/lib/i18n/platform-claim-strings";
 
 export function SupportStudioBanner({
@@ -26,19 +23,15 @@ export function SupportStudioBanner({
 }) {
   const { locale } = useAppLocale();
   const copy = platformClaimStrings(locale);
-  const onboardingCopy = onboardingStrings(locale);
   const message = hostAvailabilityLine(copy.supportBanner.replaceAll("{host}", "{label}"), host);
   const [pending, setPending] = useState(false);
-  const [accepted, setAccepted] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function onPublish() {
-    const acceptedAt = acceptContentResponsibilityIso(accepted);
-    if (!acceptedAt) return;
     setError(null);
     setPending(true);
     try {
-      await publishPlatformWorkspace(workspaceId, acceptedAt);
+      await publishPlatformWorkspace(workspaceId);
       onPublished();
     } catch (err) {
       setError(platformPublishErrorMessage(err, copy.publishFailed, copy.publishNeedServices));
@@ -59,18 +52,13 @@ export function SupportStudioBanner({
             </p>
           ) : null}
           {error ? <p className="text-sm text-[var(--danger)]">{error}</p> : null}
-          {!published ? (
-            <ConsentCheckbox id={`support-publish-consent-${workspaceId}`} checked={accepted} onChange={setAccepted}>
-              {onboardingCopy.publishConsent}
-            </ConsentCheckbox>
-          ) : null}
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2 self-start sm:self-auto">
           {!published ? (
             <button
               type="button"
               className="btn-primary focus-ring text-sm"
-              disabled={pending || !accepted}
+              disabled={pending}
               aria-busy={pending}
               onClick={() => void onPublish()}
             >

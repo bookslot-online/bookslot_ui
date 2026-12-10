@@ -359,6 +359,10 @@ export type BookslotTranslations = {
     identifierPlaceholder: string;
     password: string;
     submit: string;
+    signingIn: string;
+    signedIn: string;
+    signInError: string;
+    serverUnreachable: string;
     mfaTitle: string;
     mfaSubmit: string;
     registerLink: string;
@@ -2448,7 +2452,7 @@ const accountPtBr: BookslotAccountTranslations = {
 };
 
 const accountPl: BookslotAccountTranslations = {
-  ...accountUk,
+  ...accountEn,
   deleteAccount: "Usuń moje konto",
   deleteAccountBody:
     "Konto pozostanie dostępne przez 30 dni. Wyślemy e-mail z linkiem do anulowania. Potem strona salonu oraz imiona i telefony gości zostaną trwale usunięte.",
@@ -2606,6 +2610,10 @@ const cs: BookslotTranslations = {
     identifierPlaceholder: "E-mail nebo telefon",
     password: "Heslo",
     submit: "Přihlásit se",
+    signingIn: "Ověřujeme účet",
+    signedIn: "Jste uvnitř",
+    signInError: "Přihlášení se nepovedlo",
+    serverUnreachable: "API teď neodpovídá. Zkontrolujte, že server běží.",
     mfaTitle: "MFA — zadejte kód",
     mfaSubmit: "Ověřit MFA",
     registerLink: "Nemáte účet? Zaregistrujte se",
@@ -2651,6 +2659,10 @@ const en: BookslotTranslations = {
     identifierPlaceholder: "Email or phone",
     password: "Password",
     submit: "Log in",
+    signingIn: "Signing you in",
+    signedIn: "You're in",
+    signInError: "Couldn’t sign in",
+    serverUnreachable: "The API isn’t responding. Check that the server is running.",
     mfaTitle: "MFA — enter the code",
     mfaSubmit: "Verify",
     registerLink: "No account yet? Create one",
@@ -2696,6 +2708,10 @@ const uk: BookslotTranslations = {
     identifierPlaceholder: "Email або телефон",
     password: "Пароль",
     submit: "Увійти",
+    signingIn: "Перевіряємо вхід",
+    signedIn: "Ви в системі",
+    signInError: "Не вдалося увійти",
+    serverUnreachable: "API не відповідає. Перевірте, що сервер запущений.",
     mfaTitle: "MFA — код",
     mfaSubmit: "Підтвердити",
     registerLink: "Немає акаунту? Зареєструватись",
@@ -2741,6 +2757,10 @@ const ru: BookslotTranslations = {
     identifierPlaceholder: "Email или телефон",
     password: "Пароль",
     submit: "Войти",
+    signingIn: "Проверяем вход",
+    signedIn: "Вы внутри",
+    signInError: "Не удалось войти",
+    serverUnreachable: "API не отвечает. Проверьте, что сервер запущен.",
     mfaTitle: "MFA — код",
     mfaSubmit: "Подтвердить",
     registerLink: "Нет аккаунта? Зарегистрироваться",
@@ -2823,14 +2843,14 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
     admin: { ...en.admin, clientConsent: "Tenho a permissão desta pessoa para salvar os dados dela." },
   },
   pl: {
-    ...uk,
+    ...en,
     account: accountPl,
-    admin: { ...uk.admin, clientConsent: "Mam zgodę tej osoby na zapisanie jej danych." },
+    admin: { ...en.admin, clientConsent: "Mam zgodę tej osoby na zapisanie jej danych." },
   },
 };
 
 export function bookslotTranslations(locale: AppLocale): BookslotTranslations {
-  return byLocale[locale] ?? uk;
+  return byLocale[locale] ?? en;
 }
 
 export function intlLocale(locale: AppLocale): string {

@@ -1,3 +1,5 @@
+import { ApiRequestError } from "@/lib/api";
+import { parseRetryAfterSeconds } from "@/lib/auth/authHttpError";
 import { getApiBase } from "@/lib/apiBase";
 
 const API_BASE = getApiBase();
@@ -46,10 +48,7 @@ async function parseError(res: Response): Promise<EmailVerificationRequestError>
     (typeof data?.error === "string" && data.error) ||
     res.statusText ||
     "Request failed";
-  const retryAfterSeconds =
-    typeof data?.retryAfterSeconds === "number" && Number.isFinite(data.retryAfterSeconds)
-      ? Math.max(1, Math.ceil(data.retryAfterSeconds))
-      : undefined;
+  const retryAfterSeconds = parseRetryAfterSeconds(data?.retryAfterSeconds, res.headers.get("Retry-After"));
   const errorCode = typeof data?.errorCode === "string" && data.errorCode.trim() ? data.errorCode : undefined;
   return new EmailVerificationRequestError(message, retryAfterSeconds, errorCode, res.status);
 }
@@ -111,6 +110,22 @@ export async function checkEmailAvailability(email: string, excludeLogin?: strin
     method: "GET",
     cache: "no-store",
   });
+  if (res.status === 429) {
+    const data = (await res.json().catch(() => null)) as {
+      errorCode?: unknown;
+      retryAfterSeconds?: unknown;
+      message?: unknown;
+    } | null;
+    const errorCode = typeof data?.errorCode === "string" && data.errorCode.trim() ? data.errorCode.trim() : undefined;
+    const message =
+      (typeof data?.message === "string" && data.message) || res.statusText || "Request failed";
+    throw new ApiRequestError(
+      message,
+      res.status,
+      errorCode,
+      parseRetryAfterSeconds(data?.retryAfterSeconds, res.headers.get("Retry-After")),
+    );
+  }
   if (!res.ok) return true;
   const data = (await res.json()) as { emailAvailable?: boolean };
   return data.emailAvailable !== false;

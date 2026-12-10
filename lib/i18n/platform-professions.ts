@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import type { AppLocale } from "./locales";
 
-type ProfessionLocale = "en" | "uk" | "ru" | "cs" | "de" | "fr";
+type ProfessionLocale = AppLocale;
 
 export type PlatformProfession = {
   id: string;
@@ -41,6 +41,9 @@ export const PLATFORM_PROFESSIONS: readonly PlatformProfession[] = [
       cs: "Manikérka",
       de: "Nagelstylist",
       fr: "Manucureuse",
+      es: "Manicurista",
+      "pt-BR": "Manicure",
+      pl: "Manicurzystka",
     },
   },
   {
@@ -53,6 +56,9 @@ export const PLATFORM_PROFESSIONS: readonly PlatformProfession[] = [
       cs: "Pedikérka",
       de: "Pediküristin",
       fr: "Pédicure",
+      es: "Pedicurista",
+      "pt-BR": "Pedicure",
+      pl: "Pedicurzystka",
     },
   },
   {
@@ -65,6 +71,9 @@ export const PLATFORM_PROFESSIONS: readonly PlatformProfession[] = [
       cs: "Stylistka obočí",
       de: "Brauenstylist",
       fr: "Styliste sourcils",
+      es: "Estilista de cejas",
+      "pt-BR": "Designer de sobrancelhas",
+      pl: "Stylistka brwi",
     },
   },
   {
@@ -77,6 +86,9 @@ export const PLATFORM_PROFESSIONS: readonly PlatformProfession[] = [
       cs: "Lash specialistka",
       de: "Wimpernstylist",
       fr: "Technicienne cils",
+      es: "Técnica de pestañas",
+      "pt-BR": "Lash designer",
+      pl: "Stylistka rzęs",
     },
   },
   {
@@ -89,6 +101,9 @@ export const PLATFORM_PROFESSIONS: readonly PlatformProfession[] = [
       cs: "Vizážistka",
       de: "Make-up-Artist",
       fr: "Maquilleur",
+      es: "Maquillador",
+      "pt-BR": "Maquiador",
+      pl: "Wizażystka",
     },
   },
   {
@@ -101,6 +116,9 @@ export const PLATFORM_PROFESSIONS: readonly PlatformProfession[] = [
       cs: "Kadeřník",
       de: "Friseur",
       fr: "Coiffeur",
+      es: "Peluquero",
+      "pt-BR": "Cabeleireiro",
+      pl: "Fryzjer",
     },
   },
   {
@@ -113,6 +131,9 @@ export const PLATFORM_PROFESSIONS: readonly PlatformProfession[] = [
       cs: "Masér",
       de: "Masseur",
       fr: "Masseur",
+      es: "Masajista",
+      "pt-BR": "Massagista",
+      pl: "Masażysta",
     },
   },
   {
@@ -125,6 +146,9 @@ export const PLATFORM_PROFESSIONS: readonly PlatformProfession[] = [
       cs: "Fyzioterapeut",
       de: "Physiotherapeut",
       fr: "Kinésithérapeute",
+      es: "Fisioterapeuta",
+      "pt-BR": "Fisioterapeuta",
+      pl: "Fizjoterapeuta",
     },
   },
   {
@@ -137,6 +161,9 @@ export const PLATFORM_PROFESSIONS: readonly PlatformProfession[] = [
       cs: "Tetovač",
       de: "Tätowierer",
       fr: "Tatoueur",
+      es: "Tatuador",
+      "pt-BR": "Tatuador",
+      pl: "Tatuażysta",
     },
   },
   {
@@ -149,6 +176,9 @@ export const PLATFORM_PROFESSIONS: readonly PlatformProfession[] = [
       cs: "Fotograf",
       de: "Fotograf",
       fr: "Photographe",
+      es: "Fotógrafo",
+      "pt-BR": "Fotógrafo",
+      pl: "Fotograf",
     },
   },
   {
@@ -161,6 +191,9 @@ export const PLATFORM_PROFESSIONS: readonly PlatformProfession[] = [
       cs: "Kameraman",
       de: "Videograf",
       fr: "Vidéaste",
+      es: "Videógrafo",
+      "pt-BR": "Videomaker",
+      pl: "Kamerzysta",
     },
   },
   {
@@ -173,6 +206,9 @@ export const PLATFORM_PROFESSIONS: readonly PlatformProfession[] = [
       cs: "Barber",
       de: "Barbier",
       fr: "Barbier",
+      es: "Barbero",
+      "pt-BR": "Barbeiro",
+      pl: "Barber",
     },
   },
   {
@@ -185,6 +221,9 @@ export const PLATFORM_PROFESSIONS: readonly PlatformProfession[] = [
       cs: "Doučovatel",
       de: "Nachhilfelehrer",
       fr: "Tuteur",
+      es: "Tutor",
+      "pt-BR": "Tutor",
+      pl: "Korepetytor",
     },
   },
   {
@@ -197,6 +236,9 @@ export const PLATFORM_PROFESSIONS: readonly PlatformProfession[] = [
       cs: "Kouč",
       de: "Coach",
       fr: "Coach",
+      es: "Coach",
+      "pt-BR": "Coach",
+      pl: "Coach",
     },
   },
   {
@@ -209,6 +251,9 @@ export const PLATFORM_PROFESSIONS: readonly PlatformProfession[] = [
       cs: "Instruktor jógy",
       de: "Yogalehrer",
       fr: "Prof de yoga",
+      es: "Instructor de yoga",
+      "pt-BR": "Instrutor de yoga",
+      pl: "Instruktor jogi",
     },
   },
   {
@@ -221,6 +266,9 @@ export const PLATFORM_PROFESSIONS: readonly PlatformProfession[] = [
       cs: "Psycholog",
       de: "Psychologe",
       fr: "Psychologue",
+      es: "Psicólogo",
+      "pt-BR": "Psicólogo",
+      pl: "Psycholog",
     },
   },
   {
@@ -233,6 +281,9 @@ export const PLATFORM_PROFESSIONS: readonly PlatformProfession[] = [
       cs: "Výživový poradce",
       de: "Ernährungsberater",
       fr: "Nutritionniste",
+      es: "Nutricionista",
+      "pt-BR": "Nutricionista",
+      pl: "Dietetyk",
     },
   },
   {
@@ -245,6 +296,9 @@ export const PLATFORM_PROFESSIONS: readonly PlatformProfession[] = [
       cs: "Učitel hudby",
       de: "Musiklehrer",
       fr: "Prof de musique",
+      es: "Profesor de música",
+      "pt-BR": "Professor de música",
+      pl: "Nauczyciel muzyki",
     },
   },
   {
@@ -257,17 +311,15 @@ export const PLATFORM_PROFESSIONS: readonly PlatformProfession[] = [
       cs: "Právník",
       de: "Anwalt",
       fr: "Avocat",
+      es: "Abogado",
+      "pt-BR": "Advogado",
+      pl: "Prawnik",
     },
   },
 ] as const;
 
 function professionLocale(locale: AppLocale): ProfessionLocale {
-  if (locale === "uk" || locale === "pl") return "uk";
-  if (locale === "ru") return "ru";
-  if (locale === "cs") return "cs";
-  if (locale === "de") return "de";
-  if (locale === "fr") return "fr";
-  return "en";
+  return locale;
 }
 
 export function professionLabels(locale: AppLocale): string[] {

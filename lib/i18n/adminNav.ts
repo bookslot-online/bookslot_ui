@@ -62,6 +62,36 @@ const fr: AdminNavItem[] = [
   { group: "CRM", href: "/admin/clients", label: "Clients" },
 ];
 
+const es: AdminNavItem[] = [
+  { group: "Reservas", href: "/admin/calendar", label: "Calendario" },
+  { group: "Operación", href: "/admin/services", label: "Servicios" },
+  { group: "Operación", href: "/admin/opening-hours", label: "Horario" },
+  { group: "Ajustes", href: "/admin/settings/site", label: "Perfil del estudio" },
+  { group: "Ajustes", href: "/admin/account", label: "Cuenta" },
+  { group: "Ajustes", href: "/admin/billing", label: "Facturación" },
+  { group: "CRM", href: "/admin/clients", label: "Clientes" },
+];
+
+const ptBR: AdminNavItem[] = [
+  { group: "Reservas", href: "/admin/calendar", label: "Calendário" },
+  { group: "Operação", href: "/admin/services", label: "Serviços" },
+  { group: "Operação", href: "/admin/opening-hours", label: "Horário" },
+  { group: "Configurações", href: "/admin/settings/site", label: "Perfil do estúdio" },
+  { group: "Configurações", href: "/admin/account", label: "Conta" },
+  { group: "Configurações", href: "/admin/billing", label: "Cobrança" },
+  { group: "CRM", href: "/admin/clients", label: "Clientes" },
+];
+
+const pl: AdminNavItem[] = [
+  { group: "Rezerwacje", href: "/admin/calendar", label: "Kalendarz" },
+  { group: "Operacje", href: "/admin/services", label: "Usługi" },
+  { group: "Operacje", href: "/admin/opening-hours", label: "Godziny otwarcia" },
+  { group: "Ustawienia", href: "/admin/settings/site", label: "Profil studia" },
+  { group: "Ustawienia", href: "/admin/account", label: "Konto" },
+  { group: "Ustawienia", href: "/admin/billing", label: "Płatności" },
+  { group: "CRM", href: "/admin/clients", label: "Klienci" },
+];
+
 const byLocale: Record<AppLocale, AdminNavItem[]> = {
   cs,
   en,
@@ -69,13 +99,13 @@ const byLocale: Record<AppLocale, AdminNavItem[]> = {
   ru,
   de,
   fr,
-  es: en,
-  "pt-BR": en,
-  pl: uk,
+  es,
+  "pt-BR": ptBR,
+  pl,
 };
 
 export function adminNav(locale: AppLocale): AdminNavItem[] {
-  return byLocale[locale] ?? uk;
+  return byLocale[locale] ?? en;
 }
 
 /** @deprecated Use adminNav(locale) */

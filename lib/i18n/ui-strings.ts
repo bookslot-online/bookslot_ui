@@ -36,6 +36,7 @@ export type UiCopy = {
   flowHint: string;
   scrollToBook: string;
   errGeneric: string;
+  errRateLimited: string;
   errWorkspace: string;
   errTreatment: string;
   errDateTime: string;
@@ -112,6 +113,7 @@ const en: UiCopy = {
   flowHint: "Pick a service, choose a time, confirm — takes about a minute.",
   scrollToBook: "Book now",
   errGeneric: "Booking failed. Please try again.",
+  errRateLimited: "This action is temporarily locked because of too many attempts. Try again in {time}.",
   errWorkspace: "Studio is unavailable.",
   errTreatment: "This service is unavailable.",
   errDateTime: "Invalid date or time.",
@@ -188,6 +190,7 @@ const cs: UiCopy = {
   flowHint: "Vyberte službu, termín a potvrďte — zabere to minutu.",
   scrollToBook: "Rezervovat",
   errGeneric: "Rezervaci se nepodařilo vytvořit.",
+  errRateLimited: "Tato akce je dočasně zablokovaná kvůli příliš mnoha pokusům. Zkuste to znovu za {time}.",
   errWorkspace: "Studio není dostupné.",
   errTreatment: "Služba není dostupná.",
   errDateTime: "Neplatné datum nebo čas.",
@@ -264,6 +267,7 @@ const uk: UiCopy = {
   flowHint: "Оберіть послугу, час і підтвердіть — хвилина часу.",
   scrollToBook: "Записатися",
   errGeneric: "Не вдалося створити запис.",
+  errRateLimited: "Цю дію тимчасово заблоковано через забагато спроб. Спробуйте знову через {time}.",
   errWorkspace: "Студія недоступна.",
   errTreatment: "Послуга недоступна.",
   errDateTime: "Невірна дата або час.",
@@ -340,6 +344,7 @@ const ru: UiCopy = {
   flowHint: "Выберите услугу, время и подтвердите — минута.",
   scrollToBook: "Записаться",
   errGeneric: "Не удалось создать запись.",
+  errRateLimited: "Это действие временно заблокировано из-за слишком большого числа попыток. Попробуйте снова через {time}.",
   errWorkspace: "Студия недоступна.",
   errTreatment: "Услуга недоступна.",
   errDateTime: "Неверная дата или время.",

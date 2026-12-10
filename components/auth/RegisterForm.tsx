@@ -5,7 +5,8 @@ import { useSearchParams } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 import { UserPlus } from "lucide-react";
 import { ApiRequestError } from "@/lib/api";
-import { lockMessageFromUnknown } from "@/lib/auth/authHttpError";
+import { authLockMessage, lockMessageFromUnknown, parseRetryAfterSeconds } from "@/lib/auth/authHttpError";
+import { useSubmitLock } from "@/lib/auth/useSubmitLock";
 import { applyAuthSessionForToken } from "@/lib/auth/authSession";
 import { buildRegisterPayload, registerPhoneFieldsFromVerification } from "@/lib/auth/buildRegisterPayload";
 import {
@@ -77,7 +78,9 @@ function registerErrorMessage(
 export function RegisterForm() {
   const { locale, setLocale } = useAppLocale();
   const copy = onboardingStrings(locale);
-  const lockTemplate = bookslotTranslations(locale).auth.temporarilyLocked;
+  const authCopy = bookslotTranslations(locale).auth;
+  const lockTemplate = authCopy.temporarilyLocked;
+  const lock = useSubmitLock({ template: lockTemplate, waitButton: authCopy.waitButton });
   const searchParams = useSearchParams();
   const nextPath = safeNextPath(searchParams.get("next"));
   const claimCopy = platformClaimStrings(locale);
@@ -131,6 +134,10 @@ export function RegisterForm() {
   useEffect(() => {
     const ac = new AbortController();
     setEmailAvailable(null);
+    if (lock.locked) {
+      setCheckingEmail(false);
+      return () => ac.abort();
+    }
     if (!isValidEmailAddress(email)) {
       setCheckingEmail(false);
       return () => ac.abort();
@@ -141,8 +148,14 @@ export function RegisterForm() {
         .then((available) => {
           if (!ac.signal.aborted) setEmailAvailable(available);
         })
-        .catch(() => {
-          if (!ac.signal.aborted) setEmailAvailable(null);
+        .catch((err: unknown) => {
+          if (ac.signal.aborted) return;
+          const lockMsg = lock.applyLockFromUnknown(err);
+          if (lockMsg) {
+            setError(lockMsg);
+            return;
+          }
+          setEmailAvailable(null);
         })
         .finally(() => {
           if (!ac.signal.aborted) setCheckingEmail(false);
@@ -152,7 +165,7 @@ export function RegisterForm() {
       ac.abort();
       window.clearTimeout(timer);
     };
-  }, [email]);
+  }, [email, lock.locked, lock.applyLockFromUnknown]);
 
   async function postRegister(tokens: AccountVerificationResult) {
     const res = await fetch(`${API_BASE}/api/auth/register`, {
@@ -184,7 +197,12 @@ export function RegisterForm() {
       return;
     }
     if (!res.ok) {
-      throw new ApiRequestError(JSON.stringify(data), res.status, data.errorCode, data.retryAfterSeconds);
+      throw new ApiRequestError(
+        JSON.stringify(data),
+        res.status,
+        data.errorCode,
+        data.retryAfterSeconds ?? parseRetryAfterSeconds(undefined, res.headers.get("Retry-After")),
+      );
     }
     if (!data.accessToken) throw new Error("missing_token");
     clearOnboardingUiStep();
@@ -195,6 +213,7 @@ export function RegisterForm() {
   }
 
   async function leaveFormForVerification() {
+    if (lock.locked) return;
     setError(null);
     if (!acceptedTerms) {
       setTermsError(true);
@@ -231,7 +250,7 @@ export function RegisterForm() {
       }
       setPhase("verify");
     } catch (err) {
-      setError(registerErrorMessage(err, copy, lockTemplate));
+      setError(lock.applyLockFromUnknown(err) ?? registerErrorMessage(err, copy, lockTemplate));
     } finally {
       setPending(false);
     }
@@ -243,6 +262,7 @@ export function RegisterForm() {
   }
 
   async function completeRegistration(result: AccountVerificationResult) {
+    if (lock.locked) return;
     setError(null);
     if (!acceptedTerms) {
       setTermsError(true);
@@ -253,7 +273,7 @@ export function RegisterForm() {
     try {
       await postRegister(result);
     } catch (err) {
-      setError(registerErrorMessage(err, copy, lockTemplate));
+      setError(lock.applyLockFromUnknown(err) ?? registerErrorMessage(err, copy, lockTemplate));
     } finally {
       setPending(false);
     }
@@ -286,7 +306,7 @@ export function RegisterForm() {
           />
           {error ? (
             <p className="text-sm text-[var(--danger)]" role="alert">
-              {error}
+              {lock.locked ? authLockMessage(lockTemplate, lock.remainingSeconds) : error}
             </p>
           ) : null}
           {pending ? <p className="text-sm text-muted-foreground">{copy.phoneVerificationVerifying}</p> : null}
@@ -344,7 +364,7 @@ export function RegisterForm() {
         />
         {error ? (
           <p className="text-sm text-[var(--danger)]" role="alert">
-            {error}
+            {lock.locked ? authLockMessage(lockTemplate, lock.remainingSeconds) : error}
           </p>
         ) : null}
         <ConsentCheckbox
@@ -375,11 +395,11 @@ export function RegisterForm() {
         <button
           type="submit"
           className="btn-primary focus-ring w-full"
-          disabled={pending || !canSubmit}
+          disabled={pending || lock.submitDisabled || !canSubmit}
           aria-busy={pending}
         >
           <UserPlus className="size-4" aria-hidden />
-          {copy.registerSubmit}
+          {lock.locked ? lock.waitLabel : copy.registerSubmit}
         </button>
         <p className="text-center text-sm text-muted-foreground">
           <Link

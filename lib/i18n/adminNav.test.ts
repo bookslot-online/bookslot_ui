@@ -28,15 +28,18 @@ describe("adminNav", () => {
     expect(calendar?.group).toBe("Bookings");
   });
 
-  it("falls back unknown locales to uk, never cs", () => {
+  it("falls back unknown locales to English, never Czech or Ukrainian", () => {
     const unknown = adminNav("xx" as AppLocale);
-    expect(unknown).toEqual(adminNav("uk"));
-    expect(unknown.find((item) => item.href === "/admin/calendar")?.label).toBe("Календар");
+    expect(unknown).toEqual(adminNav("en"));
+    expect(unknown.find((item) => item.href === "/admin/calendar")?.label).toBe("Calendar");
     expect(unknown.find((item) => item.href === "/admin/calendar")?.label).not.toBe("Kalendář");
+    expect(unknown.find((item) => item.href === "/admin/calendar")?.label).not.toBe("Календар");
   });
 
-  it("maps pl to uk", () => {
-    expect(adminNav("pl")).toEqual(adminNav("uk"));
+  it("uses Polish labels for pl", () => {
+    expect(adminNav("pl").find((item) => item.href === "/admin/calendar")?.label).toBe("Kalendarz");
+    expect(adminNav("pl")).not.toEqual(adminNav("uk"));
+    expect(adminNav("pl")).not.toEqual(adminNav("cs"));
   });
 
   it("uses Russian labels for ru", () => {

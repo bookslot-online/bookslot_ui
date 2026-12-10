@@ -50,16 +50,10 @@ export async function issuePlatformClaimToken(workspaceId: string): Promise<Issu
   );
 }
 
-export async function publishPlatformWorkspace(
-  workspaceId: string,
-  contentResponsibilityAcceptedAt: string,
-): Promise<void> {
+export async function publishPlatformWorkspace(workspaceId: string): Promise<void> {
   await fetchJSON(
     `${API_BASE}/api/v1/bookslot/platform/workspaces/${encodeURIComponent(workspaceId)}:publish`,
-    {
-      method: "POST",
-      body: JSON.stringify({ contentResponsibilityAcceptedAt }),
-    },
+    { method: "POST", body: "{}" },
   );
 }
 
@@ -71,10 +65,19 @@ export async function fetchPublicClaim(token: string): Promise<PublicClaimDto> {
   );
 }
 
-export async function claimWorkspace(token: string): Promise<{ accessToken: string }> {
+export async function claimWorkspace(
+  token: string,
+  contentResponsibilityAcceptedAt?: string,
+): Promise<{ accessToken: string }> {
   return fetchJSON<{ accessToken: string }>(
     `${API_BASE}/api/v1/bookslot/public/workspaces:claim`,
-    { method: "POST", body: JSON.stringify({ token }) },
+    {
+      method: "POST",
+      body: JSON.stringify({
+        token,
+        ...(contentResponsibilityAcceptedAt ? { contentResponsibilityAcceptedAt } : {}),
+      }),
+    },
     true,
   );
 }

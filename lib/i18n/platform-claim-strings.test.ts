@@ -47,6 +47,8 @@ describe("platformClaimStrings", () => {
     expect(en.supportBack).toBe("Client sites");
     expect(uk.supportBack).toBe("Сайти для клієнтів");
     expect(uk.actionPublish).toBe("Опублікувати");
+    expect(en.claimConfirmCta).toBe("Take this site");
+    expect(uk.claimConfirmCta).toBe("Забрати сайт");
     expect(uk.unpublishedBanner).toMatch(/опублікуйте сайт/i);
   });
 

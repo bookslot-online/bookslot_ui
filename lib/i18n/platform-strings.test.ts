@@ -19,17 +19,19 @@ describe("platformStrings", () => {
     expect(c.title.toLowerCase()).toMatch(/your name/);
     expect(c.title.toLowerCase()).not.toMatch(/oksana/);
   });
-  it("falls back to uk then en, never Czech", () => {
+  it("falls back unknown locales to English, never Czech", () => {
     const missing = platformStrings("missing" as never);
-    expect(missing).toEqual(platformStrings("uk"));
+    expect(missing).toEqual(platformStrings("en"));
     expect(missing.heroCta).not.toMatch(CZECH_HERO);
     expect(missing.title).not.toMatch(CZECH_TITLE);
   });
-  it("pl catalog is Ukrainian SaaS copy, not Czech", () => {
+  it("pl catalog is Polish SaaS copy, not Ukrainian or Czech", () => {
     const c = platformStrings("pl");
-    expect(c).toEqual(platformStrings("uk"));
-    expect(c.heroCta).not.toMatch(CZECH_HERO);
+    expect(c).not.toEqual(platformStrings("uk"));
+    expect(c).not.toEqual(platformStrings("cs"));
+    expect(c.heroCta).toMatch(/Utwórz/);
     expect(c.title).not.toMatch(CZECH_TITLE);
+    expect(c.menuClientSites).toMatch(/Strony/);
   });
   it("does not claim the product is free", () => {
     for (const locale of ["uk", "ru", "en", "cs", "de", "fr"] as const) {

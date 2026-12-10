@@ -3,6 +3,19 @@ import { legalStrings, salonFooterCopy } from "./legal-strings";
 import { APP_LOCALES } from "./locales";
 
 describe("legalStrings", () => {
+  it("includes {time} in rate-limit copy for en, uk, and ru", () => {
+    for (const locale of ["en", "uk", "ru"] as const) {
+      expect(legalStrings(locale).formErrorRateLimited).toContain("{time}");
+    }
+  });
+
+  it("names the optional cookie in plain language and offers a settings link label", () => {
+    expect(legalStrings("en").cookieMapsLabel).toBe("Address suggestions");
+    expect(legalStrings("uk").cookieMapsLabel).toBe("Підказки адреси");
+    expect(legalStrings("en").cookieChangeChoices).toBe("Change cookie settings");
+    expect(legalStrings("uk").cookieChangeChoices).toBe("Змінити налаштування cookie");
+  });
+
   it("has an upload responsibility note", () => {
     expect(legalStrings("en").uploadResponsibilityNote).toBe(
       "Only upload photos you own or have a license to use. You are responsible for this site.",
@@ -37,6 +50,8 @@ describe("legalStrings", () => {
       expect(t.cookieCustomize.trim().length).toBeGreaterThan(2);
       expect(t.cookieNotUsed.trim().length).toBeGreaterThan(2);
       expect(t.mapsDisabledHint.trim().length).toBeGreaterThan(8);
+      expect(t.mapsDisabledHint, `${locale}.mapsDisabledHint`).not.toMatch(/\bMaps\b/);
+      expect(t.cookieMapsLabel, `${locale}.cookieMapsLabel`).not.toMatch(/Places/i);
       expect(t.cookieChangeChoices.trim().length).toBeGreaterThan(4);
       expect(t.deleteRequestTitle.trim().length).toBeGreaterThan(3);
       expect(t.deleteRequestSubmit.trim().length).toBeGreaterThan(3);
@@ -148,6 +163,7 @@ describe("legalStrings", () => {
       expect(t.cookieNecessaryOnly, `${locale}.cookieNecessaryOnly`).not.toBe(en.cookieNecessaryOnly);
       expect(t.cookieAcceptOptional, `${locale}.cookieAcceptOptional`).not.toBe(en.cookieAcceptOptional);
       expect(t.mapsDisabledHint, `${locale}.mapsDisabledHint`).not.toBe(en.mapsDisabledHint);
+      expect(t.cookieMapsLabel, `${locale}.cookieMapsLabel`).not.toBe(en.cookieMapsLabel);
       expect(t.cookieChangeChoices, `${locale}.cookieChangeChoices`).not.toBe(en.cookieChangeChoices);
       expect(t.privacyBody.length, `${locale}.privacyBody.length`).toBe(en.privacyBody.length);
       expect(t.termsBody.length, `${locale}.termsBody.length`).toBe(en.termsBody.length);

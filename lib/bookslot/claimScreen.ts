@@ -20,8 +20,7 @@ export function claimOutcomeFromPublicStatus(status: string | null | undefined):
 
 export function shouldAttemptClaim(status: string | null | undefined, hasSession: boolean): boolean {
   if (!hasSession) return false;
-  const outcome = claimOutcomeFromPublicStatus(status);
-  return outcome === "unclaimed" || outcome === "claimed";
+  return claimOutcomeFromPublicStatus(status) === "claimed";
 }
 
 export function claimOutcomeFromApiError(
@@ -30,6 +29,7 @@ export function claimOutcomeFromApiError(
   message: string | undefined,
 ): ClaimOutcome {
   const raw = `${errorCode ?? ""} ${message ?? ""}`.toLowerCase();
+  if (raw.includes("content_responsibility_required")) return "unclaimed";
   if (raw.includes("token_expired")) return "expired";
   if (raw.includes("token_invalid")) return "invalid";
   if (raw.includes("workspace_already_exists") || raw.includes("claim_forbidden")) return "already_owned";

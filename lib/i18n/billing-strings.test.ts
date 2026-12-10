@@ -39,10 +39,11 @@ describe("billingStrings", () => {
     expect(billingStrings("en").freeNowBody).toMatch(/site, services, calendar, and bookings/i);
   });
 
-  it("falls back unknown locales to uk, never Czech", () => {
+  it("falls back unknown locales to English, never Czech or Ukrainian", () => {
     const missing = billingStrings("missing" as AppLocale);
-    expect(missing).toEqual(billingStrings("uk"));
-    expect(missing.title).not.toMatch(/Fakturace|Fakturace/i);
+    expect(missing).toEqual(billingStrings("en"));
+    expect(missing.title).not.toMatch(/Fakturace/i);
     expect(missing.payNow).not.toBe(billingStrings("cs").payNow);
+    expect(missing.title).not.toBe(billingStrings("uk").title);
   });
 });

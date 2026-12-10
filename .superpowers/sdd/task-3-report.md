@@ -1,29 +1,17 @@
-# Task 3 report: Cookie consent + banner + Maps gate
+# Task 3 report: Phone send + public hourly limiter use unified 429
 
-**Status:** Complete  
-**Branch:** `feat/legal-privacy-accessibility`  
-**Commit:** `3241236` `feat: ask before loading Google Maps and persist cookie choice`
+**Status:** done  
+**Commits:** none  
+**Tests:** `mvn -o -Dtest=GlobalExceptionHandlerTest,BookslotContentReportServiceTest,BookslotPrivacyDeletionServiceTest,PhoneVerificationServiceImplTest test` — **33 tests, 0 failures** (BUILD SUCCESS)
 
-## What shipped
+## What changed
 
-- `lib/legal/cookieConsent.ts` — `COOKIE_CONSENT_KEY`, `readCookieConsent` / `setCookieConsent` / `hasMapsConsent`, plus `openCookieSettings` + `subscribeCookieSettings` (`bookslot:cookie-settings`) and `bookslot:cookie-consent` after persist.
-- Bottom `CookieBanner` (glass-panel, not a wall) in `Providers` inside `LocaleProvider`. Necessary only (`maps: false`), Accept optional (`maps: true`), Customize (Maps toggle; Analytics/Ads disabled “Not used”).
-- `/cookies` **Change cookie choices** via `CookieSettingsButton` in `LegalDocument`.
-- `loadGoogleMapsPlaces` rejects `Error("maps_consent_required")` without creating a script when Maps is off; existing `window.google.maps.places` still resolves.
-- `AddressPlacesFields` skips the loader without consent, keeps manual input, shows `mapsDisabledHint`.
-- Banner/customize/hint copy in all `APP_LOCALES` in `legal-strings.ts`.
-
-## Tests
-
-```
-npx vitest run lib/legal/cookieConsent.test.ts lib/bookslot/googleMapsLoader.test.ts lib/i18n/legal-strings.test.ts
-```
-
-12 passed (consent 4, loader 3, legal strings 5).
+- `PhoneVerificationServiceImpl.assertSendAllowed` throws `ResendCooldownException` (cooldown) and `PhoneSendRateLimitException(3600)` (hourly cap) instead of `IllegalStateException` (HTTP 400).
+- New `PhoneSendRateLimitException` (mirrors email) and `RateLimitedException`.
+- `GlobalExceptionHandler` maps those **before** generic `IllegalStateException` to 429 + `Retry-After`: `PHONE_SEND_RATE_LIMIT`, `RATE_LIMITED`.
+- `KeyedHourlyRateLimiter` throws `RateLimitedException` with seconds until the oldest hit leaves the 1-hour window (no more `ResponseStatusException` / `errorCode=rate_limited`).
 
 ## Concerns
 
-- No component/browser tests for the banner UI (brief asked for consent + loader tests only).
-- Maps script is not unloaded if the user later turns Maps off after it already loaded (matches spec).
-- Address autocomplete stays off until a consent event or remount after Accept optional on the same page (event is dispatched from `setCookieConsent`).
-- Did not commit `docs/DEPLOY-POKROKOVO-UA.md` or unrelated untracked docs.
+- Phone hourly retry is a **fixed 3600s**, not computed from the oldest send in the rolling window (email send does compute). Followed the task brief.
+- Other tests still stub `ResponseStatusException(..., "rate_limited")` on mocked collaborators (`BookslotSecurityAuditServiceTest`, `BookslotAdminTreatmentServiceTest`); those paths do not go through `KeyedHourlyRateLimiter`.

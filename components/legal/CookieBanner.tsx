@@ -121,11 +121,19 @@ export function CookieBanner() {
   );
 }
 
-export function CookieSettingsButton() {
+export function CookieSettingsButton({ appearance = "button" }: { appearance?: "button" | "text" }) {
   const { locale } = useAppLocale();
   const t = legalStrings(locale);
   return (
-    <button type="button" className="btn-secondary focus-ring mt-2" onClick={() => openCookieSettings()}>
+    <button
+      type="button"
+      className={
+        appearance === "text"
+          ? "focus-ring inline rounded-sm font-medium text-[var(--accent)] underline-offset-4 hover:underline"
+          : "btn-secondary focus-ring mt-2"
+      }
+      onClick={() => openCookieSettings()}
+    >
       {t.cookieChangeChoices}
     </button>
   );

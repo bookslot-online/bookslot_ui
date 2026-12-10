@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { ApiRequestError } from "@/lib/api";
 import {
   authLockMessage,
+  classifiedAuthErrorFromUnknown,
   classifyAuthHttpError,
   formatLockCountdown,
   parseRetryAfterSeconds,
@@ -43,6 +45,37 @@ describe("classifyAuthHttpError", () => {
     expect(classifyAuthHttpError(429, { errorCode: "AUTH_LOGIN_LOCKED" }, "120")).toMatchObject({
       kind: "lock",
       retryAfterSeconds: 120,
+    });
+  });
+
+  it("treats RATE_LIMITED and PHONE_SEND_RATE_LIMIT as locks", () => {
+    expect(classifyAuthHttpError(429, { errorCode: "RATE_LIMITED", retryAfterSeconds: 12 })).toMatchObject({
+      kind: "lock",
+      errorCode: "RATE_LIMITED",
+      retryAfterSeconds: 12,
+    });
+    expect(classifyAuthHttpError(429, { errorCode: "PHONE_SEND_RATE_LIMIT", retryAfterSeconds: 40 }).kind).toBe("lock");
+  });
+});
+
+describe("classifiedAuthErrorFromUnknown", () => {
+  it("treats RATE_LIMITED 429 as a lock", () => {
+    expect(
+      classifiedAuthErrorFromUnknown({ status: 429, errorCode: "RATE_LIMITED", retryAfterSeconds: 8 }),
+    ).toMatchObject({
+      kind: "lock",
+      errorCode: "RATE_LIMITED",
+      retryAfterSeconds: 8,
+    });
+  });
+
+  it("treats ApiRequestError 429 as a lock", () => {
+    expect(
+      classifiedAuthErrorFromUnknown(new ApiRequestError("too many", 429, "RATE_LIMITED", 8)),
+    ).toMatchObject({
+      kind: "lock",
+      errorCode: "RATE_LIMITED",
+      retryAfterSeconds: 8,
     });
   });
 });

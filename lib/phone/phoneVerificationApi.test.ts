@@ -1,5 +1,11 @@
-import { describe, expect, it } from "vitest";
-import { isValidPhoneNumber, normalizePhoneInput } from "./phoneVerificationApi";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { ApiRequestError } from "@/lib/api";
+import {
+  checkPhoneAvailability,
+  isValidPhoneNumber,
+  normalizePhoneInput,
+  sendPhoneVerificationCode,
+} from "./phoneVerificationApi";
 
 describe("normalizePhoneInput Czech numbers", () => {
   it("keeps +420 mobile E.164", () => {
@@ -26,5 +32,54 @@ describe("isValidPhoneNumber", () => {
     expect(isValidPhoneNumber("+723140416")).toBe(true);
     expect(isValidPhoneNumber("+420723140416")).toBe(true);
     expect(isValidPhoneNumber("723140416")).toBe(true);
+  });
+});
+
+describe("checkPhoneAvailability", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("throws ApiRequestError with retryAfter on 429 instead of treating phone as available", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        async () =>
+          new Response(JSON.stringify({ errorCode: "RATE_LIMITED", retryAfterSeconds: 15 }), {
+            status: 429,
+            headers: { "Retry-After": "20" },
+          }),
+      ),
+    );
+    await expect(checkPhoneAvailability("+420723140416")).rejects.toMatchObject({
+      status: 429,
+      errorCode: "RATE_LIMITED",
+      retryAfterSeconds: 15,
+    });
+    await expect(checkPhoneAvailability("+420723140416")).rejects.toBeInstanceOf(ApiRequestError);
+  });
+});
+
+describe("sendPhoneVerificationCode", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("parses Retry-After when the body omits retryAfterSeconds", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        async () =>
+          new Response(JSON.stringify({ errorCode: "PHONE_SEND_RATE_LIMIT", message: "slow down" }), {
+            status: 429,
+            headers: { "Retry-After": "40" },
+          }),
+      ),
+    );
+    await expect(sendPhoneVerificationCode("+420723140416", "REGISTER", "uk")).rejects.toMatchObject({
+      status: 429,
+      errorCode: "PHONE_SEND_RATE_LIMIT",
+      retryAfterSeconds: 40,
+    });
   });
 });

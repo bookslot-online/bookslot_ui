@@ -1,5 +1,7 @@
 "use client";
 
+import { useId } from "react";
+import { AppSelect } from "@/components/ui/AppSelect";
 import {
   PLATFORM_LOCALE_NATIVE_NAMES,
   PLATFORM_PICKER_LOCALES,
@@ -11,29 +13,31 @@ export function ClientLanguageSelect({
   label,
   value,
   onChange,
-  className = "mt-1 block w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2 text-sm",
+  className = "",
 }: {
   label: string;
   value: string;
   onChange: (locale: AppLocale) => void;
   className?: string;
 }) {
+  const labelId = useId();
   const selected = normalizeAppLocale(value);
+  const options = PLATFORM_PICKER_LOCALES.map((locale) => ({
+    value: locale,
+    label: PLATFORM_LOCALE_NATIVE_NAMES[locale as PlatformPickerLocale],
+  }));
+
   return (
-    <label className="block text-sm text-foreground">
-      <span className="block">{label}</span>
-      <select
-        aria-label={label}
-        className={className}
+    <div className="block text-sm text-foreground">
+      <p id={labelId}>{label}</p>
+      <AppSelect
+        className={`mt-1 ${className}`.trim()}
         value={selected}
-        onChange={(e) => onChange(normalizeAppLocale(e.target.value))}
-      >
-        {PLATFORM_PICKER_LOCALES.map((locale) => (
-          <option key={locale} value={locale}>
-            {PLATFORM_LOCALE_NATIVE_NAMES[locale as PlatformPickerLocale]}
-          </option>
-        ))}
-      </select>
-    </label>
+        placeholder={label}
+        labelledBy={labelId}
+        options={options}
+        onChange={(next) => onChange(normalizeAppLocale(next))}
+      />
+    </div>
   );
 }

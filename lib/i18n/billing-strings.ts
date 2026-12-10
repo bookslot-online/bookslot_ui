@@ -203,20 +203,107 @@ const fr: BillingCopy = {
     "Le produit en ligne, c’est votre site, vos prestations, le calendrier et les réservations. Nous vous préviendrons avant toute facturation.",
 };
 
-const byLocale: Partial<Record<AppLocale, BillingCopy>> = {
+const es: BillingCopy = {
+  title: "Facturación",
+  planName: "Bookslot mensual",
+  statusTrial: "Prueba",
+  statusActive: "Activo",
+  statusPastDue: "Vencido",
+  statusUnpaid: "Impago",
+  statusCanceled: "Cancelado",
+  statusNone: "Aún no publicado",
+  statusComped: "Gratis por ahora",
+  daysLeft: "Quedan {n} días",
+  payNow: "Pagar ahora",
+  updatePayment: "Actualizar pago",
+  manage: "Gestionar suscripción",
+  checkoutMissing: "El pago aún no está configurado. Inténtalo más tarde.",
+  publishFirst: "Publica primero tu sitio para empezar la prueba.",
+  success: "Pago confirmado.",
+  cancelReturn: "Pago cancelado. Puedes intentarlo de nuevo.",
+  loadError: "No se pudo cargar la facturación.",
+  bannerTrial: "Prueba: quedan {n} días para mantener las reservas.",
+  bannerUnpaid: "Las reservas de clientes están en pausa hasta que te suscribas.",
+  bannerPastDue: "El pago falló. Actualiza la tarjeta para mantener las reservas.",
+  pastDueHelp: "El pago falló. Actualiza la tarjeta en el periodo de gracia para mantener las reservas.",
+  bookingsPaused: "Las reservas de clientes están en pausa hasta que te suscribas.",
+  freeNowTitle: "Bookslot es gratis por ahora",
+  freeNowBody:
+    "El producto en vivo es tu sitio, servicios, calendario y reservas. Te avisaremos antes de cobrar nada.",
+};
+
+const ptBR: BillingCopy = {
+  title: "Cobrança",
+  planName: "Bookslot mensal",
+  statusTrial: "Teste",
+  statusActive: "Ativo",
+  statusPastDue: "Atrasado",
+  statusUnpaid: "Não pago",
+  statusCanceled: "Cancelado",
+  statusNone: "Ainda não publicado",
+  statusComped: "Grátis por enquanto",
+  daysLeft: "Restam {n} dias",
+  payNow: "Pagar agora",
+  updatePayment: "Atualizar pagamento",
+  manage: "Gerenciar assinatura",
+  checkoutMissing: "O pagamento ainda não está configurado. Tente mais tarde.",
+  publishFirst: "Publique o site primeiro para começar o período de teste.",
+  success: "Pagamento confirmado.",
+  cancelReturn: "Pagamento cancelado. Você pode tentar de novo.",
+  loadError: "Não foi possível carregar a cobrança.",
+  bannerTrial: "Teste: restam {n} dias para manter os agendamentos.",
+  bannerUnpaid: "Os agendamentos de clientes estão pausados até você assinar.",
+  bannerPastDue: "O pagamento falhou. Atualize o cartão para manter os agendamentos.",
+  pastDueHelp: "O pagamento falhou. Atualize o cartão no período de carência para manter os agendamentos.",
+  bookingsPaused: "Os agendamentos de clientes estão pausados até você assinar.",
+  freeNowTitle: "O Bookslot está grátis por enquanto",
+  freeNowBody:
+    "O produto ao vivo é o seu site, serviços, calendário e agendamentos. Avisaremos antes de qualquer cobrança.",
+};
+
+const pl: BillingCopy = {
+  title: "Płatności",
+  planName: "Bookslot miesięcznie",
+  statusTrial: "Okres próbny",
+  statusActive: "Aktywna",
+  statusPastDue: "Po terminie",
+  statusUnpaid: "Nieopłacona",
+  statusCanceled: "Anulowana",
+  statusNone: "Jeszcze nie opublikowano",
+  statusComped: "Na razie za darmo",
+  daysLeft: "Zostało {n} dni",
+  payNow: "Zapłać",
+  updatePayment: "Zaktualizuj płatność",
+  manage: "Zarządzaj subskrypcją",
+  checkoutMissing: "Płatność nie jest jeszcze skonfigurowana. Spróbuj później.",
+  publishFirst: "Najpierw opublikuj stronę, żeby zacząć okres próbny.",
+  success: "Płatność potwierdzona.",
+  cancelReturn: "Płatność anulowana. Możesz spróbować ponownie.",
+  loadError: "Nie udało się wczytać płatności.",
+  bannerTrial: "Okres próbny: zostało {n} dni, żeby goście mogli rezerwować.",
+  bannerUnpaid: "Rezerwacje gości są wstrzymane, dopóki nie będzie subskrypcji.",
+  bannerPastDue: "Płatność nie przeszła. Zaktualizuj kartę, żeby rezerwacje zostały.",
+  pastDueHelp: "Płatność nie przeszła. Zaktualizuj kartę w okresie karencji, żeby goście mogli rezerwować.",
+  bookingsPaused: "Rezerwacje gości są wstrzymane, dopóki nie będzie subskrypcji.",
+  freeNowTitle: "Bookslot jest na razie darmowy",
+  freeNowBody:
+    "Żywy produkt to Twoja strona, usługi, kalendarz i rezerwacje. Dam znać z wyprzedzeniem, zanim pojawią się opłaty.",
+};
+
+const byLocale: Record<AppLocale, BillingCopy> = {
   en,
   uk,
   ru,
   de,
   fr,
-  es: en,
-  "pt-BR": en,
+  es,
+  "pt-BR": ptBR,
   cs,
-  pl: uk,
+  pl,
 };
 
 export function billingStrings(locale: AppLocale): BillingCopy {
-  return byLocale[locale] ?? byLocale.uk ?? byLocale.en ?? en;
+  return byLocale[locale] ?? en;
 }
 
 export function billingStatusLabel(status: BookslotBillingStatus, copy: BillingCopy): string {

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { mapReservationError } from "./mapReservationError";
+import { ApiRequestError } from "@/lib/api";
+import { authLockMessage } from "@/lib/auth/authHttpError";
+import { mapReservationError, mapReservationFailure } from "./mapReservationError";
 import { uiStrings } from "@/lib/i18n/ui-strings";
 
 describe("mapReservationError", () => {
@@ -12,5 +14,11 @@ describe("mapReservationError", () => {
     expect(mapReservationError("guest_phone_invalid", en)).toBe(en.phoneInvalid);
     expect(mapReservationError("subscription_required", en)).toBe(en.errSubscriptionRequired);
     expect(mapReservationError("subscription_required: guest bookings paused", uk)).toBe(uk.errSubscriptionRequired);
+  });
+
+  it("maps RATE_LIMITED 429 with {time}", () => {
+    const en = uiStrings("en");
+    const err = new ApiRequestError("slow", 429, "RATE_LIMITED", 12);
+    expect(mapReservationFailure(err, en)).toBe(authLockMessage(en.errRateLimited, 12));
   });
 });

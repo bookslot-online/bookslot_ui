@@ -39,7 +39,7 @@ describe("onboardingStrings", () => {
     }
   });
 
-  it("uses Ukrainian and English, never Czech staff copy", () => {
+  it("uses Ukrainian, English, and Czech independently", () => {
     expect(onboardingStrings("uk").registerTitle).toMatch(/акаунт/i);
     expect(onboardingStrings("en").registerTitle.toLowerCase()).toMatch(/first/);
     expect(onboardingStrings("en").registerSubtitle.toLowerCase()).toMatch(/website/);
@@ -47,9 +47,11 @@ describe("onboardingStrings", () => {
     expect(onboardingStrings("uk").registerReassure).toMatch(/багато часу/);
     expect(onboardingStrings("de").registerReassure.toLowerCase()).toMatch(/much time/);
     expect(onboardingStrings("fr").registerReassure.toLowerCase()).toMatch(/much time/);
-    expect(onboardingStrings("cs").registerReassure).toMatch(/багато часу/);
+    expect(onboardingStrings("cs").registerReassure).toMatch(/času/);
+    expect(onboardingStrings("cs").registerReassure).not.toMatch(/багато/);
     expect(onboardingStrings("uk").registerTitle).not.toMatch(/Registrace/);
-    expect(onboardingStrings("cs").registerTitle).toEqual(onboardingStrings("uk").registerTitle);
+    expect(onboardingStrings("cs").registerTitle).not.toEqual(onboardingStrings("uk").registerTitle);
+    expect(onboardingStrings("cs").registerTitle).toMatch(/účet/i);
   });
 
   it("explains each visual field in guest language", () => {
@@ -146,8 +148,9 @@ describe("onboardingStrings", () => {
 });
 
 describe("onboarding chrome locales", () => {
-  it("keeps cs/de/fr catalogs without clamping to a single language", () => {
-    expect(onboardingStrings("cs").registerTitle).toEqual(onboardingStrings("uk").registerTitle);
+  it("keeps cs catalog in Czech instead of clamping to Ukrainian", () => {
+    expect(onboardingStrings("cs").registerTitle).not.toEqual(onboardingStrings("uk").registerTitle);
+    expect(onboardingStrings("cs").registerTitle).toMatch(/účet/i);
     expect(onboardingStrings("de").registerTitle).toEqual(onboardingStrings("en").registerTitle);
     expect(onboardingStrings("fr").registerTitle).toEqual(onboardingStrings("en").registerTitle);
   });

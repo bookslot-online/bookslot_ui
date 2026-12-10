@@ -1,3 +1,4 @@
+import { lockMessageFromUnknown } from "@/lib/auth/authHttpError";
 import type { UiCopy } from "@/lib/i18n/ui-strings";
 
 const CODE_MAP: Record<string, keyof UiCopy> = {
@@ -18,4 +19,11 @@ export function mapReservationError(raw: string, copy: UiCopy): string {
     if (raw.includes(code)) return copy[key];
   }
   return copy.errGeneric;
+}
+
+export function mapReservationFailure(err: unknown, copy: UiCopy): string {
+  const lock = lockMessageFromUnknown(err, copy.errRateLimited);
+  if (lock) return lock;
+  const raw = err instanceof Error ? err.message : "booking_failed";
+  return mapReservationError(raw, copy);
 }

@@ -7,6 +7,7 @@ import { formatSalonAddress, mapsSearchUrl } from "@/lib/bookslot/salonAddress";
 import { getGoogleMapsApiKey, loadGoogleMapsPlaces } from "@/lib/bookslot/googleMapsLoader";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { legalStrings } from "@/lib/i18n/legal-strings";
+import { CookieSettingsButton } from "@/components/legal/CookieBanner";
 import { COOKIE_CONSENT_EVENT, hasMapsConsent } from "@/lib/legal/cookieConsent";
 import { parseGooglePlace } from "@/lib/bookslot/parseGooglePlace";
 import {
@@ -58,7 +59,8 @@ export function AddressPlacesFields({
   language: string;
 }) {
   const { locale } = useAppLocale();
-  const mapsDisabledHint = legalStrings(locale).mapsDisabledHint;
+  const legal = legalStrings(locale);
+  const mapsDisabledHint = legal.mapsDisabledHint;
   const [mapsAllowed, setMapsAllowed] = useState(false);
   const listId = useId();
   const inputId = useId();
@@ -438,7 +440,12 @@ export function AddressPlacesFields({
           </div>
           {menu}
           {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
-          {!mapsAllowed ? <p className="text-xs text-muted-foreground">{mapsDisabledHint}</p> : null}
+          {!mapsAllowed ? (
+            <p className="text-xs text-muted-foreground">
+              {mapsDisabledHint}{" "}
+              <CookieSettingsButton appearance="text" />
+            </p>
+          ) : null}
         </>
       )}
       {loadError ? <p className="text-xs text-amber-700 dark:text-amber-300">{loadError}</p> : null}

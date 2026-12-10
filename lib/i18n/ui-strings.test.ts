@@ -4,6 +4,7 @@ import { uiStrings } from "./ui-strings";
 
 const BOOKING_ERROR_KEYS = [
   "errGeneric",
+  "errRateLimited",
   "errSlotConflict",
   "errBeyondLead",
   "errPast",
@@ -11,6 +12,12 @@ const BOOKING_ERROR_KEYS = [
 ] as const;
 
 describe("uiStrings", () => {
+  it("includes {time} in errRateLimited for en, uk, and ru", () => {
+    for (const locale of ["en", "uk", "ru"] as const) {
+      expect(uiStrings(locale).errRateLimited).toContain("{time}");
+    }
+  });
+
   it("provides booking error copy for every locale", () => {
     for (const locale of APP_LOCALES) {
       const copy = uiStrings(locale);

@@ -8,12 +8,17 @@ import {
   submitContentReport,
   type ContentReportKind,
 } from "@/lib/legal/contentReportApi";
+import { authLockMessage } from "@/lib/auth/authHttpError";
+import { useSubmitLock } from "@/lib/auth/useSubmitLock";
+import { bookslotTranslations } from "@/lib/i18n/bookslotTranslations";
 import { intakeError } from "@/lib/legal/intakeError";
 
 const KINDS: ContentReportKind[] = ["copyright", "personal_data", "illegal", "other"];
 
 export function ContentReportForm({ locale }: { locale: AppLocale }) {
   const t = legalStrings(locale);
+  const waitButton = bookslotTranslations(locale).auth.waitButton;
+  const lock = useSubmitLock({ template: t.formErrorRateLimited, waitButton });
   const [hostLabel, setHostLabel] = useState("");
   const [url, setUrl] = useState("");
   const [kind, setKind] = useState<ContentReportKind>("copyright");
@@ -25,6 +30,7 @@ export function ContentReportForm({ locale }: { locale: AppLocale }) {
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
+    if (lock.locked) return;
     setError(null);
     if (!email.trim() || !details.trim() || (!hostLabel.trim() && !url.trim())) {
       setError(t.formErrorRequired);
@@ -41,7 +47,10 @@ export function ContentReportForm({ locale }: { locale: AppLocale }) {
       });
       setDone(true);
     } catch (err) {
-      setError(intakeError(err, t.formErrorRateLimited, t.formErrorRequired, t.formErrorGeneric));
+      setError(
+        lock.applyLockFromUnknown(err) ??
+          intakeError(err, t.formErrorRateLimited, t.formErrorRequired, t.formErrorGeneric),
+      );
     } finally {
       setBusy(false);
     }
@@ -114,11 +123,11 @@ export function ContentReportForm({ locale }: { locale: AppLocale }) {
           </label>
           {error ? (
             <p role="alert" className="text-sm text-red-600">
-              {error}
+              {lock.locked ? authLockMessage(t.formErrorRateLimited, lock.remainingSeconds) : error}
             </p>
           ) : null}
-          <button type="submit" className="btn-primary focus-ring" disabled={busy}>
-            {t.reportSubmit}
+          <button type="submit" className="btn-primary focus-ring" disabled={busy || lock.submitDisabled}>
+            {lock.locked ? lock.waitLabel : t.reportSubmit}
           </button>
         </form>
       )}

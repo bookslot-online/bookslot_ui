@@ -5,6 +5,8 @@ import { Check, ChevronRight, X } from "lucide-react";
 import { ServiceCatalogFilter } from "@/components/salon/ServiceCatalogFilter";
 import type { TreatmentPublicDto } from "@/lib/bookslot/types";
 import { fetchPublicAvailability, type PublicSlot } from "@/lib/bookslot/availabilityApi";
+import { shouldPauseAvailabilityPoll } from "@/lib/bookslot/availabilityPoll";
+import { ApiRequestError } from "@/lib/api";
 import { afterAvailabilityRefresh, slotStillOpen } from "@/lib/bookslot/slotStillOpen";
 import { formatDurationForLocale } from "@/lib/bookslot/formatDuration";
 import { resolveDisplayCurrency } from "@/lib/bookslot/currency";
@@ -21,7 +23,10 @@ import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { isValidPhoneNumber, normalizePhoneInput } from "@/lib/phone/phoneVerificationApi";
 import { ConsentCheckbox } from "@/components/legal/ConsentCheckbox";
 import { requestReservation } from "@/lib/bookslot/reservationsApi";
-import { mapReservationError } from "@/lib/bookslot/mapReservationError";
+import { mapReservationFailure } from "@/lib/bookslot/mapReservationError";
+import { authLockMessage } from "@/lib/auth/authHttpError";
+import { useSubmitLock } from "@/lib/auth/useSubmitLock";
+import { bookslotTranslations } from "@/lib/i18n/bookslotTranslations";
 import { maxBookingDateLocal, minBookingDateLocal } from "@/lib/bookslot/minBookingDate";
 import { intlLocale } from "@/lib/i18n/bookslotTranslations";
 import type { UiCopy } from "@/lib/i18n/ui-strings";
@@ -87,11 +92,16 @@ export function BookingSheet({
   const [slotChecking, setSlotChecking] = useState(false);
   const slotCheckingRef = useRef(false);
   const datePickPendingRef = useRef(false);
+  const pollPausedUntilRef = useRef(0);
   const [reservationId, setReservationId] = useState<string | null>(null);
   const [bookedWhen, setBookedWhen] = useState<{ dayKey: string; localTime: string } | null>(null);
   const [serviceQuery, setServiceQuery] = useState("");
   const [serviceGroup, setServiceGroup] = useState("all");
   const { locale: visitorLocale } = useAppLocale();
+  const lock = useSubmitLock({
+    template: copy.errRateLimited,
+    waitButton: bookslotTranslations(locale).auth.waitButton,
+  });
 
   const intl = intlLocale(locale);
   const selected = treatments.find((t) => t.id === treatmentId);
@@ -161,13 +171,22 @@ export function BookingSheet({
         applySlots(next);
         return next;
       } catch (err: unknown) {
+        if (shouldPauseAvailabilityPoll(err)) {
+          const seconds = err instanceof ApiRequestError ? (err.retryAfterSeconds ?? 1) : 1;
+          pollPausedUntilRef.current = Date.now() + seconds * 1000;
+          if (!opts?.silent) {
+            const lockMsg = lock.applyLockFromUnknown(err);
+            setError(lockMsg ?? (err instanceof Error ? err.message : "availability_failed"));
+          }
+          return null;
+        }
         if (!opts?.silent) setError(err instanceof Error ? err.message : "availability_failed");
         return null;
       } finally {
         if (!opts?.silent) setSlotsLoading(false);
       }
     },
-    [applySlots, maxDate, minDate, treatmentId, workspaceId],
+    [applySlots, lock.applyLockFromUnknown, maxDate, minDate, treatmentId, workspaceId],
   );
 
   useEffect(() => {
@@ -177,6 +196,7 @@ export function BookingSheet({
     const tick = () => {
       if (cancelled || stepRef.current === "done") return;
       if (document.visibilityState !== "visible") return;
+      if (Date.now() < pollPausedUntilRef.current) return;
       void refreshSlots({ silent: true });
     };
     const interval = window.setInterval(tick, SLOT_REFRESH_MS);
@@ -214,7 +234,7 @@ export function BookingSheet({
   );
 
   async function submitReservation() {
-    if (!submitEnabled || !selected || !treatmentId || !slot) return;
+    if (!submitEnabled || lock.locked || !selected || !treatmentId || !slot) return;
     if (!isValidPhoneNumber(phone)) {
       setError(copy.phoneInvalid);
       return;
@@ -245,9 +265,9 @@ export function BookingSheet({
       setBookedWhen({ dayKey: date, localTime: slot.localTime });
       setStep("done");
     } catch (e) {
+      const lockMsg = lock.applyLockFromUnknown(e);
       const raw = e instanceof Error ? e.message : "booking_failed";
-      const mapped = mapReservationError(raw, copy);
-      setError(mapped);
+      setError(lockMsg ?? mapReservationFailure(e, copy));
       if (raw.includes("slot_conflict")) {
         setSlot(null);
         setStep("time");
@@ -508,7 +528,9 @@ export function BookingSheet({
           {copy.bookingConsent}
         </ConsentCheckbox>
         {error && error !== copy.phoneInvalid ? (
-          <p className="booking-contact-hint text-[var(--danger)]">{error}</p>
+          <p className="booking-contact-hint text-[var(--danger)]">
+            {lock.locked ? authLockMessage(copy.errRateLimited, lock.remainingSeconds) : error}
+          </p>
         ) : null}
         {!submitEnabled && confirmBlockedHint ? (
           <p className="booking-contact-hint text-muted-foreground">{confirmBlockedHint}</p>
@@ -657,11 +679,16 @@ export function BookingSheet({
               </button>
               <button
                 type="button"
-                disabled={!submitEnabled || pending || !isBookingContactReady(givenName, phoneValid, guestConsent)}
+                disabled={
+                  !submitEnabled ||
+                  pending ||
+                  lock.submitDisabled ||
+                  !isBookingContactReady(givenName, phoneValid, guestConsent)
+                }
                 className="btn-primary focus-ring flex-[2]"
                 onClick={() => void submitReservation()}
               >
-                {pending ? "…" : copy.bookConfirm}
+                {pending ? "…" : lock.locked ? lock.waitLabel : copy.bookConfirm}
               </button>
             </div>
           ) : (

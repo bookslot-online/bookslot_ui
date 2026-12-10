@@ -1,6 +1,6 @@
-import { apiUrl, getApiBase } from "@/lib/apiBase";
-
-const API_BASE = getApiBase();
+import { ApiRequestError } from "@/lib/api";
+import { parseRetryAfterSeconds } from "@/lib/auth/authHttpError";
+import { apiUrl } from "@/lib/apiBase";
 
 export type PublicSlot = {
   localTime: string;
@@ -23,6 +23,24 @@ export async function fetchPublicAvailability(params: {
   u.searchParams.set("from", params.from);
   u.searchParams.set("to", params.to);
   const res = await fetch(u.toString(), { cache: "no-store" });
-  if (!res.ok) throw new Error(`availability_failed:${res.status}`);
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    let message = text || `availability_failed:${res.status}`;
+    let errorCode: string | undefined;
+    let retryAfterSeconds: number | undefined;
+    try {
+      const json = JSON.parse(text) as {
+        message?: string;
+        errorCode?: string;
+        retryAfterSeconds?: unknown;
+      };
+      if (typeof json.message === "string" && json.message.trim()) message = json.message;
+      if (typeof json.errorCode === "string" && json.errorCode.trim()) errorCode = json.errorCode.trim();
+      retryAfterSeconds = parseRetryAfterSeconds(json.retryAfterSeconds, res.headers.get("Retry-After"));
+    } catch {
+      retryAfterSeconds = parseRetryAfterSeconds(undefined, res.headers.get("Retry-After"));
+    }
+    throw new ApiRequestError(message, res.status, errorCode, retryAfterSeconds);
+  }
   return res.json() as Promise<PublicAvailability>;
 }

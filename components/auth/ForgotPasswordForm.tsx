@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { isValidEmailAddress } from "@/lib/email/emailVerificationApi";
-import { lockMessageFromUnknown } from "@/lib/auth/authHttpError";
+import { authLockMessage } from "@/lib/auth/authHttpError";
+import { useSubmitLock } from "@/lib/auth/useSubmitLock";
 import { requestPasswordReset } from "@/lib/auth/passwordResetApi";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 
 export function ForgotPasswordForm() {
   const t = useBookslotTranslation();
+  const lock = useSubmitLock({ template: t.auth.temporarilyLocked, waitButton: t.auth.waitButton });
   const [email, setEmail] = useState("");
   const [pending, setPending] = useState(false);
   const [sent, setSent] = useState(false);
@@ -16,6 +18,7 @@ export function ForgotPasswordForm() {
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
+    if (lock.locked) return;
     setError(null);
     if (!isValidEmailAddress(email)) {
       setError(t.auth.invalidEmail);
@@ -26,7 +29,7 @@ export function ForgotPasswordForm() {
       await requestPasswordReset(email);
       setSent(true);
     } catch (err) {
-      setError(lockMessageFromUnknown(err, t.auth.temporarilyLocked) ?? t.auth.resetFailed);
+      setError(lock.applyLockFromUnknown(err) ?? t.auth.resetFailed);
     } finally {
       setPending(false);
     }
@@ -69,9 +72,13 @@ export function ForgotPasswordForm() {
               required
             />
           </label>
-          {error ? <p className="text-sm text-[var(--danger)]">{error}</p> : null}
-          <button type="submit" disabled={pending} className="btn-primary focus-ring w-full">
-            {pending ? t.auth.sending : t.auth.sendResetLink}
+          {error ? (
+            <p className="text-sm text-[var(--danger)]">
+              {lock.locked ? authLockMessage(t.auth.temporarilyLocked, lock.remainingSeconds) : error}
+            </p>
+          ) : null}
+          <button type="submit" disabled={pending || lock.submitDisabled} className="btn-primary focus-ring w-full">
+            {pending ? t.auth.sending : lock.locked ? lock.waitLabel : t.auth.sendResetLink}
           </button>
           <p className="text-center text-sm">
             <Link href="/auth/login" className="font-medium text-[var(--accent)] underline-offset-4 hover:underline">

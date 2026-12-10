@@ -1,0 +1,46 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { ApiRequestError } from "@/lib/api";
+import { checkEmailAvailability, sendEmailVerificationCode } from "./emailVerificationApi";
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe("checkEmailAvailability", () => {
+  it("throws ApiRequestError with retryAfter on 429 instead of treating email as available", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        new Response(JSON.stringify({ errorCode: "RATE_LIMITED", retryAfterSeconds: 15 }), {
+          status: 429,
+          headers: { "Retry-After": "20" },
+        }),
+      ),
+    );
+    await expect(checkEmailAvailability("user@example.com")).rejects.toMatchObject({
+      status: 429,
+      errorCode: "RATE_LIMITED",
+      retryAfterSeconds: 15,
+    });
+    await expect(checkEmailAvailability("user@example.com")).rejects.toBeInstanceOf(ApiRequestError);
+  });
+});
+
+describe("sendEmailVerificationCode", () => {
+  it("parses Retry-After when the body omits retryAfterSeconds", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        new Response(JSON.stringify({ errorCode: "EMAIL_SEND_RATE_LIMIT", message: "slow down" }), {
+          status: 429,
+          headers: { "Retry-After": "40" },
+        }),
+      ),
+    );
+    await expect(sendEmailVerificationCode("user@example.com", "REGISTER", "uk")).rejects.toMatchObject({
+      status: 429,
+      errorCode: "EMAIL_SEND_RATE_LIMIT",
+      retryAfterSeconds: 40,
+    });
+  });
+});

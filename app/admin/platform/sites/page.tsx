@@ -4,11 +4,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
-import { ConsentCheckbox } from "@/components/legal/ConsentCheckbox";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
-import { acceptContentResponsibilityIso } from "@/lib/bookslot/acceptContentResponsibilityIso";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
-import { onboardingStrings } from "@/lib/i18n/onboarding-strings";
 import { apexClaimUrl, storefrontUrlForLabel } from "@/lib/bookslot/claimUrls";
 import {
   fetchPlatformWorkspaces,
@@ -36,7 +33,6 @@ function SitesPageInner() {
   const { locale } = useAppLocale();
   const t = useBookslotTranslation();
   const copy = platformClaimStrings(locale);
-  const onboardingCopy = onboardingStrings(locale);
   const params = useSearchParams();
   const claimedTab = isClaimedTab(params);
   const [rows, setRows] = useState<PlatformWorkspaceDto[]>([]);
@@ -49,7 +45,6 @@ function SitesPageInner() {
   const [rotateTarget, setRotateTarget] = useState<PlatformWorkspaceDto | null>(null);
   const [rotatePending, setRotatePending] = useState(false);
   const [publishId, setPublishId] = useState<string | null>(null);
-  const [acceptedById, setAcceptedById] = useState<Record<string, boolean>>({});
   const packRef = useRef<HTMLDialogElement>(null);
 
   const load = useCallback(async (opts?: { silent?: boolean }) => {
@@ -122,12 +117,10 @@ function SitesPageInner() {
   }
 
   async function publishSite(row: PlatformWorkspaceDto) {
-    const acceptedAt = acceptContentResponsibilityIso(Boolean(acceptedById[row.workspace.id]));
-    if (!acceptedAt) return;
     setError(null);
     setPublishId(row.workspace.id);
     try {
-      await publishPlatformWorkspace(row.workspace.id, acceptedAt);
+      await publishPlatformWorkspace(row.workspace.id);
       await load({ silent: true });
     } catch (err) {
       setError(platformPublishErrorMessage(err, copy.publishFailed, copy.publishNeedServices));
@@ -235,7 +228,7 @@ function SitesPageInner() {
                         <button
                           type="button"
                           className="btn-primary text-sm"
-                          disabled={publishId === row.workspace.id || !acceptedById[row.workspace.id]}
+                          disabled={publishId === row.workspace.id}
                           aria-busy={publishId === row.workspace.id}
                           onClick={() => void publishSite(row)}
                         >
@@ -277,19 +270,6 @@ function SitesPageInner() {
                     ) : null}
                   </div>
                 </div>
-                {primary === "finish" ? (
-                  <div className="mt-3">
-                    <ConsentCheckbox
-                      id={`platform-publish-consent-${row.workspace.id}`}
-                      checked={Boolean(acceptedById[row.workspace.id])}
-                      onChange={(checked) =>
-                        setAcceptedById((prev) => ({ ...prev, [row.workspace.id]: checked }))
-                      }
-                    >
-                      {onboardingCopy.publishConsent}
-                    </ConsentCheckbox>
-                  </div>
-                ) : null}
               </li>
             );
           })}
@@ -351,9 +331,14 @@ function SitesPageInner() {
   );
 }
 
+function SitesPageFallback() {
+  const { locale } = useAppLocale();
+  return <p className="text-sm text-muted-foreground">{platformClaimStrings(locale).loadingList}</p>;
+}
+
 export default function PlatformSitesPage() {
   return (
-    <Suspense fallback={<p className="text-sm text-muted-foreground">{platformClaimStrings("en").loadingList}</p>}>
+    <Suspense fallback={<SitesPageFallback />}>
       <SitesPageInner />
     </Suspense>
   );

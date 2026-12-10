@@ -4,11 +4,16 @@ import { FormEvent, useState } from "react";
 import { LegalShell } from "@/components/legal/LegalShell";
 import type { AppLocale } from "@/lib/i18n/locales";
 import { legalStrings } from "@/lib/i18n/legal-strings";
+import { authLockMessage } from "@/lib/auth/authHttpError";
+import { useSubmitLock } from "@/lib/auth/useSubmitLock";
+import { bookslotTranslations } from "@/lib/i18n/bookslotTranslations";
 import { intakeError } from "@/lib/legal/intakeError";
 import { submitPrivacyDeletionRequest } from "@/lib/legal/privacyDeletionApi";
 
 export function DeleteRequestForm({ locale }: { locale: AppLocale }) {
   const t = legalStrings(locale);
+  const waitButton = bookslotTranslations(locale).auth.waitButton;
+  const lock = useSubmitLock({ template: t.formErrorRateLimited, waitButton });
   const [hostLabel, setHostLabel] = useState("");
   const [phone, setPhone] = useState("");
   const [name, setName] = useState("");
@@ -19,6 +24,7 @@ export function DeleteRequestForm({ locale }: { locale: AppLocale }) {
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
+    if (lock.locked) return;
     setError(null);
     if (!phone.trim()) {
       setError(t.formErrorRequired);
@@ -34,7 +40,10 @@ export function DeleteRequestForm({ locale }: { locale: AppLocale }) {
       });
       setDone(true);
     } catch (err) {
-      setError(intakeError(err, t.formErrorRateLimited, t.formErrorRequired, t.formErrorGeneric));
+      setError(
+        lock.applyLockFromUnknown(err) ??
+          intakeError(err, t.formErrorRateLimited, t.formErrorRequired, t.formErrorGeneric),
+      );
     } finally {
       setBusy(false);
     }
@@ -86,11 +95,11 @@ export function DeleteRequestForm({ locale }: { locale: AppLocale }) {
           </label>
           {error ? (
             <p role="alert" className="text-sm text-red-600">
-              {error}
+              {lock.locked ? authLockMessage(t.formErrorRateLimited, lock.remainingSeconds) : error}
             </p>
           ) : null}
-          <button type="submit" className="btn-primary focus-ring" disabled={busy}>
-            {t.deleteRequestSubmit}
+          <button type="submit" className="btn-primary focus-ring" disabled={busy || lock.submitDisabled}>
+            {lock.locked ? lock.waitLabel : t.deleteRequestSubmit}
           </button>
         </form>
       )}

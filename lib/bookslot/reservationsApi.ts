@@ -1,3 +1,5 @@
+import { ApiRequestError } from "@/lib/api";
+import { parseRetryAfterSeconds } from "@/lib/auth/authHttpError";
 import { getApiBase } from "@/lib/apiBase";
 import type { ReservationPublicDto } from "./types";
 
@@ -23,16 +25,36 @@ export async function requestReservation(body: CreateReservationBody): Promise<R
   if (!res.ok) {
     const text = await res.text().catch(() => "");
     let reason = text;
+    let errorCode: string | undefined;
+    let retryAfterSeconds: number | undefined;
     try {
-      const json = JSON.parse(text) as { reason?: string; message?: string };
+      const json = JSON.parse(text) as {
+        reason?: string;
+        message?: string;
+        errorCode?: string;
+        error?: string;
+        retryAfterSeconds?: unknown;
+      };
       reason = json.reason ?? json.message ?? text;
+      errorCode =
+        typeof json.errorCode === "string" && json.errorCode.trim()
+          ? json.errorCode.trim()
+          : typeof json.error === "string" && json.error.trim()
+            ? json.error.trim()
+            : undefined;
+      retryAfterSeconds = parseRetryAfterSeconds(json.retryAfterSeconds, res.headers.get("Retry-After"));
     } catch {
-      /* plain text from Spring */
+      retryAfterSeconds = parseRetryAfterSeconds(undefined, res.headers.get("Retry-After"));
     }
     if (res.status === 409 || /slot_conflict/i.test(reason)) {
       throw new Error("slot_conflict");
     }
-    throw new Error(reason || `reservation_failed:${res.status}`);
+    throw new ApiRequestError(
+      reason || `reservation_failed:${res.status}`,
+      res.status,
+      errorCode,
+      retryAfterSeconds,
+    );
   }
   return res.json();
 }

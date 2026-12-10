@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 import { applyAuthSessionForToken } from "@/lib/auth/authSession";
 import { readLocaleFromAuth } from "@/lib/auth/jwtWorkspace";
@@ -15,14 +15,21 @@ import { safeNextPath } from "@/lib/auth/safeNextPath";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 import { getApiBase } from "@/lib/apiBase";
 import { AuthPasswordInput } from "@/components/auth/AuthPasswordInput";
+import { AuthSubmitButton } from "@/components/auth/AuthSubmitButton";
 import {
   authLockMessage,
   classifyAuthHttpError,
   formatLockCountdown,
   parseRetryAfterSeconds,
 } from "@/lib/auth/authHttpError";
+import {
+  authSubmitHoldMs,
+  isUnreachableLoginFailure,
+  type AuthSubmitPhase,
+} from "@/lib/auth/authSubmit";
 
 const API_BASE = getApiBase();
+const LOGIN_TIMEOUT_MS = 20_000;
 
 type MfaChallenge = { challengeId: string; method: string };
 
@@ -43,11 +50,12 @@ type AuthJson = {
 export function LoginForm() {
   const t = useBookslotTranslation();
   const { setLocale } = useAppLocale();
+  const router = useRouter();
   const searchParams = useSearchParams();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
+  const [phase, setPhase] = useState<AuthSubmitPhase>("idle");
   const [mfa, setMfa] = useState<MfaChallenge | null>(null);
   const [mfaCode, setMfaCode] = useState("");
   const [lockedUntilMs, setLockedUntilMs] = useState(0);
@@ -55,6 +63,24 @@ export function LoginForm() {
 
   const lockRemainingSeconds = Math.max(0, Math.ceil((lockedUntilMs - nowMs) / 1000));
   const locked = lockRemainingSeconds > 0;
+  const waitLabel = t.auth.waitButton.replaceAll("{time}", formatLockCountdown(lockRemainingSeconds));
+  const loginLabels = {
+    idle: locked ? waitLabel : t.auth.submit,
+    pending: t.auth.signingIn,
+    success: t.auth.signedIn,
+    error: t.auth.signInError,
+  };
+  const mfaLabels = {
+    idle: locked ? waitLabel : t.auth.mfaSubmit,
+    pending: t.auth.signingIn,
+    success: t.auth.signedIn,
+    error: t.auth.signInError,
+  };
+
+  useEffect(() => {
+    router.prefetch("/admin/calendar");
+    router.prefetch("/admin/platform/sites");
+  }, [router]);
 
   useEffect(() => {
     if (!locked) return;
@@ -78,6 +104,9 @@ export function LoginForm() {
   }
 
   function messageForFailedResponse(res: Response, data: AuthJson, fallback: string): string {
+    if (isUnreachableLoginFailure(undefined, res.status)) {
+      return t.auth.serverUnreachable;
+    }
     const classified = classifyAuthHttpError(res.status, data, res.headers.get("Retry-After"));
     if (classified.kind === "lock") {
       applyLock(classified.retryAfterSeconds);
@@ -93,68 +122,85 @@ export function LoginForm() {
       hasPlatformAdminAccess(accessToken) && !readWorkspaceIdFromToken(accessToken)
         ? "/admin/platform/sites"
         : "/admin/calendar";
-    window.location.replace(safeNextPath(searchParams.get("next"), fallback));
+    const next = safeNextPath(searchParams.get("next"), fallback);
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const hold = authSubmitHoldMs(reduced);
+    if (hold > 0) {
+      await new Promise((resolve) => window.setTimeout(resolve, hold));
+    }
+    router.replace(next);
+  }
+
+  async function postAuth(path: string, body: unknown): Promise<{ res: Response; data: AuthJson }> {
+    const res = await fetch(`${API_BASE}${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(LOGIN_TIMEOUT_MS),
+    });
+    const data = (await res.json().catch(() => ({}))) as AuthJson;
+    return { res, data };
   }
 
   async function onLogin(e: FormEvent) {
     e.preventDefault();
     setError(null);
-    if (locked) return;
+    if (locked || phase === "pending" || phase === "success") return;
     const body = loginRequestBody(identifier, password);
     if (!body) {
+      setPhase("error");
       setError(t.auth.identifierInvalid);
       return;
     }
-    setPending(true);
+    setPhase("pending");
     try {
-      const res = await fetch(`${API_BASE}/api/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
-      const data = (await res.json().catch(() => ({}))) as AuthJson;
+      const { res, data } = await postAuth("/api/auth/login", body);
       if (!res.ok) {
         throw new Error(messageForFailedResponse(res, data, t.auth.loginFailed));
       }
       if ((data.mfaRequired || data.challengeId) && data.challengeId && data.method) {
         setMfa({ challengeId: data.challengeId, method: data.method });
+        setPhase("idle");
         return;
       }
       if (!data.accessToken) throw new Error(t.auth.loginFailed);
+      setPhase("success");
       await finishLogin(data.accessToken, data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t.auth.loginFailed);
-    } finally {
-      setPending(false);
+      const message = isUnreachableLoginFailure(err)
+        ? t.auth.serverUnreachable
+        : err instanceof Error
+          ? err.message
+          : t.auth.loginFailed;
+      setPhase("error");
+      setError(message);
     }
   }
 
   async function onMfa(e: FormEvent) {
     e.preventDefault();
-    if (!mfa || locked) return;
+    if (!mfa || locked || phase === "pending" || phase === "success") return;
     setError(null);
-    setPending(true);
+    setPhase("pending");
     try {
-      const res = await fetch(`${API_BASE}/api/auth/mfa/verify`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ challengeId: mfa.challengeId, code: mfaCode.trim() }),
+      const { res, data } = await postAuth("/api/auth/mfa/verify", {
+        challengeId: mfa.challengeId,
+        code: mfaCode.trim(),
       });
-      const data = (await res.json().catch(() => ({}))) as AuthJson;
       if (!res.ok) throw new Error(messageForFailedResponse(res, data, t.auth.mfaFailed));
       if (!data.accessToken) throw new Error(t.auth.loginFailed);
+      setPhase("success");
       await finishLogin(data.accessToken, data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t.auth.mfaFailed);
-    } finally {
-      setPending(false);
+      const message = isUnreachableLoginFailure(err)
+        ? t.auth.serverUnreachable
+        : err instanceof Error
+          ? err.message
+          : t.auth.mfaFailed;
+      setPhase("error");
+      setError(message);
     }
   }
-
-  const submitLabel = locked ? t.auth.waitButton.replaceAll("{time}", formatLockCountdown(lockRemainingSeconds)) : t.auth.submit;
-  const mfaSubmitLabel = locked
-    ? t.auth.waitButton.replaceAll("{time}", formatLockCountdown(lockRemainingSeconds))
-    : t.auth.mfaSubmit;
 
   return (
     <section className="glass-panel-strong w-full rounded-[1.75rem] p-8 shadow-xl md:p-10">
@@ -169,7 +215,10 @@ export function LoginForm() {
               <input
                 className="field-control focus-ring mt-1.5"
                 value={identifier}
-                onChange={(ev) => setIdentifier(ev.target.value)}
+                onChange={(ev) => {
+                  setIdentifier(ev.target.value);
+                  if (phase === "error") setPhase("idle");
+                }}
                 autoComplete="username"
                 inputMode={identifierInputMode(identifier)}
                 placeholder={t.auth.identifierPlaceholder}
@@ -180,15 +229,20 @@ export function LoginForm() {
           <AuthPasswordInput
             label={t.auth.password}
             value={password}
-            onChange={setPassword}
+            onChange={(value) => {
+              setPassword(value);
+              if (phase === "error") setPhase("idle");
+            }}
             showPasswordLabel={t.auth.passwordShow}
             hidePasswordLabel={t.auth.passwordHide}
             autoComplete="current-password"
           />
-          {error && <p className="text-sm text-[var(--danger)]">{error}</p>}
-          <button type="submit" disabled={pending || locked} className="btn-primary focus-ring w-full">
-            {pending ? "…" : submitLabel}
-          </button>
+          {error && (
+            <p className="text-sm text-[var(--danger)]" role="alert">
+              {error}
+            </p>
+          )}
+          <AuthSubmitButton phase={locked ? "idle" : phase} labels={loginLabels} disabled={locked} />
           <p className="text-center text-sm">
             <Link href="/auth/forgot" className="font-medium text-[var(--accent)] underline-offset-4 hover:underline">
               {t.auth.forgotPassword}
@@ -209,15 +263,20 @@ export function LoginForm() {
           <input
             className="field-control focus-ring tracking-[0.35em]"
             value={mfaCode}
-            onChange={(ev) => setMfaCode(ev.target.value)}
+            onChange={(ev) => {
+              setMfaCode(ev.target.value);
+              if (phase === "error") setPhase("idle");
+            }}
             inputMode="numeric"
             autoComplete="one-time-code"
             suppressHydrationWarning
           />
-          {error && <p className="text-sm text-[var(--danger)]">{error}</p>}
-          <button type="submit" disabled={pending || locked} className="btn-primary focus-ring w-full">
-            {pending ? "…" : mfaSubmitLabel}
-          </button>
+          {error && (
+            <p className="text-sm text-[var(--danger)]" role="alert">
+              {error}
+            </p>
+          )}
+          <AuthSubmitButton phase={locked ? "idle" : phase} labels={mfaLabels} disabled={locked} />
         </form>
       )}
     </section>

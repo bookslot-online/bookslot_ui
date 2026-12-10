@@ -3,8 +3,11 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ConsentCheckbox } from "@/components/legal/ConsentCheckbox";
+import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { ApiRequestError } from "@/lib/api";
 import { applyAuthSessionForToken, discardExpiredAuthSession, getBearerToken } from "@/lib/auth/authSession";
+import { acceptContentResponsibilityIso } from "@/lib/bookslot/acceptContentResponsibilityIso";
 import { storefrontUrlForLabel } from "@/lib/bookslot/claimUrls";
 import {
   claimOutcomeFromApiError,
@@ -15,44 +18,54 @@ import {
 } from "@/lib/bookslot/claimScreen";
 import { isInAppBrowser } from "@/lib/bookslot/inAppBrowser";
 import { claimWorkspace, fetchPublicClaim, type PublicClaimDto } from "@/lib/bookslot/platformWorkspaceApi";
-import { useAppLocale } from "@/components/providers/LocaleProvider";
+import { onboardingStrings } from "@/lib/i18n/onboarding-strings";
 import { formatClaimDate, platformClaimStrings } from "@/lib/i18n/platform-claim-strings";
 
-type View = "loading" | "guest" | "claiming" | "success" | ClaimOutcome;
+type View = "loading" | "guest" | "confirm" | "claiming" | "success" | ClaimOutcome;
 
 export function ClaimClient() {
   const params = useParams<{ token: string }>();
   const token = typeof params.token === "string" ? params.token : "";
   const { locale } = useAppLocale();
   const copy = platformClaimStrings(locale);
+  const onboardingCopy = onboardingStrings(locale);
   const [view, setView] = useState<View>("loading");
   const [info, setInfo] = useState<PublicClaimDto | null>(null);
   const [inApp, setInApp] = useState(false);
   const [storefrontHref, setStorefrontHref] = useState("");
+  const [accepted, setAccepted] = useState(false);
   const posted = useRef(false);
 
   const goAdmin = useCallback(() => {
     window.location.replace("/admin/calendar");
   }, []);
 
-  const runClaim = useCallback(async () => {
-    if (!token || posted.current) return;
-    posted.current = true;
-    setView("claiming");
-    try {
-      const result = await claimWorkspace(token);
-      if (result.accessToken) applyAuthSessionForToken(result.accessToken);
-      setView("success");
-      window.setTimeout(goAdmin, 800);
-    } catch (err) {
-      posted.current = false;
-      if (err instanceof ApiRequestError) {
-        setView(err.status === 401 ? "guest" : claimOutcomeFromApiError(err.errorCode, err.status, err.message));
-        return;
+  const runClaim = useCallback(
+    async (contentResponsibilityAcceptedAt?: string) => {
+      if (!token || posted.current) return;
+      posted.current = true;
+      setView("claiming");
+      try {
+        const result = await claimWorkspace(token, contentResponsibilityAcceptedAt);
+        if (result.accessToken) applyAuthSessionForToken(result.accessToken);
+        setView("success");
+        window.setTimeout(goAdmin, 800);
+      } catch (err) {
+        posted.current = false;
+        if (err instanceof ApiRequestError) {
+          if (err.status === 401) {
+            setView("guest");
+            return;
+          }
+          const outcome = claimOutcomeFromApiError(err.errorCode, err.status, err.message);
+          setView(outcome === "unclaimed" ? "confirm" : outcome);
+          return;
+        }
+        setView("invalid");
       }
-      setView("invalid");
-    }
-  }, [goAdmin, token]);
+    },
+    [goAdmin, token],
+  );
 
   useEffect(() => {
     setInApp(isInAppBrowser(navigator.userAgent));
@@ -80,7 +93,11 @@ export function ClaimClient() {
           return;
         }
         const outcome = claimOutcomeFromPublicStatus(dto.status);
-        setView(outcome === "unclaimed" ? "guest" : outcome);
+        if (outcome === "unclaimed") {
+          setView(hasSession ? "confirm" : "guest");
+          return;
+        }
+        setView(outcome);
       } catch {
         if (!cancelled) setView("invalid");
       }
@@ -93,8 +110,9 @@ export function ClaimClient() {
 
   const title = info?.title?.trim() || info?.hostLabel || "";
   const host = info?.hostLabel ?? "";
+  const showConfirm = view === "confirm" || view === "unclaimed";
   const deadline =
-    info?.expiresAt && view === "guest"
+    info?.expiresAt && (view === "guest" || showConfirm)
       ? formatClaimDate(copy.tokenDeadline, new Date(info.expiresAt).toLocaleDateString(locale))
       : "";
 
@@ -162,6 +180,25 @@ export function ClaimClient() {
               <Link href={`/auth/login?next=${encodeURIComponent(nextClaim)}`} className="btn-secondary w-full text-center">
                 {copy.loginCta}
               </Link>
+            </div>
+          ) : null}
+          {showConfirm ? (
+            <div className="mt-8 flex flex-col gap-4">
+              <ConsentCheckbox id="claim-publish-consent" checked={accepted} onChange={setAccepted}>
+                {onboardingCopy.publishConsent}
+              </ConsentCheckbox>
+              <button
+                type="button"
+                className="btn-primary w-full text-center"
+                disabled={!accepted}
+                onClick={() => {
+                  const acceptedAt = acceptContentResponsibilityIso(accepted);
+                  if (!acceptedAt) return;
+                  void runClaim(acceptedAt);
+                }}
+              >
+                {copy.claimConfirmCta}
+              </button>
             </div>
           ) : null}
           {view === "claimed" ? (
