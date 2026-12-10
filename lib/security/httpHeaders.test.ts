@@ -19,6 +19,9 @@ describe("httpHeaders", () => {
     expect(map["Content-Security-Policy"]).toContain("object-src 'none'");
     expect(map["Content-Security-Policy"]).toContain("maps.googleapis.com");
     expect(map["Content-Security-Policy"]).toContain("upgrade-insecure-requests");
+    // Hero/portfolio video is stored on R2 (https), not the API origin.
+    // Without media-src, default-src 'self' blocks <video src="https://…">.
+    expect(map["Content-Security-Policy"]).toContain("media-src 'self' blob: https:");
   });
 
   it("keeps HSTS and HTTPS upgrade only when HTTPS is enforced", () => {

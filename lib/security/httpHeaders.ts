@@ -1,7 +1,7 @@
 export type BookslotHeader = { key: string; value: string };
 
 const CSP_BASE =
-  "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; img-src 'self' data: blob: https:; font-src 'self' https://fonts.gstatic.com data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://maps.googleapis.com https://maps.gstatic.com; connect-src 'self' https://bookslot.online https://*.bookslot.online http://127.0.0.1:9999 http://localhost:9999 https://maps.googleapis.com https://maps.gstatic.com; worker-src 'self'";
+  "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; font-src 'self' https://fonts.gstatic.com data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://maps.googleapis.com https://maps.gstatic.com; connect-src 'self' https://bookslot.online https://*.bookslot.online http://127.0.0.1:9999 http://localhost:9999 https://maps.googleapis.com https://maps.gstatic.com; worker-src 'self'";
 
 const BASE_HEADERS: BookslotHeader[] = [
   { key: "X-Content-Type-Options", value: "nosniff" },
