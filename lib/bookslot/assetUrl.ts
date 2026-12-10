@@ -24,9 +24,19 @@ export function usesNextImageOptimizer(src: string, resolved: string): boolean {
   try {
     const u = new URL(resolved);
     if (u.pathname.includes("/api/v1/bookslot/public/portfolio-files/")) return false;
+    if (!isOptimizerHost(u.hostname)) return false;
     if (u.protocol === "https:") return true;
-    return u.protocol === "http:" && u.hostname === "localhost" && u.port !== "9999";
+    return u.protocol === "http:" && u.port !== "9999";
   } catch {
     return src.startsWith("/") && !src.startsWith("/api/");
   }
+}
+
+function isOptimizerHost(hostname: string): boolean {
+  return (
+    hostname === "localhost" ||
+    hostname === "127.0.0.1" ||
+    hostname === "bookslot.online" ||
+    hostname.endsWith(".bookslot.online")
+  );
 }

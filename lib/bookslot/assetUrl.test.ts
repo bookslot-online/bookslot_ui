@@ -33,4 +33,9 @@ describe("assetUrl", () => {
     const src = "https://media.bookslot.online/ws/pf_abc123.mp4";
     expect(usesNextImageOptimizer(src, src)).toBe(false);
   });
+
+  it("does not send Cloudflare R2 photos through the Next image optimizer", () => {
+    const src = "https://pub-abc.r2.dev/ws/pf_abc123.jpg";
+    expect(usesNextImageOptimizer(src, src)).toBe(false);
+  });
 });
