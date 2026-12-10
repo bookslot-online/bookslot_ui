@@ -3,14 +3,18 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
-import { applyAuthSessionForToken } from "@/lib/auth/authSession";
+import {
+  applyAuthSessionForToken,
+  discardExpiredAuthSession,
+  getBearerToken,
+  peekStoredAuthToken,
+} from "@/lib/auth/authSession";
 import { readLocaleFromAuth } from "@/lib/auth/jwtWorkspace";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { persistAuthPickerLocale } from "@/lib/i18n/detectPreferredLocale";
 import { readLocaleCookie } from "@/lib/i18n/localeCookie";
 import { identifierInputMode, loginRequestBody } from "@/lib/auth/loginIdentifier";
-import { hasPlatformAdminAccess } from "@/lib/auth/jwtRoles";
-import { readWorkspaceIdFromToken } from "@/lib/auth/jwtWorkspace";
+import { postLoginPath } from "@/lib/auth/postLoginPath";
 import { safeNextPath } from "@/lib/auth/safeNextPath";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 import { getApiBase } from "@/lib/apiBase";
@@ -77,10 +81,48 @@ export function LoginForm() {
     error: t.auth.signInError,
   };
 
+  function wipeCredentials() {
+    setIdentifier("");
+    setPassword("");
+    setMfaCode("");
+  }
+
   useEffect(() => {
+    router.prefetch("/onboarding");
     router.prefetch("/admin/calendar");
     router.prefetch("/admin/platform/sites");
   }, [router]);
+
+  useEffect(() => {
+    discardExpiredAuthSession();
+    const token = getBearerToken();
+    if (token) {
+      window.location.replace(postLoginPath(token, searchParams.get("next")));
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
+    const onAuthChanged = (event: Event) => {
+      const reason = (event as CustomEvent<{ reason?: string }>).detail?.reason;
+      if (reason === "logout" || !peekStoredAuthToken()) {
+        wipeCredentials();
+        setMfa(null);
+        setPhase("idle");
+        setError(null);
+      }
+    };
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      wipeCredentials();
+      setPhase("idle");
+    };
+    window.addEventListener("auth:changed", onAuthChanged);
+    window.addEventListener("pageshow", onPageShow);
+    return () => {
+      window.removeEventListener("auth:changed", onAuthChanged);
+      window.removeEventListener("pageshow", onPageShow);
+    };
+  }, []);
 
   useEffect(() => {
     if (!locked) return;
@@ -116,19 +158,16 @@ export function LoginForm() {
   }
 
   async function finishLogin(accessToken: string, data?: unknown) {
+    wipeCredentials();
     applyAuthSessionForToken(accessToken);
     persistAuthPickerLocale(readLocaleFromAuth(data, accessToken), setLocale, readLocaleCookie());
-    const fallback =
-      hasPlatformAdminAccess(accessToken) && !readWorkspaceIdFromToken(accessToken)
-        ? "/admin/platform/sites"
-        : "/admin/calendar";
-    const next = safeNextPath(searchParams.get("next"), fallback);
+    const next = postLoginPath(accessToken, searchParams.get("next"));
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const hold = authSubmitHoldMs(reduced);
     if (hold > 0) {
       await new Promise((resolve) => window.setTimeout(resolve, hold));
     }
-    router.replace(next);
+    window.location.replace(next);
   }
 
   async function postAuth(path: string, body: unknown): Promise<{ res: Response; data: AuthJson }> {
@@ -208,7 +247,7 @@ export function LoginForm() {
       <h1 className="section-title mt-2">{t.auth.loginTitle}</h1>
 
       {!mfa ? (
-        <form className="mt-8 space-y-5" onSubmit={onLogin} suppressHydrationWarning>
+        <form className="mt-8 space-y-5" onSubmit={onLogin} autoComplete="off" suppressHydrationWarning>
           <div>
             <label className="block text-sm font-medium">
               {t.auth.identifier}

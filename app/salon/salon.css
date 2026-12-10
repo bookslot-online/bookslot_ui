@@ -1490,7 +1490,8 @@ html.dark:has(.salon-page) body {
   transition: none;
 }
 
-.salon-service-carousel-slide:has(video).is-active {
+.salon-service-carousel-slide:has(video).is-active,
+.salon-service-carousel-slide:has(video).is-warm {
   visibility: visible;
 }
 
@@ -1564,11 +1565,13 @@ html.dark:has(.salon-page) body {
 .salon-lightbox-slide {
   position: absolute;
   inset: 0;
+  z-index: 0;
   opacity: 0;
   transition: opacity 0.45s ease;
 }
 
 .salon-lightbox-slide.is-active {
+  z-index: 1;
   opacity: 1;
 }
 
@@ -1578,7 +1581,8 @@ html.dark:has(.salon-page) body {
   transition: none;
 }
 
-.salon-lightbox-slide:has(video).is-active {
+.salon-lightbox-slide:has(video).is-active,
+.salon-lightbox-slide:has(video).is-warm {
   visibility: visible;
 }
 

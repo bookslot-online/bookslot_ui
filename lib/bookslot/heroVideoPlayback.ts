@@ -94,14 +94,71 @@ function showPreviewFrame(video: HTMLVideoElement): void {
   }
 }
 
+export type ServiceResultVideoMode = boolean | { play?: boolean; warm?: boolean };
+
+function resolveServiceResultVideoMode(mode: ServiceResultVideoMode): { play: boolean; warm: boolean } {
+  if (typeof mode === "boolean") return { play: mode, warm: false };
+  return { play: Boolean(mode.play), warm: Boolean(mode.warm) };
+}
+
+function parkWarmedVideo(video: HTMLVideoElement): void {
+  video.pause();
+  try {
+    video.currentTime = 0;
+  } catch {
+    /* seek before metadata */
+  }
+  showPreviewFrame(video);
+}
+
+/**
+ * Decode the next clip so switching onto it can `play()` without a network wait.
+ * Pulses muted play then parks at the start — does not leave the standby clip running.
+ */
+function warmServiceResultVideo(video: HTMLVideoElement): () => void {
+  let disposed = false;
+  let pulsed = false;
+
+  const pulse = () => {
+    if (disposed || pulsed) return;
+    if (video.readyState < 2) return;
+    pulsed = true;
+    primeMutedHeroVideo(video);
+    video.autoplay = false;
+    const run = video.play();
+    const park = () => {
+      if (disposed) return;
+      parkWarmedVideo(video);
+    };
+    if (run && typeof run.then === "function") {
+      void run.then(park, park);
+    } else {
+      park();
+    }
+  };
+
+  pulse();
+  video.addEventListener("loadeddata", pulse);
+  video.addEventListener("canplay", pulse);
+  video.addEventListener("canplaythrough", pulse);
+  return () => {
+    disposed = true;
+    video.removeEventListener("loadeddata", pulse);
+    video.removeEventListener("canplay", pulse);
+    video.removeEventListener("canplaythrough", pulse);
+  };
+}
+
 /**
  * Service-card / admin-grid videos: play while visible, otherwise keep a poster frame.
  * Changing the autoPlay attribute on an already-mounted video does not start playback.
+ * `{ warm: true }` pre-decodes the next clip in the carousel queue.
  */
-export function bindServiceResultVideo(video: HTMLVideoElement, shouldPlay: boolean): () => void {
+export function bindServiceResultVideo(video: HTMLVideoElement, mode: ServiceResultVideoMode = false): () => void {
+  const { play, warm } = resolveServiceResultVideoMode(mode);
   primeMutedHeroVideo(video);
   video.controls = false;
-  video.preload = "auto";
+  video.preload = play || warm ? "auto" : "metadata";
   video.setAttribute("controlslist", "nofullscreen nodownload noremoteplayback");
   try {
     video.disableRemotePlayback = true;
@@ -109,9 +166,18 @@ export function bindServiceResultVideo(video: HTMLVideoElement, shouldPlay: bool
     /* not supported */
   }
 
-  if (shouldPlay) {
+  if (play) {
     video.autoplay = true;
+    try {
+      video.currentTime = 0;
+    } catch {
+      /* seek before metadata */
+    }
     return bindMutedHeroVideoAutoplay(video, true);
+  }
+
+  if (warm) {
+    return warmServiceResultVideo(video);
   }
 
   video.autoplay = false;

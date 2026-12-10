@@ -9,6 +9,7 @@ export function ServiceResultVideo({
   className,
   style,
   autoPlay = false,
+  warm = false,
   loop = true,
   onLoad,
 }: {
@@ -16,6 +17,8 @@ export function ServiceResultVideo({
   className?: string;
   style?: CSSProperties;
   autoPlay?: boolean;
+  /** Decode and buffer this clip so the next carousel step can start without waiting. */
+  warm?: boolean;
   loop?: boolean;
   onLoad?: (size: { width: number; height: number }) => void;
 }) {
@@ -33,12 +36,12 @@ export function ServiceResultVideo({
     };
     video.addEventListener("loadedmetadata", onMeta);
     if (video.videoWidth > 0) onMeta();
-    const stop = bindServiceResultVideo(video, autoPlay);
+    const stop = bindServiceResultVideo(video, { play: autoPlay, warm: warm && !autoPlay });
     return () => {
       video.removeEventListener("loadedmetadata", onMeta);
       stop();
     };
-  }, [src, autoPlay]);
+  }, [src, autoPlay, warm]);
 
   return (
     <video
@@ -49,7 +52,7 @@ export function ServiceResultVideo({
       muted
       playsInline
       loop={loop}
-      preload="auto"
+      preload={autoPlay || warm ? "auto" : "metadata"}
       controls={false}
       disableRemotePlayback
       controlsList="nofullscreen nodownload noremoteplayback"

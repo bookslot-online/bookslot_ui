@@ -9,6 +9,7 @@ import { BookslotImage } from "@/components/public/BookslotImage";
 import { isHeroVideo } from "@/lib/bookslot/assetUrl";
 import type { UiCopy } from "@/lib/i18n/ui-strings";
 import { type ServiceResultPhotoLayout } from "@/lib/bookslot/serviceResultPhotoLayout";
+import { warmedVideoIndexes } from "@/lib/bookslot/serviceCarouselQueue";
 
 const IMAGE_MS = 6500;
 
@@ -96,6 +97,7 @@ export function ServicePhotoCarousel({
   if (!count) return <div className="salon-service-media-empty" aria-hidden />;
 
   const nav = count > 1;
+  const warming = new Set(warmedVideoIndexes(photos, current));
 
   return (
     <>
@@ -109,7 +111,7 @@ export function ServicePhotoCarousel({
         {photos.map((src, i) => (
           <div
             key={`${src}:${i}`}
-            className={`salon-service-carousel-slide ${i === current ? "is-active" : ""}`}
+            className={`salon-service-carousel-slide ${i === current ? "is-active" : ""} ${warming.has(i) ? "is-warm" : ""}`}
             aria-hidden={i !== current}
           >
             <ServiceResultPhotoFrame
@@ -118,6 +120,7 @@ export function ServicePhotoCarousel({
               alt={i === current ? alt : ""}
               sizes="(max-width: 768px) 100vw, 70vw"
               autoPlay={i === current}
+              warm={warming.has(i)}
             />
           </div>
         ))}
@@ -196,12 +199,16 @@ export function ServicePhotoCarousel({
               </p>
               <div className="salon-lightbox-stage">
                 {photos.map((src, i) => (
-                  <div key={`${src}:full:${i}`} className={`salon-lightbox-slide ${i === current ? "is-active" : ""}`}>
+                  <div
+                    key={`${src}:full:${i}`}
+                    className={`salon-lightbox-slide ${i === current ? "is-active" : ""} ${warming.has(i) ? "is-warm" : ""}`}
+                  >
                     {isHeroVideo(src) ? (
                       <ServiceResultVideo
                         src={src}
                         className="absolute inset-0 size-full object-contain"
                         autoPlay={i === current}
+                        warm={warming.has(i)}
                       />
                     ) : (
                       <BookslotImage

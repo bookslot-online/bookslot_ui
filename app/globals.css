@@ -1450,8 +1450,8 @@ html.light input[type="number"]::-webkit-outer-spin-button {
 .auth-submit-btn[data-auth-submit="pending"] .auth-submit-btn__orb {
   opacity: 1;
   border-radius: 999px;
-  border: 2px solid color-mix(in srgb, #fff 35%, transparent);
-  border-top-color: #fff;
+  border: 2px solid color-mix(in srgb, currentColor 35%, transparent);
+  border-top-color: currentColor;
   animation: btn-busy-spin 0.7s linear infinite;
 }
 
@@ -1535,7 +1535,7 @@ html.light input[type="number"]::-webkit-outer-spin-button {
   }
 }
 
-.btn-primary[aria-busy="true"]::before,
+.btn-primary[aria-busy="true"]:not(.auth-submit-btn)::before,
 .btn-secondary[aria-busy="true"]::before {
   content: "";
   width: 0.875rem;
@@ -1691,7 +1691,7 @@ html.light input[type="number"]::-webkit-outer-spin-button {
   opacity: 0;
 }
 @media (prefers-reduced-motion: reduce) {
-  .btn-primary[aria-busy="true"]::before,
+  .btn-primary[aria-busy="true"]:not(.auth-submit-btn)::before,
   .btn-secondary[aria-busy="true"]::before,
   .auth-submit-btn[data-auth-submit="pending"]::after,
   .auth-submit-btn[data-auth-submit="pending"] .auth-submit-btn__orb,

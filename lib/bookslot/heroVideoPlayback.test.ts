@@ -12,6 +12,8 @@ function mockVideo(overrides: Partial<HTMLVideoElement> = {}) {
     muted: false,
     defaultMuted: false,
     playsInline: false,
+    preload: "metadata",
+    controls: true,
     volume: 1,
     paused: true,
     ended: false,
@@ -142,6 +144,12 @@ describe("bindServiceResultVideo", () => {
     vi.unstubAllGlobals();
   });
 
+  it("leaves idle clips on metadata preload so the warmed next video can buffer", () => {
+    const video = mockVideo();
+    bindServiceResultVideo(video, false);
+    expect(video.preload).toBe("metadata");
+  });
+
   it("starts muted playback when the slide becomes active", () => {
     const video = mockVideo({ readyState: 2 });
     bindServiceResultVideo(video, true);
@@ -162,5 +170,30 @@ describe("bindServiceResultVideo", () => {
     video.readyState = 2;
     video.emit("loadeddata");
     expect(video.currentTime).toBeGreaterThan(0);
+  });
+
+  it("warms the next clip by decoding it, then parks at the start paused", async () => {
+    const video = mockVideo({ readyState: 3, paused: true, currentTime: 0 });
+    bindServiceResultVideo(video, { warm: true });
+    expect(video.preload).toBe("auto");
+    expect(video.play).toHaveBeenCalled();
+    await Promise.resolve();
+    expect(video.pause).toHaveBeenCalled();
+  });
+
+  it("defers warmup decode until the next clip can play", () => {
+    const video = mockVideo({ readyState: 0 });
+    bindServiceResultVideo(video, { warm: true });
+    expect(video.play).not.toHaveBeenCalled();
+    video.readyState = 3;
+    video.emit("canplay");
+    expect(video.play).toHaveBeenCalled();
+  });
+
+  it("does not keep a warming clip playing after the decode pulse", async () => {
+    const video = mockVideo({ readyState: 3, paused: false });
+    bindServiceResultVideo(video, { warm: true });
+    await Promise.resolve();
+    expect(video.pause).toHaveBeenCalled();
   });
 });

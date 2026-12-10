@@ -17,6 +17,7 @@ export function ServiceResultPhotoFrame({
   onLoad,
   className,
   autoPlay = false,
+  warm = false,
 }: {
   src: string;
   layout?: ServiceResultPhotoLayout | null;
@@ -25,6 +26,7 @@ export function ServiceResultPhotoFrame({
   onLoad?: (size: { width: number; height: number }) => void;
   className?: string;
   autoPlay?: boolean;
+  warm?: boolean;
 }) {
   const normalized = sanitizeServiceResultPhotoLayout(layout);
   const objectPosition = `${normalized.focusX}% ${normalized.focusY}%`;
@@ -40,6 +42,7 @@ export function ServiceResultPhotoFrame({
             className="absolute inset-0 size-full object-cover"
             style={{ objectPosition }}
             autoPlay={autoPlay}
+            warm={warm}
             onLoad={onLoad}
           />
         ) : isBlob ? (
