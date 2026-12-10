@@ -1463,15 +1463,35 @@ html.dark:has(.salon-page) body {
   inset: 0;
   z-index: 0;
   overflow: hidden;
-  contain: paint;
   opacity: 0;
   transition: opacity 0.7s ease;
   pointer-events: none;
 }
 
+.salon-service-carousel video::-webkit-media-controls,
+.salon-service-carousel video::-webkit-media-controls-enclosure,
+.salon-service-carousel video::-webkit-media-controls-start-playback-button,
+.salon-lightbox video::-webkit-media-controls,
+.salon-lightbox video::-webkit-media-controls-enclosure,
+.salon-lightbox video::-webkit-media-controls-start-playback-button {
+  display: none !important;
+  appearance: none;
+}
+
 .salon-service-carousel-slide.is-active {
   z-index: 1;
   opacity: 1;
+}
+
+/* Opacity 0 prevents browsers from decoding video frames; keep clips fully opaque. */
+.salon-service-carousel-slide:has(video) {
+  opacity: 1;
+  visibility: hidden;
+  transition: none;
+}
+
+.salon-service-carousel-slide:has(video).is-active {
+  visibility: visible;
 }
 
 .salon-service-carousel-slide img {
@@ -1537,6 +1557,10 @@ html.dark:has(.salon-page) body {
   pointer-events: none;
 }
 
+.salon-lightbox-stage video {
+  pointer-events: auto;
+}
+
 .salon-lightbox-slide {
   position: absolute;
   inset: 0;
@@ -1546,6 +1570,16 @@ html.dark:has(.salon-page) body {
 
 .salon-lightbox-slide.is-active {
   opacity: 1;
+}
+
+.salon-lightbox-slide:has(video) {
+  opacity: 1;
+  visibility: hidden;
+  transition: none;
+}
+
+.salon-lightbox-slide:has(video).is-active {
+  visibility: visible;
 }
 
 .salon-lightbox-close {

@@ -4,8 +4,9 @@ import { useCallback, useEffect, useId, useRef, useState, type PointerEvent } fr
 import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { ServiceResultPhotoFrame } from "@/components/media/ServiceResultPhotoFrame";
+import { ServiceResultVideo } from "@/components/media/ServiceResultVideo";
 import { BookslotImage } from "@/components/public/BookslotImage";
-import { isHeroVideo, resolveBookslotSrc } from "@/lib/bookslot/assetUrl";
+import { isHeroVideo } from "@/lib/bookslot/assetUrl";
 import type { UiCopy } from "@/lib/i18n/ui-strings";
 import { type ServiceResultPhotoLayout } from "@/lib/bookslot/serviceResultPhotoLayout";
 
@@ -197,15 +198,10 @@ export function ServicePhotoCarousel({
                 {photos.map((src, i) => (
                   <div key={`${src}:full:${i}`} className={`salon-lightbox-slide ${i === current ? "is-active" : ""}`}>
                     {isHeroVideo(src) ? (
-                      <video
-                        src={resolveBookslotSrc(src)}
+                      <ServiceResultVideo
+                        src={src}
                         className="absolute inset-0 size-full object-contain"
-                        muted
-                        playsInline
-                        loop
                         autoPlay={i === current}
-                        controls
-                        preload="metadata"
                       />
                     ) : (
                       <BookslotImage

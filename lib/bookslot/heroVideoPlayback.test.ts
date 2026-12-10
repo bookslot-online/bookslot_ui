@@ -1,5 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { bindMutedHeroVideoAutoplay, pauseHeroVideo, primeMutedHeroVideo } from "./heroVideoPlayback";
+import {
+  bindMutedHeroVideoAutoplay,
+  bindServiceResultVideo,
+  pauseHeroVideo,
+  primeMutedHeroVideo,
+} from "./heroVideoPlayback";
 
 function mockVideo(overrides: Partial<HTMLVideoElement> = {}) {
   const listeners = new Map<string, Set<() => void>>();
@@ -118,5 +123,44 @@ describe("heroVideoPlayback", () => {
     pauseHeroVideo(video);
     expect(video.pause).toHaveBeenCalled();
     expect(video.currentTime).toBe(0);
+  });
+});
+
+describe("bindServiceResultVideo", () => {
+  beforeEach(() => {
+    vi.stubGlobal(
+      "document",
+      {
+        visibilityState: "visible",
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      } satisfies Pick<Document, "visibilityState" | "addEventListener" | "removeEventListener">,
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("starts muted playback when the slide becomes active", () => {
+    const video = mockVideo({ readyState: 2 });
+    bindServiceResultVideo(video, true);
+    expect(video.play).toHaveBeenCalled();
+    expect(video.muted).toBe(true);
+  });
+
+  it("shows a preview frame instead of a blank first keyframe when paused", () => {
+    const video = mockVideo({ readyState: 2, currentTime: 0 });
+    bindServiceResultVideo(video, false);
+    expect(video.pause).toHaveBeenCalled();
+    expect(video.currentTime).toBeGreaterThan(0);
+  });
+
+  it("seeks a preview frame after metadata if the file was not ready yet", () => {
+    const video = mockVideo({ readyState: 0, currentTime: 0 });
+    bindServiceResultVideo(video, false);
+    video.readyState = 2;
+    video.emit("loadeddata");
+    expect(video.currentTime).toBeGreaterThan(0);
   });
 });

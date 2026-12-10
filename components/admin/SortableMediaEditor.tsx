@@ -8,7 +8,8 @@ import {
   type ServiceResultPhotoLayout,
 } from "@/lib/bookslot/serviceResultPhotoLayout";
 import { useRef, useState } from "react";
-import { isHeroVideo, resolveBookslotSrc } from "@/lib/bookslot/assetUrl";
+import { ServiceResultVideo } from "@/components/media/ServiceResultVideo";
+import { isHeroVideo } from "@/lib/bookslot/assetUrl";
 import { arrayMove } from "@/lib/bookslot/serviceResultPhotos";
 
 export type SortableMediaItem = {
@@ -200,11 +201,9 @@ export function SortableMediaEditor({
                 onPointerDown={(event) => onDragPointerDown(event, item.id)}
               >
                 {video ? (
-                  <video
-                    src={resolveBookslotSrc(item.src)}
+                  <ServiceResultVideo
+                    src={item.src}
                     className="pointer-events-none absolute inset-0 size-full object-cover"
-                    muted
-                    playsInline
                   />
                 ) : (
                   <ServiceResultPhotoFrame

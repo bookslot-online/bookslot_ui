@@ -2053,6 +2053,13 @@ html.light input[type="number"]::-webkit-outer-spin-button {
   }
 }
 
+.bookslot-result-video::-webkit-media-controls,
+.bookslot-result-video::-webkit-media-controls-enclosure,
+.bookslot-result-video::-webkit-media-controls-start-playback-button {
+  display: none !important;
+  appearance: none;
+}
+
 .admin-cal-list-item {
   display: flex;
   flex-direction: column;

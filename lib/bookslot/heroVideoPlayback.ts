@@ -80,3 +80,48 @@ export function bindMutedHeroVideoAutoplay(video: HTMLVideoElement, shouldPlay: 
     }
   };
 }
+
+/** Safari/Chrome often leave a paused video blank at t=0; a tiny seek paints a poster. */
+const PREVIEW_FRAME_SECONDS = 0.05;
+
+function showPreviewFrame(video: HTMLVideoElement): void {
+  if (video.readyState < 2) return;
+  if (video.currentTime > 0) return;
+  try {
+    video.currentTime = PREVIEW_FRAME_SECONDS;
+  } catch {
+    /* seek before metadata */
+  }
+}
+
+/**
+ * Service-card / admin-grid videos: play while visible, otherwise keep a poster frame.
+ * Changing the autoPlay attribute on an already-mounted video does not start playback.
+ */
+export function bindServiceResultVideo(video: HTMLVideoElement, shouldPlay: boolean): () => void {
+  primeMutedHeroVideo(video);
+  video.controls = false;
+  video.preload = "auto";
+  video.setAttribute("controlslist", "nofullscreen nodownload noremoteplayback");
+  try {
+    video.disableRemotePlayback = true;
+  } catch {
+    /* not supported */
+  }
+
+  if (shouldPlay) {
+    video.autoplay = true;
+    return bindMutedHeroVideoAutoplay(video, true);
+  }
+
+  video.autoplay = false;
+  video.pause();
+  showPreviewFrame(video);
+  const onReady = () => showPreviewFrame(video);
+  video.addEventListener("loadeddata", onReady);
+  video.addEventListener("loadedmetadata", onReady);
+  return () => {
+    video.removeEventListener("loadeddata", onReady);
+    video.removeEventListener("loadedmetadata", onReady);
+  };
+}

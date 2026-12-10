@@ -1,7 +1,8 @@
 "use client";
 
 import { BookslotImage } from "@/components/public/BookslotImage";
-import { isHeroVideo, resolveBookslotSrc } from "@/lib/bookslot/assetUrl";
+import { ServiceResultVideo } from "@/components/media/ServiceResultVideo";
+import { isHeroVideo } from "@/lib/bookslot/assetUrl";
 import {
   sanitizeServiceResultPhotoLayout,
   serviceResultPhotoZoomStyle,
@@ -34,20 +35,12 @@ export function ServiceResultPhotoFrame({
     <div className={`absolute inset-0 overflow-hidden ${className ?? ""}`}>
       <div className="absolute inset-0" style={serviceResultPhotoZoomStyle(normalized)}>
         {video ? (
-          <video
-            src={resolveBookslotSrc(src)}
+          <ServiceResultVideo
+            src={src}
             className="absolute inset-0 size-full object-cover"
             style={{ objectPosition }}
-            muted
-            playsInline
-            loop
             autoPlay={autoPlay}
-            preload="metadata"
-            onLoadedMetadata={(event) => {
-              const width = event.currentTarget.videoWidth;
-              const height = event.currentTarget.videoHeight;
-              if (width > 0 && height > 0) onLoad?.({ width, height });
-            }}
+            onLoad={onLoad}
           />
         ) : isBlob ? (
           // eslint-disable-next-line @next/next/no-img-element
