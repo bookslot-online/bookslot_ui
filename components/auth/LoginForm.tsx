@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { applyAuthSessionForToken } from "@/lib/auth/authSession";
 import { readLocaleFromAuth } from "@/lib/auth/jwtWorkspace";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
@@ -15,10 +15,30 @@ import { safeNextPath } from "@/lib/auth/safeNextPath";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 import { getApiBase } from "@/lib/apiBase";
 import { AuthPasswordInput } from "@/components/auth/AuthPasswordInput";
+import {
+  authLockMessage,
+  classifyAuthHttpError,
+  formatLockCountdown,
+  parseRetryAfterSeconds,
+} from "@/lib/auth/authHttpError";
 
 const API_BASE = getApiBase();
 
 type MfaChallenge = { challengeId: string; method: string };
+
+type AuthJson = {
+  accessToken?: string;
+  locale?: string;
+  user?: { locale?: string };
+  challengeId?: string;
+  method?: string;
+  mfaRequired?: boolean;
+  message?: string;
+  errorCode?: string;
+  error?: string;
+  retryAfterSeconds?: number;
+  activeSessions?: unknown;
+};
 
 export function LoginForm() {
   const t = useBookslotTranslation();
@@ -30,6 +50,41 @@ export function LoginForm() {
   const [pending, setPending] = useState(false);
   const [mfa, setMfa] = useState<MfaChallenge | null>(null);
   const [mfaCode, setMfaCode] = useState("");
+  const [lockedUntilMs, setLockedUntilMs] = useState(0);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  const lockRemainingSeconds = Math.max(0, Math.ceil((lockedUntilMs - nowMs) / 1000));
+  const locked = lockRemainingSeconds > 0;
+
+  useEffect(() => {
+    if (!locked) return;
+    const id = window.setInterval(() => setNowMs(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [locked]);
+
+  useEffect(() => {
+    const err = searchParams.get("error");
+    if (err !== "login_locked" && err !== "mfa_cooldown") return;
+    const secs = parseRetryAfterSeconds(searchParams.get("retryAfterSeconds"));
+    if (!secs) return;
+    applyLock(secs);
+  }, [searchParams]);
+
+  function applyLock(seconds: number) {
+    const secs = Math.max(1, seconds);
+    setLockedUntilMs(Date.now() + secs * 1000);
+    setNowMs(Date.now());
+    setError(authLockMessage(t.auth.temporarilyLocked, secs));
+  }
+
+  function messageForFailedResponse(res: Response, data: AuthJson, fallback: string): string {
+    const classified = classifyAuthHttpError(res.status, data, res.headers.get("Retry-After"));
+    if (classified.kind === "lock") {
+      applyLock(classified.retryAfterSeconds);
+      return authLockMessage(t.auth.temporarilyLocked, classified.retryAfterSeconds);
+    }
+    return fallback;
+  }
 
   async function finishLogin(accessToken: string, data?: unknown) {
     applyAuthSessionForToken(accessToken);
@@ -44,6 +99,7 @@ export function LoginForm() {
   async function onLogin(e: FormEvent) {
     e.preventDefault();
     setError(null);
+    if (locked) return;
     const body = loginRequestBody(identifier, password);
     if (!body) {
       setError(t.auth.identifierInvalid);
@@ -56,17 +112,9 @@ export function LoginForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
-      const data = (await res.json().catch(() => ({}))) as {
-        accessToken?: string;
-        locale?: string;
-        user?: { locale?: string };
-        challengeId?: string;
-        method?: string;
-        mfaRequired?: boolean;
-        message?: string;
-      };
+      const data = (await res.json().catch(() => ({}))) as AuthJson;
       if (!res.ok) {
-        throw new Error(t.auth.loginFailed);
+        throw new Error(messageForFailedResponse(res, data, t.auth.loginFailed));
       }
       if ((data.mfaRequired || data.challengeId) && data.challengeId && data.method) {
         setMfa({ challengeId: data.challengeId, method: data.method });
@@ -83,7 +131,7 @@ export function LoginForm() {
 
   async function onMfa(e: FormEvent) {
     e.preventDefault();
-    if (!mfa) return;
+    if (!mfa || locked) return;
     setError(null);
     setPending(true);
     try {
@@ -92,13 +140,8 @@ export function LoginForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ challengeId: mfa.challengeId, code: mfaCode.trim() }),
       });
-      const data = (await res.json().catch(() => ({}))) as {
-        accessToken?: string;
-        locale?: string;
-        user?: { locale?: string };
-        message?: string;
-      };
-      if (!res.ok) throw new Error(t.auth.mfaFailed);
+      const data = (await res.json().catch(() => ({}))) as AuthJson;
+      if (!res.ok) throw new Error(messageForFailedResponse(res, data, t.auth.mfaFailed));
       if (!data.accessToken) throw new Error(t.auth.loginFailed);
       await finishLogin(data.accessToken, data);
     } catch (err) {
@@ -107,6 +150,11 @@ export function LoginForm() {
       setPending(false);
     }
   }
+
+  const submitLabel = locked ? t.auth.waitButton.replaceAll("{time}", formatLockCountdown(lockRemainingSeconds)) : t.auth.submit;
+  const mfaSubmitLabel = locked
+    ? t.auth.waitButton.replaceAll("{time}", formatLockCountdown(lockRemainingSeconds))
+    : t.auth.mfaSubmit;
 
   return (
     <section className="glass-panel-strong w-full rounded-[1.75rem] p-8 shadow-xl md:p-10">
@@ -138,8 +186,8 @@ export function LoginForm() {
             autoComplete="current-password"
           />
           {error && <p className="text-sm text-[var(--danger)]">{error}</p>}
-          <button type="submit" disabled={pending} className="btn-primary focus-ring w-full">
-            {pending ? "…" : t.auth.submit}
+          <button type="submit" disabled={pending || locked} className="btn-primary focus-ring w-full">
+            {pending ? "…" : submitLabel}
           </button>
           <p className="text-center text-sm">
             <Link href="/auth/forgot" className="font-medium text-[var(--accent)] underline-offset-4 hover:underline">
@@ -167,8 +215,8 @@ export function LoginForm() {
             suppressHydrationWarning
           />
           {error && <p className="text-sm text-[var(--danger)]">{error}</p>}
-          <button type="submit" disabled={pending} className="btn-primary focus-ring w-full">
-            {pending ? "…" : t.auth.mfaSubmit}
+          <button type="submit" disabled={pending || locked} className="btn-primary focus-ring w-full">
+            {pending ? "…" : mfaSubmitLabel}
           </button>
         </form>
       )}

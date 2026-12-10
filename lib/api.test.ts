@@ -84,4 +84,28 @@ describe("fetchJSON", () => {
       errorCode: "TRANSLATION_POLICY_REQUIRED",
     });
   });
+
+  it("parses retryAfterSeconds from JSON error bodies", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        mockResponse({
+          status: 429,
+          ok: false,
+          text: async () =>
+            JSON.stringify({
+              message: "Too many login attempts. Try again later.",
+              errorCode: "AUTH_LOGIN_LOCKED",
+              retryAfterSeconds: 899,
+            }),
+          headers: { get: () => "application/json" },
+        }),
+      ),
+    );
+    await expect(fetchJSON("/api/auth/login")).rejects.toMatchObject({
+      status: 429,
+      errorCode: "AUTH_LOGIN_LOCKED",
+      retryAfterSeconds: 899,
+    });
+  });
 });

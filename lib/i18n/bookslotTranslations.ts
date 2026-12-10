@@ -363,6 +363,8 @@ export type BookslotTranslations = {
     mfaSubmit: string;
     registerLink: string;
     loginFailed: string;
+    temporarilyLocked: string;
+    waitButton: string;
     mfaFailed: string;
     identifierInvalid: string;
     invalidEmail: string;
@@ -2608,6 +2610,8 @@ const cs: BookslotTranslations = {
     mfaSubmit: "Ověřit MFA",
     registerLink: "Nemáte účet? Zaregistrujte se",
     loginFailed: "Neplatný e-mail, telefon nebo heslo.",
+    temporarilyLocked: "Akce je dočasně zablokovaná kvůli příliš mnoha pokusům. Zkuste to znovu za {time}.",
+    waitButton: "Počkejte {time}",
     mfaFailed: "Neplatný MFA kód",
     identifierInvalid: "Zadejte e-mail nebo telefon.",
     invalidEmail: "Zadejte platný e-mail.",
@@ -2651,6 +2655,8 @@ const en: BookslotTranslations = {
     mfaSubmit: "Verify",
     registerLink: "No account yet? Create one",
     loginFailed: "Wrong email, phone, or password.",
+    temporarilyLocked: "This action is temporarily locked because of too many attempts. Try again in {time}.",
+    waitButton: "Wait {time}",
     mfaFailed: "Invalid MFA code.",
     identifierInvalid: "Enter an email or phone number.",
     invalidEmail: "Enter a valid email address.",
@@ -2694,6 +2700,8 @@ const uk: BookslotTranslations = {
     mfaSubmit: "Підтвердити",
     registerLink: "Немає акаунту? Зареєструватись",
     loginFailed: "Невірний email, телефон або пароль.",
+    temporarilyLocked: "Цю дію тимчасово заблоковано через забагато спроб. Спробуйте знову через {time}.",
+    waitButton: "Зачекайте {time}",
     mfaFailed: "Невірний MFA-код.",
     identifierInvalid: "Вкажіть email або номер телефону.",
     invalidEmail: "Вкажіть коректну email-адресу.",
@@ -2737,6 +2745,8 @@ const ru: BookslotTranslations = {
     mfaSubmit: "Подтвердить",
     registerLink: "Нет аккаунта? Зарегистрироваться",
     loginFailed: "Неверный email, телефон или пароль.",
+    temporarilyLocked: "Это действие временно заблокировано из-за слишком большого числа попыток. Попробуйте снова через {time}.",
+    waitButton: "Подождите {time}",
     mfaFailed: "Неверный MFA-код.",
     identifierInvalid: "Укажите email или номер телефона.",
     invalidEmail: "Укажите корректный email-адрес.",

@@ -28,9 +28,15 @@ import {
   retryAfterSecondsFromUnknown,
 } from "@/lib/auth/verificationResendWait";
 import { runSkippedPhoneVerification } from "@/lib/auth/skippedPhoneVerification";
+import { lockMessageFromUnknown } from "@/lib/auth/authHttpError";
+import { bookslotTranslations } from "@/lib/i18n/bookslotTranslations";
 import { onboardingStrings } from "@/lib/i18n/onboarding-strings";
 
 export type AccountVerificationPurpose = EmailVerificationPurpose;
+
+function errorWithLock(e: unknown, fallback: string, lockTemplate: string): string {
+  return lockMessageFromUnknown(e, lockTemplate) ?? fallback;
+}
 
 function toPhoneVerificationPurpose(purpose: EmailVerificationPurpose): PhoneVerificationPurpose {
   if (purpose === "CHANGE_EMAIL") {
@@ -69,6 +75,7 @@ export function SequentialAccountVerification({
 }: Props) {
   const { locale } = useAppLocale();
   const copy = onboardingStrings(locale);
+  const lockTemplate = bookslotTranslations(locale).auth.temporarilyLocked;
   const smsLocale = locale || "uk";
   const normalizedPhone = normalizePhoneInput(phone);
   const normalizedEmail = email.trim().toLowerCase();
@@ -107,15 +114,19 @@ export function SequentialAccountVerification({
       }
       const raw = e instanceof Error ? e.message : null;
       setError(
-        formatVerificationResendWait(
-          resolveEmailVerificationError(raw, copy, copy.emailVerificationSendFailed),
-          retryAfter ?? 1,
+        errorWithLock(
+          e,
+          formatVerificationResendWait(
+            resolveEmailVerificationError(raw, copy, copy.emailVerificationSendFailed),
+            retryAfter ?? 1,
+          ),
+          lockTemplate,
         ),
       );
     } finally {
       setPendingAction(null);
     }
-  }, [authToken, copy, normalizedEmail, purpose, smsLocale]);
+  }, [authToken, copy, lockTemplate, normalizedEmail, purpose, smsLocale]);
 
   const sendPhoneCode = useCallback(async () => {
     if (!isValidPhoneNumber(normalizedPhone)) {
@@ -141,15 +152,19 @@ export function SequentialAccountVerification({
       }
       const raw = e instanceof Error ? e.message : null;
       setError(
-        formatVerificationResendWait(
-          resolvePhoneVerificationError(raw, copy, copy.phoneVerificationSendFailed),
-          retryAfter ?? 1,
+        errorWithLock(
+          e,
+          formatVerificationResendWait(
+            resolvePhoneVerificationError(raw, copy, copy.phoneVerificationSendFailed),
+            retryAfter ?? 1,
+          ),
+          lockTemplate,
         ),
       );
     } finally {
       setPendingAction(null);
     }
-  }, [authToken, copy, normalizedPhone, purpose, smsLocale]);
+  }, [authToken, copy, lockTemplate, normalizedPhone, purpose, smsLocale]);
 
   useEffect(() => {
     if (initialSendDoneRef.current) return;
@@ -241,9 +256,13 @@ export function SequentialAccountVerification({
           setCode("");
         }
         setError(
-          formatVerificationResendWait(
-            resolveEmailVerificationError(raw, copy, copy.emailVerificationVerifyFailed),
-            retryAfter ?? 1,
+          errorWithLock(
+            e,
+            formatVerificationResendWait(
+              resolveEmailVerificationError(raw, copy, copy.emailVerificationVerifyFailed),
+              retryAfter ?? 1,
+            ),
+            lockTemplate,
           ),
         );
       } else {
@@ -252,9 +271,13 @@ export function SequentialAccountVerification({
           setCode("");
         }
         setError(
-          formatVerificationResendWait(
-            resolvePhoneVerificationError(raw, copy, copy.phoneVerificationVerifyFailed),
-            retryAfter ?? 1,
+          errorWithLock(
+            e,
+            formatVerificationResendWait(
+              resolvePhoneVerificationError(raw, copy, copy.phoneVerificationVerifyFailed),
+              retryAfter ?? 1,
+            ),
+            lockTemplate,
           ),
         );
       }
@@ -266,6 +289,7 @@ export function SequentialAccountVerification({
     challengeId,
     code,
     copy,
+    lockTemplate,
     emailToken,
     normalizedEmail,
     normalizedPhone,

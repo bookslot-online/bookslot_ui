@@ -19,11 +19,15 @@ export type EmailVerificationVerifyResponse = {
 
 export class EmailVerificationRequestError extends Error {
   retryAfterSeconds?: number;
+  errorCode?: string;
+  status: number;
 
-  constructor(message: string, retryAfterSeconds?: number) {
+  constructor(message: string, retryAfterSeconds?: number, errorCode?: string, status = 0) {
     super(message);
     this.name = "EmailVerificationRequestError";
     this.retryAfterSeconds = retryAfterSeconds;
+    this.errorCode = errorCode;
+    this.status = status;
   }
 }
 
@@ -46,7 +50,8 @@ async function parseError(res: Response): Promise<EmailVerificationRequestError>
     typeof data?.retryAfterSeconds === "number" && Number.isFinite(data.retryAfterSeconds)
       ? Math.max(1, Math.ceil(data.retryAfterSeconds))
       : undefined;
-  return new EmailVerificationRequestError(message, retryAfterSeconds);
+  const errorCode = typeof data?.errorCode === "string" && data.errorCode.trim() ? data.errorCode : undefined;
+  return new EmailVerificationRequestError(message, retryAfterSeconds, errorCode, res.status);
 }
 
 export async function sendEmailVerificationCode(

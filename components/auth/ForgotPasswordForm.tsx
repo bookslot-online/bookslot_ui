@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { isValidEmailAddress } from "@/lib/email/emailVerificationApi";
+import { lockMessageFromUnknown } from "@/lib/auth/authHttpError";
 import { requestPasswordReset } from "@/lib/auth/passwordResetApi";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 
@@ -24,8 +25,8 @@ export function ForgotPasswordForm() {
     try {
       await requestPasswordReset(email);
       setSent(true);
-    } catch {
-      setError(t.auth.resetFailed);
+    } catch (err) {
+      setError(lockMessageFromUnknown(err, t.auth.temporarilyLocked) ?? t.auth.resetFailed);
     } finally {
       setPending(false);
     }

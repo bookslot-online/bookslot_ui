@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { getBearerToken } from "@/lib/auth/authSession";
+import { lockMessageFromUnknown } from "@/lib/auth/authHttpError";
 import {
   formatVerificationResendWait,
   retryAfterSecondsFromUnknown,
@@ -119,10 +120,11 @@ export function AccountContactVerify({
         if (retryAfter) setResendSecondsLeft(retryAfter);
         const raw = e instanceof Error ? e.message : null;
         setActionError(
-          formatVerificationResendWait(
-            resolveEmailVerificationError(raw, copy, copy.emailVerificationSendFailed),
-            retryAfter ?? 1,
-          ),
+          lockMessageFromUnknown(e, t.auth.temporarilyLocked) ??
+            formatVerificationResendWait(
+              resolveEmailVerificationError(raw, copy, copy.emailVerificationSendFailed),
+              retryAfter ?? 1,
+            ),
         );
       } finally {
         setPending(false);
@@ -141,15 +143,16 @@ export function AccountContactVerify({
       if (retryAfter) setResendSecondsLeft(retryAfter);
       const raw = e instanceof Error ? e.message : null;
       setActionError(
-        formatVerificationResendWait(
-          resolvePhoneVerificationError(raw, copy, copy.phoneVerificationSendFailed),
-          retryAfter ?? 1,
-        ),
+        lockMessageFromUnknown(e, t.auth.temporarilyLocked) ??
+          formatVerificationResendWait(
+            resolvePhoneVerificationError(raw, copy, copy.phoneVerificationSendFailed),
+            retryAfter ?? 1,
+          ),
       );
     } finally {
       setPending(false);
     }
-  }, [authToken, channel, copy, normalizedEmail, normalizedPhone, phonePurpose, sendBlocked, smsLocale]);
+  }, [authToken, channel, copy, normalizedEmail, normalizedPhone, phonePurpose, sendBlocked, smsLocale, t.auth.temporarilyLocked]);
 
   const verifyCode = useCallback(async () => {
     if (verifyInFlightRef.current || pending || !challengeId) return;
@@ -179,10 +182,11 @@ export function AccountContactVerify({
           setCode("");
         }
         setActionError(
-          formatVerificationResendWait(
-            resolveEmailVerificationError(raw, copy, copy.emailVerificationVerifyFailed),
-            retryAfter ?? 1,
-          ),
+          lockMessageFromUnknown(e, t.auth.temporarilyLocked) ??
+            formatVerificationResendWait(
+              resolveEmailVerificationError(raw, copy, copy.emailVerificationVerifyFailed),
+              retryAfter ?? 1,
+            ),
         );
       } else {
         if (shouldPromptPhoneVerificationResend(raw)) {
@@ -190,17 +194,18 @@ export function AccountContactVerify({
           setCode("");
         }
         setActionError(
-          formatVerificationResendWait(
-            resolvePhoneVerificationError(raw, copy, copy.phoneVerificationVerifyFailed),
-            retryAfter ?? 1,
-          ),
+          lockMessageFromUnknown(e, t.auth.temporarilyLocked) ??
+            formatVerificationResendWait(
+              resolvePhoneVerificationError(raw, copy, copy.phoneVerificationVerifyFailed),
+              retryAfter ?? 1,
+            ),
         );
       }
     } finally {
       verifyInFlightRef.current = false;
       setPending(false);
     }
-  }, [challengeId, channel, code, copy, normalizedEmail, normalizedPhone, onVerified, pending]);
+  }, [challengeId, channel, code, copy, normalizedEmail, normalizedPhone, onVerified, pending, t.auth.temporarilyLocked]);
 
   const codeSentHint =
     channel === "email"

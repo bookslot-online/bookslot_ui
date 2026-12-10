@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 import { UserPlus } from "lucide-react";
 import { ApiRequestError } from "@/lib/api";
+import { lockMessageFromUnknown } from "@/lib/auth/authHttpError";
 import { applyAuthSessionForToken } from "@/lib/auth/authSession";
 import { buildRegisterPayload, registerPhoneFieldsFromVerification } from "@/lib/auth/buildRegisterPayload";
 import {
@@ -35,6 +36,7 @@ import { readLocaleCookie } from "@/lib/i18n/localeCookie";
 import { onboardingStrings } from "@/lib/i18n/onboarding-strings";
 import { platformClaimStrings } from "@/lib/i18n/platform-claim-strings";
 import { getApiBase } from "@/lib/apiBase";
+import { bookslotTranslations } from "@/lib/i18n/bookslotTranslations";
 
 const API_BASE = getApiBase();
 const PASSWORD_HINT_DEBOUNCE_MS = 500;
@@ -44,7 +46,13 @@ function responseNeedsEmailVerification(data: { error?: string; message?: string
   return code.includes("EMAIL_VERIFICATION_REQUIRED");
 }
 
-function registerErrorMessage(err: unknown, copy: ReturnType<typeof onboardingStrings>): string {
+function registerErrorMessage(
+  err: unknown,
+  copy: ReturnType<typeof onboardingStrings>,
+  lockTemplate: string,
+): string {
+  const lock = lockMessageFromUnknown(err, lockTemplate);
+  if (lock) return lock;
   if (err instanceof ApiRequestError) {
     let code = "";
     try {
@@ -69,6 +77,7 @@ function registerErrorMessage(err: unknown, copy: ReturnType<typeof onboardingSt
 export function RegisterForm() {
   const { locale, setLocale } = useAppLocale();
   const copy = onboardingStrings(locale);
+  const lockTemplate = bookslotTranslations(locale).auth.temporarilyLocked;
   const searchParams = useSearchParams();
   const nextPath = safeNextPath(searchParams.get("next"));
   const claimCopy = platformClaimStrings(locale);
@@ -166,14 +175,16 @@ export function RegisterForm() {
       locale?: string;
       user?: { locale?: string };
       error?: string;
+      errorCode?: string;
       message?: string;
+      retryAfterSeconds?: number;
     };
     if (responseNeedsEmailVerification(data)) {
       setPhase("verify");
       return;
     }
     if (!res.ok) {
-      throw new ApiRequestError(JSON.stringify(data), res.status);
+      throw new ApiRequestError(JSON.stringify(data), res.status, data.errorCode, data.retryAfterSeconds);
     }
     if (!data.accessToken) throw new Error("missing_token");
     clearOnboardingUiStep();
@@ -220,7 +231,7 @@ export function RegisterForm() {
       }
       setPhase("verify");
     } catch (err) {
-      setError(registerErrorMessage(err, copy));
+      setError(registerErrorMessage(err, copy, lockTemplate));
     } finally {
       setPending(false);
     }
@@ -242,7 +253,7 @@ export function RegisterForm() {
     try {
       await postRegister(result);
     } catch (err) {
-      setError(registerErrorMessage(err, copy));
+      setError(registerErrorMessage(err, copy, lockTemplate));
     } finally {
       setPending(false);
     }

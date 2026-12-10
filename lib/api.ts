@@ -10,21 +10,37 @@ async function handleUnauthorized() {
 export class ApiRequestError extends Error {
   readonly status: number;
   readonly errorCode?: string;
-  constructor(message: string, status: number, errorCode?: string) {
+  readonly retryAfterSeconds?: number;
+  constructor(message: string, status: number, errorCode?: string, retryAfterSeconds?: number) {
     super(message);
     this.name = "ApiRequestError";
     this.status = status;
     this.errorCode = errorCode;
+    this.retryAfterSeconds = retryAfterSeconds;
   }
 }
 
-function parseApiError(text: string, status: number): { message: string; errorCode?: string } {
+function parseApiError(
+  text: string,
+  status: number,
+  retryAfterHeader?: string | null,
+): { message: string; errorCode?: string; retryAfterSeconds?: number } {
   const fallback = text || `HTTP ${status}`;
   try {
-    const parsed = JSON.parse(fallback) as { message?: unknown; errorCode?: unknown };
+    const parsed = JSON.parse(fallback) as {
+      message?: unknown;
+      errorCode?: unknown;
+      retryAfterSeconds?: unknown;
+    };
     const message = typeof parsed.message === "string" && parsed.message.trim() ? parsed.message : fallback;
     const errorCode = typeof parsed.errorCode === "string" && parsed.errorCode.trim() ? parsed.errorCode : undefined;
-    return { message, errorCode };
+    const retryAfterSeconds =
+      typeof parsed.retryAfterSeconds === "number" && Number.isFinite(parsed.retryAfterSeconds)
+        ? Math.max(1, Math.ceil(parsed.retryAfterSeconds))
+        : retryAfterHeader && Number.isFinite(Number(retryAfterHeader))
+          ? Math.max(1, Math.ceil(Number(retryAfterHeader)))
+          : undefined;
+    return { message, errorCode, retryAfterSeconds };
   } catch {
     return { message: fallback };
   }
@@ -51,8 +67,8 @@ export async function fetchJSON<T>(url: string, init?: RequestInit, skipAuthRedi
 
   if (!res.ok) {
     const text = await res.text().catch(() => `HTTP ${res.status}`);
-    const parsed = parseApiError(text, res.status);
-    throw new ApiRequestError(parsed.message, res.status, parsed.errorCode);
+    const parsed = parseApiError(text, res.status, res.headers.get("Retry-After"));
+    throw new ApiRequestError(parsed.message, res.status, parsed.errorCode, parsed.retryAfterSeconds);
   }
 
   if (res.status === 204) return undefined as unknown as T;

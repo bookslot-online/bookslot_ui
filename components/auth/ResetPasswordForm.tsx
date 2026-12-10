@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { lockMessageFromUnknown } from "@/lib/auth/authHttpError";
 import { confirmPasswordReset } from "@/lib/auth/passwordResetApi";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 import { AuthPasswordInput } from "@/components/auth/AuthPasswordInput";
@@ -38,8 +39,8 @@ export function ResetPasswordForm() {
       await confirmPasswordReset(token, password);
       setDone(true);
       window.setTimeout(() => router.replace("/auth/login"), 1200);
-    } catch {
-      setError(t.auth.resetFailed);
+    } catch (err) {
+      setError(lockMessageFromUnknown(err, t.auth.temporarilyLocked) ?? t.auth.resetFailed);
     } finally {
       setPending(false);
     }

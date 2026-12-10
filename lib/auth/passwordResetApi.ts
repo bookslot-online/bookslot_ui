@@ -1,6 +1,24 @@
+import { ApiRequestError } from "@/lib/api";
 import { getApiBase } from "@/lib/apiBase";
 
 const API_BASE = getApiBase();
+
+async function throwIfNotOk(res: Response): Promise<void> {
+  if (res.ok) return;
+  const data = (await res.json().catch(() => ({}))) as {
+    message?: string;
+    errorCode?: string;
+    retryAfterSeconds?: number;
+  };
+  const retryAfterHeader = res.headers.get("Retry-After");
+  const retryAfterSeconds =
+    typeof data.retryAfterSeconds === "number" && Number.isFinite(data.retryAfterSeconds)
+      ? Math.max(1, Math.ceil(data.retryAfterSeconds))
+      : retryAfterHeader && Number.isFinite(Number(retryAfterHeader))
+        ? Math.max(1, Math.ceil(Number(retryAfterHeader)))
+        : undefined;
+  throw new ApiRequestError(data.message || "password_reset_failed", res.status, data.errorCode, retryAfterSeconds);
+}
 
 export async function requestPasswordReset(email: string): Promise<void> {
   const res = await fetch(`${API_BASE}/api/auth/password-reset/request`, {
@@ -8,10 +26,7 @@ export async function requestPasswordReset(email: string): Promise<void> {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email: email.trim().toLowerCase() }),
   });
-  if (!res.ok) {
-    const data = (await res.json().catch(() => ({}))) as { message?: string };
-    throw new Error(data.message || "password_reset_failed");
-  }
+  await throwIfNotOk(res);
 }
 
 export async function confirmPasswordReset(token: string, password: string): Promise<void> {
@@ -20,8 +35,5 @@ export async function confirmPasswordReset(token: string, password: string): Pro
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ token, password }),
   });
-  if (!res.ok) {
-    const data = (await res.json().catch(() => ({}))) as { message?: string };
-    throw new Error(data.message || "password_reset_failed");
-  }
+  await throwIfNotOk(res);
 }
