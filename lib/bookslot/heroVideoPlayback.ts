@@ -66,8 +66,20 @@ export function bindMutedHeroVideoAutoplay(video: HTMLVideoElement, shouldPlay: 
     window.addEventListener("pageshow", onPageShow);
   }
 
+  const retryMs = 350;
+  const retryLimit = 12;
+  let retries = 0;
+  const retryId = globalThis.setInterval(() => {
+    if (disposed || isHeroVideoPlaying(video) || retries++ >= retryLimit) {
+      globalThis.clearInterval(retryId);
+      return;
+    }
+    attempt();
+  }, retryMs);
+
   return () => {
     disposed = true;
+    globalThis.clearInterval(retryId);
     video.removeEventListener("loadeddata", attempt);
     video.removeEventListener("canplay", attempt);
     video.removeEventListener("canplaythrough", attempt);
@@ -85,8 +97,8 @@ export function bindMutedHeroVideoAutoplay(video: HTMLVideoElement, shouldPlay: 
 const PREVIEW_FRAME_SECONDS = 0.05;
 
 function showPreviewFrame(video: HTMLVideoElement): void {
-  if (video.readyState < 2) return;
-  if (video.currentTime > 0) return;
+  if (video.readyState < 1) return;
+  if (video.currentTime >= PREVIEW_FRAME_SECONDS) return;
   try {
     video.currentTime = PREVIEW_FRAME_SECONDS;
   } catch {
@@ -101,51 +113,31 @@ function resolveServiceResultVideoMode(mode: ServiceResultVideoMode): { play: bo
   return { play: Boolean(mode.play), warm: Boolean(mode.warm) };
 }
 
-function parkWarmedVideo(video: HTMLVideoElement): void {
-  video.pause();
-  try {
-    video.currentTime = 0;
-  } catch {
-    /* seek before metadata */
-  }
-  showPreviewFrame(video);
+function muteInlineWithoutAutoplay(video: HTMLVideoElement): void {
+  video.muted = true;
+  video.defaultMuted = true;
+  video.playsInline = true;
+  video.autoplay = false;
+  video.setAttribute("muted", "");
+  video.setAttribute("playsinline", "");
+  video.setAttribute("webkit-playsinline", "true");
+  video.removeAttribute("autoplay");
 }
 
-/**
- * Decode the next clip so switching onto it can `play()` without a network wait.
- * Pulses muted play then parks at the start — does not leave the standby clip running.
- */
-function warmServiceResultVideo(video: HTMLVideoElement): () => void {
-  let disposed = false;
-  let pulsed = false;
-
-  const pulse = () => {
-    if (disposed || pulsed) return;
-    if (video.readyState < 2) return;
-    pulsed = true;
-    primeMutedHeroVideo(video);
-    video.autoplay = false;
-    const run = video.play();
-    const park = () => {
-      if (disposed) return;
-      parkWarmedVideo(video);
-    };
-    if (run && typeof run.then === "function") {
-      void run.then(park, park);
-    } else {
-      park();
-    }
-  };
-
-  pulse();
-  video.addEventListener("loadeddata", pulse);
-  video.addEventListener("canplay", pulse);
-  video.addEventListener("canplaythrough", pulse);
+/** Buffer a poster frame without calling play() — play() steals the page autoplay slot. */
+function bindPausedPreview(video: HTMLVideoElement): () => void {
+  muteInlineWithoutAutoplay(video);
+  video.preload = "auto";
+  video.pause();
+  showPreviewFrame(video);
+  const onReady = () => showPreviewFrame(video);
+  video.addEventListener("loadeddata", onReady);
+  video.addEventListener("loadedmetadata", onReady);
+  video.addEventListener("canplay", onReady);
   return () => {
-    disposed = true;
-    video.removeEventListener("loadeddata", pulse);
-    video.removeEventListener("canplay", pulse);
-    video.removeEventListener("canplaythrough", pulse);
+    video.removeEventListener("loadeddata", onReady);
+    video.removeEventListener("loadedmetadata", onReady);
+    video.removeEventListener("canplay", onReady);
   };
 }
 
@@ -155,10 +147,8 @@ function warmServiceResultVideo(video: HTMLVideoElement): () => void {
  * `{ warm: true }` pre-decodes the next clip in the carousel queue.
  */
 export function bindServiceResultVideo(video: HTMLVideoElement, mode: ServiceResultVideoMode = false): () => void {
-  const { play, warm } = resolveServiceResultVideoMode(mode);
-  primeMutedHeroVideo(video);
+  const { play } = resolveServiceResultVideoMode(mode);
   video.controls = false;
-  video.preload = play || warm ? "auto" : "metadata";
   video.setAttribute("controlslist", "nofullscreen nodownload noremoteplayback");
   try {
     video.disableRemotePlayback = true;
@@ -167,7 +157,8 @@ export function bindServiceResultVideo(video: HTMLVideoElement, mode: ServiceRes
   }
 
   if (play) {
-    video.autoplay = true;
+    primeMutedHeroVideo(video);
+    video.preload = "auto";
     try {
       video.currentTime = 0;
     } catch {
@@ -176,18 +167,5 @@ export function bindServiceResultVideo(video: HTMLVideoElement, mode: ServiceRes
     return bindMutedHeroVideoAutoplay(video, true);
   }
 
-  if (warm) {
-    return warmServiceResultVideo(video);
-  }
-
-  video.autoplay = false;
-  video.pause();
-  showPreviewFrame(video);
-  const onReady = () => showPreviewFrame(video);
-  video.addEventListener("loadeddata", onReady);
-  video.addEventListener("loadedmetadata", onReady);
-  return () => {
-    video.removeEventListener("loadeddata", onReady);
-    video.removeEventListener("loadedmetadata", onReady);
-  };
+  return bindPausedPreview(video);
 }

@@ -52,7 +52,7 @@ export function ServiceResultVideo({
       muted
       playsInline
       loop={loop}
-      preload={autoPlay || warm ? "auto" : "metadata"}
+      preload="auto"
       controls={false}
       disableRemotePlayback
       controlsList="nofullscreen nodownload noremoteplayback"

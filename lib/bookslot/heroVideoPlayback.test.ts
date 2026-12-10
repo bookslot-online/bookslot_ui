@@ -22,6 +22,7 @@ function mockVideo(overrides: Partial<HTMLVideoElement> = {}) {
     play: vi.fn().mockResolvedValue(undefined),
     pause: vi.fn(),
     setAttribute: vi.fn(),
+    removeAttribute: vi.fn(),
     addEventListener(type: string, fn: () => void) {
       const set = listeners.get(type) ?? new Set();
       set.add(fn);
@@ -144,10 +145,12 @@ describe("bindServiceResultVideo", () => {
     vi.unstubAllGlobals();
   });
 
-  it("leaves idle clips on metadata preload so the warmed next video can buffer", () => {
+  it("loads idle clips far enough to paint a first frame instead of a blank box", () => {
     const video = mockVideo();
     bindServiceResultVideo(video, false);
-    expect(video.preload).toBe("metadata");
+    expect(video.preload).toBe("auto");
+    expect(video.autoplay).toBe(false);
+    expect(video.removeAttribute).toHaveBeenCalledWith("autoplay");
   });
 
   it("starts muted playback when the slide becomes active", () => {
@@ -172,28 +175,49 @@ describe("bindServiceResultVideo", () => {
     expect(video.currentTime).toBeGreaterThan(0);
   });
 
-  it("warms the next clip by decoding it, then parks at the start paused", async () => {
+  it("does not call play() on a warming clip so it cannot steal the page autoplay slot", () => {
     const video = mockVideo({ readyState: 3, paused: true, currentTime: 0 });
     bindServiceResultVideo(video, { warm: true });
     expect(video.preload).toBe("auto");
-    expect(video.play).toHaveBeenCalled();
-    await Promise.resolve();
-    expect(video.pause).toHaveBeenCalled();
+    expect(video.play).not.toHaveBeenCalled();
+    expect(video.autoplay).toBe(false);
+    expect(video.currentTime).toBeGreaterThan(0);
   });
 
-  it("defers warmup decode until the next clip can play", () => {
-    const video = mockVideo({ readyState: 0 });
+  it("paints a preview frame on a warming clip once data arrives, without playing", () => {
+    const video = mockVideo({ readyState: 0, currentTime: 0 });
     bindServiceResultVideo(video, { warm: true });
     expect(video.play).not.toHaveBeenCalled();
-    video.readyState = 3;
-    video.emit("canplay");
-    expect(video.play).toHaveBeenCalled();
+    video.readyState = 2;
+    video.emit("loadeddata");
+    expect(video.play).not.toHaveBeenCalled();
+    expect(video.currentTime).toBeGreaterThan(0);
+  });
+});
+
+describe("bindMutedHeroVideoAutoplay retries", () => {
+  beforeEach(() => {
+    vi.stubGlobal(
+      "document",
+      {
+        visibilityState: "visible",
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      } satisfies Pick<Document, "visibilityState" | "addEventListener" | "removeEventListener">,
+    );
   });
 
-  it("does not keep a warming clip playing after the decode pulse", async () => {
-    const video = mockVideo({ readyState: 3, paused: false });
-    bindServiceResultVideo(video, { warm: true });
-    await Promise.resolve();
-    expect(video.pause).toHaveBeenCalled();
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("retries play if the first attempt was interrupted and the clip is still paused", () => {
+    vi.useFakeTimers();
+    const video = mockVideo({ paused: true, readyState: 2 });
+    bindMutedHeroVideoAutoplay(video, true);
+    video.play.mockClear();
+    vi.advanceTimersByTime(400);
+    expect(video.play).toHaveBeenCalled();
   });
 });
