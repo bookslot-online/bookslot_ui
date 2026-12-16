@@ -51,7 +51,7 @@ async function readLocalLogo(src: string): Promise<{ body: Uint8Array; type: str
 
 export async function hostMarkPng(hostLabel: string | null, size: number) {
   const iconVersion = (await headers()).get(SALON_ICON_VERSION_HEADER);
-  if (shouldUsePlatformMark(hostLabel, iconVersion)) {
+  if (!hostLabel || shouldUsePlatformMark(hostLabel, iconVersion)) {
     const bytes = await readFile(path.join(process.cwd(), PLATFORM_MARK));
     return salonLogoMarkPng(imageBytesToDataUrl(bytes, "image/png"), MARK_HEADERS, size);
   }

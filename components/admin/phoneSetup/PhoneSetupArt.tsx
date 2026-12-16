@@ -43,7 +43,7 @@ function ShareArt() {
       <path d="M101 136l6-6 6 6" />
       <circle cx="107" cy="96" r="10" fill="currentColor" stroke="none" opacity="0.2" />
       <path d="M107 108v-8" />
-      <Finger x="118" y="86" />
+      <Finger x={118} y={86} />
     </Frame>
   );
 }
@@ -57,7 +57,7 @@ function MenuArt() {
       <circle cx="152" cy="56" r="3.5" fill="currentColor" stroke="none" />
       <circle cx="152" cy="68" r="3.5" fill="currentColor" stroke="none" />
       <circle cx="152" cy="56" r="16" opacity="0.45" />
-      <Finger x="158" y="48" />
+      <Finger x={158} y={48} />
     </Frame>
   );
 }
@@ -72,7 +72,7 @@ function AddToHomeArt() {
       <path d="M74 109v10" />
       <path d="M69 114h10" />
       <path d="M92 114h72" opacity="0.45" />
-      <Finger x="150" y="92" />
+      <Finger x={150} y={92} />
     </Frame>
   );
 }
@@ -84,7 +84,7 @@ function ConfirmArt() {
       <rect x="48" y="40" width="144" height="28" rx="8" opacity="0.28" />
       <rect x="132" y="44" width="52" height="20" rx="10" fill="currentColor" stroke="none" />
       <circle cx="158" cy="54" r="16" opacity="0.45" />
-      <Finger x="164" y="48" />
+      <Finger x={164} y={48} />
     </Frame>
   );
 }
@@ -101,7 +101,7 @@ function IconArt() {
       <circle cx="120" cy="48" r="8" fill="currentColor" stroke="none" />
       <path d="M112 56h16" />
       <circle cx="120" cy="48" r="22" opacity="0.45" />
-      <Finger x="132" y="44" />
+      <Finger x={132} y={44} />
     </Frame>
   );
 }
@@ -114,7 +114,7 @@ function AllowArt() {
       <rect x="64" y="64" width="88" height="8" rx="4" opacity="0.22" />
       <rect x="64" y="118" width="112" height="22" rx="11" fill="currentColor" stroke="none" />
       <circle cx="120" cy="129" r="16" opacity="0.45" />
-      <Finger x="128" y="112" />
+      <Finger x={128} y={112} />
     </Frame>
   );
 }
