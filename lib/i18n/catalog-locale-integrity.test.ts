@@ -5,6 +5,7 @@ import { bookslotTranslations } from "./bookslotTranslations";
 import { legalStrings } from "./legal-strings";
 import { APP_LOCALES, type AppLocale } from "./locales";
 import { onboardingStrings } from "./onboarding-strings";
+import { phoneSetupStrings } from "./phone-setup-strings";
 import { platformClaimStrings } from "./platform-claim-strings";
 import { professionLabels } from "./platform-professions";
 import { platformStrings } from "./platform-strings";
@@ -16,6 +17,7 @@ const CYRILLIC = /[\u0400-\u04FF]/;
 const catalogs: Record<string, (locale: AppLocale) => unknown> = {
   platformClaimStrings,
   onboardingStrings,
+  phoneSetupStrings,
   platformStrings,
   billingStrings,
   uiStrings,
