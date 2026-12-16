@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
@@ -112,6 +113,13 @@ export function PhoneSetupWizard() {
       : currentPlatform === "ios"
         ? "android"
         : "ios";
+  const progressTotal =
+    view.kind === "step"
+      ? view.total
+      : view.kind === "done" && currentPlatform
+        ? phoneSetupInstallSteps(currentPlatform).length
+        : 0;
+  const progressFilled = view.kind === "done" ? progressTotal : view.kind === "step" ? view.index + 1 : 0;
 
   function exit() {
     writePhoneSetupSkipped(window.localStorage, true);
@@ -166,17 +174,35 @@ export function PhoneSetupWizard() {
     : copy.next;
 
   return (
-    <section className="glass-panel-strong mx-auto max-w-lg rounded-[1.75rem] p-8 md:p-10">
-      <header className="flex items-start justify-between gap-4">
-        <h1 className="text-2xl font-semibold tracking-tight">{copy.title}</h1>
-        <button type="button" className="btn-ghost focus-ring min-h-11 shrink-0" onClick={exit}>
+    <section className="glass-panel-strong mx-auto max-w-lg overflow-hidden rounded-[1.75rem] p-6 md:p-9">
+      <header className="flex items-center justify-between gap-4">
+        <h1 className="min-w-0 text-xl font-semibold tracking-tight md:text-2xl">{copy.title}</h1>
+        <button type="button" className="btn-chip focus-ring shrink-0" onClick={exit}>
           {copy.later}
         </button>
       </header>
 
       {hydrated ? (
         <>
-          <div className="mt-6 text-[var(--accent)]">
+          {progressTotal > 0 ? (
+            <ol className="mt-6 flex gap-1.5" aria-hidden>
+              {Array.from({ length: progressTotal }, (_, i) => (
+                <li
+                  key={i}
+                  className="h-1 flex-1 rounded-full"
+                  style={{
+                    background:
+                      i < progressFilled
+                        ? "var(--accent)"
+                        : "color-mix(in srgb, var(--accent) 22%, transparent)",
+                    opacity: i < progressFilled ? 1 : 0.45,
+                  }}
+                />
+              ))}
+            </ol>
+          ) : null}
+
+          <div className="phone-setup-art mt-6 py-7">
             <PhoneSetupArt id={screen.art} />
           </div>
           <h2 className="mt-6 text-xl font-semibold tracking-tight">{screen.title}</h2>
@@ -211,13 +237,14 @@ export function PhoneSetupWizard() {
           ) : null}
 
           {view.kind === "step" ? (
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
               <button
                 type="button"
-                className="btn-ghost focus-ring min-h-11 w-full sm:w-auto"
+                className="btn-secondary focus-ring min-h-11 w-full sm:w-auto"
                 onClick={onBack}
                 disabled={pending}
               >
+                <ArrowLeft className="size-4" aria-hidden />
                 {copy.back}
               </button>
               <button
@@ -227,6 +254,7 @@ export function PhoneSetupWizard() {
                 disabled={pending}
               >
                 {primaryAllowLabel}
+                <ArrowRight className="size-4" aria-hidden />
               </button>
             </div>
           ) : null}
@@ -234,17 +262,21 @@ export function PhoneSetupWizard() {
           {view.kind === "done" ? (
             <button type="button" className="btn-primary focus-ring mt-8 min-h-11 w-full" onClick={exit}>
               {copy.doneCta}
+              <ArrowRight className="size-4" aria-hidden />
             </button>
           ) : null}
 
           {switchTo ? (
-            <button
-              type="button"
-              className="btn-ghost focus-ring mt-6 min-h-11 w-full text-sm"
-              onClick={() => switchPlatform(switchTo)}
-            >
-              {switchTo === "ios" ? copy.switchToIphone : copy.switchToAndroid}
-            </button>
+            <div className="mt-5 flex justify-center">
+              <button
+                type="button"
+                className="phone-setup-switch focus-ring"
+                onClick={() => switchPlatform(switchTo)}
+              >
+                {switchTo === "ios" ? copy.switchToIphone : copy.switchToAndroid}
+                <ArrowRight className="size-3.5" aria-hidden />
+              </button>
+            </div>
           ) : null}
         </>
       ) : null}

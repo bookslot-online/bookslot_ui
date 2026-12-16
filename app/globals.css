@@ -1279,6 +1279,77 @@ html.light input[type="number"]::-webkit-outer-spin-button {
   border-color: var(--surface-border);
 }
 
+.btn-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  padding: 0 1.05rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--surface-border) 88%, var(--surface-glow));
+  background: color-mix(in srgb, var(--surface) 62%, transparent);
+  color: color-mix(in srgb, var(--foreground) 72%, transparent);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  backdrop-filter: blur(16px) saturate(1.15);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, #ffffff 18%, transparent) inset,
+    0 8px 20px color-mix(in srgb, #000000 8%, transparent);
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    background 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.dark .btn-chip {
+  box-shadow:
+    0 1px 0 color-mix(in srgb, #ffffff 10%, transparent) inset,
+    0 10px 24px rgba(0, 0, 0, 0.28);
+}
+
+.btn-chip:hover:not(:disabled) {
+  color: var(--foreground);
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--surface-border));
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  box-shadow:
+    0 1px 0 color-mix(in srgb, #ffffff 22%, transparent) inset,
+    0 10px 24px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.phone-setup-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0 0.35rem;
+  border: 0;
+  background: transparent;
+  color: color-mix(in srgb, var(--foreground) 68%, transparent);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  transition: color 0.15s ease;
+}
+
+.phone-setup-switch:hover:not(:disabled) {
+  color: color-mix(in srgb, var(--accent) 82%, var(--foreground));
+}
+
+.phone-setup-art {
+  display: grid;
+  place-items: center;
+  border-radius: 1.4rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--surface-border));
+  background:
+    radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 58%),
+    color-mix(in srgb, var(--surface) 42%, transparent);
+  box-shadow: 0 1px 0 color-mix(in srgb, #ffffff 12%, transparent) inset;
+}
+
 .control-pill {
   display: inline-flex;
   gap: 0.25rem;
@@ -1357,13 +1428,17 @@ html.light input[type="number"]::-webkit-outer-spin-button {
 .btn-primary:focus-visible,
 .btn-secondary:focus-visible,
 .btn-ghost:focus-visible,
+.btn-chip:focus-visible,
+.phone-setup-switch:focus-visible,
 .btn-danger:focus-visible {
   outline: none;
   box-shadow: 0 0 0 3px var(--ring);
 }
 
 .btn-secondary:disabled,
-.btn-ghost:disabled {
+.btn-ghost:disabled,
+.btn-chip:disabled,
+.phone-setup-switch:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }

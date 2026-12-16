@@ -71,6 +71,8 @@ describe("phoneSetupStrings", () => {
     const en = phoneSetupStrings("en");
     expect(uk.title).toMatch(/телефон/i);
     expect(uk.pickTitle).toMatch(/телефон/i);
+    expect(uk.switchToAndroid).toBe("В мене Android");
+    expect(uk.switchToIphone).toBe("В мене iPhone");
     expect(uk.stepShareBody.toLowerCase()).toMatch(/квадрат/);
     expect(uk.stepOpenIconBody.toLowerCase()).toMatch(/значк/);
     expect(uk.stepOpenIconBody.toLowerCase()).not.toMatch(/вкладк[аи].*safari.*сповіщ/);
