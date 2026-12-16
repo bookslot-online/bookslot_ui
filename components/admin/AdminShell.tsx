@@ -11,6 +11,13 @@ import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 import { platformStrings } from "@/lib/i18n/platform-strings";
 import { peekStoredAuthToken } from "@/lib/auth/authSession";
 import { currentAdminWorkspaceId, hasPinnedSupportWorkspace, resolveCurrentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
+import {
+  isPhoneSetupComplete,
+  isPhoneSetupPath,
+  readPhoneSetupSkipped,
+  shouldAutoOpenPhoneSetup,
+} from "@/lib/bookslot/phoneSetup";
+import { isStandaloneDisplay } from "@/lib/bookslot/webPush";
 import { ensureAdminPushSubscription } from "@/lib/bookslot/webPushClient";
 import { readHostLabelFromToken, readWorkspaceIdFromToken } from "@/lib/auth/jwtWorkspace";
 import { clearSupportWorkspaceId } from "@/lib/bookslot/platformSupportWorkspace";
@@ -111,6 +118,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   }, [router]);
   const [fetchedHostLabel, setFetchedHostLabel] = useState<string | null>(null);
   const [workspacePublished, setWorkspacePublished] = useState(true);
+  const [workspaceKnown, setWorkspaceKnown] = useState(false);
   const [billing, setBilling] = useState<BookslotBillingDto | null>(null);
   const [brandColors, setBrandColors] = useState<SalonBrandColors>(() => workspaceBrandColors());
   const { locale } = useAppLocale();
@@ -182,7 +190,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   }, [workspaceId]);
 
   useEffect(() => {
-    if (!workspaceId) return;
+    if (!workspaceId) {
+      setWorkspaceKnown(false);
+      setWorkspacePublished(false);
+      return;
+    }
+    setWorkspaceKnown(false);
     setWorkspacePublished(false);
     let cancelled = false;
     fetchAdminWorkspace(workspaceId)
@@ -191,14 +204,52 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         if (w.hostLabel) setFetchedHostLabel(w.hostLabel);
         setBrandColors(workspaceBrandColors(w));
         setWorkspacePublished(Boolean(w.published));
+        setWorkspaceKnown(true);
       })
       .catch(() => {
+        if (cancelled) return;
+        setWorkspaceKnown(true);
         /* keep JWT-derived label */
       });
     return () => {
       cancelled = true;
     };
   }, [workspaceId, pathname]);
+
+  useEffect(() => {
+    if (!mounted || platformRoute) return;
+    if (isPhoneSetupPath(pathname)) return;
+    const skipped = readPhoneSetupSkipped(window.localStorage);
+    const permission =
+      typeof Notification === "undefined" ? "unsupported" : Notification.permission;
+    const setupComplete = isPhoneSetupComplete({
+      standalone: isStandaloneDisplay(),
+      permission,
+    });
+    if (
+      shouldAutoOpenPhoneSetup({
+        pathname,
+        skipped,
+        setupComplete,
+        workspacePublished,
+        workspaceKnown,
+        platformRoute,
+        supportPinned,
+        workspaceId,
+      })
+    ) {
+      router.replace("/admin/phone-setup");
+    }
+  }, [
+    mounted,
+    pathname,
+    platformRoute,
+    supportPinned,
+    workspaceId,
+    workspaceKnown,
+    workspacePublished,
+    router,
+  ]);
 
   useEffect(() => subscribeWorkspaceAccent(setBrandColors), []);
 
@@ -352,7 +403,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               </Link>
             </div>
           ) : null}
-          <PushEnableStrip />
+          {isPhoneSetupPath(pathname) ? null : <PushEnableStrip />}
           {children}
         </main>
       </div>

@@ -1,11 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { AccountUserInfoForm } from "@/components/admin/AccountUserInfoForm";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 import { platformStrings } from "@/lib/i18n/platform-strings";
+import { phoneSetupStrings } from "@/lib/i18n/phone-setup-strings";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
+import { phoneSetupGuideHref } from "@/lib/bookslot/phoneSetup";
 import { clearAllAuthSessions, clearAuthCookie } from "@/lib/auth/authSession";
 import { afterDeleteAccountFailure } from "@/lib/users/deleteAccountDialogState";
 import { deleteMe } from "@/lib/users/deleteMeApi";
@@ -14,6 +17,7 @@ export default function AdminAccountPage() {
   const t = useBookslotTranslation();
   const { locale } = useAppLocale();
   const menu = platformStrings(locale);
+  const guide = phoneSetupStrings(locale);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -41,6 +45,13 @@ export default function AdminAccountPage() {
       <h1 className="text-2xl font-semibold">{menu.menuAccount}</h1>
       <p className="sr-only">{t.account.userInformation}</p>
       <AccountUserInfoForm />
+      <section className="glass-panel space-y-3 rounded-2xl p-6">
+        <h2 className="text-xl font-semibold">{guide.accountCardTitle}</h2>
+        <p className="text-sm text-muted-foreground">{guide.accountCardBody}</p>
+        <Link href={phoneSetupGuideHref()} className="btn-primary focus-ring inline-flex min-h-11 items-center">
+          {guide.accountCardCta}
+        </Link>
+      </section>
       <section className="glass-panel space-y-3 rounded-2xl p-6">
         <h2 className="text-xl font-semibold text-[var(--danger)]">{t.account.deleteAccount}</h2>
         <p className="text-sm text-muted-foreground">{t.account.deleteAccountBody}</p>

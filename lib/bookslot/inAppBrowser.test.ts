@@ -12,6 +12,11 @@ describe("isInAppBrowser", () => {
     expect(isInAppBrowser("Mozilla/5.0 (Linux; Android 14; Pixel 8; wv) AppleWebKit/537.36")).toBe(true);
   });
 
+  it("detects Telegram in-app UAs", () => {
+    expect(isInAppBrowser("Mozilla/5.0 (iPhone) Telegram/10.0")).toBe(true);
+    expect(isInAppBrowser("Mozilla/5.0 TelegramBot")).toBe(true);
+  });
+
   it("lets Safari and Chrome through", () => {
     expect(isInAppBrowser("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) AppleWebKit/605.1.15 Version/18.0 Safari/604.1")).toBe(
       false,
