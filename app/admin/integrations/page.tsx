@@ -55,7 +55,7 @@ export default function IntegrationsPage() {
         </ul>
         <p>
           Rezervační URL:{" "}
-          <a className="text-[var(--accent,#c9a27a)] underline" href={bookingUrl}>
+          <a className="text-[var(--accent)] underline" href={bookingUrl}>
             {bookingUrl}
           </a>
         </p>

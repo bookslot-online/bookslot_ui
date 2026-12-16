@@ -7,7 +7,10 @@ import {
   publishWorkspaceAccent,
   resolveSalonAccentForeground,
   resolveSalonAccentHex,
+  salonBrandThemeStyle,
   subscribeWorkspaceAccent,
+  workspaceBrandColors,
+  type SalonBrandColors,
 } from "./salonAccent";
 
 beforeAll(() => {
@@ -61,13 +64,36 @@ describe("pruneSalonBrandColors", () => {
   });
 });
 
+describe("workspaceBrandColors", () => {
+  it("keeps per-theme fills so admin chrome follows the client color, not the cream default", () => {
+    const colors = workspaceBrandColors({
+      accentColorHex: "#c9a27a",
+      accentColorHexDark: "#c9a0a4",
+    });
+    const style = salonBrandThemeStyle(colors);
+    expect(style["--salon-accent-light" as string]).toBe("#c9a27a");
+    expect(style["--salon-accent-dark" as string]).toBe("#c9a0a4");
+  });
+});
+
 describe("workspace accent broadcast", () => {
   it("notifies subscribers with a normalized hex", () => {
-    const seen: string[] = [];
-    const unsubscribe = subscribeWorkspaceAccent((hex) => seen.push(hex));
+    const seen: SalonBrandColors[] = [];
+    const unsubscribe = subscribeWorkspaceAccent((colors) => seen.push(colors));
     publishWorkspaceAccent("#D4AF37");
     unsubscribe();
     publishWorkspaceAccent("#2d6a5a");
-    expect(seen).toEqual([normalizeHex("#D4AF37")]);
+    expect(seen).toEqual([{ accentColorHex: normalizeHex("#D4AF37") }]);
+  });
+
+  it("broadcasts light and dark fills so chrome can drop the cream default", () => {
+    const seen: SalonBrandColors[] = [];
+    const unsubscribe = subscribeWorkspaceAccent((colors) => seen.push(colors));
+    publishWorkspaceAccent({
+      accentColorHex: "#2a7564",
+      accentColorHexDark: "#8eb4c9",
+    });
+    unsubscribe();
+    expect(seen).toEqual([{ accentColorHex: "#2a7564", accentColorHexDark: "#8eb4c9" }]);
   });
 });

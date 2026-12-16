@@ -28,11 +28,29 @@ export function salonMarkLetter(title: string): string {
 }
 
 const ICON_CACHE = "png2";
+const PLATFORM_VERSION = "platform";
 const LETTER_MARK_VERSION = /^#([0-9a-fA-F]{6}):(.+):v7$/;
 
 /** Cache-busting href for the salon PNG tab icon. Letter-mark `v` carries accent + letter. */
 export function salonIconHref(version: string): string {
   return `/icon?v=${encodeURIComponent(`${ICON_CACHE}:${version}`)}`;
+}
+
+/** Bookslot mark; wins over salon host branding. */
+export function platformIconHref(): string {
+  return `/icon?v=${encodeURIComponent(`${ICON_CACHE}:${PLATFORM_VERSION}`)}`;
+}
+
+export function platformAppleIconHref(): string {
+  return `/apple-icon?v=${encodeURIComponent(`${ICON_CACHE}:${PLATFORM_VERSION}`)}`;
+}
+
+export function isPlatformIconVersion(raw: string | null | undefined): boolean {
+  return salonIconVersionPayload(raw) === PLATFORM_VERSION;
+}
+
+export function shouldUsePlatformMark(hostLabel: string | null, iconVersion: string | null | undefined): boolean {
+  return isPlatformIconVersion(iconVersion) || !hostLabel;
 }
 
 /** Implicit `/favicon.ico` fetch; the route returns the same circular PNG. */

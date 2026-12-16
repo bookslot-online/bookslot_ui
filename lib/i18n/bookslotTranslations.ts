@@ -169,6 +169,7 @@ export type BookslotAdminTranslations = {
   heroModeLight: string;
   heroModeDark: string;
   heroModeGlass: string;
+  heroModeClear: string;
   heroModePlaque: string;
   heroTextSize: string;
   heroTextColor: string;
@@ -570,11 +571,13 @@ const adminCs: BookslotAdminTranslations = {
   siteSectionHero: "Hero",
   siteSectionHeroHint: "Text, foto a čitelnost na úvodní obrazovce.",
   heroReadability: "Čitelnost",
-  heroReadabilityHint: "Sklo dá text na matné sklo. Tmavá plaketa je plná karta. Nic = jen fotka.",
+  heroReadabilityHint:
+    "Matné sklo dá text na rozmazané sklo. Sklo je průhledná karta bez zákalu. Tmavá plaketa je plná karta. Nic = jen fotka.",
   heroModeNothing: "Nic",
   heroModeLight: "Světlý text",
   heroModeDark: "Tmavý text",
-  heroModeGlass: "Sklo",
+  heroModeGlass: "Matné sklo",
+  heroModeClear: "Sklo",
   heroModePlaque: "Tmavá plaketa",
   heroTextSize: "Velikost bloku",
   heroTextColor: "Barva textu",
@@ -868,11 +871,13 @@ const adminEn: BookslotAdminTranslations = {
   siteSectionHero: "Hero",
   siteSectionHeroHint: "Copy, photos, and readability on the opening screen.",
   heroReadability: "Readability",
-  heroReadabilityHint: "Glass puts the copy on frosted glass. Dark plaque is a solid card. Nothing is the photo only.",
+  heroReadabilityHint:
+    "Frosted glass puts the copy on blurred glass. Glass is a clear card without frost. Dark plaque is a solid card. Nothing is the photo only.",
   heroModeNothing: "Nothing",
   heroModeLight: "Light text",
   heroModeDark: "Dark text",
-  heroModeGlass: "Glass",
+  heroModeGlass: "Frosted glass",
+  heroModeClear: "Glass",
   heroModePlaque: "Dark plaque",
   heroTextSize: "Block size",
   heroTextColor: "Text color",
@@ -1166,11 +1171,13 @@ const adminUk: BookslotAdminTranslations = {
   siteSectionHero: "Хіро",
   siteSectionHeroHint: "Текст, фото і читабельність на головному екрані.",
   heroReadability: "Читабельність",
-  heroReadabilityHint: "Скло кладе текст на матове скло. Темна плашка — суцільна картка. Нічого — лише фото.",
+  heroReadabilityHint:
+    "Матове скло кладе текст на розмите скло. Скло — прозора картка без розмиття. Темна плашка — суцільна картка. Нічого — лише фото.",
   heroModeNothing: "Нічого",
   heroModeLight: "Світлий текст",
   heroModeDark: "Темний текст",
-  heroModeGlass: "Скло",
+  heroModeGlass: "Матове скло",
+  heroModeClear: "Скло",
   heroModePlaque: "Темна плашка",
   heroTextSize: "Розмір блоку",
   heroTextColor: "Колір тексту",
@@ -1464,11 +1471,13 @@ const adminRu: BookslotAdminTranslations = {
   siteSectionHero: "Хиро",
   siteSectionHeroHint: "Текст, фото и читаемость на главном экране.",
   heroReadability: "Читаемость",
-  heroReadabilityHint: "Стекло кладёт текст на матовое стекло. Тёмная плашка — сплошная карточка. Ничего — только фото.",
+  heroReadabilityHint:
+    "Матовое стекло кладёт текст на размытое стекло. Стекло — прозрачная карточка без матового эффекта. Тёмная плашка — сплошная карточка. Ничего — только фото.",
   heroModeNothing: "Ничего",
   heroModeLight: "Светлый текст",
   heroModeDark: "Тёмный текст",
-  heroModeGlass: "Стекло",
+  heroModeGlass: "Матовое стекло",
+  heroModeClear: "Стекло",
   heroModePlaque: "Тёмная плашка",
   heroTextSize: "Размер блока",
   heroTextColor: "Цвет текста",
@@ -1762,11 +1771,13 @@ const adminDe: BookslotAdminTranslations = {
   siteSectionHero: "Hero",
   siteSectionHeroHint: "Text, Fotos und Lesbarkeit auf dem Startbildschirm.",
   heroReadability: "Lesbarkeit",
-  heroReadabilityHint: "Glas legt den Text auf Milchglas. Dunkle Tafel ist eine volle Karte. Nichts ist nur das Foto.",
+  heroReadabilityHint:
+    "Milchglas legt den Text auf unscharfes Glas. Glas ist eine klare Karte ohne Frost. Dunkle Tafel ist eine volle Karte. Nichts ist nur das Foto.",
   heroModeNothing: "Nichts",
   heroModeLight: "Heller Text",
   heroModeDark: "Dunkler Text",
-  heroModeGlass: "Glas",
+  heroModeGlass: "Milchglas",
+  heroModeClear: "Glas",
   heroModePlaque: "Dunkle Tafel",
   heroTextSize: "Blockgröße",
   heroTextColor: "Textfarbe",
@@ -2060,11 +2071,13 @@ const adminFr: BookslotAdminTranslations = {
   siteSectionHero: "Hero",
   siteSectionHeroHint: "Texte, photos et lisibilité sur l’écran d’ouverture.",
   heroReadability: "Lisibilité",
-  heroReadabilityHint: "Verre pose le texte sur du verre dépoli. Plaque sombre est une carte opaque. Rien = la photo seule.",
+  heroReadabilityHint:
+    "Verre dépoli pose le texte sur du verre flou. Verre est une carte claire sans givre. Plaque sombre est une carte opaque. Rien = la photo seule.",
   heroModeNothing: "Rien",
   heroModeLight: "Texte clair",
   heroModeDark: "Texte sombre",
-  heroModeGlass: "Verre",
+  heroModeGlass: "Verre dépoli",
+  heroModeClear: "Verre",
   heroModePlaque: "Plaque sombre",
   heroTextSize: "Taille du bloc",
   heroTextColor: "Couleur du texte",

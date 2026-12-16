@@ -29,7 +29,14 @@ import { shouldRedirectAdminToOnboarding, shouldRedirectPlatformAdminToSites } f
 import { hasPlatformAdminAccess } from "@/lib/auth/jwtRoles";
 import { PlatformShell } from "@/components/platform/PlatformShell";
 import { platformClaimStrings } from "@/lib/i18n/platform-claim-strings";
-import { normalizeHex, salonThemeStyle, subscribeWorkspaceAccent } from "@/lib/theme/salonAccent";
+import {
+  clearSalonBrandThemeVars,
+  publishSalonBrandThemeVars,
+  salonThemeStyle,
+  subscribeWorkspaceAccent,
+  workspaceBrandColors,
+  type SalonBrandColors,
+} from "@/lib/theme/salonAccent";
 
 function subscribeAuth(onStoreChange: () => void) {
   window.addEventListener("auth:changed", onStoreChange);
@@ -105,7 +112,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const [fetchedHostLabel, setFetchedHostLabel] = useState<string | null>(null);
   const [workspacePublished, setWorkspacePublished] = useState(true);
   const [billing, setBilling] = useState<BookslotBillingDto | null>(null);
-  const [accent, setAccent] = useState("#c9a27a");
+  const [brandColors, setBrandColors] = useState<SalonBrandColors>(() => workspaceBrandColors());
   const { locale } = useAppLocale();
   const t = useBookslotTranslation();
   const copy = platformStrings(locale);
@@ -182,7 +189,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       .then((w) => {
         if (cancelled) return;
         if (w.hostLabel) setFetchedHostLabel(w.hostLabel);
-        if (w.accentColorHex) setAccent(normalizeHex(w.accentColorHex));
+        setBrandColors(workspaceBrandColors(w));
         setWorkspacePublished(Boolean(w.published));
       })
       .catch(() => {
@@ -191,9 +198,16 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [workspaceId]);
+  }, [workspaceId, pathname]);
 
-  useEffect(() => subscribeWorkspaceAccent(setAccent), []);
+  useEffect(() => subscribeWorkspaceAccent(setBrandColors), []);
+
+  useEffect(() => {
+    if (platformRoute) return;
+    const root = document.documentElement;
+    publishSalonBrandThemeVars(brandColors, root);
+    return () => clearSalonBrandThemeVars(root);
+  }, [brandColors, platformRoute]);
 
   useEffect(() => {
     if (!workspaceId) return;
@@ -272,7 +286,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="salon-brand-themed flex min-h-screen" style={salonThemeStyle(accent)}>
+    <div className="salon-brand-themed flex min-h-screen" style={salonThemeStyle(brandColors)}>
       {open ? (
         <button
           type="button"

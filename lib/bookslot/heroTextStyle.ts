@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { accentForeground, normalizeHex } from "@/lib/theme/salonAccent";
 
-export const HERO_TEXT_MODES = ["nothing", "glass", "plaque"] as const;
+export const HERO_TEXT_MODES = ["nothing", "glass", "clear", "plaque"] as const;
 export type HeroTextMode = (typeof HERO_TEXT_MODES)[number];
 
 export const HERO_TEXT_SIZES = ["s", "m", "l"] as const;

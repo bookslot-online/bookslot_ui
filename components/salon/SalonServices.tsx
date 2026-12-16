@@ -25,11 +25,12 @@ import { ServiceResultPhotoFrame } from "@/components/media/ServiceResultPhotoFr
 import { type ServiceResultPhotoLayout } from "@/lib/bookslot/serviceResultPhotoLayout";
 import type { AppLocale } from "@/lib/i18n/locales";
 import type { UiCopy } from "@/lib/i18n/ui-strings";
+import { uniqueAssetPaths } from "@/lib/bookslot/uniqueAssetPaths";
 import { useBooking } from "./booking/BookingContext";
 
 function photosFor(treatment: TreatmentPublicDto): string[] {
-  if (treatment.resultAssetPaths?.length) return treatment.resultAssetPaths;
-  if (treatment.coverAssetPath) return [treatment.coverAssetPath];
+  if (treatment.resultAssetPaths?.length) return uniqueAssetPaths(treatment.resultAssetPaths);
+  if (treatment.coverAssetPath) return uniqueAssetPaths([treatment.coverAssetPath]);
   return [];
 }
 

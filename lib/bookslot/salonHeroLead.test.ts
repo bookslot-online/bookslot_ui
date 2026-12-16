@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { salonHeroLeadVideoProps } from "./salonHeroLead";
+import { salonHeroLeadVideoProps, salonHeroSlides } from "./salonHeroLead";
 import type { WorkspacePublicDto } from "./types";
 
 function workspace(overrides: Partial<WorkspacePublicDto> = {}): WorkspacePublicDto {
@@ -35,5 +35,17 @@ describe("salonHeroLeadVideoProps", () => {
     expect(
       salonHeroLeadVideoProps(workspace({ heroAssetPaths: ["/photo.jpg", "/clip.mp4"] })),
     ).toBeNull();
+  });
+});
+
+describe("salonHeroSlides", () => {
+  it("drops duplicate paths so the carousel actually changes", () => {
+    expect(
+      salonHeroSlides(
+        workspace({
+          heroAssetPaths: ["/a.webp", "/a.webp", "/b.webp", ""],
+        }),
+      ),
+    ).toEqual(["/a.webp", "/b.webp"]);
   });
 });

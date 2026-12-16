@@ -92,6 +92,14 @@ describe("html lang and legal a11y leftovers", () => {
     expect(src).not.toMatch(/@keyframes/);
   });
 
+  it("stacks cookie banner actions on mobile so long labels fit", () => {
+    const src = readFileSync(join(root, "components/legal/CookieBanner.tsx"), "utf8");
+    expect(src).toMatch(/flex flex-col[\s\S]*sm:flex-row/);
+    expect(src).toMatch(/w-full[\s\S]*sm:w-auto/);
+    expect(src).toMatch(/safe-area-inset-bottom/);
+    expect(src).not.toMatch(/flex flex-wrap items-center gap-2/);
+  });
+
   it("uses action verbs on legal-flow submits", () => {
     expect(onboardingStrings("en").registerSubmit).toBe("Create account");
     expect(uiStrings("en").bookConfirm).toBe("Book appointment");

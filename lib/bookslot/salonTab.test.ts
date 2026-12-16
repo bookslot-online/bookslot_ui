@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   imageContentType,
+  isPlatformIconVersion,
   parseSalonLetterIconVersion,
+  platformAppleIconHref,
+  platformIconHref,
   resolvePublicAssetFile,
   salonIcoHref,
   salonIconHref,
@@ -10,6 +13,7 @@ import {
   salonLetterMarkSvg,
   salonMarkLetter,
   salonTabTitle,
+  shouldUsePlatformMark,
 } from "./salonTab";
 
 describe("salon tab title", () => {
@@ -59,6 +63,24 @@ describe("salon mark", () => {
   });
 });
 
+describe("platform tab icon", () => {
+  it("names the Bookslot mark so a salon host cannot override it", () => {
+    expect(platformIconHref()).toBe("/icon?v=png2%3Aplatform");
+    expect(platformAppleIconHref()).toBe("/apple-icon?v=png2%3Aplatform");
+    expect(isPlatformIconVersion("png2:platform")).toBe(true);
+    expect(isPlatformIconVersion("png2:#a33d4a:K:v7")).toBe(false);
+    expect(isPlatformIconVersion("/assets/demo/velvet-mark.svg:circle")).toBe(false);
+  });
+
+  it("uses the Bookslot mark on a salon host when the tab asks for the platform icon", () => {
+    expect(shouldUsePlatformMark("katka", "png2:platform")).toBe(true);
+    expect(shouldUsePlatformMark("katka", "png2:#a33d4a:K:v7")).toBe(false);
+    expect(shouldUsePlatformMark("katka", "png2")).toBe(false);
+    expect(shouldUsePlatformMark(null, "png2")).toBe(true);
+    expect(shouldUsePlatformMark(null, null)).toBe(true);
+  });
+});
+
 describe("salon icon href", () => {
   it("versions uploaded logos by their path and defaults by color and letter", () => {
     expect(salonIconVersion("/assets/demo/velvet-mark.svg", "#c9a27a", "V")).toBe(
@@ -95,5 +117,31 @@ describe("demo assets", () => {
     const { readdirSync } = await import("node:fs");
     const files = readdirSync("public/assets/demo");
     expect(files.some((f) => f.endsWith(".jpg") || f.endsWith(".jpeg"))).toBe(false);
+  });
+
+  it("service placeholders are pairwise distinct drawings", async () => {
+    const { readdirSync, readFileSync } = await import("node:fs");
+    const files = readdirSync("public/assets/demo")
+      .filter((f) => f.startsWith("svc-") && f.endsWith(".svg"))
+      .sort();
+    const bodies = files.map((f) => readFileSync(`public/assets/demo/${f}`, "utf8"));
+    expect(new Set(bodies).size).toBe(files.length);
+    expect(files.length).toBeGreaterThanOrEqual(8);
+  });
+
+  it("hero slides are distinct raster stills", async () => {
+    const { readdirSync, readFileSync } = await import("node:fs");
+    const files = readdirSync("public/assets/demo")
+      .filter((f) => f.startsWith("hero-") && f.endsWith(".webp"))
+      .sort();
+    const hashes = files.map((f) => readFileSync(`public/assets/demo/${f}`).toString("base64").slice(0, 80));
+    expect(new Set(hashes).size).toBe(files.length);
+    expect(files).toEqual([
+      "hero-art.webp",
+      "hero-evening.webp",
+      "hero-hands.webp",
+      "hero-spa.webp",
+      "hero-studio.webp",
+    ]);
   });
 });

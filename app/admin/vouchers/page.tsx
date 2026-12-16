@@ -16,7 +16,7 @@ export default function VouchersPage() {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-semibold">Dárkové poukazy</h1>
-      <button type="button" onClick={addVoucher} className="rounded-full bg-[var(--accent,#c9a27a)] px-5 py-2 text-sm text-white">
+      <button type="button" onClick={addVoucher} className="rounded-full bg-[var(--accent)] px-5 py-2 text-sm text-[var(--accent-foreground)]">
         Vystavit poukaz (mock)
       </button>
       <ul className="space-y-2">

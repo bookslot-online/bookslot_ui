@@ -55,7 +55,7 @@ export function CalendarWeekGrid({
                     {r.status === "PENDING" && (
                       <button
                         type="button"
-                        className="focus-visible:ring-2 focus-visible:ring-[var(--accent,#c9a27a)] rounded px-1.5 py-0.5"
+                        className="focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded px-1.5 py-0.5"
                         onClick={() => onConfirm(r.id)}
                       >
                         ✓

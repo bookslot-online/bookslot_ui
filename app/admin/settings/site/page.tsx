@@ -30,15 +30,14 @@ import { SalonBrandThemeFieldset } from "@/components/theme/SalonBrandThemeField
 import { CheckboxField } from "@/components/ui/Checkbox";
 import { ChipScroll } from "@/components/ui/ChipScroll";
 import {
-  normalizeHex,
   pruneSalonBrandColors,
   publishWorkspaceAccent,
   resolveSalonAccentHex,
   salonThemeStyle,
+  workspaceBrandColors,
   type SalonBrandColors,
 } from "@/lib/theme/salonAccent";
 import { useTheme } from "@/lib/theme/AppThemeProvider";
-import { SalonTabBrand } from "@/components/salon/SalonTabBrand";
 import { broadcastOwnerText, pickLocaleOverride, pickLocalized } from "@/lib/bookslot/localized";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { adminNav } from "@/lib/i18n/adminNav";
@@ -72,7 +71,7 @@ import {
   type HeroFit,
   type HeroSlideLayout,
 } from "@/lib/bookslot/heroSlideLayout";
-import { salonIconVersion, salonMarkLetter } from "@/lib/bookslot/salonTab";
+import { salonMarkLetter } from "@/lib/bookslot/salonTab";
 import { UploadResponsibilityNote } from "@/components/legal/UploadResponsibilityNote";
 import "@/app/salon/salon.css";
 
@@ -133,8 +132,7 @@ export default function AdminSiteSettingsPage() {
   const [telegram, setTelegram] = useState("");
   const [xHandle, setXHandle] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
-  const [accent, setAccent] = useState("#c9a27a");
-  const [brandColors, setBrandColors] = useState<SalonBrandColors>({ accentColorHex: "#c9a27a" });
+  const [brandColors, setBrandColors] = useState<SalonBrandColors>(() => workspaceBrandColors());
   const [heroTextMode, setHeroTextMode] = useState<HeroTextMode>("glass");
   const [heroTextSize, setHeroTextSize] = useState<HeroTextSize>("m");
   const [heroCopyX, setHeroCopyX] = useState(HERO_COPY_DEFAULT_X);
@@ -194,17 +192,7 @@ export default function AdminSiteSettingsPage() {
         setTelegram(w.telegramHandle ?? "");
         setXHandle(w.xHandle ?? "");
         setWhatsapp(w.whatsappHandle ?? "");
-        const nextAccent = normalizeHex(w.accentColorHex ?? "#c9a27a");
-        setAccent(nextAccent);
-        setBrandColors(
-          pruneSalonBrandColors({
-            accentColorHex: nextAccent,
-            accentColorHexLight: w.accentColorHexLight,
-            accentColorHexDark: w.accentColorHexDark,
-            accentForegroundHexLight: w.accentForegroundHexLight,
-            accentForegroundHexDark: w.accentForegroundHexDark,
-          }),
-        );
+        setBrandColors(workspaceBrandColors(w));
         setLogoPath(w.logoAssetPath ?? "");
         const paths = w.heroAssetPaths?.length ? w.heroAssetPaths : w.heroAssetPath ? [w.heroAssetPath] : [];
         setHeroPaths(paths);
@@ -387,8 +375,8 @@ export default function AdminSiteSettingsPage() {
   }, []);
 
   async function persist(patch: Partial<WorkspaceAdminDto>) {
-    const savedAccent = normalizeHex(accent);
-    const brandPatch = pruneSalonBrandColors({ ...brandColors, accentColorHex: savedAccent });
+    const brandPatch = pruneSalonBrandColors(brandColors);
+    const savedAccent = brandPatch.accentColorHex ?? "#c9a27a";
     const savedWs = await patchAdminWorkspace(workspaceId, {
       ...patch,
       phoneE164: phone.trim(),
@@ -417,17 +405,8 @@ export default function AdminSiteSettingsPage() {
       heroHintEnabled,
       defaultCurrency: currency,
     });
-    setAccent(savedAccent);
-    setBrandColors(
-      pruneSalonBrandColors({
-        accentColorHex: savedAccent,
-        accentColorHexLight: savedWs.accentColorHexLight,
-        accentColorHexDark: savedWs.accentColorHexDark,
-        accentForegroundHexLight: savedWs.accentForegroundHexLight,
-        accentForegroundHexDark: savedWs.accentForegroundHexDark,
-      }),
-    );
-    publishWorkspaceAccent(savedAccent);
+    setBrandColors(workspaceBrandColors(savedWs));
+    publishWorkspaceAccent(workspaceBrandColors(savedWs));
     applyWorkspace(savedWs);
     return savedWs;
   }
@@ -492,18 +471,16 @@ export default function AdminSiteSettingsPage() {
   const tabTheme: "light" | "dark" =
     resolvedTheme ??
     (typeof document !== "undefined" && document.documentElement.classList.contains("dark") ? "dark" : "light");
-  const tabTitle = title.trim() || hostLabel;
-  const tabIconVersion = salonIconVersion(logoPath || undefined, resolveSalonAccentHex(brandColors, tabTheme), salonMarkLetter(tabTitle));
 
   return (
     <div className="mx-auto max-w-2xl space-y-4 pb-20">
-      <SalonTabBrand title={tabTitle} iconVersion={tabIconVersion} />
       <h1 className="text-2xl font-semibold">{heading}</h1>
       <p className="text-sm text-muted-foreground">
         {t.admin.subdomain}: <strong>{hostLabel || "…"}</strong>
       </p>
       {error && <p className="text-sm text-red-600">{error}</p>}
       {saved && <p className="text-sm text-emerald-600">{t.admin.saved}</p>}
+      <div className="salon-brand-themed space-y-4" style={salonThemeStyle(brandColors)}>
       <ChipScroll as="nav" aria-label={heading} className="sticky top-[4.125rem] z-20 -mx-1">
         {(
           [
@@ -530,7 +507,6 @@ export default function AdminSiteSettingsPage() {
           </a>
         ))}
       </ChipScroll>
-      <div className="salon-brand-themed space-y-4" style={salonThemeStyle(brandColors)}>
         <SettingsSection id="site-profile" title={t.admin.siteSectionProfile} hint={t.admin.siteSectionProfileHint}>
         <div className="space-y-4">
         <div className="space-y-2">
@@ -538,8 +514,7 @@ export default function AdminSiteSettingsPage() {
           <p className="text-sm text-muted-foreground">{t.admin.logoHint}</p>
           <div className="flex items-center gap-4">
             <span
-              className={`salon-logo-ring relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-full text-lg font-semibold text-[var(--accent-foreground)] ${logoPath ? "" : "salon-initial-mark"}`}
-              style={logoPath ? undefined : { background: accent }}
+              className={`salon-logo-ring relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-full text-lg font-semibold text-[var(--accent-foreground)] ${logoPath ? "" : "salon-initial-mark bg-[var(--accent)]"}`}
             >
               {logoPath ? <BookslotImage src={logoPath} alt="" sizes="56px" /> : salonMarkLetter(title)}
             </span>
@@ -590,7 +565,7 @@ export default function AdminSiteSettingsPage() {
               reset: t.admin.logoCropReset,
               dragHint: t.admin.logoCropDragHint,
             }}
-            accent={accent}
+            accent={resolveSalonAccentHex(brandColors, tabTheme)}
             previewName={title}
             previewLetter={salonMarkLetter(title)}
             busy={uploadingLogo}
@@ -814,6 +789,7 @@ export default function AdminSiteSettingsPage() {
               [
                 ["nothing", t.admin.heroModeNothing],
                 ["glass", t.admin.heroModeGlass],
+                ["clear", t.admin.heroModeClear],
                 ["plaque", t.admin.heroModePlaque],
               ] as const
             ).map(([mode, label]) => {
@@ -1012,8 +988,9 @@ export default function AdminSiteSettingsPage() {
           <SalonBrandThemeFieldset
             colors={brandColors}
             onColors={(next) => {
-              setBrandColors(next);
-              setAccent(normalizeHex(next.accentColorHex ?? accent));
+              const pruned = pruneSalonBrandColors(next);
+              setBrandColors(pruned);
+              publishWorkspaceAccent(pruned);
             }}
             customHexLabel={t.admin.customHex}
             themeLightLabel={t.admin.brandThemeLight}

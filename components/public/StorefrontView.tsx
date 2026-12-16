@@ -4,10 +4,10 @@ import { useEffect, useMemo, type ReactNode } from "react";
 import Link from "next/link";
 import {
   clearSalonBrandThemeVars,
-  pruneSalonBrandColors,
   publishSalonBrandThemeVars,
   resolveSalonAccentHex,
   salonBrandThemeStyle,
+  workspaceBrandColors,
   type SalonBrandColors,
 } from "@/lib/theme/salonAccent";
 import { useTheme } from "@/lib/theme/AppThemeProvider";
@@ -30,6 +30,7 @@ import { SalonAbout } from "@/components/salon/SalonAbout";
 import { SalonSocialLinks } from "@/components/salon/SalonSocialLinks";
 import { SalonBookingMount } from "@/components/salon/SalonBookingMount";
 import type { ServiceCatalogLayoutOptions } from "@/lib/bookslot/serviceCatalogLayout";
+import { uniqueAssetPaths } from "@/lib/bookslot/uniqueAssetPaths";
 import { legalStrings, salonFooterCopy } from "@/lib/i18n/legal-strings";
 import "@/app/salon/salon.css";
 
@@ -37,13 +38,18 @@ function treatmentsWithPhotos(
   treatments: TreatmentPublicDto[],
   portfolio: StorefrontPublicDto["portfolio"],
 ): TreatmentPublicDto[] {
-  const pool = (portfolio ?? [])
-    .map((item) => item.assetPath)
-    .filter((path): path is string => Boolean(path));
+  const pool = uniqueAssetPaths(
+    (portfolio ?? []).map((item) => item.assetPath ?? "").filter(Boolean),
+  );
   return treatments.map((treatment, index) => {
-    if (treatment.resultAssetPaths?.length || treatment.coverAssetPath) return treatment;
+    if (treatment.resultAssetPaths?.length || treatment.coverAssetPath) {
+      return {
+        ...treatment,
+        resultAssetPaths: uniqueAssetPaths(treatment.resultAssetPaths ?? []),
+      };
+    }
     if (!pool.length) return treatment;
-    const take = [pool[index % pool.length], pool[(index + 1) % pool.length]];
+    const take = uniqueAssetPaths([pool[index % pool.length], pool[(index + 1) % pool.length]]);
     return { ...treatment, coverAssetPath: take[0], resultAssetPaths: take };
   });
 }
@@ -61,14 +67,7 @@ export function StorefrontView({
   const { resolvedTheme } = useTheme();
   const baseCopy = uiStrings(locale);
   const brandColors = useMemo<SalonBrandColors>(
-    () =>
-      pruneSalonBrandColors({
-        accentColorHex: workspace.accentColorHex,
-        accentColorHexLight: workspace.accentColorHexLight,
-        accentColorHexDark: workspace.accentColorHexDark,
-        accentForegroundHexLight: workspace.accentForegroundHexLight,
-        accentForegroundHexDark: workspace.accentForegroundHexDark,
-      }),
+    () => workspaceBrandColors(workspace),
     [
       workspace.accentColorHex,
       workspace.accentColorHexLight,

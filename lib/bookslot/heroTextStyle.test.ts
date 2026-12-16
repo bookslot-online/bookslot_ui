@@ -13,6 +13,7 @@ describe("heroTextStyle", () => {
     expect(normalizeHeroTextMode(undefined)).toBe("glass");
     expect(normalizeHeroTextMode("neon")).toBe("glass");
     expect(normalizeHeroTextMode("glass")).toBe("glass");
+    expect(normalizeHeroTextMode("clear")).toBe("clear");
     expect(normalizeHeroTextMode("nothing")).toBe("nothing");
     expect(normalizeHeroTextMode("auto")).toBe("glass");
     expect(normalizeHeroTextMode("light")).toBe("glass");
@@ -24,6 +25,7 @@ describe("heroTextStyle", () => {
     expect(defaultHeroTextColor("nothing")).toBe("#fffdf9");
     expect(defaultHeroTextColor("plaque")).toBe("#fffdf9");
     expect(defaultHeroTextColor("glass")).toBe("#fffdf9");
+    expect(defaultHeroTextColor("clear")).toBe("#fffdf9");
   });
 
   it("sets text tokens for glass and keeps plaque opposite the text", () => {

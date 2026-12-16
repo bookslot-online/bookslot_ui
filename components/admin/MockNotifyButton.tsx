@@ -10,7 +10,7 @@ export function MockNotifyButton({ channel, message }: { channel: string; messag
   return (
     <button
       type="button"
-      className="rounded-full border border-[var(--surface-border)] px-4 py-2 text-sm hover:border-[var(--accent,#c9a27a)]"
+      className="rounded-full border border-[var(--surface-border)] px-4 py-2 text-sm hover:border-[var(--accent)]"
       onClick={() => {
         void appendNotification(channel, message);
         setSent(true);

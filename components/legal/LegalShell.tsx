@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import type { AppLocale } from "@/lib/i18n/locales";
@@ -56,7 +57,8 @@ export function LegalShell({
     <div className="auth-mesh min-h-screen">
       <article lang={locale} className="mx-auto max-w-2xl px-4 py-12">
         <p>
-          <Link href="/" className="focus-ring rounded-sm text-sm text-muted-foreground underline-offset-4 hover:underline">
+          <Link href="/" className="btn-primary focus-ring min-h-11">
+            <ArrowLeft className="size-4" aria-hidden />
             {t.backHome}
           </Link>
         </p>

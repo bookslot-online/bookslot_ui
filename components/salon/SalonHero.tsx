@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { UiCopy } from "@/lib/i18n/ui-strings";
 import { BookslotImage } from "@/components/public/BookslotImage";
 import { isHeroVideo } from "@/lib/bookslot/assetUrl";
+import { uniqueAssetPaths } from "@/lib/bookslot/uniqueAssetPaths";
 import { heroMediaLayers } from "@/lib/bookslot/heroMediaLayout";
 import { HeroBackgroundVideo } from "./HeroBackgroundVideo";
 import { HeroLeadPlayback } from "./HeroLeadPlayback";
@@ -154,11 +155,7 @@ export function SalonHero({
   const livePointRef = useRef({ x: copyLeft, y: copyTop });
   livePointRef.current = { x: copyLeft, y: copyTop };
   const canEditLayout = Boolean(preview && layoutEditable);
-  const slides = (heroSources?.filter(Boolean) ?? []).length
-    ? heroSources!.filter(Boolean)
-    : heroSrc
-      ? [heroSrc]
-      : [];
+  const slides = uniqueAssetPaths(heroSources?.length ? heroSources : heroSrc ? [heroSrc] : []);
   const layouts = alignHeroSlideLayouts(slides.length, slideLayouts);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);

@@ -5,19 +5,42 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { AccountMenu } from "@/components/platform/AccountMenu";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
+import { platformAppleIconHref, platformIconHref } from "@/lib/bookslot/salonTab";
 import { platformStrings } from "@/lib/i18n/platform-strings";
 import "./brand.css";
 
-const TAB_ICON = "/icon?v=png2";
+function upsertIcon(rel: string, href: string, type: string, sizes: string) {
+  const current = [...document.querySelectorAll<HTMLLinkElement>(`link[rel='${rel}']`)];
+  const keep = current.find((el) => el.getAttribute("href") === href && el.getAttribute("type") === type);
+  for (const el of current) {
+    if (el !== keep) el.remove();
+  }
+  if (keep) {
+    if (keep.getAttribute("sizes") !== sizes) keep.setAttribute("sizes", sizes);
+    return;
+  }
+  const link = document.createElement("link");
+  link.rel = rel;
+  link.type = type;
+  link.setAttribute("href", href);
+  link.setAttribute("sizes", sizes);
+  document.head.appendChild(link);
+}
 
+/** Admin chrome always shows the Bookslot mark, even on a salon host. */
 export function BrandTabIcon() {
   useEffect(() => {
-    for (const el of document.querySelectorAll<HTMLLinkElement>("link[rel='icon'], link[rel='apple-touch-icon']")) {
-      const current = el.getAttribute("href") ?? "";
-      if (current.startsWith("/salon/")) continue;
-      el.setAttribute("href", TAB_ICON);
-      el.removeAttribute("media");
-    }
+    const png = platformIconHref();
+    const apple = platformAppleIconHref();
+    const apply = () => {
+      upsertIcon("icon", png, "image/png", "64x64");
+      upsertIcon("shortcut icon", png, "image/png", "64x64");
+      upsertIcon("apple-touch-icon", apple, "image/png", "180x180");
+    };
+    apply();
+    const observer = new MutationObserver(apply);
+    observer.observe(document.head, { childList: true, subtree: true });
+    return () => observer.disconnect();
   }, []);
   return null;
 }

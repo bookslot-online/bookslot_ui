@@ -1,7 +1,6 @@
 "use client";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrandTabIcon } from "@/components/platform/PlatformHeader";
 import { AppThemeProvider } from "@/lib/theme/AppThemeProvider";
 import { useEffect, useState, type ReactNode } from "react";
 import { disconnectExtensionAttrStrip } from "@/lib/hydration/disconnectExtensionAttrStrip";
@@ -35,7 +34,6 @@ export function Providers({
     <QueryClientProvider client={client}>
       <AppThemeProvider defaultTheme="system">
         <IosInputZoomFix />
-        <BrandTabIcon />
         <LocaleProvider initialLocale={initialLocale}>
           <NativeValidityI18n />
           {children}

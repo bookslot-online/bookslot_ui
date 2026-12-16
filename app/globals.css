@@ -8,8 +8,8 @@
   --muted-foreground: #534840;
   --surface: rgba(255, 255, 255, 0.78);
   --surface-strong: rgba(255, 255, 255, 0.92);
-  --surface-border: rgba(166, 124, 82, 0.22);
-  --surface-glow: rgba(201, 162, 122, 0.35);
+  --surface-border: color-mix(in srgb, var(--accent) 22%, transparent);
+  --surface-glow: color-mix(in srgb, var(--accent) 35%, transparent);
   --field-fill: #f4efe9;
   --accent: var(--salon-accent-light, #b8875a);
   --accent-foreground: var(--salon-accent-fg-light, #fffdf9);
@@ -22,11 +22,15 @@
 .salon-brand-themed {
   --accent: var(--salon-accent-light, #b8875a);
   --accent-foreground: var(--salon-accent-fg-light, #fffdf9);
+  --surface-border: color-mix(in srgb, var(--accent) 22%, transparent);
+  --surface-glow: color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
 html.dark .salon-brand-themed {
   --accent: var(--salon-accent-dark, #d4b896);
   --accent-foreground: var(--salon-accent-fg-dark, #1a1410);
+  --surface-border: color-mix(in srgb, var(--accent) 20%, transparent);
+  --surface-glow: color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
 html.light {
@@ -44,8 +48,8 @@ html.dark {
   --muted-foreground: #d5c8bc;
   --surface: rgba(28, 24, 21, 0.82);
   --surface-strong: rgba(36, 31, 27, 0.94);
-  --surface-border: rgba(201, 162, 122, 0.2);
-  --surface-glow: rgba(201, 162, 122, 0.18);
+  --surface-border: color-mix(in srgb, var(--accent) 20%, transparent);
+  --surface-glow: color-mix(in srgb, var(--accent) 18%, transparent);
   --field-fill: #1f1b18;
   --accent: var(--salon-accent-dark, #d4b896);
   --accent-foreground: var(--salon-accent-fg-dark, #1a1410);

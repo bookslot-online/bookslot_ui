@@ -1,4 +1,5 @@
 import { isHeroVideo } from "@/lib/bookslot/assetUrl";
+import { uniqueAssetPaths } from "@/lib/bookslot/uniqueAssetPaths";
 import { heroMediaLayers } from "@/lib/bookslot/heroMediaLayout";
 import {
   alignHeroSlideLayouts,
@@ -9,9 +10,9 @@ import {
 import type { WorkspacePublicDto } from "@/lib/bookslot/types";
 
 export function salonHeroSlides(workspace: Pick<WorkspacePublicDto, "heroAssetPath" | "heroAssetPaths">): string[] {
-  const listed = (workspace.heroAssetPaths ?? []).filter(Boolean);
+  const listed = uniqueAssetPaths(workspace.heroAssetPaths ?? []);
   if (listed.length) return listed;
-  return workspace.heroAssetPath ? [workspace.heroAssetPath] : [];
+  return workspace.heroAssetPath ? uniqueAssetPaths([workspace.heroAssetPath]) : [];
 }
 
 export function salonHeroLeadVideoProps(workspace: WorkspacePublicDto): {

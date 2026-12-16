@@ -97,6 +97,25 @@ function readOptionalAccentHex(raw?: string | null): string | undefined {
   return parsed ? normalizeHex(parsed) : undefined;
 }
 
+export type SalonBrandColorSource = {
+  accentColorHex?: string | null;
+  accentColorHexLight?: string | null;
+  accentColorHexDark?: string | null;
+  accentForegroundHexLight?: string | null;
+  accentForegroundHexDark?: string | null;
+};
+
+/** Workspace/public DTO → pruned brand colors, including per-theme fills. */
+export function workspaceBrandColors(source: SalonBrandColorSource = {}): SalonBrandColors {
+  return pruneSalonBrandColors({
+    accentColorHex: source.accentColorHex ?? undefined,
+    accentColorHexLight: source.accentColorHexLight ?? undefined,
+    accentColorHexDark: source.accentColorHexDark ?? undefined,
+    accentForegroundHexLight: source.accentForegroundHexLight ?? undefined,
+    accentForegroundHexDark: source.accentForegroundHexDark ?? undefined,
+  });
+}
+
 /** Drop empty, invalid, or redundant saved overrides so autocontrast stays stable across reloads. */
 export function pruneSalonBrandColors(colors: SalonBrandColors): SalonBrandColors {
   const accentColorHex = normalizeHex(colors.accentColorHex ?? "#c9a27a");
@@ -185,17 +204,26 @@ function browserWindow(): Window | undefined {
   return (globalThis as { window?: Window }).window;
 }
 
-/** Push a saved workspace accent so AdminShell can apply it without a reload. */
-export function publishWorkspaceAccent(hex: string) {
-  browserWindow()?.dispatchEvent(new CustomEvent(WORKSPACE_ACCENT_EVENT, { detail: normalizeHex(hex) }));
+function asBrandColors(value: string | SalonBrandColors): SalonBrandColors {
+  if (typeof value === "string") return pruneSalonBrandColors({ accentColorHex: normalizeHex(value) });
+  return pruneSalonBrandColors(value);
 }
 
-export function subscribeWorkspaceAccent(onAccent: (hex: string) => void): () => void {
+/** Push saved workspace brand colors so AdminShell can apply them without a reload. */
+export function publishWorkspaceAccent(value: string | SalonBrandColors) {
+  browserWindow()?.dispatchEvent(new CustomEvent(WORKSPACE_ACCENT_EVENT, { detail: asBrandColors(value) }));
+}
+
+export function subscribeWorkspaceAccent(onAccent: (colors: SalonBrandColors) => void): () => void {
   const win = browserWindow();
   if (!win) return () => {};
   const handler = (event: Event) => {
-    const hex = (event as CustomEvent<string>).detail;
-    if (typeof hex === "string") onAccent(normalizeHex(hex));
+    const detail = (event as CustomEvent<unknown>).detail;
+    if (typeof detail === "string") {
+      onAccent(asBrandColors(detail));
+      return;
+    }
+    if (detail && typeof detail === "object") onAccent(asBrandColors(detail as SalonBrandColors));
   };
   win.addEventListener(WORKSPACE_ACCENT_EVENT, handler);
   return () => win.removeEventListener(WORKSPACE_ACCENT_EVENT, handler);

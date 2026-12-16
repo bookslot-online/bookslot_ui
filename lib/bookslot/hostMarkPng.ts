@@ -15,6 +15,7 @@ import {
   resolvePublicAssetFile,
   salonMarkLetter,
   salonTabTitle,
+  shouldUsePlatformMark,
 } from "@/lib/bookslot/salonTab";
 import { SALON_ICON_VERSION_HEADER } from "@/lib/bookslot/salonIconVersionHeader";
 import { detectPreferredLocale } from "@/lib/i18n/detectPreferredLocale";
@@ -48,14 +49,15 @@ async function readLocalLogo(src: string): Promise<{ body: Uint8Array; type: str
 }
 
 export async function hostMarkPng(hostLabel: string | null, size: number) {
-  const requested = parseSalonLetterIconVersion((await headers()).get(SALON_ICON_VERSION_HEADER));
-  if (requested && hostLabel) {
-    return salonLetterMarkPng(requested.letter, requested.accent, MARK_HEADERS, size);
-  }
-
-  if (!hostLabel) {
+  const iconVersion = (await headers()).get(SALON_ICON_VERSION_HEADER);
+  if (shouldUsePlatformMark(hostLabel, iconVersion)) {
     const bytes = await readFile(path.join(process.cwd(), PLATFORM_MARK));
     return salonLogoMarkPng(imageBytesToDataUrl(bytes, "image/png"), MARK_HEADERS, size);
+  }
+
+  const requested = parseSalonLetterIconVersion(iconVersion);
+  if (requested) {
+    return salonLetterMarkPng(requested.letter, requested.accent, MARK_HEADERS, size);
   }
 
   const workspace = await fetchWorkspaceByHost(hostLabel);

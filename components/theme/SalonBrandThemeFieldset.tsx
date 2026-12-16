@@ -298,12 +298,13 @@ export function SalonBrandThemeFieldset({
         {(["light", "dark"] as const).map((theme) => {
           const accent = resolveSalonAccentHex(colors, theme);
           const fg = resolveSalonAccentForeground(colors, theme);
-          const panelClass =
-            theme === "light"
-              ? "bg-[#f7f3ef] text-[#1f1814] border-[color-mix(in_srgb,#a67c52_22%,transparent)]"
-              : "bg-[#12100e] text-[#f3ebe3] border-[color-mix(in_srgb,#c9a27a_20%,transparent)]";
+          const panelClass = theme === "light" ? "bg-[#f7f3ef] text-[#1f1814]" : "bg-[#12100e] text-[#f3ebe3]";
           return (
-            <div key={theme} className={`rounded-xl border p-3 ${panelClass}`}>
+            <div
+              key={theme}
+              className={`rounded-xl border p-3 ${panelClass}`}
+              style={{ borderColor: `color-mix(in srgb, ${accent} ${theme === "light" ? "22%" : "20%"}, transparent)` }}
+            >
               <p className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] opacity-70">
                 {theme === "light" ? themeLightLabel : themeDarkLabel}
               </p>
