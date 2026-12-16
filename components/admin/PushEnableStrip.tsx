@@ -1,8 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { currentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
+import { phoneSetupGuideHref } from "@/lib/bookslot/phoneSetup";
 import { ensureAdminPushSubscription } from "@/lib/bookslot/webPushClient";
 import {
   pushPromptSurface,
@@ -15,6 +18,7 @@ import {
   writePushPromptLater,
   type WebPushRuntimeKind,
 } from "@/lib/bookslot/webPush";
+import { phoneSetupStrings } from "@/lib/i18n/phone-setup-strings";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 import type { BookslotAccountTranslations } from "@/lib/i18n/bookslotTranslations";
 
@@ -78,6 +82,7 @@ function promptCopy(
 
 export function PushEnableStrip() {
   const t = useBookslotTranslation();
+  const { locale } = useAppLocale();
   const pathname = usePathname();
   const workspaceId = useSyncExternalStore(subscribeAuthStore, currentAdminWorkspaceId, () => "");
   const [phase, setPhase] = useState<"hidden" | "prompt" | "enabled">("hidden");
@@ -178,6 +183,12 @@ export function PushEnableStrip() {
         {copy.instruction ? (
           <p className="text-sm font-medium tracking-tight">{copy.instruction}</p>
         ) : null}
+        <Link
+          href={phoneSetupGuideHref()}
+          className="text-sm font-medium text-[var(--accent)] underline-offset-4 hover:underline"
+        >
+          {phoneSetupStrings(locale).stripShowSteps}
+        </Link>
       </div>
       <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
         {copy.showAllow ? (

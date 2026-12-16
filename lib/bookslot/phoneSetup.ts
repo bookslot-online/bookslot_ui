@@ -138,6 +138,10 @@ export function isPhoneSetupPath(pathname: string): boolean {
   return normalizePath(pathname) === "/admin/phone-setup";
 }
 
+export function phoneSetupGuideHref(): string {
+  return "/admin/phone-setup?from=account";
+}
+
 export function phoneSetupFromAccount(search: string | null | undefined): boolean {
   return searchParams(search).get("from") === "account";
 }

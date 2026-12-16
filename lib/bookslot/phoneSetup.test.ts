@@ -8,6 +8,7 @@ import {
   phoneSetupAllowKind,
   phoneSetupExitPath,
   phoneSetupFromAccount,
+  phoneSetupGuideHref,
   phoneSetupInstallSteps,
   phoneSetupNeedsWrongBrowserGate,
   phoneSetupSurface,
@@ -138,6 +139,12 @@ describe("paths", () => {
     expect(phoneSetupFromAccount("")).toBe(false);
     expect(phoneSetupExitPath("from=account")).toBe("/admin/account");
     expect(phoneSetupExitPath("")).toBe("/admin/calendar");
+  });
+});
+
+describe("phoneSetupGuideHref", () => {
+  it("opens the wizard from account", () => {
+    expect(phoneSetupGuideHref()).toBe("/admin/phone-setup?from=account");
   });
 });
 
