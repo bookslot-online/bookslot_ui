@@ -88,7 +88,7 @@ describe("phoneSetupStrings", () => {
         .toLowerCase()
         .replaceAll("not from the safari tab", "");
       expect(blob, locale).not.toMatch(/safari tab/);
-      expect(copy.stepOpenIconBody.toLowerCase(), locale).toMatch(/icon|значк|икон|ikon|símbolo|icone|ícone/);
+      expect(copy.stepOpenIconBody.toLowerCase(), locale).toMatch(/icon|значк|икон|ikon|símbolo|icone|icône|ícone/);
     }
   });
 
