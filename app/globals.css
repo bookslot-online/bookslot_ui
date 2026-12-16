@@ -27,8 +27,8 @@
 }
 
 html.dark .salon-brand-themed {
-  --accent: var(--salon-accent-dark, #d4b896);
-  --accent-foreground: var(--salon-accent-fg-dark, #1a1410);
+  --accent: var(--salon-accent-dark, var(--salon-accent-light, #b8875a));
+  --accent-foreground: var(--salon-accent-fg-dark, var(--salon-accent-fg-light, #fffdf9));
   --surface-border: color-mix(in srgb, var(--accent) 20%, transparent);
   --surface-glow: color-mix(in srgb, var(--accent) 18%, transparent);
 }
@@ -51,8 +51,8 @@ html.dark {
   --surface-border: color-mix(in srgb, var(--accent) 20%, transparent);
   --surface-glow: color-mix(in srgb, var(--accent) 18%, transparent);
   --field-fill: #1f1b18;
-  --accent: var(--salon-accent-dark, #d4b896);
-  --accent-foreground: var(--salon-accent-fg-dark, #1a1410);
+  --accent: var(--salon-accent-dark, var(--salon-accent-light, #b8875a));
+  --accent-foreground: var(--salon-accent-fg-dark, var(--salon-accent-fg-light, #fffdf9));
   --ring: color-mix(in srgb, var(--accent) 55%, #000000);
 }
 

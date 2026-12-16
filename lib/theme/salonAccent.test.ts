@@ -8,6 +8,7 @@ import {
   resolveSalonAccentForeground,
   resolveSalonAccentHex,
   salonBrandThemeStyle,
+  selectSalonAccent,
   subscribeWorkspaceAccent,
   workspaceBrandColors,
   type SalonBrandColors,
@@ -32,11 +33,33 @@ describe("resolveSalonAccentHex", () => {
     const colors = {
       accentColorHex: "#c9a27a",
       accentColorHexLight: "#2a7564",
+      accentColorHexDark: "#8eb4c9",
       accentForegroundHexDark: "#fffdf9",
     };
     expect(resolveSalonAccentHex(colors, "light")).toBe("#2a7564");
-    expect(resolveSalonAccentHex(colors, "dark")).toBe("#c9a27a");
+    expect(resolveSalonAccentHex(colors, "dark")).toBe("#8eb4c9");
     expect(resolveSalonAccentForeground(colors, "dark")).toBe("#fffdf9");
+  });
+
+  it("does not leak cream into dark chrome when only the light fill was picked", () => {
+    const colors = {
+      accentColorHex: "#c9a27a",
+      accentColorHexLight: "#9a3040",
+    };
+    expect(resolveSalonAccentHex(colors, "light")).toBe("#9a3040");
+    expect(resolveSalonAccentHex(colors, "dark")).toBe("#9a3040");
+    const style = salonBrandThemeStyle(colors);
+    expect(style["--salon-accent-light" as string]).toBe("#9a3040");
+    expect(style["--salon-accent-dark" as string]).toBe("#9a3040");
+  });
+
+  it("does not leak cream into light chrome when only the dark fill was picked", () => {
+    const colors = {
+      accentColorHex: "#c9a27a",
+      accentColorHexDark: "#8eb4c9",
+    };
+    expect(resolveSalonAccentHex(colors, "light")).toBe("#8eb4c9");
+    expect(resolveSalonAccentHex(colors, "dark")).toBe("#8eb4c9");
   });
 });
 
@@ -64,6 +87,34 @@ describe("pruneSalonBrandColors", () => {
   });
 });
 
+describe("selectSalonAccent", () => {
+  it("paints the whole app — dark chrome follows the picked red instead of leftover cream", () => {
+    const next = selectSalonAccent(
+      { accentColorHex: "#c9a27a", accentColorHexLight: "#9a3040" },
+      "#9a3040",
+    );
+    expect(next.accentColorHex).toBe("#9a3040");
+    expect(next.accentColorHexLight).toBeUndefined();
+    expect(next.accentColorHexDark).toBeUndefined();
+    expect(resolveSalonAccentHex(next, "light")).toBe("#9a3040");
+    expect(resolveSalonAccentHex(next, "dark")).toBe("#9a3040");
+    const style = salonBrandThemeStyle(next);
+    expect(style["--salon-accent-light" as string]).toBe("#9a3040");
+    expect(style["--salon-accent-dark" as string]).toBe("#9a3040");
+  });
+
+  it("replaces leftover cream and other-theme fills so the whole app matches the pick", () => {
+    const next = selectSalonAccent(
+      { accentColorHex: "#c9a27a", accentColorHexDark: "#8eb4c9" },
+      "#9a3040",
+    );
+    expect(next.accentColorHex).toBe("#9a3040");
+    expect(next.accentColorHexDark).toBeUndefined();
+    expect(resolveSalonAccentHex(next, "light")).toBe("#9a3040");
+    expect(resolveSalonAccentHex(next, "dark")).toBe("#9a3040");
+  });
+});
+
 describe("workspaceBrandColors", () => {
   it("keeps per-theme fills so admin chrome follows the client color, not the cream default", () => {
     const colors = workspaceBrandColors({
@@ -71,8 +122,19 @@ describe("workspaceBrandColors", () => {
       accentColorHexDark: "#c9a0a4",
     });
     const style = salonBrandThemeStyle(colors);
-    expect(style["--salon-accent-light" as string]).toBe("#c9a27a");
+    expect(style["--salon-accent-light" as string]).toBe("#c9a0a4");
     expect(style["--salon-accent-dark" as string]).toBe("#c9a0a4");
+  });
+
+  it("keeps distinct light and dark fills when both were chosen", () => {
+    const colors = workspaceBrandColors({
+      accentColorHex: "#2a7564",
+      accentColorHexLight: "#9a3040",
+      accentColorHexDark: "#8eb4c9",
+    });
+    const style = salonBrandThemeStyle(colors);
+    expect(style["--salon-accent-light" as string]).toBe("#9a3040");
+    expect(style["--salon-accent-dark" as string]).toBe("#8eb4c9");
   });
 });
 

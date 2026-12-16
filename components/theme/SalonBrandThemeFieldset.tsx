@@ -9,6 +9,7 @@ import {
   parseFlexibleHex,
   resolveSalonAccentForeground,
   resolveSalonAccentHex,
+  selectSalonAccent,
   type SalonAccentPreset,
   type SalonBrandColors,
 } from "@/lib/theme/salonAccent";
@@ -148,13 +149,7 @@ function ThemeCard({
         presets={fillPresets}
         currentHex={accent}
         ariaLabel={quickPickLabel}
-        onPick={(hex) =>
-          onThemeColors({
-            ...colors,
-            [fillKey]: hex,
-            [textKey]: undefined,
-          })
-        }
+        onPick={(hex) => onThemeColors(selectSalonAccent(colors, hex))}
       />
       <ThemeColorRow
         label={fillLabel}
@@ -163,7 +158,7 @@ function ThemeCard({
         autoValue={baseAccent}
         autoLabel={fillResetLabel}
         onAuto={() => onThemeColors({ ...colors, [fillKey]: undefined })}
-        onChange={(hex) => onThemeColors({ ...colors, [fillKey]: hex })}
+        onChange={(hex) => onThemeColors(selectSalonAccent(colors, hex))}
       />
       <ThemeColorRow
         label={textLabel}
@@ -214,15 +209,7 @@ export function SalonBrandThemeFieldset({
   const base = normalizeHex(colors.accentColorHex ?? "#c9a27a");
 
   function pickBrand(hex: string) {
-    const n = normalizeHex(hex);
-    onColors({
-      ...colors,
-      accentColorHex: n,
-      accentColorHexLight: undefined,
-      accentColorHexDark: undefined,
-      accentForegroundHexLight: undefined,
-      accentForegroundHexDark: undefined,
-    });
+    onColors(selectSalonAccent(colors, hex));
   }
 
   return (

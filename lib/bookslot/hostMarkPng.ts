@@ -20,6 +20,7 @@ import {
 import { SALON_ICON_VERSION_HEADER } from "@/lib/bookslot/salonIconVersionHeader";
 import { detectPreferredLocale } from "@/lib/i18n/detectPreferredLocale";
 import { LOCALE_COOKIE } from "@/lib/i18n/localeCookie";
+import { resolveSalonAccentHex, workspaceBrandColors } from "@/lib/theme/salonAccent";
 
 const PLATFORM_MARK = "public/brand/bookslot-mark.png";
 const MARK_HEADERS = {
@@ -84,7 +85,12 @@ export async function hostMarkPng(hostLabel: string | null, size: number) {
     readLocaleFromToken(jar.get("at")?.value),
   );
   const title = salonTabTitle(workspace.titlesByLocale, locale, workspace.hostLabel);
-  return salonLetterMarkPng(salonMarkLetter(title), workspace.accentColorHex, MARK_HEADERS, size);
+  return salonLetterMarkPng(
+    salonMarkLetter(title),
+    resolveSalonAccentHex(workspaceBrandColors(workspace), "light"),
+    MARK_HEADERS,
+    size,
+  );
 }
 
 export async function hostMarkPngResponse(hostLabel: string | null, size: number): Promise<Response> {

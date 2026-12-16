@@ -49,6 +49,7 @@ import { onboardingBrandPatch } from "@/lib/bookslot/onboardingCopy";
 import { pickLocalized } from "@/lib/bookslot/localized";
 import { writeTranslationJobDismissed } from "@/lib/bookslot/translationJobUi";
 import { fetchAdminWorkspace, patchAdminWorkspace, type WorkspaceAdminDto } from "@/lib/bookslot/workspaceAdminApi";
+import { salonThemeStyle, workspaceBrandColors } from "@/lib/theme/salonAccent";
 import { AccountMenu } from "@/components/platform/AccountMenu";
 import { PlatformWordmark } from "@/components/platform/PlatformHeader";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
@@ -470,7 +471,10 @@ export function OnboardingWizard() {
   }
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-lg flex-col px-4 py-5">
+    <div
+      className={`mx-auto flex min-h-screen max-w-lg flex-col px-4 py-5${workspace ? " salon-brand-themed" : ""}`}
+      style={workspace ? salonThemeStyle(workspaceBrandColors(workspace)) : undefined}
+    >
       <header className="flex items-center justify-between gap-4">
         <PlatformWordmark label={copy.brandLabel} className="h-8" />
         <AccountMenu />

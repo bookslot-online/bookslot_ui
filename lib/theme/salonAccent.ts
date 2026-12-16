@@ -86,9 +86,10 @@ export type SalonBrandColors = {
 
 export function resolveSalonAccentHex(colors: SalonBrandColors, theme: "light" | "dark"): string {
   const base = normalizeHex(colors.accentColorHex ?? "#c9a27a");
-  const override =
-    theme === "light" ? readOptionalAccentHex(colors.accentColorHexLight) : readOptionalAccentHex(colors.accentColorHexDark);
-  return override ?? base;
+  const light = readOptionalAccentHex(colors.accentColorHexLight);
+  const dark = readOptionalAccentHex(colors.accentColorHexDark);
+  if (theme === "light") return light ?? dark ?? base;
+  return dark ?? light ?? base;
 }
 
 function readOptionalAccentHex(raw?: string | null): string | undefined {
@@ -114,6 +115,11 @@ export function workspaceBrandColors(source: SalonBrandColorSource = {}): SalonB
     accentForegroundHexLight: source.accentForegroundHexLight ?? undefined,
     accentForegroundHexDark: source.accentForegroundHexDark ?? undefined,
   });
+}
+
+/** User picked a color: the whole app uses it, including leftover cream on the other theme. */
+export function selectSalonAccent(_colors: SalonBrandColors, hex: string): SalonBrandColors {
+  return pruneSalonBrandColors({ accentColorHex: normalizeHex(hex) });
 }
 
 /** Drop empty, invalid, or redundant saved overrides so autocontrast stays stable across reloads. */
