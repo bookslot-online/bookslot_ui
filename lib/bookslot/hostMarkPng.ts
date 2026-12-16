@@ -11,17 +11,19 @@ import {
 } from "@/lib/bookslot/salonLetterMarkImage";
 import {
   imageContentType,
+  parseSalonLetterIconVersion,
   resolvePublicAssetFile,
   salonMarkLetter,
   salonTabTitle,
 } from "@/lib/bookslot/salonTab";
+import { SALON_ICON_VERSION_HEADER } from "@/lib/bookslot/salonIconVersionHeader";
 import { detectPreferredLocale } from "@/lib/i18n/detectPreferredLocale";
 import { LOCALE_COOKIE } from "@/lib/i18n/localeCookie";
 
 const PLATFORM_MARK = "public/brand/bookslot-mark.png";
 const MARK_HEADERS = {
   "Cache-Control": "public, max-age=0, must-revalidate",
-  Vary: "Host",
+  Vary: `Host, ${SALON_ICON_VERSION_HEADER}`,
 } as const;
 
 async function readUploadedLogo(src: string): Promise<{ body: Uint8Array; type: string } | null> {
@@ -46,6 +48,11 @@ async function readLocalLogo(src: string): Promise<{ body: Uint8Array; type: str
 }
 
 export async function hostMarkPng(hostLabel: string | null, size: number) {
+  const requested = parseSalonLetterIconVersion((await headers()).get(SALON_ICON_VERSION_HEADER));
+  if (requested && hostLabel) {
+    return salonLetterMarkPng(requested.letter, requested.accent, MARK_HEADERS, size);
+  }
+
   if (!hostLabel) {
     const bytes = await readFile(path.join(process.cwd(), PLATFORM_MARK));
     return salonLogoMarkPng(imageBytesToDataUrl(bytes, "image/png"), MARK_HEADERS, size);

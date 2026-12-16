@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { resolveHostLabel } from "@/lib/bookslot/resolveHostLabel";
+import { SALON_ICON_VERSION_HEADER } from "@/lib/bookslot/salonIconVersionHeader";
 import { isSalonHostPublicAsset, salonHostBlockedPath, shouldRewriteSalonHostPath } from "@/lib/bookslot/salonHostPaths";
 import { adminRouteAuthFailure } from "@/lib/auth/adminRouteAccess";
 import { loginNextPath } from "@/lib/auth/loginNextPath";
@@ -18,6 +19,11 @@ export function middleware(req: NextRequest) {
 
   if (label) {
     requestHeaders.set("x-bookslot-host-label", label);
+  }
+
+  const iconVersion = req.nextUrl.searchParams.get("v");
+  if (iconVersion) {
+    requestHeaders.set(SALON_ICON_VERSION_HEADER, iconVersion);
   }
 
   if (pathname === "/favicon.ico") {

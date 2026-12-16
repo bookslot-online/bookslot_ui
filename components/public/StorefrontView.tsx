@@ -4,12 +4,13 @@ import { useEffect, useMemo, type ReactNode } from "react";
 import Link from "next/link";
 import {
   clearSalonBrandThemeVars,
-  normalizeHex,
   pruneSalonBrandColors,
   publishSalonBrandThemeVars,
+  resolveSalonAccentHex,
   salonBrandThemeStyle,
   type SalonBrandColors,
 } from "@/lib/theme/salonAccent";
+import { useTheme } from "@/lib/theme/AppThemeProvider";
 import type { StorefrontPublicDto, TreatmentPublicDto, WorkspacePublicDto } from "@/lib/bookslot/types";
 import { pickLocaleOverride, pickLocalized } from "@/lib/bookslot/localized";
 import { isAboutEmpty } from "@/lib/bookslot/richText";
@@ -57,6 +58,7 @@ export function StorefrontView({
   const { workspace, treatments: rawTreatments, portfolio } = storefront;
   const treatments = treatmentsWithPhotos(rawTreatments, portfolio);
   const { locale } = useAppLocale();
+  const { resolvedTheme } = useTheme();
   const baseCopy = uiStrings(locale);
   const brandColors = useMemo<SalonBrandColors>(
     () =>
@@ -75,7 +77,10 @@ export function StorefrontView({
       workspace.accentForegroundHexDark,
     ],
   );
-  const brandAccent = normalizeHex(workspace.accentColorHex ?? "#c9a27a");
+  const tabTheme: "light" | "dark" =
+    resolvedTheme ??
+    (typeof document !== "undefined" && document.documentElement.classList.contains("dark") ? "dark" : "light");
+  const tabAccent = resolveSalonAccentHex(brandColors, tabTheme);
   const themeStyle = useMemo(() => salonBrandThemeStyle(brandColors), [brandColors]);
   useEffect(() => {
     const root = document.documentElement;
@@ -86,7 +91,7 @@ export function StorefrontView({
   const footer = salonFooterCopy(title, locale);
   const legal = legalStrings(locale);
   const tabTitle = title.trim() || workspace.hostLabel;
-  const iconVersion = salonIconVersion(workspace.logoAssetPath, brandAccent, salonMarkLetter(tabTitle));
+  const iconVersion = salonIconVersion(workspace.logoAssetPath, tabAccent, salonMarkLetter(tabTitle));
   const tagline = pickLocalized(workspace.taglineByLocale, locale);
   const about = pickLocalized(workspace.aboutByLocale, locale);
   const heroKicker = pickLocaleOverride(workspace.heroKickerByLocale, locale);

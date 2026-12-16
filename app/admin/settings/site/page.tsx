@@ -33,9 +33,12 @@ import {
   normalizeHex,
   pruneSalonBrandColors,
   publishWorkspaceAccent,
+  resolveSalonAccentHex,
   salonThemeStyle,
   type SalonBrandColors,
 } from "@/lib/theme/salonAccent";
+import { useTheme } from "@/lib/theme/AppThemeProvider";
+import { SalonTabBrand } from "@/components/salon/SalonTabBrand";
 import { broadcastOwnerText, pickLocaleOverride, pickLocalized } from "@/lib/bookslot/localized";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { adminNav } from "@/lib/i18n/adminNav";
@@ -69,7 +72,7 @@ import {
   type HeroFit,
   type HeroSlideLayout,
 } from "@/lib/bookslot/heroSlideLayout";
-import { salonMarkLetter } from "@/lib/bookslot/salonTab";
+import { salonIconVersion, salonMarkLetter } from "@/lib/bookslot/salonTab";
 import { UploadResponsibilityNote } from "@/components/legal/UploadResponsibilityNote";
 import "@/app/salon/salon.css";
 
@@ -98,6 +101,7 @@ function SettingsSection({
 export default function AdminSiteSettingsPage() {
   const workspaceId = currentAdminWorkspaceId();
   const { locale } = useAppLocale();
+  const { resolvedTheme } = useTheme();
   const t = useBookslotTranslation();
   const heroMediaFormatSuggested = useMemo(
     () => interpolateFormatHint(t.admin.heroMediaFormatSuggested, heroPhotoFormatTokens()),
@@ -485,9 +489,15 @@ export default function AdminSiteSettingsPage() {
   }
 
   const previewHeroLayout = heroSlideLayouts[activeHeroSlide] ?? defaultHeroSlideLayout();
+  const tabTheme: "light" | "dark" =
+    resolvedTheme ??
+    (typeof document !== "undefined" && document.documentElement.classList.contains("dark") ? "dark" : "light");
+  const tabTitle = title.trim() || hostLabel;
+  const tabIconVersion = salonIconVersion(logoPath || undefined, resolveSalonAccentHex(brandColors, tabTheme), salonMarkLetter(tabTitle));
 
   return (
     <div className="mx-auto max-w-2xl space-y-4 pb-20">
+      <SalonTabBrand title={tabTitle} iconVersion={tabIconVersion} />
       <h1 className="text-2xl font-semibold">{heading}</h1>
       <p className="text-sm text-muted-foreground">
         {t.admin.subdomain}: <strong>{hostLabel || "…"}</strong>

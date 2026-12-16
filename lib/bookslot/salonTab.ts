@@ -28,8 +28,9 @@ export function salonMarkLetter(title: string): string {
 }
 
 const ICON_CACHE = "png2";
+const LETTER_MARK_VERSION = /^#([0-9a-fA-F]{6}):(.+):v7$/;
 
-/** Cache-busting href for the salon PNG tab icon. The route ignores `v` and keys off the host. */
+/** Cache-busting href for the salon PNG tab icon. Letter-mark `v` carries accent + letter. */
 export function salonIconHref(version: string): string {
   return `/icon?v=${encodeURIComponent(`${ICON_CACHE}:${version}`)}`;
 }
@@ -47,6 +48,25 @@ export function salonIconVersion(logoPath: string | undefined, accent: string, l
   const logo = logoPath?.trim();
   if (logo) return `${logo}:circle`;
   return `${normalizeHex(accent)}:${letter}:v7`;
+}
+
+/** Strip the cache prefix from `?v=` so letter-mark versions can be parsed. */
+export function salonIconVersionPayload(raw: string | null | undefined): string {
+  const value = raw?.trim() ?? "";
+  if (!value) return "";
+  return value.startsWith(`${ICON_CACHE}:`) ? value.slice(ICON_CACHE.length + 1) : value;
+}
+
+export function parseSalonLetterIconVersion(
+  raw: string | null | undefined,
+): { accent: string; letter: string } | null {
+  const match = LETTER_MARK_VERSION.exec(salonIconVersionPayload(raw));
+  if (!match) return null;
+  return { accent: normalizeHex(`#${match[1]}`), letter: match[2] };
+}
+
+export function salonLetterMarkDataHref(letter: string, accent: string): string {
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(salonLetterMarkSvg(letter, accent))}`;
 }
 
 export function imageContentType(pathname: string): string {

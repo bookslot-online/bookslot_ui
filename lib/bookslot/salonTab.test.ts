@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   imageContentType,
+  parseSalonLetterIconVersion,
   resolvePublicAssetFile,
   salonIcoHref,
   salonIconHref,
   salonIconVersion,
+  salonLetterMarkDataHref,
   salonLetterMarkSvg,
   salonMarkLetter,
   salonTabTitle,
@@ -35,6 +37,25 @@ describe("salon mark", () => {
 
   it("uses a dark letter on a light accent", () => {
     expect(salonLetterMarkSvg("V", "#c9a27a")).toContain('fill="#1a1410"');
+  });
+
+  it("reads the letter-mark color from the tab icon version", () => {
+    expect(parseSalonLetterIconVersion(salonIconVersion(undefined, "#a33d4a", "K"))).toEqual({
+      accent: "#a33d4a",
+      letter: "K",
+    });
+    expect(parseSalonLetterIconVersion("png2:#2a7564:І:v7")).toEqual({
+      accent: "#2a7564",
+      letter: "І",
+    });
+    expect(parseSalonLetterIconVersion("/assets/demo/velvet-mark.svg:circle")).toBeNull();
+  });
+
+  it("embeds the accent in a data URL so the tab can follow live theme changes", () => {
+    const href = salonLetterMarkDataHref("K", "#a33d4a");
+    expect(href.startsWith("data:image/svg+xml")).toBe(true);
+    expect(decodeURIComponent(href)).toContain('fill="#a33d4a"');
+    expect(decodeURIComponent(href)).toContain(">K</text>");
   });
 });
 
