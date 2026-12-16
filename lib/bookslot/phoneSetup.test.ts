@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   PHONE_SETUP_SKIPPED_KEY,
   defaultPhoneSetupPlatform,
@@ -100,6 +100,12 @@ describe("phoneSetupInstallSteps", () => {
     ]);
     expect(phoneSetupInstallSteps("android")).toEqual(phoneSetupInstallSteps("ios"));
   });
+
+  it("returns a copy so callers cannot mutate the module list", () => {
+    const steps = phoneSetupInstallSteps("ios");
+    steps.pop();
+    expect(phoneSetupInstallSteps("android")).toHaveLength(5);
+  });
 });
 
 describe("skip storage", () => {
@@ -164,6 +170,8 @@ describe("shouldAutoOpenPhoneSetup", () => {
     workspacePublished: true,
     workspaceKnown: true,
     platformRoute: false,
+    supportPinned: false,
+    workspaceId: "ws-1",
   };
 
   it("opens on the first published calendar visit", () => {
@@ -179,6 +187,11 @@ describe("shouldAutoOpenPhoneSetup", () => {
     expect(shouldAutoOpenPhoneSetup({ ...ready, pathname: "/admin/clients" })).toBe(false);
     expect(shouldAutoOpenPhoneSetup({ ...ready, pathname: "/admin/phone-setup" })).toBe(false);
     expect(shouldAutoOpenPhoneSetup({ ...ready, platformRoute: true })).toBe(false);
+  });
+
+  it("does not open for support-pinned salons or a missing workspace", () => {
+    expect(shouldAutoOpenPhoneSetup({ ...ready, supportPinned: true })).toBe(false);
+    expect(shouldAutoOpenPhoneSetup({ ...ready, workspaceId: "" })).toBe(false);
   });
 });
 

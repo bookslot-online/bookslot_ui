@@ -183,7 +183,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   }, [workspaceId]);
 
   useEffect(() => {
-    if (!workspaceId) return;
+    if (!workspaceId) {
+      setWorkspaceKnown(false);
+      setWorkspacePublished(false);
+      return;
+    }
     setWorkspaceKnown(false);
     setWorkspacePublished(false);
     let cancelled = false;
@@ -223,11 +227,22 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         workspacePublished,
         workspaceKnown,
         platformRoute,
+        supportPinned,
+        workspaceId,
       })
     ) {
       router.replace("/admin/phone-setup");
     }
-  }, [mounted, pathname, platformRoute, workspaceKnown, workspacePublished, router]);
+  }, [
+    mounted,
+    pathname,
+    platformRoute,
+    supportPinned,
+    workspaceId,
+    workspaceKnown,
+    workspacePublished,
+    router,
+  ]);
 
   useEffect(() => subscribeWorkspaceAccent(setAccent), []);
 

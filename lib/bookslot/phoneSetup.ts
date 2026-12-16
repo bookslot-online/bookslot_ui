@@ -105,7 +105,7 @@ export function phoneSetupNeedsWrongBrowserGate(surface: PhoneSetupSurface): boo
 }
 
 export function phoneSetupInstallSteps(_platform: PhoneSetupPlatform): PhoneSetupInstallStep[] {
-  return INSTALL_STEPS;
+  return [...INSTALL_STEPS];
 }
 
 export function readPhoneSetupSkipped(storage: PhoneSetupStorage | null | undefined): boolean {
@@ -157,8 +157,12 @@ export function shouldAutoOpenPhoneSetup(state: {
   workspacePublished: boolean;
   workspaceKnown: boolean;
   platformRoute: boolean;
+  supportPinned: boolean;
+  workspaceId: string;
 }): boolean {
   if (state.platformRoute) return false;
+  if (state.supportPinned) return false;
+  if (!state.workspaceId) return false;
   if (!state.workspaceKnown || !state.workspacePublished) return false;
   if (state.setupComplete || state.skipped) return false;
   return normalizePath(state.pathname) === "/admin/calendar";
