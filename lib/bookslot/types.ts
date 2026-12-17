@@ -1,4 +1,7 @@
 import type { HeroSlideLayout } from "./heroSlideLayout";
+import type { TreatmentPricing, TreatmentPricingMode } from "./treatmentPricing";
+
+export type { TreatmentPricing, TreatmentPricingMode } from "./treatmentPricing";
 
 export type { HeroSlideLayout as ServiceResultPhotoLayout } from "./heroSlideLayout";
 
@@ -65,6 +68,7 @@ export type TreatmentPublicDto = {
   priceMinorUnits: number;
   currency?: string;
   durationMinutes: number;
+  pricing?: TreatmentPricing;
   coverAssetPath?: string;
   resultAssetPaths?: string[];
   resultAssetLayouts?: HeroSlideLayout[];
@@ -93,6 +97,8 @@ export type ReservationTreatmentSnapshotDto = {
   priceMinorUnits?: number;
   currency?: string;
   durationMinutes?: number;
+  pricingMode?: TreatmentPricingMode;
+  hourlyRateMinorUnits?: number;
 };
 
 export type ReservationPublicDto = {

@@ -16,12 +16,16 @@ export async function fetchPublicAvailability(params: {
   treatmentId: string;
   from: string;
   to: string;
+  durationMinutes?: number;
 }): Promise<PublicAvailability> {
   const u = apiUrl("/api/v1/bookslot/public/availability");
   u.searchParams.set("workspaceId", params.workspaceId);
   u.searchParams.set("treatmentId", params.treatmentId);
   u.searchParams.set("from", params.from);
   u.searchParams.set("to", params.to);
+  if (params.durationMinutes != null) {
+    u.searchParams.set("durationMinutes", String(params.durationMinutes));
+  }
   const res = await fetch(u.toString(), { cache: "no-store" });
   if (!res.ok) {
     const text = await res.text().catch(() => "");

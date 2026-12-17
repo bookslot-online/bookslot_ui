@@ -14,6 +14,8 @@ describe("mapReservationError", () => {
     expect(mapReservationError("guest_phone_invalid", en)).toBe(en.phoneInvalid);
     expect(mapReservationError("subscription_required", en)).toBe(en.errSubscriptionRequired);
     expect(mapReservationError("subscription_required: guest bookings paused", uk)).toBe(uk.errSubscriptionRequired);
+    expect(mapReservationError("duration_required", en)).toBe(en.errDateTime);
+    expect(mapReservationError("duration_invalid", en)).toBe(en.errDateTime);
   });
 
   it("maps RATE_LIMITED 429 with {time}", () => {

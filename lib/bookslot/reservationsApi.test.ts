@@ -44,4 +44,12 @@ describe("requestReservation", () => {
     );
     await expect(requestReservation(body)).rejects.toMatchObject({ message: "slot_conflict" });
   });
+
+  it("posts durationMinutes when provided", async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ id: "r1" }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await requestReservation({ ...body, durationMinutes: 90 });
+    const init = fetchMock.mock.calls[0]?.[1] as RequestInit;
+    expect(JSON.parse(String(init.body))).toMatchObject({ durationMinutes: 90 });
+  });
 });

@@ -1,4 +1,5 @@
 import { overrideOrNull } from "./currency";
+import { isHourlyPricing, resolveTreatmentPricing, type TreatmentPricing } from "./treatmentPricing";
 
 export type OnboardingTreatmentDraft = {
   id?: string;
@@ -15,6 +16,7 @@ export type OnboardingTreatmentPayload = {
   durationMinutes: number;
   sortIndex: number;
   currency?: string | null;
+  pricing: { mode: "FIXED"; amountMinorUnits: number; durationMinutes: number };
 };
 
 export function priceMajorToMinorUnits(major: string | number): number {
@@ -30,13 +32,16 @@ export function toOnboardingTreatments(
   const locale = sourceLocale.trim() || "uk";
   return drafts.map((draft, index) => {
     const title = draft.title.trim();
+    const priceMinorUnits = priceMajorToMinorUnits(draft.priceMajor);
+    const durationMinutes = Number.parseInt(String(draft.durationMinutes), 10);
     return {
       titlesByLocale: { [locale]: title },
       descriptionsByLocale: { [locale]: "" },
-      priceMinorUnits: priceMajorToMinorUnits(draft.priceMajor),
-      durationMinutes: Number.parseInt(String(draft.durationMinutes), 10),
+      priceMinorUnits,
+      durationMinutes,
       sortIndex: index + 1,
       currency: overrideOrNull(draft.currency, workspaceDefaultCurrency),
+      pricing: { mode: "FIXED", amountMinorUnits: priceMinorUnits, durationMinutes },
     };
   });
 }
@@ -54,12 +59,20 @@ export function draftsFromAdminTreatments(
     priceMinorUnits?: number;
     durationMinutes?: number;
     currency?: string | null;
+    pricing?: TreatmentPricing | null;
   }>,
 ): OnboardingTreatmentDraft[] {
-  return items.map((item) => ({
-    title: Object.values(item.titlesByLocale ?? {}).find((value) => Boolean(value?.trim())) || "",
-    priceMajor: Number.isFinite(item.priceMinorUnits) ? String((item.priceMinorUnits ?? 0) / 100) : "",
-    durationMinutes: String(item.durationMinutes ?? 45),
-    currency: item.currency ?? undefined,
-  }));
+  return items.map((item) => {
+    const pricing = resolveTreatmentPricing(item);
+    const amountMinorUnits = pricing.amountMinorUnits;
+    const durationMinutes = isHourlyPricing(pricing)
+      ? (pricing.minDurationMinutes ?? item.durationMinutes ?? 45)
+      : (pricing.durationMinutes ?? item.durationMinutes ?? 45);
+    return {
+      title: Object.values(item.titlesByLocale ?? {}).find((value) => Boolean(value?.trim())) || "",
+      priceMajor: Number.isFinite(amountMinorUnits) ? String(amountMinorUnits / 100) : "",
+      durationMinutes: String(durationMinutes),
+      currency: item.currency ?? undefined,
+    };
+  });
 }

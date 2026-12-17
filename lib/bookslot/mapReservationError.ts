@@ -6,6 +6,8 @@ const CODE_MAP: Record<string, keyof UiCopy> = {
   treatment_not_found: "errTreatment",
   starts_at_invalid: "errDateTime",
   starts_at_required: "errDateTime",
+  duration_required: "errDateTime",
+  duration_invalid: "errDateTime",
   outside_opening_hours: "errOutsideHours",
   slot_conflict: "errSlotConflict",
   starts_at_past: "errPast",
