@@ -90,21 +90,28 @@ describe("phoneSetupNeedsWrongBrowserGate", () => {
 });
 
 describe("phoneSetupInstallSteps", () => {
-  it("uses the same five step ids for both platforms", () => {
+  it("uses four iOS Safari steps including see-more, without allow", () => {
     expect(phoneSetupInstallSteps("ios")).toEqual([
+      "share-or-menu",
+      "see-more",
+      "add-to-home",
+      "confirm-add",
+    ]);
+  });
+
+  it("uses three Android Chrome steps, without see-more or allow", () => {
+    expect(phoneSetupInstallSteps("android")).toEqual([
       "share-or-menu",
       "add-to-home",
       "confirm-add",
-      "open-icon",
-      "allow",
     ]);
-    expect(phoneSetupInstallSteps("android")).toEqual(phoneSetupInstallSteps("ios"));
   });
 
   it("returns a copy so callers cannot mutate the module list", () => {
     const steps = phoneSetupInstallSteps("ios");
     steps.pop();
-    expect(phoneSetupInstallSteps("android")).toHaveLength(5);
+    expect(phoneSetupInstallSteps("ios")).toHaveLength(4);
+    expect(phoneSetupInstallSteps("android")).toHaveLength(3);
   });
 });
 
@@ -219,7 +226,7 @@ describe("initialPhoneSetupView", () => {
   it("starts iPhone Safari on the first install step", () => {
     expect(
       initialPhoneSetupView({ surface: "ios-safari", platformOverride: null, setupComplete: false, permission: "default" }),
-    ).toEqual({ kind: "step", platform: "ios", step: "share-or-menu", index: 0, total: 5 });
+    ).toEqual({ kind: "step", platform: "ios", step: "share-or-menu", index: 0, total: 4 });
   });
 
   it("gates Chrome on iPhone", () => {
@@ -241,7 +248,7 @@ describe("initialPhoneSetupView", () => {
         setupComplete: false,
         permission: "default",
       }),
-    ).toEqual({ kind: "step", platform: "ios", step: "allow", index: 4, total: 5 });
+    ).toEqual({ kind: "step", platform: "ios", step: "allow", index: 0, total: 1 });
     expect(
       initialPhoneSetupView({
         surface: "ios-standalone",
@@ -255,6 +262,6 @@ describe("initialPhoneSetupView", () => {
   it("honors an Android override on desktop", () => {
     expect(
       initialPhoneSetupView({ surface: "desktop", platformOverride: "android", setupComplete: false, permission: "default" }),
-    ).toEqual({ kind: "step", platform: "android", step: "share-or-menu", index: 0, total: 5 });
+    ).toEqual({ kind: "step", platform: "android", step: "share-or-menu", index: 0, total: 3 });
   });
 });

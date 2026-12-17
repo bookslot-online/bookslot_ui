@@ -23,6 +23,7 @@ export type PhoneSetupSurface =
 
 export type PhoneSetupInstallStep =
   | "share-or-menu"
+  | "see-more"
   | "add-to-home"
   | "confirm-add"
   | "open-icon"
@@ -48,12 +49,16 @@ export type PhoneSetupStorage = {
   removeItem: (key: string) => void;
 };
 
-const INSTALL_STEPS: PhoneSetupInstallStep[] = [
+const IOS_INSTALL_STEPS: PhoneSetupInstallStep[] = [
+  "share-or-menu",
+  "see-more",
+  "add-to-home",
+  "confirm-add",
+];
+const ANDROID_INSTALL_STEPS: PhoneSetupInstallStep[] = [
   "share-or-menu",
   "add-to-home",
   "confirm-add",
-  "open-icon",
-  "allow",
 ];
 
 function normalizePath(pathname: string): string {
@@ -104,8 +109,8 @@ export function phoneSetupNeedsWrongBrowserGate(surface: PhoneSetupSurface): boo
   );
 }
 
-export function phoneSetupInstallSteps(_platform: PhoneSetupPlatform): PhoneSetupInstallStep[] {
-  return [...INSTALL_STEPS];
+export function phoneSetupInstallSteps(platform: PhoneSetupPlatform): PhoneSetupInstallStep[] {
+  return [...(platform === "ios" ? IOS_INSTALL_STEPS : ANDROID_INSTALL_STEPS)];
 }
 
 export function readPhoneSetupSkipped(storage: PhoneSetupStorage | null | undefined): boolean {
@@ -195,8 +200,7 @@ export function initialPhoneSetupView(input: {
   }
   const steps = phoneSetupInstallSteps(platform);
   if (input.surface === "ios-standalone" || input.surface === "android-standalone") {
-    const index = steps.indexOf("allow");
-    return { kind: "step", platform, step: "allow", index, total: steps.length };
+    return { kind: "step", platform, step: "allow", index: 0, total: 1 };
   }
   return { kind: "step", platform, step: steps[0], index: 0, total: steps.length };
 }
