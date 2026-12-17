@@ -48,44 +48,64 @@ function ShareArt() {
   );
 }
 
+function ChromeSheet({ children }: { children: ReactNode }) {
+  return (
+    <div
+      className="mx-auto flex h-[160px] w-[240px] flex-col overflow-hidden rounded-[20px] bg-zinc-900 text-zinc-100 shadow-lg"
+      aria-hidden
+    >
+      {children}
+    </div>
+  );
+}
+
 function MenuArt() {
   return (
-    <Frame>
-      <PhoneOutline />
-      <rect x="82" y="20" width="76" height="10" rx="5" opacity="0.35" />
-      <circle cx="152" cy="44" r="3.5" fill="currentColor" stroke="none" />
-      <circle cx="152" cy="56" r="3.5" fill="currentColor" stroke="none" />
-      <circle cx="152" cy="68" r="3.5" fill="currentColor" stroke="none" />
-      <circle cx="152" cy="56" r="16" opacity="0.45" />
-      <Finger x={158} y={48} />
-    </Frame>
+    <ChromeSheet>
+      <div className="flex items-center justify-between px-3 py-2.5">
+        <div className="h-2 w-16 rounded-full bg-zinc-700" />
+        <div className="flex flex-col items-center gap-[3px] rounded-full bg-zinc-800 px-2 py-1.5">
+          <span className="h-[3px] w-[3px] rounded-full bg-zinc-100" />
+          <span className="h-[3px] w-[3px] rounded-full bg-zinc-100" />
+          <span className="h-[3px] w-[3px] rounded-full bg-zinc-100" />
+        </div>
+      </div>
+      <div className="mx-2 flex-1 rounded-t-xl bg-zinc-800 p-3">
+        <div className="mb-2.5 h-2 w-20 rounded-full bg-zinc-600" />
+        <div className="mb-2.5 h-2 w-28 rounded-full bg-zinc-700" />
+        <div className="h-2 w-24 rounded-full bg-zinc-700" />
+      </div>
+    </ChromeSheet>
   );
 }
 
 function AddToHomeArt() {
   return (
-    <Frame>
-      <rect x="36" y="28" width="168" height="124" rx="16" />
-      <rect x="52" y="48" width="136" height="36" rx="10" opacity="0.35" />
-      <rect x="52" y="96" width="136" height="36" rx="10" />
-      <rect x="64" y="104" width="20" height="20" rx="5" />
-      <path d="M74 109v10" />
-      <path d="M69 114h10" />
-      <path d="M92 114h72" opacity="0.45" />
-      <Finger x={150} y={92} />
-    </Frame>
+    <ChromeSheet>
+      <div className="flex-1" />
+      <div className="rounded-t-2xl bg-zinc-800 px-3 py-3">
+        <div className="mx-auto mb-3 h-1 w-8 rounded-full bg-zinc-600" />
+        <div className="flex items-center gap-2 rounded-xl bg-zinc-700/80 px-2 py-2">
+          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-zinc-600 text-sm leading-none">+</div>
+          <div className="h-2 flex-1 rounded-full bg-zinc-400" />
+        </div>
+      </div>
+    </ChromeSheet>
   );
 }
 
 function ConfirmArt() {
   return (
-    <Frame>
-      <rect x="36" y="28" width="168" height="124" rx="16" />
-      <rect x="48" y="40" width="144" height="28" rx="8" opacity="0.28" />
-      <rect x="132" y="44" width="52" height="20" rx="10" fill="currentColor" stroke="none" />
-      <circle cx="158" cy="54" r="16" opacity="0.45" />
-      <Finger x={164} y={48} />
-    </Frame>
+    <ChromeSheet>
+      <div className="m-auto w-[180px] rounded-2xl bg-zinc-800 p-3">
+        <div className="mb-3 h-2 w-24 rounded-full bg-zinc-600" />
+        <div className="mb-4 h-2 w-32 rounded-full bg-zinc-700" />
+        <div className="flex justify-end gap-2">
+          <div className="h-6 w-12 rounded-full bg-zinc-700" />
+          <div className="h-6 w-12 rounded-full bg-blue-500" />
+        </div>
+      </div>
+    </ChromeSheet>
   );
 }
 
@@ -152,7 +172,14 @@ function PhonesArt() {
   );
 }
 
-const ART: Record<PhoneSetupArtId, () => ReactElement> = {
+const IOS_SRC: Partial<Record<PhoneSetupArtId, string>> = {
+  "ios-share": "/phone-setup/ios-1-share.png",
+  "ios-see-more": "/phone-setup/ios-2-see-more.png",
+  "ios-home-screen": "/phone-setup/ios-3-home-screen.png",
+  "ios-add": "/phone-setup/ios-4-add.png",
+};
+
+const ART: Partial<Record<PhoneSetupArtId, () => ReactElement>> = {
   phones: PhonesArt,
   share: ShareArt,
   menu: MenuArt,
@@ -165,6 +192,11 @@ const ART: Record<PhoneSetupArtId, () => ReactElement> = {
 };
 
 export function PhoneSetupArt({ id }: { id: PhoneSetupArtId }) {
+  const src = IOS_SRC[id];
+  if (src) {
+    return <img src={src} alt="" className="mx-auto w-full max-w-[320px] rounded-[28px] shadow-lg" />;
+  }
   const Art = ART[id];
+  if (!Art) return null;
   return <Art />;
 }

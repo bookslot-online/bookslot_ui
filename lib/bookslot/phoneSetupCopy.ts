@@ -10,7 +10,11 @@ export type PhoneSetupArtId =
   | "icon"
   | "allow"
   | "safari"
-  | "chrome";
+  | "chrome"
+  | "ios-share"
+  | "ios-see-more"
+  | "ios-home-screen"
+  | "ios-add";
 
 export type PhoneSetupScreenCopy = {
   title: string;
@@ -58,17 +62,26 @@ export function phoneSetupStepCopy(
   const ios = view.platform === "ios";
   if (view.step === "share-or-menu") {
     return ios
-      ? { title: copy.stepShareTitle, body: copy.stepShareBody, action: null, note: null, art: "share" }
+      ? { title: copy.stepShareTitle, body: copy.stepShareBody, action: null, note: null, art: "ios-share" }
       : { title: copy.stepAndroidMenuTitle, body: copy.stepAndroidMenuBody, action: null, note: null, art: "menu" };
+  }
+  if (view.step === "see-more") {
+    return {
+      title: copy.stepIosSeeMoreTitle,
+      body: copy.stepIosSeeMoreBody,
+      action: null,
+      note: null,
+      art: "ios-see-more",
+    };
   }
   if (view.step === "add-to-home") {
     return ios
-      ? { title: copy.stepIosAddTitle, body: copy.stepIosAddBody, action: null, note: null, art: "add-to-home" }
+      ? { title: copy.stepIosAddTitle, body: copy.stepIosAddBody, action: null, note: null, art: "ios-home-screen" }
       : { title: copy.stepAndroidAddTitle, body: copy.stepAndroidAddBody, action: null, note: null, art: "add-to-home" };
   }
   if (view.step === "confirm-add") {
     return ios
-      ? { title: copy.stepIosConfirmTitle, body: copy.stepIosConfirmBody, action: null, note: null, art: "confirm" }
+      ? { title: copy.stepIosConfirmTitle, body: copy.stepIosConfirmBody, action: null, note: null, art: "ios-add" }
       : {
           title: copy.stepAndroidConfirmTitle,
           body: copy.stepAndroidConfirmBody,
