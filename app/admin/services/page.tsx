@@ -7,7 +7,9 @@ import { ServiceResultPhotosEditor } from "@/components/admin/ServiceResultPhoto
 import { currentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
 import { CurrencySelect } from "@/components/bookslot/CurrencySelect";
 import { DEFAULT_SERVICE_CURRENCY, overrideOrNull, resolveDisplayCurrency } from "@/lib/bookslot/currency";
-import { combineDuration, formatDurationForLocale, splitDuration } from "@/lib/bookslot/formatDuration";
+import { newBookingQuestion, sanitizeBookingQuestions } from "@/lib/bookslot/bookingQuestions";
+import { combineBufferMinutes, combineDuration, formatDurationForLocale, splitDuration } from "@/lib/bookslot/formatDuration";
+import type { BookingQuestionDto } from "@/lib/bookslot/types";
 import { assertPortfolioUploadSize } from "@/lib/bookslot/uploadLimits";
 import { formatMinorUnits, pickLocalized } from "@/lib/bookslot/localized";
 import { aboutToDisplayHtml, isAboutEmpty } from "@/lib/bookslot/richText";
@@ -79,6 +81,9 @@ const EMPTY_FORM = {
   currency: DEFAULT_SERVICE_CURRENCY,
   hours: "0",
   minutes: "45",
+  bufferHours: "0",
+  bufferMinutes: "0",
+  askQuestions: false,
   published: true,
 };
 
@@ -92,6 +97,7 @@ export default function AdminServicesPage() {
   const [pending, setPending] = useState(false);
   const [editing, setEditing] = useState<TreatmentAdminDto | null>(null);
   const [form, setForm] = useState(EMPTY_FORM);
+  const [bookingQuestions, setBookingQuestions] = useState<BookingQuestionDto[]>([]);
   const [workspaceCurrency, setWorkspaceCurrency] = useState(DEFAULT_SERVICE_CURRENCY);
   const [catalogEnabled, setCatalogEnabled] = useState(true);
   const [catalogMinCount, setCatalogMinCount] = useState(DEFAULT_SERVICE_CATALOG_MIN_COUNT);
@@ -202,7 +208,10 @@ export default function AdminServicesPage() {
 
   function loadItemIntoEditor(item: TreatmentAdminDto) {
     const split = splitDuration(item.durationMinutes);
+    const buffer = splitDuration(item.bufferMinutes ?? 0);
+    const questions = item.bookingQuestions ?? [];
     setEditing(item);
+    setBookingQuestions(questions);
     setForm({
       title: pickLocalized(item.titlesByLocale, locale),
       description: pickLocalized(item.descriptionsByLocale, locale),
@@ -211,6 +220,9 @@ export default function AdminServicesPage() {
       currency: resolveDisplayCurrency(workspaceCurrency, item.currency),
       hours: String(split.hours),
       minutes: String(split.minutes),
+      bufferHours: String(buffer.hours),
+      bufferMinutes: String(buffer.minutes),
+      askQuestions: questions.length > 0,
       published: item.published,
     });
     replaceEditorPhotos(photosFromSavedPaths(item.resultAssetPaths ?? []));
@@ -226,6 +238,7 @@ export default function AdminServicesPage() {
   function resetEditor() {
     const lastCategory = form.category;
     setEditing(null);
+    setBookingQuestions([]);
     setForm({ ...EMPTY_FORM, currency: workspaceCurrency, category: lastCategory });
     replaceEditorPhotos([]);
     setEditorLayouts([]);
@@ -279,6 +292,21 @@ export default function AdminServicesPage() {
       categoriesByLocale,
       sourceLocale: locale,
       manualLocalesByField: maps?.manualLocalesByField ?? existing?.manualLocalesByField,
+    };
+  }
+
+  function questionsFromTranslationMaps(maps: Record<string, Record<string, string>>): BookingQuestionDto[] {
+    return bookingQuestions.map((question) => ({
+      id: question.id,
+      required: question.required,
+      promptByLocale: { ...question.promptByLocale, ...(maps[`bookingQuestion.${question.id}`] ?? {}) },
+    }));
+  }
+
+  function bufferAndQuestionsPayload(questions = bookingQuestions) {
+    return {
+      bufferMinutes: combineBufferMinutes(Number(form.bufferHours), Number(form.bufferMinutes)),
+      bookingQuestions: form.askQuestions ? sanitizeBookingQuestions(questions, locale) : [],
     };
   }
 
@@ -373,10 +401,12 @@ export default function AdminServicesPage() {
     const durationMinutes = combineDuration(Number(form.hours), Number(form.minutes));
     const copy = treatmentCopyPayload(editing);
     const remainingPhotos = editorPhotos.filter((item) => item.kind === "saved").map((item) => item.path);
+    const timing = bufferAndQuestionsPayload();
     const body = editing
       ? {
           ...editing,
           ...copy,
+          ...timing,
           priceMinorUnits: priceMinor,
           currency: overrideOrNull(form.currency, workspaceCurrency),
           durationMinutes,
@@ -388,6 +418,7 @@ export default function AdminServicesPage() {
       : {
           workspaceId,
           ...copy,
+          ...timing,
           priceMinorUnits: priceMinor,
           currency: overrideOrNull(form.currency, workspaceCurrency),
           durationMinutes,
@@ -431,6 +462,11 @@ export default function AdminServicesPage() {
         );
         if (heldSaveKeepEditor) {
           setEditing(saved);
+          setBookingQuestions(saved.bookingQuestions ?? []);
+          setForm((current) => ({
+            ...current,
+            askQuestions: (saved.bookingQuestions?.length ?? 0) > 0,
+          }));
           replaceEditorPhotos(photosFromSavedPaths(saved.resultAssetPaths ?? []));
           setEditorLayouts(alignResultPhotoLayouts(saved.resultAssetPaths?.length ?? 0, saved.resultAssetLayouts));
         } else {
@@ -766,6 +802,100 @@ export default function AdminServicesPage() {
               />
             </label>
           </div>
+          <div className="grid grid-cols-2 gap-3">
+            <p className="col-span-2 text-sm">
+              {t.admin.timeReserve}
+              <span className="mt-1 block text-xs font-normal text-muted-foreground">{t.admin.timeReserveHint}</span>
+            </p>
+            <label className="text-sm">
+              {t.admin.hours}
+              <input
+                className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
+                value={form.bufferHours}
+                onChange={(e) => setForm((f) => ({ ...f, bufferHours: e.target.value }))}
+                inputMode="numeric"
+                min={0}
+                suppressHydrationWarning
+              />
+            </label>
+            <label className="text-sm">
+              {t.admin.minutes}
+              <input
+                className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
+                value={form.bufferMinutes}
+                onChange={(e) => setForm((f) => ({ ...f, bufferMinutes: e.target.value }))}
+                inputMode="numeric"
+                min={0}
+                max={59}
+                suppressHydrationWarning
+              />
+            </label>
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-[var(--surface-border)] bg-[color-mix(in_srgb,var(--field-fill)_55%,transparent)] px-3 py-3">
+          <CheckboxField
+            checked={form.askQuestions}
+            onChange={(e) => setForm((f) => ({ ...f, askQuestions: e.target.checked }))}
+            label={t.admin.askBookingQuestions}
+            description={t.admin.askBookingQuestionsHint}
+          />
+          {form.askQuestions ? (
+            <div className="mt-3 space-y-3">
+              {bookingQuestions.map((question, index) => (
+                <div key={question.id} className="space-y-2 rounded-lg border border-[var(--surface-border)] p-3">
+                  <label className="text-sm">
+                    {t.admin.bookingQuestionPrompt}
+                    <input
+                      className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
+                      value={question.promptByLocale[locale] ?? ""}
+                      onChange={(e) => {
+                        const prompt = e.target.value;
+                        setBookingQuestions((current) =>
+                          current.map((item, itemIndex) =>
+                            itemIndex === index
+                              ? { ...item, promptByLocale: { ...item.promptByLocale, [locale]: prompt } }
+                              : item,
+                          ),
+                        );
+                      }}
+                      maxLength={200}
+                      suppressHydrationWarning
+                    />
+                  </label>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <CheckboxField
+                      checked={question.required}
+                      onChange={(e) => {
+                        const required = e.target.checked;
+                        setBookingQuestions((current) =>
+                          current.map((item, itemIndex) => (itemIndex === index ? { ...item, required } : item)),
+                        );
+                      }}
+                      label={t.admin.bookingQuestionRequired}
+                    />
+                    <button
+                      type="button"
+                      className="btn-ghost text-sm"
+                      onClick={() =>
+                        setBookingQuestions((current) => current.filter((item) => item.id !== question.id))
+                      }
+                    >
+                      {t.admin.delete}
+                    </button>
+                  </div>
+                </div>
+              ))}
+              <button
+                type="button"
+                className="btn-ghost disabled:opacity-50"
+                disabled={bookingQuestions.length >= 5}
+                onClick={() => setBookingQuestions((current) => [...current, newBookingQuestion()])}
+              >
+                {t.admin.addBookingQuestion}
+              </button>
+            </div>
+          ) : null}
         </div>
 
         <div
@@ -819,11 +949,20 @@ export default function AdminServicesPage() {
             title: form.title,
             description: form.description,
             category: form.category,
+            ...Object.fromEntries(
+              bookingQuestions.map((question) => [
+                `bookingQuestion.${question.id}`,
+                question.promptByLocale[locale] ?? "",
+              ]),
+            ),
           }}
           maps={{
             titlesByLocale: editing?.titlesByLocale ?? {},
             descriptionsByLocale: editing?.descriptionsByLocale ?? {},
             categoriesByLocale: editing?.categoriesByLocale ?? {},
+            ...Object.fromEntries(
+              bookingQuestions.map((question) => [`bookingQuestion.${question.id}`, question.promptByLocale]),
+            ),
           }}
           existingManuals={editing?.manualLocalesByField}
           fields={[
@@ -841,6 +980,12 @@ export default function AdminServicesPage() {
               translateRole: "treatment description; preserve line breaks, bullet lists and HTML tags",
             },
             { field: "category", mapKey: "categoriesByLocale", label: t.admin.serviceCategory, translateRole: "category" },
+            ...bookingQuestions.map((question) => ({
+              field: `bookingQuestion.${question.id}`,
+              mapKey: `bookingQuestion.${question.id}`,
+              label: question.promptByLocale[locale]?.trim() || t.admin.bookingQuestionPrompt,
+              translateRole: "booking question prompt",
+            })),
           ]}
           labels={{
             title: t.admin.translations,
@@ -867,6 +1012,8 @@ export default function AdminServicesPage() {
               return;
             }
             const durationMinutes = combineDuration(Number(form.hours), Number(form.minutes));
+            const mergedQuestions = questionsFromTranslationMaps(maps);
+            setBookingQuestions(mergedQuestions);
             const copy = treatmentCopyPayload(editing, {
               titlesByLocale: maps.titlesByLocale ?? {},
               descriptionsByLocale: maps.descriptionsByLocale ?? {},
@@ -874,10 +1021,12 @@ export default function AdminServicesPage() {
               manualLocalesByField,
             });
             const remainingPhotos = editorPhotos.filter((item) => item.kind === "saved").map((item) => item.path);
+            const timing = bufferAndQuestionsPayload(mergedQuestions);
             const body = editing
               ? {
                   ...editing,
                   ...copy,
+                  ...timing,
                   priceMinorUnits: priceMinor,
                   currency: overrideOrNull(form.currency, workspaceCurrency),
                   durationMinutes,
@@ -889,6 +1038,7 @@ export default function AdminServicesPage() {
               : {
                   workspaceId,
                   ...copy,
+                  ...timing,
                   priceMinorUnits: priceMinor,
                   currency: overrideOrNull(form.currency, workspaceCurrency),
                   durationMinutes,
@@ -900,6 +1050,7 @@ export default function AdminServicesPage() {
             try {
               const saved = await persistTreatment(body, editorPhotos, editorLayouts);
               setEditing(saved);
+              setBookingQuestions(saved.bookingQuestions ?? mergedQuestions);
               replaceEditorPhotos(photosFromSavedPaths(saved.resultAssetPaths ?? []));
               setEditorLayouts(alignResultPhotoLayouts(saved.resultAssetPaths?.length ?? 0, saved.resultAssetLayouts));
               await reload();

@@ -15,6 +15,7 @@ export type CreateReservationBody = {
   guestInstagramHandle?: string;
   visitorLocale: string;
   guestConsentAt: string;
+  bookingAnswers?: { questionId: string; answer: string }[];
 };
 
 export async function requestReservation(body: CreateReservationBody): Promise<ReservationPublicDto> {

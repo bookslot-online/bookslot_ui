@@ -57,6 +57,18 @@ export type WorkspacePublicDto = {
   serviceCatalogDetailSize?: string;
 };
 
+export type BookingQuestionDto = {
+  id: string;
+  promptByLocale: Record<string, string>;
+  required: boolean;
+};
+
+export type BookingAnswerDto = {
+  questionId: string;
+  promptByLocale?: Record<string, string>;
+  answer: string;
+};
+
 export type TreatmentPublicDto = {
   id: string;
   workspaceId: string;
@@ -65,6 +77,8 @@ export type TreatmentPublicDto = {
   priceMinorUnits: number;
   currency?: string;
   durationMinutes: number;
+  bufferMinutes?: number;
+  bookingQuestions?: BookingQuestionDto[];
   coverAssetPath?: string;
   resultAssetPaths?: string[];
   resultAssetLayouts?: HeroSlideLayout[];
@@ -106,4 +120,5 @@ export type ReservationPublicDto = {
   guestInstagramHandle?: string;
   visitorLocale?: string;
   treatmentSnapshot?: ReservationTreatmentSnapshotDto;
+  bookingAnswers?: BookingAnswerDto[];
 };

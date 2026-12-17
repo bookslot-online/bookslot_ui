@@ -37,9 +37,14 @@ import { BookingTimeStep } from "./BookingTimeStep";
 import { parseLocalDayKey } from "@/lib/bookslot/monthGrid";
 import { isBookingContactReady } from "@/lib/bookslot/bookingContactReady";
 import { optionalInstagramHandle } from "@/lib/bookslot/socialLinks";
+import {
+  payloadAnswers,
+  requiredQuestionsMissing,
+  sortQuestionsForGuest,
+} from "@/lib/bookslot/bookingAnswers";
 import { scrollBookingFieldIntoView } from "./useBookingDialogViewport";
 
-type Step = "service" | "date" | "time" | "contact" | "done";
+type Step = "service" | "date" | "time" | "questions" | "contact" | "done";
 
 const SLOT_REFRESH_MS = 12_000;
 
@@ -89,6 +94,7 @@ export function BookingSheet({
   const [phone, setPhone] = useState("");
   const [instagram, setInstagram] = useState("");
   const [guestConsent, setGuestConsent] = useState(false);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [slotChecking, setSlotChecking] = useState(false);
@@ -107,6 +113,11 @@ export function BookingSheet({
 
   const intl = intlLocale(locale);
   const selected = treatments.find((t) => t.id === treatmentId);
+  const bookingQuestions = selected?.bookingQuestions ?? [];
+  const hasQuestions = bookingQuestions.length > 0;
+  const guestQuestions = sortQuestionsForGuest(bookingQuestions);
+  const requiredGuestQuestions = guestQuestions.filter((q) => q.required);
+  const optionalGuestQuestions = guestQuestions.filter((q) => !q.required);
   const catalog = shouldUseServiceCatalog(treatments, serviceCatalogLayout, visitorLocale);
   const categories = uniqueCategories(treatments, visitorLocale);
   const visibleTreatments = useMemo(() => {
@@ -212,7 +223,7 @@ export function BookingSheet({
     };
   }, [refreshSlots, treatmentId]);
 
-  const advanceToContact = useCallback(
+  const advanceAfterTime = useCallback(
     async (nextSlot: PublicSlot, dayKey: string) => {
       if (slotCheckingRef.current) return;
       slotCheckingRef.current = true;
@@ -226,13 +237,13 @@ export function BookingSheet({
           setSlot(null);
           return;
         }
-        setStep("contact");
+        setStep(hasQuestions ? "questions" : "contact");
       } finally {
         slotCheckingRef.current = false;
         setSlotChecking(false);
       }
     },
-    [copy.errSlotConflict, refreshSlots],
+    [copy.errSlotConflict, hasQuestions, refreshSlots],
   );
 
   async function submitReservation() {
@@ -263,6 +274,7 @@ export function BookingSheet({
         guestInstagramHandle: optionalInstagramHandle(instagram),
         visitorLocale: locale,
         guestConsentAt: new Date().toISOString(),
+        bookingAnswers: payloadAnswers(bookingQuestions, answers),
       });
       setReservationId(res.id);
       setBookedWhen({ dayKey: date, localTime: slot.localTime });
@@ -287,6 +299,7 @@ export function BookingSheet({
     { id: "service", label: copy.stepPickService },
     { id: "date", label: copy.stepPickDate },
     { id: "time", label: copy.stepPickTime },
+    ...(hasQuestions ? [{ id: "questions" as const, label: copy.stepBookingQuestions }] : []),
     { id: "contact", label: copy.stepYourDetails },
   ];
 
@@ -304,6 +317,7 @@ export function BookingSheet({
     setTreatmentId(id);
     setDate("");
     setSlot(null);
+    setAnswers({});
     setError(null);
     setStep("date");
   };
@@ -452,8 +466,68 @@ export function BookingSheet({
           setSlot(null);
           setError(null);
         }}
-        onPickSlot={(item) => void advanceToContact(item, date)}
+        onPickSlot={(item) => void advanceAfterTime(item, date)}
       />
+    ) : null;
+
+  const questionsStep =
+    step === "questions" && selected ? (
+      <div className="booking-step-questions">
+        {date ? (
+          <BookingDateCard
+            dayKey={date}
+            locale={intl}
+            copy={copy}
+            compact
+            timeLine={slot?.localTime}
+            onChangeDate={() => {
+              datePickPendingRef.current = false;
+              setStep("date");
+              setSlot(null);
+              setError(null);
+            }}
+          />
+        ) : null}
+        <div className="booking-questions-fields">
+          {requiredGuestQuestions.length > 0 ? (
+            <div className="booking-questions-group">
+              <p className="booking-questions-heading">{copy.bookingQuestionsRequired}</p>
+              {requiredGuestQuestions.map((q) => (
+                <label key={q.id} className="booking-contact-field booking-question-field">
+                  {pickLocalized(q.promptByLocale, visitorLocale)}
+                  <textarea
+                    className="field-control focus-ring"
+                    value={answers[q.id] ?? ""}
+                    maxLength={200}
+                    rows={3}
+                    required={q.required}
+                    onChange={(e) => setAnswers((prev) => ({ ...prev, [q.id]: e.target.value }))}
+                    onFocus={(e) => scrollBookingFieldIntoView(e.currentTarget)}
+                  />
+                </label>
+              ))}
+            </div>
+          ) : null}
+          {optionalGuestQuestions.length > 0 ? (
+            <div className="booking-questions-group">
+              <p className="booking-questions-heading">{copy.bookingQuestionsOptional}</p>
+              {optionalGuestQuestions.map((q) => (
+                <label key={q.id} className="booking-contact-field booking-question-field">
+                  {pickLocalized(q.promptByLocale, visitorLocale)}
+                  <textarea
+                    className="field-control focus-ring"
+                    value={answers[q.id] ?? ""}
+                    maxLength={200}
+                    rows={3}
+                    onChange={(e) => setAnswers((prev) => ({ ...prev, [q.id]: e.target.value }))}
+                    onFocus={(e) => scrollBookingFieldIntoView(e.currentTarget)}
+                  />
+                </label>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      </div>
     ) : null;
 
   const contactStep =
@@ -582,6 +656,7 @@ export function BookingSheet({
       </div>
     ) : null;
 
+  const showQuestionsFooter = step === "questions";
   const showContactFooter = step === "contact";
   const showDoneFooter = step === "done";
 
@@ -590,6 +665,7 @@ export function BookingSheet({
       {servicePicker}
       {dateStep}
       {timeStep}
+      {questionsStep}
       {contactStep}
       {doneStep}
     </>
@@ -597,7 +673,7 @@ export function BookingSheet({
 
   return (
     <div
-      className={`booking-sheet glass-panel-strong mx-auto flex w-full min-h-0 max-w-[26.5rem] flex-col rounded-[1.5rem]${step === "contact" ? " booking-sheet--contact" : ""}`}
+      className={`booking-sheet glass-panel-strong mx-auto flex w-full min-h-0 max-w-[26.5rem] flex-col rounded-[1.5rem]${step === "contact" || step === "questions" ? " booking-sheet--contact" : ""}`}
       data-step={step}
       onClick={(e) => e.stopPropagation()}
       role="document"
@@ -686,15 +762,36 @@ export function BookingSheet({
         <div className="booking-sheet-body px-5">{body}</div>
       )}
 
-      {(showContactFooter || showDoneFooter) && (
+      {(showQuestionsFooter || showContactFooter || showDoneFooter) && (
         <footer className="booking-sheet-footer shrink-0">
-          {showContactFooter ? (
+          {showQuestionsFooter ? (
             <div className="flex gap-3">
               <button
                 type="button"
                 className="btn-ghost flex-1"
                 onClick={() => {
                   setStep("time");
+                  setError(null);
+                }}
+              >
+                {copy.back}
+              </button>
+              <button
+                type="button"
+                disabled={requiredQuestionsMissing(bookingQuestions, answers)}
+                className="btn-primary focus-ring flex-[2]"
+                onClick={() => setStep("contact")}
+              >
+                {copy.next}
+              </button>
+            </div>
+          ) : showContactFooter ? (
+            <div className="flex gap-3">
+              <button
+                type="button"
+                className="btn-ghost flex-1"
+                onClick={() => {
+                  setStep(hasQuestions ? "questions" : "time");
                   setError(null);
                 }}
               >
