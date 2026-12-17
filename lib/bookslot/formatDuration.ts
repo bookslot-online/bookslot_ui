@@ -23,6 +23,12 @@ export function combineDuration(hours: number, minutes: number): number {
   return Math.max(15, h * 60 + m);
 }
 
+export function combineBufferMinutes(hours: number, minutes: number): number {
+  const h = Math.max(0, Math.floor(hours) || 0);
+  const m = Math.max(0, Math.floor(minutes) || 0);
+  return Math.min(12 * 60, Math.max(0, h * 60 + m));
+}
+
 export function formatDurationForLocale(totalMinutes: number, locale: AppLocale | string): string {
   const units = UNITS[normalizeAppLocale(locale)];
   const { hours, minutes } = splitDuration(totalMinutes);

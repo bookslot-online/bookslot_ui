@@ -292,6 +292,14 @@ export type BookslotAdminTranslations = {
   hidden: string;
   noServices: string;
   noGallery: string;
+  timeReserve: string;
+  timeReserveHint: string;
+  askBookingQuestions: string;
+  askBookingQuestionsHint: string;
+  addBookingQuestion: string;
+  bookingQuestionRequired: string;
+  bookingQuestionPrompt: string;
+  bookingAnswers: string;
 };
 
 export type BookslotAccountTranslations = {
@@ -706,6 +714,15 @@ const adminCs: BookslotAdminTranslations = {
   hidden: "skryto",
   noServices: "Zatím žádné služby.",
   noGallery: "Galerie je prázdná. Přidejte fotky z vaší práce.",
+  timeReserve: "Rezerva času",
+  timeReserveHint:
+    "Blokuje čas po návštěvě, abyste mohli cestovat. Focení 1 hod v 13:00 s rezervou 1 hod zabere 13:00–15:00.",
+  askBookingQuestions: "Ptát se před rezervací",
+  askBookingQuestionsHint: "Host odpoví po výběru času.",
+  addBookingQuestion: "Přidat otázku",
+  bookingQuestionRequired: "Povinné",
+  bookingQuestionPrompt: "Otázka",
+  bookingAnswers: "Odpovědi",
 };
 
 const adminEn: BookslotAdminTranslations = {
@@ -1006,6 +1023,15 @@ const adminEn: BookslotAdminTranslations = {
   hidden: "hidden",
   noServices: "No services yet.",
   noGallery: "The gallery is empty. Add photos of your work.",
+  timeReserve: "Time reserve",
+  timeReserveHint:
+    "Blocks time after the visit so you can travel. A 1 hour shoot at 13:00 with a 1 hour reserve occupies 13:00–15:00.",
+  askBookingQuestions: "Ask questions before booking",
+  askBookingQuestionsHint: "The guest answers after picking a time.",
+  addBookingQuestion: "Add question",
+  bookingQuestionRequired: "Required",
+  bookingQuestionPrompt: "Question",
+  bookingAnswers: "Answers",
 };
 
 const adminUk: BookslotAdminTranslations = {
@@ -1306,6 +1332,15 @@ const adminUk: BookslotAdminTranslations = {
   hidden: "приховано",
   noServices: "Поки немає послуг.",
   noGallery: "Галерея порожня. Додайте фото робіт.",
+  timeReserve: "Резерв часу",
+  timeReserveHint:
+    "Блокує час після візиту. Зйомка 1 год о 13:00 з резервом 1 год займає 13:00–15:00.",
+  askBookingQuestions: "Питання перед бронью",
+  askBookingQuestionsHint: "Гість відповість після вибору години.",
+  addBookingQuestion: "Додати питання",
+  bookingQuestionRequired: "Обов’язкове",
+  bookingQuestionPrompt: "Питання",
+  bookingAnswers: "Відповіді",
 };
 
 const adminRu: BookslotAdminTranslations = {
@@ -1606,6 +1641,15 @@ const adminRu: BookslotAdminTranslations = {
   hidden: "скрыто",
   noServices: "Пока нет услуг.",
   noGallery: "Галерея пуста. Добавьте фото работ.",
+  timeReserve: "Резерв времени",
+  timeReserveHint:
+    "Блокирует время после визита. Съёмка 1 ч в 13:00 с резервом 1 ч занимает 13:00–15:00.",
+  askBookingQuestions: "Вопросы перед бронью",
+  askBookingQuestionsHint: "Гость ответит после выбора времени.",
+  addBookingQuestion: "Добавить вопрос",
+  bookingQuestionRequired: "Обязательный",
+  bookingQuestionPrompt: "Вопрос",
+  bookingAnswers: "Ответы",
 };
 
 const adminDe: BookslotAdminTranslations = {
@@ -1906,6 +1950,15 @@ const adminDe: BookslotAdminTranslations = {
   hidden: "ausgeblendet",
   noServices: "Noch keine Leistungen.",
   noGallery: "Die Galerie ist leer. Fügen Sie Fotos Ihrer Arbeit hinzu.",
+  timeReserve: "Zeitreserve",
+  timeReserveHint:
+    "Blockiert Zeit nach dem Termin für Anfahrt. Ein 1-stündiges Shooting um 13:00 mit 1 Stunde Reserve belegt 13:00–15:00.",
+  askBookingQuestions: "Fragen vor der Buchung stellen",
+  askBookingQuestionsHint: "Der Gast antwortet nach der Uhrzeitwahl.",
+  addBookingQuestion: "Frage hinzufügen",
+  bookingQuestionRequired: "Pflicht",
+  bookingQuestionPrompt: "Frage",
+  bookingAnswers: "Antworten",
 };
 
 const adminFr: BookslotAdminTranslations = {
@@ -2206,6 +2259,15 @@ const adminFr: BookslotAdminTranslations = {
   hidden: "masqué",
   noServices: "Aucune prestation pour le moment.",
   noGallery: "La galerie est vide. Ajoutez des photos de votre travail.",
+  timeReserve: "Réserve de temps",
+  timeReserveHint:
+    "Bloque du temps après la visite pour vos déplacements. Une séance d’1 h à 13:00 avec 1 h de réserve occupe 13:00–15:00.",
+  askBookingQuestions: "Poser des questions avant la réservation",
+  askBookingQuestionsHint: "L’invité répond après le choix de l’heure.",
+  addBookingQuestion: "Ajouter une question",
+  bookingQuestionRequired: "Obligatoire",
+  bookingQuestionPrompt: "Question",
+  bookingAnswers: "Réponses",
 };
 
 const accountEn: BookslotAccountTranslations = {
@@ -2848,17 +2910,53 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
   es: {
     ...en,
     account: accountEs,
-    admin: { ...en.admin, clientConsent: "Tengo el permiso de esta persona para guardar sus datos." },
+    admin: {
+      ...en.admin,
+      clientConsent: "Tengo el permiso de esta persona para guardar sus datos.",
+      timeReserve: "Reserva de tiempo",
+      timeReserveHint:
+        "Bloquea tiempo después de la visita para desplazarse. Una sesión de 1 hora a las 13:00 con 1 hora de reserva ocupa 13:00–15:00.",
+      askBookingQuestions: "Preguntar antes de reservar",
+      askBookingQuestionsHint: "El cliente responde después de elegir la hora.",
+      addBookingQuestion: "Añadir pregunta",
+      bookingQuestionRequired: "Obligatorio",
+      bookingQuestionPrompt: "Pregunta",
+      bookingAnswers: "Respuestas",
+    },
   },
   "pt-BR": {
     ...en,
     account: accountPtBr,
-    admin: { ...en.admin, clientConsent: "Tenho a permissão desta pessoa para salvar os dados dela." },
+    admin: {
+      ...en.admin,
+      clientConsent: "Tenho a permissão desta pessoa para salvar os dados dela.",
+      timeReserve: "Reserva de tempo",
+      timeReserveHint:
+        "Bloqueia tempo depois da visita para deslocamento. Uma sessão de 1 hora às 13:00 com 1 hora de reserva ocupa 13:00–15:00.",
+      askBookingQuestions: "Perguntar antes de reservar",
+      askBookingQuestionsHint: "O convidado responde depois de escolher o horário.",
+      addBookingQuestion: "Adicionar pergunta",
+      bookingQuestionRequired: "Obrigatório",
+      bookingQuestionPrompt: "Pergunta",
+      bookingAnswers: "Respostas",
+    },
   },
   pl: {
     ...en,
     account: accountPl,
-    admin: { ...en.admin, clientConsent: "Mam zgodę tej osoby na zapisanie jej danych." },
+    admin: {
+      ...en.admin,
+      clientConsent: "Mam zgodę tej osoby na zapisanie jej danych.",
+      timeReserve: "Rezerwa czasu",
+      timeReserveHint:
+        "Blokuje czas po wizycie, żeby zdążyć na dojazd. Sesja 1 godz. o 13:00 z rezerwą 1 godz. zajmuje 13:00–15:00.",
+      askBookingQuestions: "Pytania przed rezerwacją",
+      askBookingQuestionsHint: "Gość odpowie po wyborze godziny.",
+      addBookingQuestion: "Dodaj pytanie",
+      bookingQuestionRequired: "Wymagane",
+      bookingQuestionPrompt: "Pytanie",
+      bookingAnswers: "Odpowiedzi",
+    },
   },
 };
 

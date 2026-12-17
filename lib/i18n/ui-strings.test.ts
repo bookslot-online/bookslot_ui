@@ -52,6 +52,31 @@ describe("uiStrings", () => {
     expect(uiStrings("pt-BR").bookingConsent).not.toBe(uiStrings("es").bookingConsent);
   });
 
+  it("includes booking-question step copy in every locale", () => {
+    const keys = [
+      "stepBookingQuestions",
+      "bookingQuestionsRequired",
+      "bookingQuestionsOptional",
+      "errBookingAnswerRequired",
+    ] as const;
+    for (const locale of APP_LOCALES) {
+      const copy = uiStrings(locale);
+      for (const key of keys) {
+        expect(copy[key]?.length, `${locale}.${key}`).toBeGreaterThan(0);
+      }
+    }
+    expect(uiStrings("uk").stepBookingQuestions).toMatch(/детал/iu);
+    expect(uiStrings("en").stepBookingQuestions.toLowerCase()).toContain("details");
+    const latin = ["en", "de", "fr", "es", "pt-BR", "cs", "pl"] as const;
+    const cyrillic = /[\u0400-\u04FF]/;
+    for (const locale of latin) {
+      const copy = uiStrings(locale);
+      for (const key of keys) {
+        expect(copy[key], `${locale}.${key}`).not.toMatch(cyrillic);
+      }
+    }
+  });
+
   it("explains that a booking lands in the studio calendar", () => {
     expect(uiStrings("uk").bookingAppearsInCalendar).toMatch(/студі/iu);
     expect(uiStrings("uk").bookingAppearsInCalendar).not.toMatch(/салон/u);

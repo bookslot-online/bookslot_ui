@@ -181,6 +181,28 @@ describe("bookslotTranslations admin client consent", () => {
   });
 });
 
+describe("bookslotTranslations booking questions and time reserve", () => {
+  it("includes time reserve and booking-question admin copy in every locale", () => {
+    const keys = [
+      "timeReserve",
+      "timeReserveHint",
+      "askBookingQuestions",
+      "addBookingQuestion",
+      "bookingQuestionRequired",
+      "bookingAnswers",
+    ] as const;
+    for (const locale of APP_LOCALES) {
+      const admin = bookslotTranslations(locale).admin;
+      for (const key of keys) {
+        expect(admin[key]?.length, `${locale}.admin.${key}`).toBeGreaterThan(0);
+      }
+    }
+    const hint = bookslotTranslations("uk").admin.timeReserveHint;
+    expect(hint).toContain("13:00");
+    expect(hint).toContain("15:00");
+  });
+});
+
 describe("bookslotTranslations hero copy position", () => {
   it("exposes copy-position admin copy in every locale catalog", () => {
     for (const locale of APP_LOCALES) {

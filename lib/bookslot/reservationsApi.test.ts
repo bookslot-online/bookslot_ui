@@ -44,4 +44,27 @@ describe("requestReservation", () => {
     );
     await expect(requestReservation(body)).rejects.toMatchObject({ message: "slot_conflict" });
   });
+
+  it("posts bookingAnswers with the request body", async () => {
+    const fetchMock = vi.fn(
+      async () =>
+        new Response(
+          JSON.stringify({
+            id: "r1",
+            workspaceId: "ws",
+            startsAt: body.startsAt,
+            status: "PENDING",
+          }),
+          { status: 200 },
+        ),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    await requestReservation({
+      ...body,
+      bookingAnswers: [{ questionId: "q1", answer: "Yes" }],
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const sent = JSON.parse((fetchMock.mock.calls[0]?.[1] as RequestInit).body as string);
+    expect(sent.bookingAnswers).toEqual([{ questionId: "q1", answer: "Yes" }]);
+  });
 });
