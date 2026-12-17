@@ -350,6 +350,8 @@ export function BookingSheet({
     if (minutes !== durationMinutes) {
       setDate("");
       setSlot(null);
+      setSlotsByDate({});
+      setSlotsLoading(true);
     }
     setDurationMinutes(minutes);
     setError(null);
@@ -462,7 +464,9 @@ export function BookingSheet({
               <li key={minutes}>
                 <button
                   type="button"
-                  className="salon-service-pick booking-service-pick focus-ring w-full"
+                  className={`salon-service-pick booking-service-pick focus-ring w-full${
+                    selectedOption ? " is-selected" : ""
+                  }`}
                   aria-pressed={selectedOption}
                   onClick={() => pickDuration(minutes)}
                 >
@@ -528,7 +532,7 @@ export function BookingSheet({
             max={maxDate}
             locale={intl}
             labelledBy="booking-date-label"
-            bookableDates={slotsLoading ? undefined : bookableDates}
+            bookableDates={slotsLoading ? new Set() : bookableDates}
             onChange={pickDate}
           />
 

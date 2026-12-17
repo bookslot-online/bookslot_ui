@@ -17,10 +17,14 @@ export function splitDuration(totalMinutes: number): { hours: number; minutes: n
   return { hours: Math.floor(safe / 60), minutes: safe % 60 };
 }
 
-export function combineDuration(hours: number, minutes: number): number {
+export function combineDurationExact(hours: number, minutes: number): number {
   const h = Math.max(0, Math.floor(hours) || 0);
   const m = Math.max(0, Math.floor(minutes) || 0);
-  return Math.max(15, h * 60 + m);
+  return h * 60 + m;
+}
+
+export function combineDuration(hours: number, minutes: number): number {
+  return Math.max(15, combineDurationExact(hours, minutes));
 }
 
 export function formatDurationForLocale(totalMinutes: number, locale: AppLocale | string): string {

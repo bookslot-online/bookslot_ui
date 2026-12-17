@@ -7,12 +7,13 @@ import { ServiceResultPhotosEditor } from "@/components/admin/ServiceResultPhoto
 import { currentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
 import { CurrencySelect } from "@/components/bookslot/CurrencySelect";
 import { DEFAULT_SERVICE_CURRENCY, overrideOrNull, resolveDisplayCurrency } from "@/lib/bookslot/currency";
-import { combineDuration, formatDurationForLocale, splitDuration } from "@/lib/bookslot/formatDuration";
+import { combineDuration, combineDurationExact, formatDurationForLocale, splitDuration } from "@/lib/bookslot/formatDuration";
 import {
   catalogPriceAmount,
   formatDurationRange,
   hourlyMinMax,
   isHourlyPricing,
+  isValidHourlyRange,
   pricingFromAdminForm,
   resolveTreatmentPricing,
 } from "@/lib/bookslot/treatmentPricing";
@@ -390,8 +391,8 @@ export default function AdminServicesPage() {
 
   function pricingFieldsFromForm(priceMinor: number) {
     const durationMinutes = combineDuration(Number(form.hours), Number(form.minutes));
-    const minDurationMinutes = combineDuration(Number(form.minHours), Number(form.minMinutes));
-    const maxDurationMinutes = combineDuration(Number(form.maxHours), Number(form.maxMinutes));
+    const minDurationMinutes = combineDurationExact(Number(form.minHours), Number(form.minMinutes));
+    const maxDurationMinutes = combineDurationExact(Number(form.maxHours), Number(form.maxMinutes));
     const pricing = pricingFromAdminForm({
       mode: form.pricingMode,
       amountMinorUnits: priceMinor,
@@ -435,6 +436,14 @@ export default function AdminServicesPage() {
     });
   }
 
+  function hourlyRangeError(): string | null {
+    if (form.pricingMode !== "HOURLY") return null;
+    const min = combineDurationExact(Number(form.minHours), Number(form.minMinutes));
+    const max = combineDurationExact(Number(form.maxHours), Number(form.maxMinutes));
+    if (!isValidHourlyRange(min, max)) return uiStrings(locale).errDurationInvalid;
+    return null;
+  }
+
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
@@ -442,6 +451,12 @@ export default function AdminServicesPage() {
     const priceMinor = Math.round(parseFloat(form.price.replace(",", ".")) * 100);
     if (!Number.isFinite(priceMinor) || priceMinor <= 0) {
       setError("invalid_price");
+      setPending(false);
+      return;
+    }
+    const rangeError = hourlyRangeError();
+    if (rangeError) {
+      setError(rangeError);
       setPending(false);
       return;
     }
@@ -1016,6 +1031,12 @@ export default function AdminServicesPage() {
             const priceMinor = Math.round(parseFloat(form.price.replace(",", ".")) * 100);
             if (!Number.isFinite(priceMinor) || priceMinor <= 0) {
               setError("invalid_price");
+              setPending(false);
+              return;
+            }
+            const rangeError = hourlyRangeError();
+            if (rangeError) {
+              setError(rangeError);
               setPending(false);
               return;
             }

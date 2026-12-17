@@ -51,17 +51,27 @@ export function quoteTreatmentMinorUnits(pricing: TreatmentPricing, bookedDurati
   return quoteHourlyMinorUnits(pricing.amountMinorUnits, bookedDurationMinutes ?? pricing.minDurationMinutes ?? 0);
 }
 
+export function isValidHourlyRange(minDurationMinutes: number, maxDurationMinutes: number): boolean {
+  return (
+    hourlyBoundOk(minDurationMinutes) &&
+    hourlyBoundOk(maxDurationMinutes) &&
+    maxDurationMinutes >= minDurationMinutes
+  );
+}
+
+function hourlyBoundOk(minutes: number): boolean {
+  return (
+    minutes >= MIN_HOURLY_MINUTES &&
+    minutes <= MAX_BOOKABLE_MINUTES &&
+    minutes % HOURLY_STEP_MINUTES === 0
+  );
+}
+
 export function isValidHourlyDuration(pricing: TreatmentPricing, durationMinutes: number): boolean {
   if (!isHourlyPricing(pricing)) return false;
   const min = pricing.minDurationMinutes ?? 0;
   const max = pricing.maxDurationMinutes ?? 0;
-  return (
-    durationMinutes >= min &&
-    durationMinutes <= max &&
-    durationMinutes % HOURLY_STEP_MINUTES === 0 &&
-    durationMinutes >= MIN_HOURLY_MINUTES &&
-    durationMinutes <= MAX_BOOKABLE_MINUTES
-  );
+  return durationMinutes >= min && durationMinutes <= max && hourlyBoundOk(durationMinutes);
 }
 
 export function hourlyMinMax(pricing: TreatmentPricing): { min: number; max: number } {

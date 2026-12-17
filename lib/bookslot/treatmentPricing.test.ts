@@ -8,6 +8,7 @@ import {
   isValidHourlyDuration,
   quoteHourlyMinorUnits,
   quoteTreatmentMinorUnits,
+  isValidHourlyRange,
   pricingFromAdminForm,
   resolveTreatmentPricing,
 } from "./treatmentPricing";
@@ -53,6 +54,19 @@ describe("quoteTreatmentMinorUnits", () => {
         210,
       ),
     ).toBe(525000);
+  });
+});
+
+describe("isValidHourlyRange", () => {
+  it("requires 30-minute steps between 30 and 720 with min ≤ max", () => {
+    expect(isValidHourlyRange(30, 60)).toBe(true);
+    expect(isValidHourlyRange(60, 240)).toBe(true);
+    expect(isValidHourlyRange(720, 720)).toBe(true);
+    expect(isValidHourlyRange(15, 60)).toBe(false);
+    expect(isValidHourlyRange(0, 60)).toBe(false);
+    expect(isValidHourlyRange(45, 120)).toBe(false);
+    expect(isValidHourlyRange(240, 60)).toBe(false);
+    expect(isValidHourlyRange(30, 750)).toBe(false);
   });
 });
 
