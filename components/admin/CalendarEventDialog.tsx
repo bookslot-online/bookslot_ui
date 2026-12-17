@@ -152,6 +152,18 @@ export function CalendarEventDialog({
                   />
                 ) : null}
                 {language ? <Detail label={t.admin.clientLanguage} value={language} /> : null}
+                {event.bookingAnswers?.length ? (
+                  <>
+                    <dt className="pt-1 text-sm font-semibold text-foreground">{t.admin.bookingAnswers}</dt>
+                    {event.bookingAnswers.map((item) => (
+                      <Detail
+                        key={item.questionId}
+                        label={pickOwnerText(item.promptByLocale)}
+                        value={item.answer}
+                      />
+                    ))}
+                  </>
+                ) : null}
               </>
             )}
           </dl>
