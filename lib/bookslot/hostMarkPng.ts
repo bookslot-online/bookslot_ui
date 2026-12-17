@@ -102,7 +102,7 @@ export async function hostMarkPng(hostLabel: string | null, size: number) {
 
 export async function hostMarkPngResponse(hostLabel: string | null, size: number): Promise<Response> {
   const image = await hostMarkPng(hostLabel, size);
-  const bytes = Buffer.from(await image.arrayBuffer());
+  const bytes = new Uint8Array(await image.arrayBuffer());
   return new Response(bytes, {
     headers: {
       "Content-Type": "image/png",
@@ -120,10 +120,11 @@ export function icoResponseFromPng(
   cacheHeaders: Record<string, string>,
 ): Response {
   const ico = pngToIco(png, size, size);
-  return new Response(ico, {
+  const body = new Uint8Array(ico);
+  return new Response(body, {
     headers: {
       "Content-Type": "image/x-icon",
-      "Content-Length": String(ico.byteLength),
+      "Content-Length": String(body.byteLength),
       "Cache-Control": cacheHeaders["Cache-Control"] ?? MARK_HEADERS["Cache-Control"],
       Vary: cacheHeaders.Vary ?? MARK_HEADERS.Vary,
     },
@@ -132,6 +133,6 @@ export function icoResponseFromPng(
 
 export async function hostMarkIcoResponse(hostLabel: string | null): Promise<Response> {
   const image = await hostMarkPng(hostLabel, ICO_ICON_SIZE);
-  const png = Buffer.from(await image.arrayBuffer());
+  const png = new Uint8Array(await image.arrayBuffer());
   return icoResponseFromPng(png, ICO_ICON_SIZE, MARK_HEADERS);
 }
