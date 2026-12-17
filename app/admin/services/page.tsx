@@ -49,12 +49,13 @@ import { fetchAdminWorkspace, patchAdminWorkspace, type RetranslatePolicy } from
 import { fetchWorkspaceSettings, patchWorkspaceSettings } from "@/lib/bookslot/workspaceSettingsApi";
 import {
   DEFAULT_BOOKING_LEAD_WEEKS,
-  MAX_BOOKING_LEAD_WEEKS,
-  MIN_BOOKING_LEAD_WEEKS,
+  bookingLeadWeekUnit,
   clampBookingLeadWeeks,
   daysFromBookingLeadWeeks,
   weeksFromBookingLeadDays,
 } from "@/lib/bookslot/bookingLeadDays";
+import { maxBookingDateLocal } from "@/lib/bookslot/minBookingDate";
+import { BookingLeadWeeksStepper } from "@/components/admin/BookingLeadWeeksStepper";
 import { ServiceCatalogDetailSizePicker } from "@/components/admin/ServiceCatalogDetailSizePicker";
 import {
   DEFAULT_SERVICE_CATALOG_DETAIL_SIZE,
@@ -145,9 +146,10 @@ export default function AdminServicesPage() {
   const [catalogLayoutPending, setCatalogLayoutPending] = useState(false);
   const [catalogLayoutSaved, setCatalogLayoutSaved] = useState(false);
   const [leadWeeks, setLeadWeeks] = useState(DEFAULT_BOOKING_LEAD_WEEKS);
-  const [leadWeeksDraft, setLeadWeeksDraft] = useState(String(DEFAULT_BOOKING_LEAD_WEEKS));
   const [leadWeeksPending, setLeadWeeksPending] = useState(false);
   const [leadWeeksSaved, setLeadWeeksSaved] = useState(false);
+  const [leadUntilDate, setLeadUntilDate] = useState("");
+  const leadSaveGen = useRef(0);
   const [editorPhotos, setEditorPhotos] = useState<ResultPhotoItem[]>([]);
   const [editorLayouts, setEditorLayouts] = useState<ServiceResultPhotoLayout[]>([]);
   const editorPhotosRef = useRef(editorPhotos);
@@ -192,9 +194,7 @@ export default function AdminServicesPage() {
       .catch((e: Error) => setError(e.message));
     void fetchWorkspaceSettings(workspaceId)
       .then((settings) => {
-        const weeks = weeksFromBookingLeadDays(settings.bookingLeadDays);
-        setLeadWeeks(weeks);
-        setLeadWeeksDraft(String(weeks));
+        setLeadWeeks(weeksFromBookingLeadDays(settings.bookingLeadDays));
       })
       .catch((e: Error) => setError(e.message));
   }, [reload, workspaceId, locale]);
@@ -234,31 +234,44 @@ export default function AdminServicesPage() {
   }
 
   async function saveLeadWeeks(weeks: number) {
+    const gen = ++leadSaveGen.current;
     setLeadWeeksPending(true);
     setLeadWeeksSaved(false);
     try {
       const saved = await patchWorkspaceSettings(workspaceId, {
         bookingLeadDays: daysFromBookingLeadWeeks(weeks),
       });
-      const next = weeksFromBookingLeadDays(saved.bookingLeadDays);
-      setLeadWeeks(next);
-      setLeadWeeksDraft(String(next));
+      if (gen !== leadSaveGen.current) return;
+      setLeadWeeks(weeksFromBookingLeadDays(saved.bookingLeadDays));
       setLeadWeeksSaved(true);
-      window.setTimeout(() => setLeadWeeksSaved(false), 2000);
+      window.setTimeout(() => {
+        if (gen === leadSaveGen.current) setLeadWeeksSaved(false);
+      }, 2000);
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "save_failed");
+      if (gen === leadSaveGen.current) {
+        setError(e instanceof Error ? e.message : "save_failed");
+      }
     } finally {
-      setLeadWeeksPending(false);
+      if (gen === leadSaveGen.current) setLeadWeeksPending(false);
     }
   }
 
-  function commitLeadWeeks() {
-    const parsed = Number.parseInt(leadWeeksDraft, 10);
-    const next = clampBookingLeadWeeks(Number.isFinite(parsed) ? parsed : leadWeeks);
-    setLeadWeeksDraft(String(next));
-    if (next === leadWeeks) return;
-    void saveLeadWeeks(next);
+  function changeLeadWeeks(next: number) {
+    const weeks = clampBookingLeadWeeks(next);
+    if (weeks === leadWeeks) return;
+    setLeadWeeks(weeks);
+    void saveLeadWeeks(weeks);
   }
+
+  useEffect(() => {
+    const iso = maxBookingDateLocal(daysFromBookingLeadWeeks(leadWeeks));
+    setLeadUntilDate(
+      new Date(`${iso}T12:00:00`).toLocaleDateString(intlLocale(locale), {
+        day: "numeric",
+        month: "long",
+      }),
+    );
+  }, [leadWeeks, locale]);
 
   useEffect(() => {
     if (photosHashHandled.current) return;
@@ -758,7 +771,7 @@ export default function AdminServicesPage() {
 
       {error && <p className="text-sm text-red-600">{error}</p>}
 
-      <section className="glass-panel space-y-3 rounded-2xl p-5" aria-labelledby="booking-lead-heading">
+      <section className="glass-panel space-y-4 rounded-2xl p-5" aria-labelledby="booking-lead-heading">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 id="booking-lead-heading" className="text-base font-semibold">
@@ -772,31 +785,25 @@ export default function AdminServicesPage() {
             {leadWeeksPending ? t.account.saving : leadWeeksSaved ? t.admin.saved : null}
           </p>
         </div>
-        <label className="block text-sm">
-          <span className="sr-only">{t.admin.bookingLeadDays}</span>
-          <div className="mt-0.5 flex flex-wrap items-center gap-2">
-            <input
-              type="number"
-              min={MIN_BOOKING_LEAD_WEEKS}
-              max={MAX_BOOKING_LEAD_WEEKS}
-              step={1}
-              inputMode="numeric"
-              disabled={leadWeeksPending}
-              className="field-control w-24 tabular-nums"
-              value={leadWeeksDraft}
-              onChange={(e) => setLeadWeeksDraft(e.target.value)}
-              onBlur={() => commitLeadWeeks()}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  commitLeadWeeks();
-                }
-              }}
-              aria-describedby="booking-lead-weeks-hint"
-            />
-            <span className="text-sm text-muted-foreground">{t.admin.bookingLeadWeeksSuffix}</span>
-          </div>
-        </label>
+        <div className="space-y-2">
+          <BookingLeadWeeksStepper
+            value={leadWeeks}
+            label={t.admin.bookingLeadDays}
+            decreaseLabel={t.admin.bookingLeadWeeksDecrease}
+            increaseLabel={t.admin.bookingLeadWeeksIncrease}
+            unit={bookingLeadWeekUnit(leadWeeks, intlLocale(locale), {
+              one: t.admin.bookingLeadWeekUnitOne,
+              few: t.admin.bookingLeadWeekUnitFew,
+              other: t.admin.bookingLeadWeekUnitOther,
+            })}
+            onChange={changeLeadWeeks}
+          />
+          {leadUntilDate ? (
+            <p className="text-sm text-muted-foreground">
+              {t.admin.bookingLeadWeeksUntil.replace("{date}", leadUntilDate)}
+            </p>
+          ) : null}
+        </div>
       </section>
 
       <section className="glass-panel space-y-4 rounded-2xl p-5" aria-labelledby="service-layout-heading">

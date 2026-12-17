@@ -934,6 +934,76 @@ html.light input[type="number"]::-webkit-outer-spin-button {
   cursor: not-allowed;
 }
 
+.week-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  max-width: 100%;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--surface-border) 88%, var(--surface-glow));
+  background: color-mix(in srgb, var(--surface) 62%, transparent);
+  padding: 0.28rem;
+  backdrop-filter: blur(16px) saturate(1.15);
+  -webkit-backdrop-filter: blur(16px) saturate(1.15);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, #ffffff 55%, transparent) inset,
+    0 10px 24px rgba(31, 24, 20, 0.06);
+}
+
+.dark .week-stepper {
+  box-shadow:
+    0 1px 0 color-mix(in srgb, #ffffff 10%, transparent) inset,
+    0 10px 24px rgba(0, 0, 0, 0.28);
+}
+
+.week-stepper-btn {
+  display: inline-flex;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid var(--surface-border);
+  background: color-mix(in srgb, var(--foreground) 4%, transparent);
+  color: var(--foreground);
+}
+
+.week-stepper-btn:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--surface-border));
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.week-stepper-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.week-stepper-value {
+  display: inline-flex;
+  min-width: 7.5rem;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0 0.7rem;
+  line-height: 1.15;
+}
+
+.week-stepper-count {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--foreground);
+}
+
+.week-stepper-unit {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+
 .logo-crop-stage {
   position: relative;
   margin-inline: auto;
@@ -1480,6 +1550,7 @@ html.light input[type="number"]::-webkit-outer-spin-button {
 }
 
 .focus-ring:focus-visible,
+.week-stepper-btn:focus-visible,
 .btn-primary:focus-visible,
 .btn-secondary:focus-visible,
 .btn-ghost:focus-visible,

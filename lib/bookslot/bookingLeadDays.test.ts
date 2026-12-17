@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_BOOKING_LEAD_WEEKS,
+  bookingLeadWeekUnit,
   daysFromBookingLeadWeeks,
   weeksFromBookingLeadDays,
 } from "./bookingLeadDays";
@@ -28,5 +29,24 @@ describe("weeksFromBookingLeadDays", () => {
     expect(weeksFromBookingLeadDays(14)).toBe(2);
     expect(weeksFromBookingLeadDays(21)).toBe(3);
     expect(weeksFromBookingLeadDays(30)).toBe(4);
+  });
+});
+
+describe("bookingLeadWeekUnit", () => {
+  const uk = { one: "тиждень", few: "тижні", other: "тижнів" };
+  const en = { one: "week", few: "weeks", other: "weeks" };
+
+  it("uses Slavic few/many for Ukrainian", () => {
+    expect(bookingLeadWeekUnit(1, "uk-UA", uk)).toBe("тиждень");
+    expect(bookingLeadWeekUnit(2, "uk-UA", uk)).toBe("тижні");
+    expect(bookingLeadWeekUnit(3, "uk-UA", uk)).toBe("тижні");
+    expect(bookingLeadWeekUnit(5, "uk-UA", uk)).toBe("тижнів");
+    expect(bookingLeadWeekUnit(8, "uk-UA", uk)).toBe("тижнів");
+  });
+
+  it("uses one/other for English", () => {
+    expect(bookingLeadWeekUnit(1, "en", en)).toBe("week");
+    expect(bookingLeadWeekUnit(2, "en", en)).toBe("weeks");
+    expect(bookingLeadWeekUnit(8, "en", en)).toBe("weeks");
   });
 });

@@ -209,10 +209,15 @@ describe("bookslotTranslations booking lead days", () => {
       const admin = bookslotTranslations(locale).admin;
       expect(admin.bookingLeadDays.length).toBeGreaterThan(0);
       expect(admin.bookingLeadDaysHint.length).toBeGreaterThan(0);
-      expect(admin.bookingLeadWeeksSuffix.length).toBeGreaterThan(0);
+      expect(admin.bookingLeadWeekUnitOne.length).toBeGreaterThan(0);
+      expect(admin.bookingLeadWeekUnitFew.length).toBeGreaterThan(0);
+      expect(admin.bookingLeadWeekUnitOther.length).toBeGreaterThan(0);
+      expect(admin.bookingLeadWeeksDecrease.length).toBeGreaterThan(0);
+      expect(admin.bookingLeadWeeksIncrease.length).toBeGreaterThan(0);
+      expect(admin.bookingLeadWeeksUntil).toContain("{date}");
     }
     expect(bookslotTranslations("uk").admin.bookingLeadDays).toMatch(/тижн/i);
-    expect(bookslotTranslations("en").admin.bookingLeadWeeksSuffix.toLowerCase()).toMatch(/week/);
+    expect(bookslotTranslations("en").admin.bookingLeadWeekUnitOther.toLowerCase()).toMatch(/week/);
   });
 });
 

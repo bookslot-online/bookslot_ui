@@ -21,3 +21,22 @@ export function weeksFromBookingLeadDays(days: number | null | undefined): numbe
   }
   return clampBookingLeadWeeks(days / DAYS_PER_BOOKING_LEAD_WEEK);
 }
+
+export type BookingLeadWeekUnitCopy = {
+  one: string;
+  few: string;
+  other: string;
+};
+
+/** Unit only (тиждень / тижні / тижнів), using locale plural rules. */
+export function bookingLeadWeekUnit(
+  weeks: number,
+  locale: string,
+  copy: BookingLeadWeekUnitCopy,
+): string {
+  const n = clampBookingLeadWeeks(weeks);
+  const category = new Intl.PluralRules(locale).select(n);
+  if (category === "one") return copy.one;
+  if (category === "few") return copy.few;
+  return copy.other;
+}
