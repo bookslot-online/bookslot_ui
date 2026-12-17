@@ -112,4 +112,12 @@ describe("phoneSetupStrings", () => {
     expect(uk.stepAndroidConfirmBody).toContain(ukClose);
     expect(en.stepAndroidConfirmBody).toContain(enClose);
   });
+
+  it("uses початковий екран on Ukrainian Done and Account copy", () => {
+    const uk = phoneSetupStrings("uk");
+    expect(uk.doneBody).toMatch(/початковий екран/i);
+    expect(uk.doneBody).not.toMatch(/Додому/);
+    expect(uk.accountCardBody).toMatch(/початковий екран/i);
+    expect(uk.accountCardBody).not.toMatch(/Додому/);
+  });
 });
