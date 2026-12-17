@@ -18,6 +18,7 @@ import {
   type PhoneSetupView,
 } from "@/lib/bookslot/phoneSetup";
 import { phoneSetupStepCopy } from "@/lib/bookslot/phoneSetupCopy";
+import { phoneSetupHelpSearchUrl } from "@/lib/bookslot/phoneSetupHelp";
 import {
   isStandaloneDisplay,
   readNotificationPermission,
@@ -63,6 +64,10 @@ function resolveView(input: {
     input.platformOverride ??
     (initial.kind === "step" ? initial.platform : defaultPhoneSetupPlatform(input.surface));
   if (setupComplete || input.stepIndex == null || !platform) return initial;
+  if (initial.kind === "step" && initial.step === "allow") {
+    if (input.stepIndex >= initial.total) return { kind: "done" };
+    return { kind: "step", platform, step: "allow", index: 0, total: 1 };
+  }
   const steps = phoneSetupInstallSteps(platform);
   if (input.stepIndex >= steps.length) return { kind: "done" };
   const index = Math.max(0, input.stepIndex);
@@ -107,6 +112,11 @@ export function PhoneSetupWizard() {
     view.kind === "step"
       ? view.platform
       : (platformOverride ?? defaultPhoneSetupPlatform(surface));
+  const helpPlatform: PhoneSetupPlatform = view.kind === "step" ? view.platform : currentPlatform ?? "ios";
+  const showSafariBanner =
+    currentPlatform === "ios" &&
+    ((view.kind === "step" && view.step !== "allow") || view.kind === "wrong-browser");
+  const showHelp = view.kind === "step" || view.kind === "wrong-browser";
   const switchTo: PhoneSetupPlatform | null =
     view.kind === "pick" || view.kind === "done" || !currentPlatform
       ? null
@@ -169,9 +179,12 @@ export function PhoneSetupWizard() {
     }
   }
 
-  const primaryAllowLabel = view.kind === "step" && view.step === "allow" && allowKind === "os-prompt"
-    ? copy.stepAllowCta
-    : copy.next;
+  const primaryLabel =
+    view.kind === "step" && view.step === "confirm-add"
+      ? copy.finishCta
+      : view.kind === "step" && view.step === "allow" && allowKind === "os-prompt"
+        ? copy.stepAllowCta
+        : copy.next;
 
   return (
     <section className="glass-panel-strong mx-auto max-w-lg overflow-hidden rounded-[1.75rem] p-6 md:p-9">
@@ -200,6 +213,12 @@ export function PhoneSetupWizard() {
                 />
               ))}
             </ol>
+          ) : null}
+
+          {showSafariBanner ? (
+            <p className="mt-6 rounded-2xl border border-[color-mix(in_srgb,var(--accent)_28%,var(--surface-border))] bg-[color-mix(in_srgb,var(--accent)_12%,transparent)] px-4 py-3 text-sm leading-relaxed">
+              {copy.safariBanner}
+            </p>
           ) : null}
 
           <div className="phone-setup-art mt-6 py-7">
@@ -253,10 +272,21 @@ export function PhoneSetupWizard() {
                 onClick={() => void onNext()}
                 disabled={pending}
               >
-                {primaryAllowLabel}
+                {primaryLabel}
                 <ArrowRight className="size-4" aria-hidden />
               </button>
             </div>
+          ) : null}
+
+          {showHelp ? (
+            <a
+              className={`btn-secondary focus-ring min-h-11 w-full ${view.kind === "step" ? "mt-3" : "mt-8"}`}
+              href={phoneSetupHelpSearchUrl({ platform: helpPlatform, locale })}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {copy.helpCta}
+            </a>
           ) : null}
 
           {view.kind === "done" ? (
