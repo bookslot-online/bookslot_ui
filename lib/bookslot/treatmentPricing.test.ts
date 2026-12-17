@@ -8,6 +8,7 @@ import {
   isValidHourlyDuration,
   quoteHourlyMinorUnits,
   quoteTreatmentMinorUnits,
+  pricingFromAdminForm,
   resolveTreatmentPricing,
 } from "./treatmentPricing";
 
@@ -69,6 +70,30 @@ describe("formatDurationRange", () => {
     expect(formatDurationRange(60, 360, "uk")).toMatch(/1/);
     expect(formatDurationRange(60, 360, "uk")).toMatch(/6/);
     expect(formatDurationRange(60, 360, "uk")).toContain("–");
+  });
+});
+
+describe("pricingFromAdminForm", () => {
+  it("builds FIXED and HOURLY payloads", () => {
+    expect(pricingFromAdminForm({
+      mode: "FIXED",
+      amountMinorUnits: 45000,
+      durationMinutes: 45,
+      minDurationMinutes: 60,
+      maxDurationMinutes: 240,
+    })).toEqual({ mode: "FIXED", amountMinorUnits: 45000, durationMinutes: 45 });
+    expect(pricingFromAdminForm({
+      mode: "HOURLY",
+      amountMinorUnits: 150000,
+      durationMinutes: 45,
+      minDurationMinutes: 60,
+      maxDurationMinutes: 240,
+    })).toEqual({
+      mode: "HOURLY",
+      amountMinorUnits: 150000,
+      minDurationMinutes: 60,
+      maxDurationMinutes: 240,
+    });
   });
 });
 

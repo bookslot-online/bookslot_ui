@@ -79,3 +79,25 @@ export function formatDurationRange(minMinutes: number, maxMinutes: number, loca
   if (minMinutes === maxMinutes) return formatDurationForLocale(minMinutes, locale);
   return `${formatDurationForLocale(minMinutes, locale)}–${formatDurationForLocale(maxMinutes, locale)}`;
 }
+
+export function pricingFromAdminForm(input: {
+  mode: TreatmentPricingMode;
+  amountMinorUnits: number;
+  durationMinutes: number;
+  minDurationMinutes: number;
+  maxDurationMinutes: number;
+}): TreatmentPricing {
+  if (input.mode === "HOURLY") {
+    return {
+      mode: "HOURLY",
+      amountMinorUnits: input.amountMinorUnits,
+      minDurationMinutes: input.minDurationMinutes,
+      maxDurationMinutes: input.maxDurationMinutes,
+    };
+  }
+  return {
+    mode: "FIXED",
+    amountMinorUnits: input.amountMinorUnits,
+    durationMinutes: input.durationMinutes,
+  };
+}

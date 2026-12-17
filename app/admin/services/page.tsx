@@ -8,6 +8,15 @@ import { currentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
 import { CurrencySelect } from "@/components/bookslot/CurrencySelect";
 import { DEFAULT_SERVICE_CURRENCY, overrideOrNull, resolveDisplayCurrency } from "@/lib/bookslot/currency";
 import { combineDuration, formatDurationForLocale, splitDuration } from "@/lib/bookslot/formatDuration";
+import {
+  catalogPriceAmount,
+  formatDurationRange,
+  hourlyMinMax,
+  isHourlyPricing,
+  pricingFromAdminForm,
+  resolveTreatmentPricing,
+} from "@/lib/bookslot/treatmentPricing";
+import { uiStrings } from "@/lib/i18n/ui-strings";
 import { assertPortfolioUploadSize } from "@/lib/bookslot/uploadLimits";
 import { formatMinorUnits, pickLocalized } from "@/lib/bookslot/localized";
 import { aboutToDisplayHtml, isAboutEmpty } from "@/lib/bookslot/richText";
@@ -79,8 +88,17 @@ const EMPTY_FORM = {
   currency: DEFAULT_SERVICE_CURRENCY,
   hours: "0",
   minutes: "45",
+  pricingMode: "FIXED" as "FIXED" | "HOURLY",
+  minHours: "1",
+  minMinutes: "0",
+  maxHours: "4",
+  maxMinutes: "0",
   published: true,
 };
+
+function hourlyMinuteOption(minutes: number): "0" | "30" {
+  return minutes >= 30 ? "30" : "0";
+}
 
 export default function AdminServicesPage() {
   const workspaceId = currentAdminWorkspaceId();
@@ -201,16 +219,26 @@ export default function AdminServicesPage() {
   }, [items, locale, workspaceCurrency]);
 
   function loadItemIntoEditor(item: TreatmentAdminDto) {
-    const split = splitDuration(item.durationMinutes);
+    const pricing = resolveTreatmentPricing(item);
+    const split = splitDuration(pricing.durationMinutes ?? item.durationMinutes);
+    const { min, max } = hourlyMinMax(pricing);
+    const minSplit = splitDuration(min);
+    const maxSplit = splitDuration(max);
+    const hourly = isHourlyPricing(pricing);
     setEditing(item);
     setForm({
       title: pickLocalized(item.titlesByLocale, locale),
       description: pickLocalized(item.descriptionsByLocale, locale),
       category: adminTreatmentCategory(item, locale),
-      price: String(item.priceMinorUnits / 100),
+      price: String(catalogPriceAmount(pricing) / 100),
       currency: resolveDisplayCurrency(workspaceCurrency, item.currency),
-      hours: String(split.hours),
-      minutes: String(split.minutes),
+      hours: String(hourly ? minSplit.hours : split.hours),
+      minutes: String(hourly ? hourlyMinuteOption(minSplit.minutes) : split.minutes),
+      pricingMode: hourly ? "HOURLY" : "FIXED",
+      minHours: String(minSplit.hours),
+      minMinutes: hourlyMinuteOption(minSplit.minutes),
+      maxHours: String(maxSplit.hours),
+      maxMinutes: hourlyMinuteOption(maxSplit.minutes),
       published: item.published,
     });
     replaceEditorPhotos(photosFromSavedPaths(item.resultAssetPaths ?? []));
@@ -360,6 +388,53 @@ export default function AdminServicesPage() {
     }
   }
 
+  function pricingFieldsFromForm(priceMinor: number) {
+    const durationMinutes = combineDuration(Number(form.hours), Number(form.minutes));
+    const minDurationMinutes = combineDuration(Number(form.minHours), Number(form.minMinutes));
+    const maxDurationMinutes = combineDuration(Number(form.maxHours), Number(form.maxMinutes));
+    const pricing = pricingFromAdminForm({
+      mode: form.pricingMode,
+      amountMinorUnits: priceMinor,
+      durationMinutes,
+      minDurationMinutes,
+      maxDurationMinutes,
+    });
+    return {
+      pricing,
+      priceMinorUnits: priceMinor,
+      durationMinutes: form.pricingMode === "HOURLY" ? minDurationMinutes : durationMinutes,
+    };
+  }
+
+  function setPricingMode(mode: "FIXED" | "HOURLY") {
+    setForm((f) => {
+      if (f.pricingMode === mode) return f;
+      if (mode === "HOURLY") {
+        const duration = combineDuration(Number(f.hours), Number(f.minutes));
+        const min = Math.max(30, Math.ceil(duration / 30) * 30);
+        const max = Math.max(min, 240);
+        const minSplit = splitDuration(min);
+        const maxSplit = splitDuration(max);
+        return {
+          ...f,
+          pricingMode: "HOURLY",
+          minHours: String(minSplit.hours),
+          minMinutes: hourlyMinuteOption(minSplit.minutes),
+          maxHours: String(maxSplit.hours),
+          maxMinutes: hourlyMinuteOption(maxSplit.minutes),
+        };
+      }
+      const min = combineDuration(Number(f.minHours), Number(f.minMinutes));
+      const split = splitDuration(min);
+      return {
+        ...f,
+        pricingMode: "FIXED",
+        hours: String(split.hours),
+        minutes: String(split.minutes),
+      };
+    });
+  }
+
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
@@ -370,16 +445,15 @@ export default function AdminServicesPage() {
       setPending(false);
       return;
     }
-    const durationMinutes = combineDuration(Number(form.hours), Number(form.minutes));
+    const pricingFields = pricingFieldsFromForm(priceMinor);
     const copy = treatmentCopyPayload(editing);
     const remainingPhotos = editorPhotos.filter((item) => item.kind === "saved").map((item) => item.path);
     const body = editing
       ? {
           ...editing,
           ...copy,
-          priceMinorUnits: priceMinor,
+          ...pricingFields,
           currency: overrideOrNull(form.currency, workspaceCurrency),
-          durationMinutes,
           published: form.published,
           resultAssetPaths: remainingPhotos,
           resultAssetLayouts: resultPhotoLayoutsForSavedItems(editorPhotos, editorLayouts),
@@ -388,9 +462,8 @@ export default function AdminServicesPage() {
       : {
           workspaceId,
           ...copy,
-          priceMinorUnits: priceMinor,
+          ...pricingFields,
           currency: overrideOrNull(form.currency, workspaceCurrency),
-          durationMinutes,
           resultAssetPaths: [] as string[],
           resultAssetLayouts: [] as ServiceResultPhotoLayout[],
           sortIndex: items.length + 1,
@@ -723,7 +796,7 @@ export default function AdminServicesPage() {
             hint={t.admin.serviceCategoryHint}
           />
           <label className="text-sm">
-            {t.admin.price}
+            {form.pricingMode === "HOURLY" ? t.admin.pricePerHour : t.admin.price}
             <input
               required
               className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
@@ -741,6 +814,85 @@ export default function AdminServicesPage() {
               onChange={(currency) => setForm((f) => ({ ...f, currency }))}
             />
           </label>
+          <div className="sm:col-span-2 grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              className={`rounded-lg border px-3 py-2 text-sm ${
+                form.pricingMode === "FIXED"
+                  ? "border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_18%,transparent)]"
+                  : "border-[var(--surface-border)] bg-transparent"
+              }`}
+              onClick={() => setPricingMode("FIXED")}
+            >
+              {t.admin.pricingModeFixed}
+            </button>
+            <button
+              type="button"
+              className={`rounded-lg border px-3 py-2 text-sm ${
+                form.pricingMode === "HOURLY"
+                  ? "border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_18%,transparent)]"
+                  : "border-[var(--surface-border)] bg-transparent"
+              }`}
+              onClick={() => setPricingMode("HOURLY")}
+            >
+              {t.admin.pricingModeHourly}
+            </button>
+          </div>
+          {form.pricingMode === "HOURLY" ? (
+            <>
+              <div className="sm:col-span-2 grid grid-cols-2 gap-3">
+                <label className="text-sm sm:col-span-2">{t.admin.minDuration}</label>
+                <label className="text-sm">
+                  {t.admin.hours}
+                  <input
+                    className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
+                    value={form.minHours}
+                    onChange={(e) => setForm((f) => ({ ...f, minHours: e.target.value }))}
+                    inputMode="numeric"
+                    min={0}
+                    suppressHydrationWarning
+                  />
+                </label>
+                <label className="text-sm">
+                  {t.admin.minutes}
+                  <select
+                    className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
+                    value={form.minMinutes}
+                    onChange={(e) => setForm((f) => ({ ...f, minMinutes: e.target.value }))}
+                  >
+                    <option value="0">0</option>
+                    <option value="30">30</option>
+                  </select>
+                </label>
+              </div>
+              <div className="sm:col-span-2 grid grid-cols-2 gap-3">
+                <label className="text-sm sm:col-span-2">{t.admin.maxDuration}</label>
+                <label className="text-sm">
+                  {t.admin.hours}
+                  <input
+                    className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
+                    value={form.maxHours}
+                    onChange={(e) => setForm((f) => ({ ...f, maxHours: e.target.value }))}
+                    inputMode="numeric"
+                    min={0}
+                    suppressHydrationWarning
+                  />
+                </label>
+                <label className="text-sm">
+                  {t.admin.minutes}
+                  <select
+                    className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
+                    value={form.maxMinutes}
+                    onChange={(e) => setForm((f) => ({ ...f, maxMinutes: e.target.value }))}
+                  >
+                    <option value="0">0</option>
+                    <option value="30">30</option>
+                  </select>
+                </label>
+              </div>
+              <p className="sm:col-span-2 text-xs text-muted-foreground">{t.admin.hourlyStepHint}</p>
+            </>
+          ) : (
           <div className="grid grid-cols-2 gap-3">
             <label className="text-sm">
               {t.admin.hours}
@@ -766,6 +918,7 @@ export default function AdminServicesPage() {
               />
             </label>
           </div>
+          )}
         </div>
 
         <div
@@ -866,7 +1019,7 @@ export default function AdminServicesPage() {
               setPending(false);
               return;
             }
-            const durationMinutes = combineDuration(Number(form.hours), Number(form.minutes));
+            const pricingFields = pricingFieldsFromForm(priceMinor);
             const copy = treatmentCopyPayload(editing, {
               titlesByLocale: maps.titlesByLocale ?? {},
               descriptionsByLocale: maps.descriptionsByLocale ?? {},
@@ -878,9 +1031,8 @@ export default function AdminServicesPage() {
               ? {
                   ...editing,
                   ...copy,
-                  priceMinorUnits: priceMinor,
+                  ...pricingFields,
                   currency: overrideOrNull(form.currency, workspaceCurrency),
-                  durationMinutes,
                   published: form.published,
                   resultAssetPaths: remainingPhotos,
                   resultAssetLayouts: resultPhotoLayoutsForSavedItems(editorPhotos, editorLayouts),
@@ -889,9 +1041,8 @@ export default function AdminServicesPage() {
               : {
                   workspaceId,
                   ...copy,
-                  priceMinorUnits: priceMinor,
+                  ...pricingFields,
                   currency: overrideOrNull(form.currency, workspaceCurrency),
-                  durationMinutes,
                   resultAssetPaths: [] as string[],
                   resultAssetLayouts: [] as ServiceResultPhotoLayout[],
                   sortIndex: items.length + 1,
@@ -958,6 +1109,15 @@ export default function AdminServicesPage() {
         <ul className="space-y-3">
           {items.map((item) => {
             const photos = item.resultAssetPaths?.length ? item.resultAssetPaths : item.coverAssetPath ? [item.coverAssetPath] : [];
+            const pricing = resolveTreatmentPricing(item);
+            const priceLabel = `${formatMinorUnits(
+              catalogPriceAmount(pricing),
+              resolveDisplayCurrency(workspaceCurrency, item.currency),
+              intlLocale(locale),
+            )} ${isHourlyPricing(pricing) ? uiStrings(locale).perHourSuffix : ""}`.trim();
+            const durationLabel = isHourlyPricing(pricing)
+              ? formatDurationRange(hourlyMinMax(pricing).min, hourlyMinMax(pricing).max, locale)
+              : formatDurationForLocale(pricing.durationMinutes ?? item.durationMinutes, locale);
             return (
               <li key={item.id} className="glass-panel overflow-hidden rounded-2xl">
                 {photos.length > 0 ? (
@@ -991,13 +1151,7 @@ export default function AdminServicesPage() {
                       />
                     )}
                     <p className="mt-2 text-sm text-muted-foreground">
-                      {formatMinorUnits(
-                        item.priceMinorUnits,
-                        resolveDisplayCurrency(workspaceCurrency, item.currency),
-                        intlLocale(locale),
-                      )}{" "}
-                      ·{" "}
-                      {formatDurationForLocale(item.durationMinutes, locale)}
+                      {priceLabel} · {durationLabel}
                       {!item.published && ` · ${t.admin.hidden}`}
                     </p>
                   </div>
