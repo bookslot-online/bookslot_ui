@@ -255,6 +255,12 @@ export type BookslotAdminTranslations = {
   serviceCatalogDetailSizeSpaciousHint: string;
   serviceName: string;
   price: string;
+  pricingModeFixed: string;
+  pricingModeHourly: string;
+  pricePerHour: string;
+  minDuration: string;
+  maxDuration: string;
+  hourlyStepHint: string;
   currency: string;
   currencyHint: string;
   minutes: string;
@@ -666,6 +672,12 @@ const adminCs: BookslotAdminTranslations = {
   serviceCatalogDetailSizeSpaciousHint: "Delší texty a seznamy v ceně",
   serviceName: "Název",
   price: "Cena",
+  pricingModeFixed: "Pevná cena",
+  pricingModeHourly: "Hodinová sazba",
+  pricePerHour: "Cena za hodinu",
+  minDuration: "Minimální délka",
+  maxDuration: "Maximální délka",
+  hourlyStepHint: "Hosté volí délku po 30 minutách.",
   currency: "Měna",
   currencyHint: "Výchozí měna služeb. U konkrétní služby ji můžete změnit.",
   minutes: "Minuty",
@@ -966,6 +978,12 @@ const adminEn: BookslotAdminTranslations = {
   serviceCatalogDetailSizeSpaciousHint: "Long stories and bullet lists",
   serviceName: "Name",
   price: "Price",
+  pricingModeFixed: "Fixed price",
+  pricingModeHourly: "Hourly rate",
+  pricePerHour: "Price per hour",
+  minDuration: "Minimum duration",
+  maxDuration: "Maximum duration",
+  hourlyStepHint: "Guests pick a length in 30-minute steps.",
   currency: "Currency",
   currencyHint: "Default for new services. You can override it on a single service.",
   minutes: "Minutes",
@@ -1266,6 +1284,12 @@ const adminUk: BookslotAdminTranslations = {
   serviceCatalogDetailSizeSpaciousHint: "Довгі історії та списки «що входить»",
   serviceName: "Назва",
   price: "Ціна",
+  pricingModeFixed: "Фіксована ціна",
+  pricingModeHourly: "Погодинна ставка",
+  pricePerHour: "Ціна за годину",
+  minDuration: "Мінімальна тривалість",
+  maxDuration: "Максимальна тривалість",
+  hourlyStepHint: "Гість обирає тривалість кроком 30 хвилин.",
   currency: "Валюта",
   currencyHint: "За замовчуванням для нових послуг. На окремій послузі можна змінити.",
   minutes: "Хвилини",
@@ -1566,6 +1590,12 @@ const adminRu: BookslotAdminTranslations = {
   serviceCatalogDetailSizeSpaciousHint: "Длинные тексты и списки «что входит»",
   serviceName: "Название",
   price: "Цена",
+  pricingModeFixed: "Фиксированная цена",
+  pricingModeHourly: "Почасовая ставка",
+  pricePerHour: "Цена за час",
+  minDuration: "Минимальная длительность",
+  maxDuration: "Максимальная длительность",
+  hourlyStepHint: "Гость выбирает длительность шагом 30 минут.",
   currency: "Валюта",
   currencyHint: "По умолчанию для новых услуг. На отдельной услуге можно изменить.",
   minutes: "Минуты",
@@ -1866,6 +1896,12 @@ const adminDe: BookslotAdminTranslations = {
   serviceCatalogDetailSizeSpaciousHint: "Lange Texte und Aufzählungen",
   serviceName: "Name",
   price: "Preis",
+  pricingModeFixed: "Festpreis",
+  pricingModeHourly: "Stundensatz",
+  pricePerHour: "Preis pro Stunde",
+  minDuration: "Mindestdauer",
+  maxDuration: "Höchstdauer",
+  hourlyStepHint: "Gäste wählen die Dauer in 30-Minuten-Schritten.",
   currency: "Währung",
   currencyHint: "Standard für neue Leistungen. Bei einer einzelnen Leistung können Sie sie ändern.",
   minutes: "Minuten",
@@ -2166,6 +2202,12 @@ const adminFr: BookslotAdminTranslations = {
   serviceCatalogDetailSizeSpaciousHint: "Longs textes et listes détaillées",
   serviceName: "Nom",
   price: "Prix",
+  pricingModeFixed: "Prix fixe",
+  pricingModeHourly: "Tarif horaire",
+  pricePerHour: "Prix par heure",
+  minDuration: "Durée minimale",
+  maxDuration: "Durée maximale",
+  hourlyStepHint: "Le client choisit la durée par pas de 30 minutes.",
   currency: "Devise",
   currencyHint: "Par défaut pour les nouvelles prestations. Vous pouvez la changer sur une prestation.",
   minutes: "Minutes",
@@ -2848,17 +2890,44 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
   es: {
     ...en,
     account: accountEs,
-    admin: { ...en.admin, clientConsent: "Tengo el permiso de esta persona para guardar sus datos." },
+    admin: {
+      ...en.admin,
+      clientConsent: "Tengo el permiso de esta persona para guardar sus datos.",
+      pricingModeFixed: "Precio fijo",
+      pricingModeHourly: "Tarifa por hora",
+      pricePerHour: "Precio por hora",
+      minDuration: "Duración mínima",
+      maxDuration: "Duración máxima",
+      hourlyStepHint: "El cliente elige la duración en pasos de 30 minutos.",
+    },
   },
   "pt-BR": {
     ...en,
     account: accountPtBr,
-    admin: { ...en.admin, clientConsent: "Tenho a permissão desta pessoa para salvar os dados dela." },
+    admin: {
+      ...en.admin,
+      clientConsent: "Tenho a permissão desta pessoa para salvar os dados dela.",
+      pricingModeFixed: "Preço fixo",
+      pricingModeHourly: "Valor por hora",
+      pricePerHour: "Preço por hora",
+      minDuration: "Duração mínima",
+      maxDuration: "Duração máxima",
+      hourlyStepHint: "O cliente escolhe a duração em passos de 30 minutos.",
+    },
   },
   pl: {
     ...en,
     account: accountPl,
-    admin: { ...en.admin, clientConsent: "Mam zgodę tej osoby na zapisanie jej danych." },
+    admin: {
+      ...en.admin,
+      clientConsent: "Mam zgodę tej osoby na zapisanie jej danych.",
+      pricingModeFixed: "Cena stała",
+      pricingModeHourly: "Stawka godzinowa",
+      pricePerHour: "Cena za godzinę",
+      minDuration: "Minimalny czas",
+      maxDuration: "Maksymalny czas",
+      hourlyStepHint: "Gość wybiera długość co 30 minut.",
+    },
   },
 };
 

@@ -31,6 +31,11 @@ export type UiCopy = {
   servicesUncategorized: string;
   servicesNoMatch: string;
   stepPickDate: string;
+  stepPickDuration: string;
+  durationHoursNeeded: string;
+  perHourSuffix: string;
+  changeDuration: string;
+  noFreeSlotsForDuration: string;
   stepPickTime: string;
   stepYourDetails: string;
   flowHint: string;
@@ -40,6 +45,7 @@ export type UiCopy = {
   errWorkspace: string;
   errTreatment: string;
   errDateTime: string;
+  errDurationInvalid: string;
   errOutsideHours: string;
   errSlotConflict: string;
   errPast: string;
@@ -108,6 +114,11 @@ const en: UiCopy = {
   servicesUncategorized: "Other",
   servicesNoMatch: "No services match that search.",
   stepPickDate: "Pick a date",
+  stepPickDuration: "How long?",
+  durationHoursNeeded: "How many hours do you need?",
+  perHourSuffix: "/ h",
+  changeDuration: "Change duration",
+  noFreeSlotsForDuration: "No free times for this length. Try a shorter booking.",
   stepPickTime: "Pick a time",
   stepYourDetails: "Your details",
   flowHint: "Pick a service, choose a time, confirm — takes about a minute.",
@@ -117,6 +128,7 @@ const en: UiCopy = {
   errWorkspace: "Studio is unavailable.",
   errTreatment: "This service is unavailable.",
   errDateTime: "Invalid date or time.",
+  errDurationInvalid: "That duration is not available for this service.",
   errOutsideHours: "Outside opening hours.",
   errSlotConflict: "This time is already taken.",
   errPast: "Choose a future time.",
@@ -185,6 +197,11 @@ const cs: UiCopy = {
   servicesUncategorized: "Další",
   servicesNoMatch: "Žádná služba tomu neodpovídá.",
   stepPickDate: "Vyberte datum",
+  stepPickDuration: "Na jak dlouho?",
+  durationHoursNeeded: "Kolik hodin potřebujete?",
+  perHourSuffix: "/ h",
+  changeDuration: "Změnit délku",
+  noFreeSlotsForDuration: "Na tuto délku není volný termín. Zkuste kratší.",
   stepPickTime: "Vyberte čas",
   stepYourDetails: "Vaše údaje",
   flowHint: "Vyberte službu, termín a potvrďte — zabere to minutu.",
@@ -194,6 +211,7 @@ const cs: UiCopy = {
   errWorkspace: "Studio není dostupné.",
   errTreatment: "Služba není dostupná.",
   errDateTime: "Neplatné datum nebo čas.",
+  errDurationInvalid: "Tato délka u služby není dostupná.",
   errOutsideHours: "Mimo otevírací dobu.",
   errSlotConflict: "Tento termín je již obsazený.",
   errPast: "Zvolte budoucí termín.",
@@ -262,6 +280,11 @@ const uk: UiCopy = {
   servicesUncategorized: "Інше",
   servicesNoMatch: "Нічого не знайдено за цим запитом.",
   stepPickDate: "Оберіть дату",
+  stepPickDuration: "На скільки?",
+  durationHoursNeeded: "На скільки годин вам потрібно?",
+  perHourSuffix: "/ год",
+  changeDuration: "Змінити тривалість",
+  noFreeSlotsForDuration: "На таку тривалість немає вільного часу. Спробуйте коротше.",
   stepPickTime: "Оберіть час",
   stepYourDetails: "Ваші дані",
   flowHint: "Оберіть послугу, час і підтвердіть — хвилина часу.",
@@ -271,6 +294,7 @@ const uk: UiCopy = {
   errWorkspace: "Студія недоступна.",
   errTreatment: "Послуга недоступна.",
   errDateTime: "Невірна дата або час.",
+  errDurationInvalid: "Така тривалість недоступна для цієї послуги.",
   errOutsideHours: "Поза годинами роботи.",
   errSlotConflict: "Цей час уже зайнятий.",
   errPast: "Оберіть майбутній час.",
@@ -339,6 +363,11 @@ const ru: UiCopy = {
   servicesUncategorized: "Другое",
   servicesNoMatch: "Ничего не найдено по этому запросу.",
   stepPickDate: "Выберите дату",
+  stepPickDuration: "На сколько?",
+  durationHoursNeeded: "На сколько часов вам нужно?",
+  perHourSuffix: "/ ч",
+  changeDuration: "Изменить длительность",
+  noFreeSlotsForDuration: "На такую длительность нет свободного времени. Попробуйте короче.",
   stepPickTime: "Выберите время",
   stepYourDetails: "Ваши данные",
   flowHint: "Выберите услугу, время и подтвердите — минута.",
@@ -348,6 +377,7 @@ const ru: UiCopy = {
   errWorkspace: "Студия недоступна.",
   errTreatment: "Услуга недоступна.",
   errDateTime: "Неверная дата или время.",
+  errDurationInvalid: "Такая длительность недоступна для этой услуги.",
   errOutsideHours: "Вне часов работы.",
   errSlotConflict: "Это время уже занято.",
   errPast: "Выберите будущее время.",
@@ -411,11 +441,17 @@ const de: UiCopy = {
   back: "Zurück",
   stepPickService: "Leistung wählen",
   stepPickDate: "Datum wählen",
+  stepPickDuration: "Wie lange?",
+  durationHoursNeeded: "Wie viele Stunden brauchen Sie?",
+  perHourSuffix: "/ Std",
+  changeDuration: "Dauer ändern",
+  noFreeSlotsForDuration: "Für diese Dauer ist kein Termin frei. Kürzer versuchen.",
   stepPickTime: "Uhrzeit wählen",
   stepYourDetails: "Ihre Daten",
   flowHint: "Leistung, Zeit, bestätigen — etwa eine Minute.",
   scrollToBook: "Jetzt buchen",
   errGeneric: "Buchung fehlgeschlagen.",
+  errDurationInvalid: "Diese Dauer ist für die Leistung nicht verfügbar.",
   errOutsideHours: "Außerhalb der Öffnungszeiten.",
   errSlotConflict: "Dieser Termin ist bereits belegt.",
   errPast: "Bitte eine zukünftige Zeit wählen.",
@@ -458,10 +494,16 @@ const fr: UiCopy = {
   back: "Retour",
   stepPickService: "Choisir une prestation",
   stepPickDate: "Choisir une date",
+  stepPickDuration: "Combien de temps ?",
+  durationHoursNeeded: "Combien d’heures vous faut-il ?",
+  perHourSuffix: "/ h",
+  changeDuration: "Modifier la durée",
+  noFreeSlotsForDuration: "Pas de créneau pour cette durée. Essayez plus court.",
   stepPickTime: "Choisir une heure",
   stepYourDetails: "Vos coordonnées",
   flowHint: "Prestation, créneau, confirmation — une minute.",
   scrollToBook: "Réserver",
+  errDurationInvalid: "Cette durée n’est pas disponible pour cette prestation.",
   errOutsideHours: "Hors des horaires d'ouverture.",
   errSlotConflict: "Ce créneau est déjà pris.",
   errPast: "Choisissez un horaire futur.",
@@ -504,10 +546,16 @@ const es: UiCopy = {
   back: "Atrás",
   stepPickService: "Elegir servicio",
   stepPickDate: "Elegir fecha",
+  stepPickDuration: "¿Cuánto tiempo?",
+  durationHoursNeeded: "¿Cuántas horas necesita?",
+  perHourSuffix: "/ h",
+  changeDuration: "Cambiar duración",
+  noFreeSlotsForDuration: "No hay hueco para esa duración. Pruebe una más corta.",
   stepPickTime: "Elegir hora",
   stepYourDetails: "Sus datos",
   flowHint: "Servicio, hora, confirmar — un minuto.",
   scrollToBook: "Reservar",
+  errDurationInvalid: "Esa duración no está disponible para este servicio.",
   errOutsideHours: "Fuera del horario de apertura.",
   errSlotConflict: "Ese horario ya está ocupado.",
   errPast: "Elija un horario futuro.",
@@ -545,11 +593,17 @@ const pl: UiCopy = {
   hours: "Godziny otwarcia",
   stepPickService: "Wybierz usługę",
   stepPickDate: "Wybierz datę",
+  stepPickDuration: "Jak długo?",
+  durationHoursNeeded: "Na ile godzin potrzebujesz?",
+  perHourSuffix: "/ godz",
+  changeDuration: "Zmień czas trwania",
+  noFreeSlotsForDuration: "Brak wolnego terminu na tę długość. Spróbuj krócej.",
   stepPickTime: "Wybierz godzinę",
   stepYourDetails: "Twoje dane",
   flowHint: "Usługa, termin, potwierdzenie — minuta.",
   scrollToBook: "Zarezerwuj",
   errGeneric: "Nie udało się utworzyć rezerwacji.",
+  errDurationInvalid: "Taka długość nie jest dostępna dla tej usługi.",
   errOutsideHours: "Poza godzinami otwarcia.",
   errSlotConflict: "Ten termin jest zajęty.",
   errPast: "Wybierz przyszły termin.",
@@ -568,6 +622,12 @@ const pl: UiCopy = {
 
 const ptBR: UiCopy = {
   ...es,
+  stepPickDuration: "Por quanto tempo?",
+  durationHoursNeeded: "Quantas horas você precisa?",
+  perHourSuffix: "/ h",
+  changeDuration: "Alterar duração",
+  noFreeSlotsForDuration: "Não há horário para essa duração. Tente uma mais curta.",
+  errDurationInvalid: "Essa duração não está disponível para este serviço.",
   bookingConsent:
     "Concordo que este salão e o Bookslot usem meu nome e telefone para fazer este agendamento.",
 };
