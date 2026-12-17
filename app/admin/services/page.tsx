@@ -902,7 +902,7 @@ export default function AdminServicesPage() {
                 <label className="text-sm">
                   {t.admin.hours}
                   <input
-                    className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
+                    className="field-control mt-1"
                     value={form.minHours}
                     onChange={(e) => setForm((f) => ({ ...f, minHours: e.target.value }))}
                     inputMode="numeric"
@@ -913,9 +913,10 @@ export default function AdminServicesPage() {
                 <label className="text-sm">
                   {t.admin.minutes}
                   <select
-                    className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
+                    className="field-control field-control-select mt-1"
                     value={form.minMinutes}
                     onChange={(e) => setForm((f) => ({ ...f, minMinutes: e.target.value }))}
+                    suppressHydrationWarning
                   >
                     <option value="0">0</option>
                     <option value="30">30</option>
@@ -927,7 +928,7 @@ export default function AdminServicesPage() {
                 <label className="text-sm">
                   {t.admin.hours}
                   <input
-                    className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
+                    className="field-control mt-1"
                     value={form.maxHours}
                     onChange={(e) => setForm((f) => ({ ...f, maxHours: e.target.value }))}
                     inputMode="numeric"
@@ -938,9 +939,10 @@ export default function AdminServicesPage() {
                 <label className="text-sm">
                   {t.admin.minutes}
                   <select
-                    className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
+                    className="field-control field-control-select mt-1"
                     value={form.maxMinutes}
                     onChange={(e) => setForm((f) => ({ ...f, maxMinutes: e.target.value }))}
+                    suppressHydrationWarning
                   >
                     <option value="0">0</option>
                     <option value="30">30</option>

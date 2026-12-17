@@ -1,12 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import {
-  parseSalonLetterIconVersion,
-  salonAppleIconHref,
-  salonIconHref,
-  salonLetterMarkDataHref,
-} from "@/lib/bookslot/salonTab";
+import { salonTabIconLinks } from "@/lib/bookslot/salonTab";
 
 function upsertIcon(rel: string, href: string, type: string, sizes: string) {
   const current = [...document.querySelectorAll<HTMLLinkElement>(`link[rel='${rel}']`)];
@@ -31,16 +26,12 @@ export function SalonTabBrand({ title, iconVersion }: { title: string; iconVersi
   useEffect(() => {
     const name = title.trim();
     if (name) document.title = name;
-    const letterMark = parseSalonLetterIconVersion(iconVersion);
-    const png = letterMark ? salonLetterMarkDataHref(letterMark.letter, letterMark.accent) : salonIconHref(iconVersion);
-    const apple = salonAppleIconHref(iconVersion);
-    const iconType = letterMark ? "image/svg+xml" : "image/png";
-    const iconSizes = letterMark ? "any" : "64x64";
+    const { png, ico, apple } = salonTabIconLinks(iconVersion);
 
     const apply = () => {
-      upsertIcon("icon", png, iconType, iconSizes);
-      upsertIcon("shortcut icon", png, iconType, iconSizes);
-      upsertIcon("apple-touch-icon", apple, "image/png", "180x180");
+      upsertIcon("icon", png.href, png.type, png.sizes);
+      upsertIcon("shortcut icon", ico.href, ico.type, ico.sizes);
+      upsertIcon("apple-touch-icon", apple.href, apple.type, apple.sizes);
     };
     apply();
     const observer = new MutationObserver(apply);

@@ -4,6 +4,7 @@ import {
   isPlatformIconVersion,
   parseSalonLetterIconVersion,
   platformAppleIconHref,
+  platformIcoHref,
   platformIconHref,
   resolvePublicAssetFile,
   salonIcoHref,
@@ -12,6 +13,7 @@ import {
   salonLetterMarkDataHref,
   salonLetterMarkSvg,
   salonMarkLetter,
+  salonTabIconLinks,
   salonTabTitle,
   shouldUsePlatformMark,
 } from "./salonTab";
@@ -52,6 +54,10 @@ describe("salon mark", () => {
       accent: "#2a7564",
       letter: "І",
     });
+    expect(parseSalonLetterIconVersion("bmp1:#2a7564:І:v7")).toEqual({
+      accent: "#2a7564",
+      letter: "І",
+    });
     expect(parseSalonLetterIconVersion("/assets/demo/velvet-mark.svg:circle")).toBeNull();
   });
 
@@ -61,13 +67,27 @@ describe("salon mark", () => {
     expect(decodeURIComponent(href)).toContain('fill="#a33d4a"');
     expect(decodeURIComponent(href)).toContain(">K</text>");
   });
+
+  it("uses PNG + BMP ICO for letter-mark tabs, not SVG, so WebKit can paint them", () => {
+    const version = salonIconVersion(undefined, "#a33d4a", "K");
+    expect(parseSalonLetterIconVersion(version)).toEqual({ accent: "#a33d4a", letter: "K" });
+    const links = salonTabIconLinks(version);
+    expect(links.png.href).toBe(salonIconHref(version));
+    expect(links.png.type).toBe("image/png");
+    expect(links.png.href.startsWith("data:")).toBe(false);
+    expect(links.ico.href).toBe(salonIcoHref(version));
+    expect(links.ico.type).toBe("image/x-icon");
+    expect(links.ico.href).toContain("/favicon.ico?");
+  });
 });
 
 describe("platform tab icon", () => {
   it("names the Bookslot mark so a salon host cannot override it", () => {
     expect(platformIconHref()).toBe("/icon?v=png2%3Aplatform");
+    expect(platformIcoHref()).toBe("/favicon.ico?v=bmp1%3Aplatform");
     expect(platformAppleIconHref()).toBe("/apple-icon?v=png2%3Aplatform");
     expect(isPlatformIconVersion("png2:platform")).toBe(true);
+    expect(isPlatformIconVersion("bmp1:platform")).toBe(true);
     expect(isPlatformIconVersion("png2:#a33d4a:K:v7")).toBe(false);
     expect(isPlatformIconVersion("/assets/demo/velvet-mark.svg:circle")).toBe(false);
   });
@@ -91,7 +111,7 @@ describe("salon icon href", () => {
       "/icon?v=png2%3A%2Fassets%2Fdemo%2Fvelvet-mark.svg%3Acircle",
     );
     expect(salonIcoHref("/assets/demo/velvet-mark.svg:circle")).toBe(
-      "/favicon.ico?v=png2%3A%2Fassets%2Fdemo%2Fvelvet-mark.svg%3Acircle",
+      "/favicon.ico?v=bmp1%3A%2Fassets%2Fdemo%2Fvelvet-mark.svg%3Acircle",
     );
   });
 });

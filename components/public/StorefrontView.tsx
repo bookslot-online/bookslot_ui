@@ -31,6 +31,7 @@ import { SalonSocialLinks } from "@/components/salon/SalonSocialLinks";
 import { SalonBookingMount } from "@/components/salon/SalonBookingMount";
 import type { ServiceCatalogLayoutOptions } from "@/lib/bookslot/serviceCatalogLayout";
 import { uniqueAssetPaths } from "@/lib/bookslot/uniqueAssetPaths";
+import { DEFAULT_BOOKING_LEAD_DAYS } from "@/lib/bookslot/bookingLeadDays";
 import { legalStrings, salonFooterCopy } from "@/lib/i18n/legal-strings";
 import "@/app/salon/salon.css";
 
@@ -207,7 +208,7 @@ export function StorefrontView({
           workspaceId={workspace.id}
           locale={locale}
           copy={copy}
-          bookingLeadDays={storefront.bookingLeadDays ?? 14}
+          bookingLeadDays={storefront.bookingLeadDays ?? DEFAULT_BOOKING_LEAD_DAYS}
           defaultCurrency={workspace.defaultCurrency}
           serviceCatalogLayout={serviceCatalogLayout}
           confirmBlockedHint={unclaimed ? platformClaimStrings(locale).bookingConfirmBlockedHint : undefined}

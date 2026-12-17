@@ -185,6 +185,14 @@ export type BookslotAdminTranslations = {
   heroFitHintContain: string;
   heroFitHintCover: string;
   siteSectionBooking: string;
+  siteSectionBookingHint: string;
+  bookingLeadDays: string;
+  bookingLeadDaysHint: string;
+  bookingLeadDays1Week: string;
+  bookingLeadDays2Weeks: string;
+  bookingLeadDays3Weeks: string;
+  bookingLeadDays1Month: string;
+  bookingLeadDaysNDays: string;
   accentColor: string;
   customHex: string;
   brandThemeLight: string;
@@ -609,6 +617,14 @@ const adminCs: BookslotAdminTranslations = {
   heroFitHintContain: "Hosté vidí snímek celý.",
   heroFitHintCover: "Přetáhněte foto a vyberte, co zůstane v záběru.",
   siteSectionBooking: "Rezervace",
+  siteSectionBookingHint: "Měna služeb a jak daleko dopředu můžou hosté rezervovat.",
+  bookingLeadDays: "Rezervace dopředu",
+  bookingLeadDaysHint: "V kalendáři uvidí jen data v tomto okně.",
+  bookingLeadDays1Week: "1 týden",
+  bookingLeadDays2Weeks: "2 týdny",
+  bookingLeadDays3Weeks: "3 týdny",
+  bookingLeadDays1Month: "1 měsíc",
+  bookingLeadDaysNDays: "{n} dní",
   accentColor: "Barva značky",
   customHex: "Vlastní hex",
   brandThemeLight: "Světlá",
@@ -926,6 +942,14 @@ const adminEn: BookslotAdminTranslations = {
   heroFitHintContain: "Guests see the full photograph.",
   heroFitHintCover: "Drag the photo to choose what stays in frame.",
   siteSectionBooking: "Booking",
+  siteSectionBookingHint: "Service currency and how far ahead guests can book.",
+  bookingLeadDays: "How far ahead guests can book",
+  bookingLeadDaysHint: "The booking calendar only offers dates in this window.",
+  bookingLeadDays1Week: "1 week",
+  bookingLeadDays2Weeks: "2 weeks",
+  bookingLeadDays3Weeks: "3 weeks",
+  bookingLeadDays1Month: "1 month",
+  bookingLeadDaysNDays: "{n} days",
   accentColor: "Brand color",
   customHex: "Custom hex",
   brandThemeLight: "Light",
@@ -1243,6 +1267,14 @@ const adminUk: BookslotAdminTranslations = {
   heroFitHintContain: "Гості бачать знімок повністю.",
   heroFitHintCover: "Посунь фото, щоб обрати, що лишається в кадрі.",
   siteSectionBooking: "Бронювання",
+  siteSectionBookingHint: "Валюта послуг і на скільки днів наперед можна записатись.",
+  bookingLeadDays: "На скільки днів наперед можна записатись",
+  bookingLeadDaysHint: "У календарі гості бачитимуть лише дати в цьому вікні.",
+  bookingLeadDays1Week: "1 тиждень",
+  bookingLeadDays2Weeks: "2 тижні",
+  bookingLeadDays3Weeks: "3 тижні",
+  bookingLeadDays1Month: "1 місяць",
+  bookingLeadDaysNDays: "{n} днів",
   accentColor: "Колір бренду",
   customHex: "Власний hex",
   brandThemeLight: "Світла тема",
@@ -1560,6 +1592,14 @@ const adminRu: BookslotAdminTranslations = {
   heroFitHintContain: "Гости видят снимок целиком.",
   heroFitHintCover: "Подвиньте фото, чтобы выбрать кадр.",
   siteSectionBooking: "Бронирование",
+  siteSectionBookingHint: "Валюта услуг и насколько заранее гости могут записаться.",
+  bookingLeadDays: "Насколько заранее можно записаться",
+  bookingLeadDaysHint: "В календаре гости увидят только даты в этом окне.",
+  bookingLeadDays1Week: "1 неделя",
+  bookingLeadDays2Weeks: "2 недели",
+  bookingLeadDays3Weeks: "3 недели",
+  bookingLeadDays1Month: "1 месяц",
+  bookingLeadDaysNDays: "{n} дней",
   accentColor: "Цвет бренда",
   customHex: "Свой hex",
   brandThemeLight: "Светлая тема",
@@ -1877,6 +1917,14 @@ const adminDe: BookslotAdminTranslations = {
   heroFitHintContain: "Gäste sehen das komplette Foto.",
   heroFitHintCover: "Ziehen Sie das Foto, um den Ausschnitt zu wählen.",
   siteSectionBooking: "Buchung",
+  siteSectionBookingHint: "Währung der Leistungen und wie weit im Voraus Gäste buchen können.",
+  bookingLeadDays: "Buchung im Voraus",
+  bookingLeadDaysHint: "Im Kalender erscheinen nur Termine in diesem Zeitraum.",
+  bookingLeadDays1Week: "1 Woche",
+  bookingLeadDays2Weeks: "2 Wochen",
+  bookingLeadDays3Weeks: "3 Wochen",
+  bookingLeadDays1Month: "1 Monat",
+  bookingLeadDaysNDays: "{n} Tage",
   accentColor: "Markenfarbe",
   customHex: "Eigenes Hex",
   brandThemeLight: "Hell",
@@ -2194,6 +2242,14 @@ const adminFr: BookslotAdminTranslations = {
   heroFitHintContain: "Les visiteurs voient la photo entière.",
   heroFitHintCover: "Glissez la photo pour choisir le cadrage.",
   siteSectionBooking: "Réservation",
+  siteSectionBookingHint: "Devise des prestations et jusqu’où les clients peuvent réserver.",
+  bookingLeadDays: "Réservation à l’avance",
+  bookingLeadDaysHint: "Le calendrier n’affiche que les dates dans cette fenêtre.",
+  bookingLeadDays1Week: "1 semaine",
+  bookingLeadDays2Weeks: "2 semaines",
+  bookingLeadDays3Weeks: "3 semaines",
+  bookingLeadDays1Month: "1 mois",
+  bookingLeadDaysNDays: "{n} jours",
   accentColor: "Couleur de marque",
   customHex: "Hex personnalisé",
   brandThemeLight: "Thème clair",

@@ -4,7 +4,9 @@ import { cookies, headers } from "next/headers";
 import { readLocaleFromToken } from "@/lib/auth/jwtWorkspace";
 import { resolveBookslotServerSrc } from "@/lib/bookslot/assetUrl";
 import { fetchWorkspaceByHost } from "@/lib/bookslot/publicApi";
+import { pngToIco } from "@/lib/bookslot/pngToIco";
 import {
+  ICO_ICON_SIZE,
   imageBytesToDataUrl,
   salonLetterMarkPng,
   salonLogoMarkPng,
@@ -61,7 +63,12 @@ export async function hostMarkPng(hostLabel: string | null, size: number) {
     return salonLetterMarkPng(requested.letter, requested.accent, MARK_HEADERS, size);
   }
 
-  const workspace = await fetchWorkspaceByHost(hostLabel);
+  let workspace = null;
+  try {
+    workspace = await fetchWorkspaceByHost(hostLabel);
+  } catch {
+    workspace = null;
+  }
   if (!workspace) {
     return salonLetterMarkPng(salonMarkLetter(hostLabel), undefined, MARK_HEADERS, size);
   }
@@ -104,4 +111,27 @@ export async function hostMarkPngResponse(hostLabel: string | null, size: number
       Vary: MARK_HEADERS.Vary,
     },
   });
+}
+
+/** 24-bit BMP ICO. WebKit (Safari / DuckDuckGo on Mac) cannot paint PNG favicons with alpha. */
+export function icoResponseFromPng(
+  png: Uint8Array,
+  size: number,
+  cacheHeaders: Record<string, string>,
+): Response {
+  const ico = pngToIco(png, size, size);
+  return new Response(ico, {
+    headers: {
+      "Content-Type": "image/x-icon",
+      "Content-Length": String(ico.byteLength),
+      "Cache-Control": cacheHeaders["Cache-Control"] ?? MARK_HEADERS["Cache-Control"],
+      Vary: cacheHeaders.Vary ?? MARK_HEADERS.Vary,
+    },
+  });
+}
+
+export async function hostMarkIcoResponse(hostLabel: string | null): Promise<Response> {
+  const image = await hostMarkPng(hostLabel, ICO_ICON_SIZE);
+  const png = Buffer.from(await image.arrayBuffer());
+  return icoResponseFromPng(png, ICO_ICON_SIZE, MARK_HEADERS);
 }

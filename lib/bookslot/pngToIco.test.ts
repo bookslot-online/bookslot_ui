@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { pngToIco } from "./pngToIco";
+import { icoResponseFromPng } from "./hostMarkPng";
 import { salonLetterMarkPng } from "./salonLetterMarkImage";
 
 const PIXEL = Buffer.from(
@@ -44,5 +45,15 @@ describe("pngToIco", () => {
     expect(topLeft & 0x80).toBe(0x80);
     const centerRow = ico[andBase + 15 * andRow + 2] ?? 0;
     expect(centerRow & 0x80).toBe(0);
+  });
+
+  it("serves BMP ICO as image/x-icon, not PNG, for /favicon.ico", async () => {
+    const png = Buffer.from(await salonLetterMarkPng("K", "#a33d4a", {}, 32).arrayBuffer());
+    const res = icoResponseFromPng(png, 32, { "Cache-Control": "public, max-age=0, must-revalidate" });
+    expect(res.headers.get("Content-Type")).toBe("image/x-icon");
+    const body = Buffer.from(await res.arrayBuffer());
+    expect(body.subarray(0, 8).toString("hex")).not.toBe("89504e470d0a1a0a");
+    expect(body.readUInt16LE(2)).toBe(1);
+    expect(body.readUInt16LE(12)).toBe(24);
   });
 });

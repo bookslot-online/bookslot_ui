@@ -24,7 +24,10 @@ export const metadata: Metadata = {
     statusBarStyle: "default",
   },
   icons: {
-    icon: [{ url: "/icon?v=png2", type: "image/png", sizes: "64x64" }],
+    icon: [
+      { url: "/icon?v=png2", type: "image/png", sizes: "64x64" },
+      { url: "/favicon.ico?v=bmp1", type: "image/x-icon", sizes: "32x32" },
+    ],
     apple: [{ url: "/apple-icon?v=png2", type: "image/png", sizes: "180x180" }],
   },
 };
@@ -34,6 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="uk" className={`${brandFont.variable} h-full`} suppressHydrationWarning>
       <head>
         <link rel="icon" href="/icon?v=png2" type="image/png" sizes="64x64" />
+        <link rel="shortcut icon" href="/favicon.ico?v=bmp1" type="image/x-icon" sizes="32x32" />
         <link rel="apple-touch-icon" href="/apple-icon?v=png2" type="image/png" sizes="180x180" />
       </head>
       <body className="min-h-full flex flex-col antialiased" suppressHydrationWarning>

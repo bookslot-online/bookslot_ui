@@ -28,8 +28,10 @@ export function salonMarkLetter(title: string): string {
 }
 
 const ICON_CACHE = "png2";
+const ICO_CACHE = "bmp1";
 const PLATFORM_VERSION = "platform";
 const LETTER_MARK_VERSION = /^#([0-9a-fA-F]{6}):(.+):v7$/;
+const VERSION_PREFIXES = [`${ICON_CACHE}:`, `${ICO_CACHE}:`];
 
 /** Cache-busting href for the salon PNG tab icon. Letter-mark `v` carries accent + letter. */
 export function salonIconHref(version: string): string {
@@ -39,6 +41,10 @@ export function salonIconHref(version: string): string {
 /** Bookslot mark; wins over salon host branding. */
 export function platformIconHref(): string {
   return `/icon?v=${encodeURIComponent(`${ICON_CACHE}:${PLATFORM_VERSION}`)}`;
+}
+
+export function platformIcoHref(): string {
+  return `/favicon.ico?v=${encodeURIComponent(`${ICO_CACHE}:${PLATFORM_VERSION}`)}`;
 }
 
 export function platformAppleIconHref(): string {
@@ -53,9 +59,22 @@ export function shouldUsePlatformMark(hostLabel: string | null, iconVersion: str
   return isPlatformIconVersion(iconVersion) || !hostLabel;
 }
 
-/** Implicit `/favicon.ico` fetch; the route returns the same circular PNG. */
+/** Implicit `/favicon.ico` fetch; BMP ICO so WebKit / DuckDuckGo can paint it. */
 export function salonIcoHref(version: string): string {
-  return `/favicon.ico?v=${encodeURIComponent(`${ICON_CACHE}:${version}`)}`;
+  return `/favicon.ico?v=${encodeURIComponent(`${ICO_CACHE}:${version}`)}`;
+}
+
+/** Tab links that WebKit can paint. Never SVG data URLs — DuckDuckGo ignores those. */
+export function salonTabIconLinks(version: string): {
+  png: { href: string; type: "image/png"; sizes: "64x64" };
+  ico: { href: string; type: "image/x-icon"; sizes: "32x32" };
+  apple: { href: string; type: "image/png"; sizes: "180x180" };
+} {
+  return {
+    png: { href: salonIconHref(version), type: "image/png", sizes: "64x64" },
+    ico: { href: salonIcoHref(version), type: "image/x-icon", sizes: "32x32" },
+    apple: { href: salonAppleIconHref(version), type: "image/png", sizes: "180x180" },
+  };
 }
 
 export function salonAppleIconHref(version: string): string {
@@ -72,7 +91,10 @@ export function salonIconVersion(logoPath: string | undefined, accent: string, l
 export function salonIconVersionPayload(raw: string | null | undefined): string {
   const value = raw?.trim() ?? "";
   if (!value) return "";
-  return value.startsWith(`${ICON_CACHE}:`) ? value.slice(ICON_CACHE.length + 1) : value;
+  for (const prefix of VERSION_PREFIXES) {
+    if (value.startsWith(prefix)) return value.slice(prefix.length);
+  }
+  return value;
 }
 
 export function parseSalonLetterIconVersion(

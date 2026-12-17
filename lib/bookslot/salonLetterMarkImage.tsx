@@ -5,6 +5,7 @@ import { accentForeground, normalizeHex } from "@/lib/theme/salonAccent";
 
 export const SALON_MARK_SIZE = 256;
 export const TAB_ICON_SIZE = 64;
+export const ICO_ICON_SIZE = 32;
 export const APPLE_ICON_SIZE = 180;
 
 /** Circle on a transparent canvas. Chrome only skips its rounded-square mask when corners are alpha. */

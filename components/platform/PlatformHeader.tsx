@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { AccountMenu } from "@/components/platform/AccountMenu";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
-import { platformAppleIconHref, platformIconHref } from "@/lib/bookslot/salonTab";
+import { platformAppleIconHref, platformIcoHref, platformIconHref } from "@/lib/bookslot/salonTab";
 import { platformStrings } from "@/lib/i18n/platform-strings";
 import "./brand.css";
 
@@ -31,10 +31,11 @@ function upsertIcon(rel: string, href: string, type: string, sizes: string) {
 export function BrandTabIcon() {
   useEffect(() => {
     const png = platformIconHref();
+    const ico = platformIcoHref();
     const apple = platformAppleIconHref();
     const apply = () => {
       upsertIcon("icon", png, "image/png", "64x64");
-      upsertIcon("shortcut icon", png, "image/png", "64x64");
+      upsertIcon("shortcut icon", ico, "image/x-icon", "32x32");
       upsertIcon("apple-touch-icon", apple, "image/png", "180x180");
     };
     apply();
