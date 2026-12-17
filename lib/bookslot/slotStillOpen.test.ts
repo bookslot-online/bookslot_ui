@@ -36,6 +36,17 @@ describe("afterAvailabilityRefresh", () => {
     ).toEqual({ slotGone: true, bounceToTime: true });
   });
 
+  it("sends the guest back from questions when the chosen time disappeared", () => {
+    expect(
+      afterAvailabilityRefresh({
+        slotsByDate: { "2026-11-20": [{ startsAt: "2026-11-20T10:15:00Z" }] },
+        date: "2026-11-20",
+        startsAt: "2026-11-20T11:15:00Z",
+        step: "questions",
+      }),
+    ).toEqual({ slotGone: true, bounceToTime: true });
+  });
+
   it("clears the selection on the time step without changing step", () => {
     expect(
       afterAvailabilityRefresh({

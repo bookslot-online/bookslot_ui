@@ -24,6 +24,6 @@ export function afterAvailabilityRefresh({
   const slotGone = Boolean(startsAt) && !slotStillOpen(slotsByDate, date, startsAt);
   return {
     slotGone,
-    bounceToTime: slotGone && step === "contact",
+    bounceToTime: slotGone && (step === "contact" || step === "questions"),
   };
 }
