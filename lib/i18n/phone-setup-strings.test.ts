@@ -27,15 +27,17 @@ const KEYS: (keyof PhoneSetupCopy)[] = [
   "inAppAndroidBody",
   "inAppAndroidAction",
   "desktopHint",
-  "iosNote",
+  "safariBanner",
+  "helpCta",
+  "finishCta",
   "stepShareTitle",
   "stepShareBody",
+  "stepIosSeeMoreTitle",
+  "stepIosSeeMoreBody",
   "stepIosAddTitle",
   "stepIosAddBody",
   "stepIosConfirmTitle",
   "stepIosConfirmBody",
-  "stepOpenIconTitle",
-  "stepOpenIconBody",
   "stepAllowTitle",
   "stepAllowBody",
   "stepAllowCta",
@@ -69,15 +71,17 @@ describe("phoneSetupStrings", () => {
   it("keeps Ukrainian as the quality bar and English independent", () => {
     const uk = phoneSetupStrings("uk");
     const en = phoneSetupStrings("en");
-    expect(uk.title).toMatch(/телефон/i);
-    expect(uk.pickTitle).toMatch(/телефон/i);
-    expect(uk.switchToAndroid).toBe("В мене Android");
-    expect(uk.switchToIphone).toBe("В мене iPhone");
-    expect(uk.stepShareBody.toLowerCase()).toMatch(/квадрат/);
-    expect(uk.stepOpenIconBody.toLowerCase()).toMatch(/значк/);
-    expect(uk.stepOpenIconBody.toLowerCase()).not.toMatch(/вкладк[аи].*safari.*сповіщ/);
-    expect(en.title.toLowerCase()).toMatch(/phone/);
-    expect(en.stepShareBody.toLowerCase()).toMatch(/square/);
+    expect(uk.stepShareTitle).toBe("Поширити");
+    expect(uk.stepIosSeeMoreTitle).toBe("Переглянути ще");
+    expect(uk.stepIosAddTitle).toBe("На Початковий екран");
+    expect(uk.stepIosConfirmTitle).toBe("Додати");
+    expect(uk.helpCta).toBe("Не виходить? Знайти в Google");
+    expect(uk.safariBanner).toMatch(/Safari/);
+    expect(uk.stepShareBody).toMatch(/bookslot\.online/);
+    expect(uk.stepShareBody.toLowerCase()).not.toMatch(/квадрат зі стрілкою вгору/);
+    expect(uk.stepAllowDeniedIosBody.toLowerCase()).not.toMatch(/натиснула/);
+    expect(en.stepShareTitle).toBe("Share");
+    expect(en.stepIosSeeMoreTitle).toBe("See More");
     expect(en.later).toBe("Later");
   });
 
@@ -86,11 +90,10 @@ describe("phoneSetupStrings", () => {
       const copy = phoneSetupStrings(locale);
       // Canonical English warns "not from the Safari tab"; strip that so the regex
       // still catches claims that alerts work from a Safari tab.
-      const blob = `${copy.stepOpenIconBody} ${copy.doneBody} ${copy.stepAllowBody} ${copy.iosNote}`
+      const blob = `${copy.stepIosConfirmBody} ${copy.doneBody} ${copy.stepAllowBody}`
         .toLowerCase()
         .replaceAll("not from the safari tab", "");
       expect(blob, locale).not.toMatch(/safari tab/);
-      expect(copy.stepOpenIconBody.toLowerCase(), locale).toMatch(/icon|значк|икон|ikon|símbolo|icone|icône|ícone/);
     }
   });
 

@@ -58,7 +58,7 @@ export function phoneSetupStepCopy(
   const ios = view.platform === "ios";
   if (view.step === "share-or-menu") {
     return ios
-      ? { title: copy.stepShareTitle, body: copy.stepShareBody, action: null, note: copy.iosNote, art: "share" }
+      ? { title: copy.stepShareTitle, body: copy.stepShareBody, action: null, note: null, art: "share" }
       : { title: copy.stepAndroidMenuTitle, body: copy.stepAndroidMenuBody, action: null, note: null, art: "menu" };
   }
   if (view.step === "add-to-home") {
@@ -76,9 +76,6 @@ export function phoneSetupStepCopy(
           note: null,
           art: "confirm",
         };
-  }
-  if (view.step === "open-icon") {
-    return { title: copy.stepOpenIconTitle, body: copy.stepOpenIconBody, action: null, note: null, art: "icon" };
   }
   const body =
     allowKind === "settings-recovery"
