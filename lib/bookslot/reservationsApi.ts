@@ -16,6 +16,7 @@ export type CreateReservationBody = {
   visitorLocale: string;
   guestConsentAt: string;
   bookingAnswers?: { questionId: string; answer: string }[];
+  durationMinutes?: number;
 };
 
 export async function requestReservation(body: CreateReservationBody): Promise<ReservationPublicDto> {

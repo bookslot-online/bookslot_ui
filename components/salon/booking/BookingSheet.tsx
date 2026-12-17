@@ -11,6 +11,15 @@ import { afterAvailabilityRefresh, slotStillOpen } from "@/lib/bookslot/slotStil
 import { formatDurationForLocale } from "@/lib/bookslot/formatDuration";
 import { resolveDisplayCurrency } from "@/lib/bookslot/currency";
 import { formatMinorUnits, pickLocalized } from "@/lib/bookslot/localized";
+import { catalogDurationLabel, catalogPriceLabel } from "@/lib/bookslot/treatmentDisplay";
+import {
+  hourlyDurationOptions,
+  hourlyMinMax,
+  isHourlyPricing,
+  quoteTreatmentMinorUnits,
+  resolveTreatmentPricing,
+  type TreatmentPricing,
+} from "@/lib/bookslot/treatmentPricing";
 import {
   groupedTreatments,
   matchesServiceQuery,
@@ -44,9 +53,23 @@ import {
 } from "@/lib/bookslot/bookingAnswers";
 import { scrollBookingFieldIntoView } from "./useBookingDialogViewport";
 
-type Step = "service" | "date" | "time" | "questions" | "contact" | "done";
+type Step = "service" | "duration" | "date" | "time" | "questions" | "contact" | "done";
 
 const SLOT_REFRESH_MS = 12_000;
+
+function visitQuoteLine(
+  pricing: TreatmentPricing,
+  currency: string,
+  intl: string,
+  locale: AppLocale,
+  perHourSuffix: string,
+  bookedMinutes: number | null,
+) {
+  if (isHourlyPricing(pricing) && bookedMinutes != null) {
+    return `${formatMinorUnits(quoteTreatmentMinorUnits(pricing, bookedMinutes), currency, intl)} · ${formatDurationForLocale(bookedMinutes, locale)}`;
+  }
+  return `${catalogPriceLabel(pricing, currency, intl, perHourSuffix)} · ${catalogDurationLabel(pricing, locale)}`;
+}
 
 function formatBookingWhen(dayKey: string, time: string | undefined, locale: string) {
   const date = parseLocalDayKey(dayKey);
@@ -83,8 +106,17 @@ export function BookingSheet({
   submitEnabled?: boolean;
   confirmBlockedHint?: string;
 }) {
-  const [step, setStep] = useState<Step>(() => (initialTreatmentId ? "date" : "service"));
+  const initialTreatment = treatments.find((t) => t.id === initialTreatmentId);
+  const initialPricing = initialTreatment ? resolveTreatmentPricing(initialTreatment) : null;
+  const initialHourly = initialPricing ? isHourlyPricing(initialPricing) : false;
+  const [step, setStep] = useState<Step>(() => {
+    if (!initialTreatmentId) return "service";
+    return initialHourly ? "duration" : "date";
+  });
   const [treatmentId, setTreatmentId] = useState<string | null>(initialTreatmentId);
+  const [durationMinutes, setDurationMinutes] = useState<number | null>(() =>
+    initialHourly && initialPricing ? hourlyMinMax(initialPricing).min : null,
+  );
   const [date, setDate] = useState("");
   const [slot, setSlot] = useState<PublicSlot | null>(null);
   const [slotsByDate, setSlotsByDate] = useState<Record<string, PublicSlot[]>>({});
@@ -118,6 +150,8 @@ export function BookingSheet({
   const guestQuestions = sortQuestionsForGuest(bookingQuestions);
   const requiredGuestQuestions = guestQuestions.filter((q) => q.required);
   const optionalGuestQuestions = guestQuestions.filter((q) => !q.required);
+  const selectedPricing = selected ? resolveTreatmentPricing(selected) : null;
+  const selectedHourly = selectedPricing ? isHourlyPricing(selectedPricing) : false;
   const catalog = shouldUseServiceCatalog(treatments, serviceCatalogLayout, visitorLocale);
   const categories = uniqueCategories(treatments, visitorLocale);
   const visibleTreatments = useMemo(() => {
@@ -179,6 +213,7 @@ export function BookingSheet({
           treatmentId,
           from: minDate,
           to: maxDate,
+          ...(selectedHourly && durationMinutes != null ? { durationMinutes } : {}),
         });
         const next = data.slotsByDate ?? {};
         applySlots(next);
@@ -199,7 +234,7 @@ export function BookingSheet({
         if (!opts?.silent) setSlotsLoading(false);
       }
     },
-    [applySlots, lock.applyLockFromUnknown, maxDate, minDate, treatmentId, workspaceId],
+    [applySlots, durationMinutes, lock.applyLockFromUnknown, maxDate, minDate, selectedHourly, treatmentId, workspaceId],
   );
 
   useEffect(() => {
@@ -221,7 +256,7 @@ export function BookingSheet({
       window.removeEventListener("focus", tick);
       document.removeEventListener("visibilitychange", tick);
     };
-  }, [refreshSlots, treatmentId]);
+  }, [durationMinutes, refreshSlots, treatmentId]);
 
   const advanceAfterTime = useCallback(
     async (nextSlot: PublicSlot, dayKey: string) => {
@@ -275,6 +310,7 @@ export function BookingSheet({
         visitorLocale: locale,
         guestConsentAt: new Date().toISOString(),
         bookingAnswers: payloadAnswers(bookingQuestions, answers),
+        ...(selectedHourly && durationMinutes != null ? { durationMinutes } : {}),
       });
       setReservationId(res.id);
       setBookedWhen({ dayKey: date, localTime: slot.localTime });
@@ -297,6 +333,7 @@ export function BookingSheet({
 
   const steps: { id: Step; label: string }[] = [
     { id: "service", label: copy.stepPickService },
+    ...(selectedHourly ? [{ id: "duration" as const, label: copy.stepPickDuration }] : []),
     { id: "date", label: copy.stepPickDate },
     { id: "time", label: copy.stepPickTime },
     ...(hasQuestions ? [{ id: "questions" as const, label: copy.stepBookingQuestions }] : []),
@@ -314,12 +351,27 @@ export function BookingSheet({
         : (steps[stepIndex]?.label ?? "");
 
   const pickService = (id: string) => {
+    const treatment = treatments.find((item) => item.id === id);
+    const pricing = treatment ? resolveTreatmentPricing(treatment) : null;
+    const hourly = pricing ? isHourlyPricing(pricing) : false;
     setTreatmentId(id);
+    setDurationMinutes(hourly && pricing ? hourlyMinMax(pricing).min : null);
     setDate("");
     setSlot(null);
     setAnswers({});
     setError(null);
-    setStep("date");
+    setStep(hourly ? "duration" : "date");
+  };
+
+  const pickDuration = (minutes: number) => {
+    if (minutes !== durationMinutes) {
+      setDate("");
+      setSlot(null);
+      setSlotsByDate({});
+      setSlotsLoading(true);
+    }
+    setDurationMinutes(minutes);
+    setError(null);
   };
 
   const goToTimeStep = (dayKey?: string) => {
@@ -367,7 +419,9 @@ export function BookingSheet({
                   <h3 className="salon-service-group">{section.label}</h3>
                 ) : null}
                 <ul className="space-y-2">
-                  {section.items.map((t) => (
+                  {section.items.map((t) => {
+                    const pricing = resolveTreatmentPricing(t);
+                    return (
                     <li key={t.id}>
                       <button
                         type="button"
@@ -379,12 +433,13 @@ export function BookingSheet({
                             {pickLocalized(t.titlesByLocale, visitorLocale)}
                           </span>
                           <span className="mt-1 block text-sm text-muted-foreground">
-                            {formatMinorUnits(
-                              t.priceMinorUnits,
+                            {catalogPriceLabel(
+                              pricing,
                               resolveDisplayCurrency(defaultCurrency, t.currency),
                               intlLocale(locale),
+                              copy.perHourSuffix,
                             )}{" "}
-                            · {formatDurationForLocale(t.durationMinutes, locale)}
+                            · {catalogDurationLabel(pricing, locale)}
                           </span>
                         </span>
                         <span className="booking-service-pick-chevron" aria-hidden>
@@ -392,7 +447,8 @@ export function BookingSheet({
                         </span>
                       </button>
                     </li>
-                  ))}
+                    );
+                  })}
                 </ul>
               </div>
             ))}
@@ -401,15 +457,70 @@ export function BookingSheet({
       </div>
     ) : null;
 
+  const durationStep =
+    step === "duration" && selected && selectedPricing ? (
+      <div className="space-y-4">
+        <button
+          type="button"
+          className="booking-step-back focus-ring"
+          onClick={() => {
+            setStep("service");
+            setDate("");
+            setSlot(null);
+          }}
+        >
+          ← {copy.changeService}
+        </button>
+        <p className="text-sm font-semibold">{copy.durationHoursNeeded}</p>
+        <ul className="space-y-2">
+          {hourlyDurationOptions(hourlyMinMax(selectedPricing).min, hourlyMinMax(selectedPricing).max).map((minutes) => {
+            const currency = resolveDisplayCurrency(defaultCurrency, selected.currency);
+            const quote = formatMinorUnits(quoteTreatmentMinorUnits(selectedPricing, minutes), currency, intl);
+            const selectedOption = durationMinutes === minutes;
+            return (
+              <li key={minutes}>
+                <button
+                  type="button"
+                  className={`salon-service-pick booking-service-pick focus-ring w-full${
+                    selectedOption ? " is-selected" : ""
+                  }`}
+                  aria-pressed={selectedOption}
+                  onClick={() => pickDuration(minutes)}
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold leading-snug">
+                      {formatDurationForLocale(minutes, locale)}
+                    </span>
+                    <span className="mt-1 block text-sm text-muted-foreground">{quote}</span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        <button
+          type="button"
+          className="btn-primary focus-ring w-full"
+          disabled={durationMinutes == null}
+          onClick={() => {
+            setError(null);
+            setStep("date");
+          }}
+        >
+          {copy.next}
+        </button>
+      </div>
+    ) : null;
+
   const dateStep =
     step === "date" && selected ? (
       <div className="booking-step-date space-y-4">
         <button type="button" className="booking-step-back focus-ring" onClick={() => {
-            setStep("service");
+            setStep(selectedHourly ? "duration" : "service");
             setDate("");
             setSlot(null);
           }}>
-          ← {copy.changeService}
+          ← {selectedHourly ? copy.changeDuration : copy.changeService}
         </button>
 
         <div className="space-y-3">
@@ -438,12 +549,14 @@ export function BookingSheet({
             max={maxDate}
             locale={intl}
             labelledBy="booking-date-label"
-            bookableDates={slotsLoading ? undefined : bookableDates}
+            bookableDates={slotsLoading ? new Set() : bookableDates}
             onChange={pickDate}
           />
 
           {!slotsLoading && bookableDates.size === 0 ? (
-            <p className="text-sm text-muted-foreground">{copy.noFreeSlots}</p>
+            <p className="text-sm text-muted-foreground">
+              {selectedHourly ? copy.noFreeSlotsForDuration : copy.noFreeSlots}
+            </p>
           ) : null}
         </div>
       </div>
@@ -548,6 +661,18 @@ export function BookingSheet({
             }}
           />
         ) : null}
+        {selectedPricing ? (
+          <p className="text-sm text-muted-foreground">
+            {visitQuoteLine(
+              selectedPricing,
+              resolveDisplayCurrency(defaultCurrency, selected.currency),
+              intl,
+              locale,
+              copy.perHourSuffix,
+              durationMinutes,
+            )}
+          </p>
+        ) : null}
 
         <div className="booking-contact-fields">
           <label className="booking-contact-field">
@@ -644,6 +769,18 @@ export function BookingSheet({
             {formatBookingWhen(bookedWhen.dayKey, bookedWhen.localTime, intl)}
           </p>
         ) : null}
+        {selected && selectedPricing ? (
+          <p className="mt-2 text-sm text-muted-foreground">
+            {visitQuoteLine(
+              selectedPricing,
+              resolveDisplayCurrency(defaultCurrency, selected.currency),
+              intl,
+              locale,
+              copy.perHourSuffix,
+              durationMinutes,
+            )}
+          </p>
+        ) : null}
         <p className="mx-auto mt-3 max-w-[34ch] text-sm leading-relaxed text-muted-foreground">
           {copy.bookingAppearsInCalendar}
         </p>
@@ -663,6 +800,7 @@ export function BookingSheet({
   const body = (
     <>
       {servicePicker}
+      {durationStep}
       {dateStep}
       {timeStep}
       {questionsStep}

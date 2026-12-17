@@ -76,4 +76,12 @@ describe("requestReservation", () => {
     const sent = JSON.parse((fetchMock.mock.calls[0]?.[1] as RequestInit).body as string);
     expect(sent.bookingAnswers).toEqual([{ questionId: "q1", answer: "Yes" }]);
   });
+
+  it("posts durationMinutes when provided", async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ id: "r1" }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await requestReservation({ ...body, durationMinutes: 90 });
+    const init = fetchMock.mock.calls[0]?.[1] as RequestInit;
+    expect(JSON.parse(String(init.body))).toMatchObject({ durationMinutes: 90 });
+  });
 });

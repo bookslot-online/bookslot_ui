@@ -10,8 +10,9 @@ import { CheckboxField } from "@/components/ui/Checkbox";
 import { ConsentCheckbox } from "@/components/legal/ConsentCheckbox";
 import { fetchPatrons } from "@/lib/bookslot/patronsAdminApi";
 import { formatPatronDisplayName } from "@/lib/bookslot/patronDisplay";
-import { fetchAdminTreatments } from "@/lib/bookslot/treatmentsAdminApi";
+import { fetchAdminTreatments, type TreatmentAdminDto } from "@/lib/bookslot/treatmentsAdminApi";
 import { pickOwnerText } from "@/lib/bookslot/localized";
+import { hourlyMinMax, isHourlyPricing, resolveTreatmentPricing } from "@/lib/bookslot/treatmentPricing";
 import { intlLocale } from "@/lib/i18n/bookslotTranslations";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 import { useTheme } from "@/lib/theme/AppThemeProvider";
@@ -118,7 +119,7 @@ export function BusyBlockDialog({
   function applyTreatmentDuration(nextFrom: string, nextTreatmentId: string) {
     const treatment = treatments.find((item) => item.id === nextTreatmentId);
     if (!treatment || !isCompleteClock(nextFrom)) return;
-    setTo(addClockMinutes(nextFrom, treatment.durationMinutes));
+    setTo(addClockMinutes(nextFrom, defaultBlockMinutes(treatment)));
   }
 
   return (
@@ -321,8 +322,8 @@ export function BusyBlockDialog({
                     value: treatment.id,
                     label: pickOwnerText(treatment.titlesByLocale) || treatment.id,
                     detail: treatment.published
-                      ? `${treatment.durationMinutes} min`
-                      : `${treatment.durationMinutes} min · ${t.admin.hidden}`,
+                      ? `${defaultBlockMinutes(treatment)} min`
+                      : `${defaultBlockMinutes(treatment)} min · ${t.admin.hidden}`,
                   }))}
                   onChange={(nextId) => {
                     setTreatmentId(nextId);
@@ -446,6 +447,11 @@ export function BusyBlockDialog({
       ) : null}
     </dialog>
   );
+}
+
+function defaultBlockMinutes(treatment: TreatmentAdminDto) {
+  const pricing = resolveTreatmentPricing(treatment);
+  return isHourlyPricing(pricing) ? hourlyMinMax(pricing).min : treatment.durationMinutes;
 }
 
 function maskClock(raw: string) {

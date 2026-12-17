@@ -39,6 +39,7 @@ describe("toOnboardingTreatments", () => {
         durationMinutes: 60,
         sortIndex: 1,
         currency: null,
+        pricing: { mode: "FIXED", amountMinorUnits: 45000, durationMinutes: 60 },
       },
     ]);
     expect(payload[0]).not.toHaveProperty("id");
@@ -72,6 +73,23 @@ describe("draftsFromAdminTreatments", () => {
     ]);
     expect(drafts[0]).toEqual({ title: "Манікюр", priceMajor: "450", durationMinutes: "60", currency: undefined });
     expect(drafts[0]).not.toHaveProperty("id");
+  });
+
+  it("maps hourly admin rows to rate and min duration", () => {
+    const drafts = draftsFromAdminTreatments([
+      {
+        titlesByLocale: { uk: "Cleaning" },
+        priceMinorUnits: 1,
+        durationMinutes: 15,
+        pricing: { mode: "HOURLY", amountMinorUnits: 150000, minDurationMinutes: 60, maxDurationMinutes: 240 },
+      },
+    ]);
+    expect(drafts[0]).toEqual({
+      title: "Cleaning",
+      priceMajor: "1500",
+      durationMinutes: "60",
+      currency: undefined,
+    });
   });
 });
 

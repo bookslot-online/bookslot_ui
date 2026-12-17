@@ -5,9 +5,10 @@ import { ChevronDown } from "lucide-react";
 import { ServiceCatalogFilter } from "@/components/salon/ServiceCatalogFilter";
 import { ServicePhotoCarousel } from "@/components/salon/ServicePhotoCarousel";
 import type { TreatmentPublicDto } from "@/lib/bookslot/types";
-import { formatDurationForLocale } from "@/lib/bookslot/formatDuration";
 import { resolveDisplayCurrency } from "@/lib/bookslot/currency";
-import { formatMinorUnits, pickLocalized, pickLocalizedRichText } from "@/lib/bookslot/localized";
+import { pickLocalized, pickLocalizedRichText } from "@/lib/bookslot/localized";
+import { catalogDurationLabel, catalogPriceLabel } from "@/lib/bookslot/treatmentDisplay";
+import { resolveTreatmentPricing } from "@/lib/bookslot/treatmentPricing";
 import { aboutPlainText, aboutToDisplayHtml, isAboutEmpty } from "@/lib/bookslot/richText";
 import { intlLocale } from "@/lib/i18n/bookslotTranslations";
 import {
@@ -36,6 +37,29 @@ function photosFor(treatment: TreatmentPublicDto): string[] {
 
 function layoutsFor(treatment: TreatmentPublicDto): ServiceResultPhotoLayout[] | undefined {
   return treatment.resultAssetLayouts;
+}
+
+function ServicePricePills({
+  treatment,
+  locale,
+  defaultCurrency,
+  perHourSuffix,
+}: {
+  treatment: TreatmentPublicDto;
+  locale: AppLocale;
+  defaultCurrency?: string;
+  perHourSuffix: string;
+}) {
+  const pricing = resolveTreatmentPricing(treatment);
+  const priceCode = resolveDisplayCurrency(defaultCurrency, treatment.currency);
+  return (
+    <>
+      <span className="salon-price-pill">
+        {catalogPriceLabel(pricing, priceCode, intlLocale(locale), perHourSuffix)}
+      </span>
+      <span className="salon-meta-pill">{catalogDurationLabel(pricing, locale)}</span>
+    </>
+  );
 }
 
 function ServiceCopy({ text, className }: { text: string; className?: string }) {
@@ -82,7 +106,6 @@ function EditorialCard({
   const description = pickLocalizedRichText(treatment.descriptionsByLocale, locale);
   const photos = photosFor(treatment);
   const photoLayouts = layoutsFor(treatment);
-  const priceCode = resolveDisplayCurrency(defaultCurrency, treatment.currency);
   return (
     <article
       className={`salon-service-editorial ${photos.length ? "" : "salon-service-editorial--copy-only"} ${index % 2 === 1 ? "salon-service-editorial--flip" : ""}`}
@@ -99,8 +122,12 @@ function EditorialCard({
         )}
         <div className="salon-service-split-foot">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="salon-price-pill">{formatMinorUnits(treatment.priceMinorUnits, priceCode, intlLocale(locale))}</span>
-            <span className="salon-meta-pill">{formatDurationForLocale(treatment.durationMinutes, locale)}</span>
+            <ServicePricePills
+              treatment={treatment}
+              locale={locale}
+              defaultCurrency={defaultCurrency}
+              perHourSuffix={copy.perHourSuffix}
+            />
           </div>
           <button
             type="button"
@@ -236,8 +263,12 @@ export function SalonServices({
                                     </span>
                                   ) : null}
                                   <span className="mt-2 flex flex-wrap gap-2">
-                                    <span className="salon-price-pill">{formatMinorUnits(treatment.priceMinorUnits, resolveDisplayCurrency(defaultCurrency, treatment.currency), intlLocale(locale))}</span>
-                                    <span className="salon-meta-pill">{formatDurationForLocale(treatment.durationMinutes, locale)}</span>
+                                    <ServicePricePills
+                                      treatment={treatment}
+                                      locale={locale}
+                                      defaultCurrency={defaultCurrency}
+                                      perHourSuffix={copy.perHourSuffix}
+                                    />
                                   </span>
                                 </span>
                                 <ChevronDown className="salon-service-chevron" size={18} strokeWidth={1.75} aria-hidden />
@@ -284,16 +315,12 @@ export function SalonServices({
                                       )}
                                       <div className="salon-service-split-foot">
                                         <div className="salon-service-row-detail-meta">
-                                          <span className="salon-price-pill">
-                                            {formatMinorUnits(
-                                              treatment.priceMinorUnits,
-                                              resolveDisplayCurrency(defaultCurrency, treatment.currency),
-                                              intlLocale(locale),
-                                            )}
-                                          </span>
-                                          <span className="salon-meta-pill">
-                                            {formatDurationForLocale(treatment.durationMinutes, locale)}
-                                          </span>
+                                          <ServicePricePills
+                                            treatment={treatment}
+                                            locale={locale}
+                                            defaultCurrency={defaultCurrency}
+                                            perHourSuffix={copy.perHourSuffix}
+                                          />
                                         </div>
                                         <button
                                           type="button"

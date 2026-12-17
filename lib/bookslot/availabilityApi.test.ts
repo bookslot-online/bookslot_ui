@@ -50,4 +50,20 @@ describe("fetchPublicAvailability", () => {
       retryAfterSeconds: 40,
     });
   });
+
+  it("appends durationMinutes when provided", async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ slotsByDate: {} }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await fetchPublicAvailability({ ...params, durationMinutes: 90 });
+    const url = String(fetchMock.mock.calls[0]?.[0]);
+    expect(url).toContain("durationMinutes=90");
+  });
+
+  it("omits durationMinutes when not provided", async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ slotsByDate: {} }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await fetchPublicAvailability(params);
+    const url = String(fetchMock.mock.calls[0]?.[0]);
+    expect(url).not.toContain("durationMinutes");
+  });
 });

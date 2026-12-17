@@ -1,6 +1,7 @@
 import { fetchJSON } from "@/lib/api";
 import { apiUrl, getApiBase } from "@/lib/apiBase";
 import type { HeroSlideLayout } from "./heroSlideLayout";
+import type { TreatmentPricing } from "./treatmentPricing";
 import type { BookingQuestionDto } from "./types";
 import type { RetranslatePolicy } from "./workspaceAdminApi";
 
@@ -16,6 +17,7 @@ export type TreatmentAdminDto = {
   durationMinutes: number;
   bufferMinutes?: number;
   bookingQuestions?: BookingQuestionDto[];
+  pricing?: TreatmentPricing;
   coverAssetPath?: string;
   resultAssetPaths?: string[];
   resultAssetLayouts?: HeroSlideLayout[];

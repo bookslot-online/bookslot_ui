@@ -19,7 +19,8 @@ import {
   patchReservationStatus,
 } from "@/lib/bookslot/adminApi";
 import { createPatron } from "@/lib/bookslot/patronsAdminApi";
-import { mapPatronAdminError } from "@/lib/bookslot/mapPatronAdminError";
+import { mapCalendarSaveError } from "@/lib/bookslot/mapCalendarSaveError";
+import { uiStrings } from "@/lib/i18n/ui-strings";
 import type { ReservationPublicDto } from "@/lib/bookslot/types";
 import { currentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
 import {
@@ -196,7 +197,7 @@ export function AdminCalendar() {
     const ends = localDateTime(payload.date, payload.to);
     const durationMinutes = Math.round((ends.getTime() - starts.getTime()) / 60000);
     if (durationMinutes < 15) {
-      setError("duration_invalid");
+      setError(uiStrings(locale).errDurationInvalid);
       return;
     }
     setBusyPending(true);
@@ -234,7 +235,13 @@ export function AdminCalendar() {
       setBusyOpen(false);
       await refetch();
     } catch (e) {
-      setError(mapCalendarSaveError(e instanceof Error ? e.message : "save_failed", t.admin));
+      setError(
+        mapCalendarSaveError(
+          e instanceof Error ? e.message : "save_failed",
+          t.admin,
+          uiStrings(locale).errDurationInvalid,
+        ),
+      );
     } finally {
       setBusyPending(false);
     }
@@ -646,14 +653,6 @@ export function AdminCalendar() {
       />
     </div>
   );
-}
-
-function mapCalendarSaveError(
-  raw: string,
-  copy: { slotConflict: string; patronExists: string; clientConsent: string },
-): string {
-  if (raw.includes("slot_conflict")) return copy.slotConflict;
-  return mapPatronAdminError(raw, copy);
 }
 
 function pad(n: number): string {

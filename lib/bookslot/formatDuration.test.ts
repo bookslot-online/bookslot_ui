@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { combineBufferMinutes, combineDuration, formatDurationForLocale, splitDuration } from "./formatDuration";
+import {
+  combineBufferMinutes,
+  combineDuration,
+  combineDurationExact,
+  formatDurationForLocale,
+  splitDuration,
+} from "./formatDuration";
 
 describe("formatDuration", () => {
   it("splits and combines hours with minutes", () => {
@@ -16,6 +22,12 @@ describe("formatDuration", () => {
     expect(combineBufferMinutes(0, 0)).toBe(0);
     expect(combineBufferMinutes(1, 0)).toBe(60);
     expect(combineBufferMinutes(13, 0)).toBe(12 * 60);
+  });
+
+  it("combines exact minutes without a floor", () => {
+    expect(combineDurationExact(0, 0)).toBe(0);
+    expect(combineDurationExact(0, 15)).toBe(15);
+    expect(combineDurationExact(4, 0)).toBe(240);
   });
 
   it("formats Ukrainian hours and minutes", () => {
