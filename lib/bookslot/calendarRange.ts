@@ -75,6 +75,12 @@ export function isCurrentVisibleRange(view: CalendarView, range: { from: Date })
   return localDayKey(range.from) === localDayKey(calendarVisibleRange(view, new Date()).from);
 }
 
+export const NARROW_ADMIN_VIEWPORT_PX = 768;
+
+export function defaultCalendarView(viewportWidth: number): CalendarView {
+  return viewportWidth < NARROW_ADMIN_VIEWPORT_PX ? "day" : "week";
+}
+
 export function formatVisibleRangeLabel(
   view: CalendarView,
   range: { from: Date; to: Date },

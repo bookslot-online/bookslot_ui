@@ -125,6 +125,8 @@ export type BookslotAdminTranslations = {
   callGuest: string;
   copyPhone: string;
   phoneCopied: string;
+  openInstagram: string;
+  copyInstagram: string;
   phonePlaceholder: string;
   addressLine: string;
   addressLinePlaceholder: string;
@@ -532,6 +534,8 @@ const adminCs: BookslotAdminTranslations = {
   callGuest: "Zavolat",
   copyPhone: "Kopírovat číslo",
   phoneCopied: "Zkopírováno",
+  openInstagram: "Otevřít",
+  copyInstagram: "Kopírovat",
   phonePlaceholder: "+420 555 010 404",
   addressLine: "Adresa",
   addressLinePlaceholder: "Začněte psát adresu",
@@ -832,6 +836,8 @@ const adminEn: BookslotAdminTranslations = {
   callGuest: "Call",
   copyPhone: "Copy number",
   phoneCopied: "Copied",
+  openInstagram: "Open",
+  copyInstagram: "Copy handle",
   phonePlaceholder: "+420 555 010 404",
   addressLine: "Address",
   addressLinePlaceholder: "Start typing an address",
@@ -1132,6 +1138,8 @@ const adminUk: BookslotAdminTranslations = {
   callGuest: "Зателефонувати",
   copyPhone: "Копіювати номер",
   phoneCopied: "Скопійовано",
+  openInstagram: "Відкрити",
+  copyInstagram: "Копіювати нік",
   phonePlaceholder: "+420 555 010 404",
   addressLine: "Адреса",
   addressLinePlaceholder: "Почніть вводити адресу",
@@ -1432,6 +1440,8 @@ const adminRu: BookslotAdminTranslations = {
   callGuest: "Позвонить",
   copyPhone: "Копировать номер",
   phoneCopied: "Скопировано",
+  openInstagram: "Открыть",
+  copyInstagram: "Копировать ник",
   phonePlaceholder: "+420 555 010 404",
   addressLine: "Адрес",
   addressLinePlaceholder: "Начните вводить адрес",
@@ -1732,6 +1742,8 @@ const adminDe: BookslotAdminTranslations = {
   callGuest: "Anrufen",
   copyPhone: "Nummer kopieren",
   phoneCopied: "Kopiert",
+  openInstagram: "Öffnen",
+  copyInstagram: "Handle kopieren",
   phonePlaceholder: "+420 555 010 404",
   addressLine: "Adresse",
   addressLinePlaceholder: "Adresse eingeben",
@@ -2032,6 +2044,8 @@ const adminFr: BookslotAdminTranslations = {
   callGuest: "Appeler",
   copyPhone: "Copier le numéro",
   phoneCopied: "Copié",
+  openInstagram: "Ouvrir",
+  copyInstagram: "Copier l’identifiant",
   phonePlaceholder: "+420 555 010 404",
   addressLine: "Adresse",
   addressLinePlaceholder: "Commencez à saisir l’adresse",

@@ -83,7 +83,7 @@ export function AdminSidebarAppearance() {
         <div className="relative">
           <button
             type="button"
-            className={`focus-ring flex h-10 w-full items-center gap-2 rounded-xl border px-2.5 text-left outline-none transition ${
+            className={`focus-ring flex h-11 w-full items-center gap-2 rounded-xl border px-2.5 text-left outline-none transition ${
               langOpen
                 ? "border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_12%,var(--background))]"
                 : "border-[var(--surface-border)] bg-[color-mix(in_srgb,var(--background)_55%,transparent)] hover:bg-[color-mix(in_srgb,var(--foreground)_5%,var(--background))]"
@@ -97,7 +97,7 @@ export function AdminSidebarAppearance() {
               flag={PLATFORM_LOCALE_FLAGS[currentLocale]}
               muted={PLATFORM_LOCALE_FLAG_MUTED[currentLocale]}
             />
-            <span className="min-w-0 flex-1 truncate text-[0.8rem] font-medium tracking-tight">
+            <span className="min-w-0 flex-1 truncate text-sm font-medium tracking-tight">
               {PLATFORM_LOCALE_NATIVE_NAMES[currentLocale]}
             </span>
             <ChevronUp
@@ -119,7 +119,7 @@ export function AdminSidebarAppearance() {
                   <li key={opt.id} role="option" aria-selected={active}>
                     <button
                       type="button"
-                      className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium outline-none ${
+                      className={`flex min-h-11 w-full items-center gap-2 rounded-lg px-2.5 py-2.5 text-left text-sm font-medium outline-none ${
                         active
                           ? "bg-[color-mix(in_srgb,var(--accent)_14%,transparent)]"
                           : "hover:bg-[color-mix(in_srgb,var(--foreground)_6%,transparent)]"
@@ -152,7 +152,7 @@ export function AdminSidebarAppearance() {
                 key={opt.id}
                 type="button"
                 disabled={!mounted}
-                className={`focus-ring grid h-8 place-items-center rounded-[0.65rem] outline-none transition ${
+                className={`focus-ring grid h-10 place-items-center rounded-[0.65rem] outline-none transition ${
                   active
                     ? "bg-[var(--accent)] text-[var(--accent-foreground)] shadow-[0_1px_0_color-mix(in_srgb,#fff_28%,transparent)_inset]"
                     : "text-muted-foreground hover:bg-[color-mix(in_srgb,var(--foreground)_6%,transparent)] hover:text-foreground"

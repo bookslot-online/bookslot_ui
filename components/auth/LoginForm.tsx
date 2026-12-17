@@ -13,6 +13,12 @@ import { readLocaleFromAuth } from "@/lib/auth/jwtWorkspace";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { persistAuthPickerLocale } from "@/lib/i18n/detectPreferredLocale";
 import { readLocaleCookie } from "@/lib/i18n/localeCookie";
+import {
+  LOGIN_FORM_AUTOCOMPLETE,
+  LOGIN_IDENTIFIER_FIELD,
+  LOGIN_PASSWORD_FIELD,
+  offerStorePasswordCredential,
+} from "@/lib/auth/loginAutofill";
 import { identifierInputMode, loginRequestBody } from "@/lib/auth/loginIdentifier";
 import { postLoginPath } from "@/lib/auth/postLoginPath";
 import { safeNextPath } from "@/lib/auth/safeNextPath";
@@ -158,7 +164,7 @@ export function LoginForm() {
   }
 
   async function finishLogin(accessToken: string, data?: unknown) {
-    wipeCredentials();
+    void offerStorePasswordCredential(identifier, password);
     applyAuthSessionForToken(accessToken);
     persistAuthPickerLocale(readLocaleFromAuth(data, accessToken), setLocale, readLocaleCookie());
     const next = postLoginPath(accessToken, searchParams.get("next"));
@@ -198,6 +204,7 @@ export function LoginForm() {
         throw new Error(messageForFailedResponse(res, data, t.auth.loginFailed));
       }
       if ((data.mfaRequired || data.challengeId) && data.challengeId && data.method) {
+        void offerStorePasswordCredential(identifier, password);
         setMfa({ challengeId: data.challengeId, method: data.method });
         setPhase("idle");
         return;
@@ -246,26 +253,35 @@ export function LoginForm() {
       <p className="section-label">bookslot.online</p>
       <h1 className="section-title mt-2">{t.auth.loginTitle}</h1>
 
-      {!mfa ? (
-        <form className="mt-8 space-y-5" onSubmit={onLogin} autoComplete="off" suppressHydrationWarning>
+      <form
+        className="mt-8 space-y-5"
+        method="post"
+        action="/auth/login"
+        autoComplete={LOGIN_FORM_AUTOCOMPLETE}
+        onSubmit={mfa ? onMfa : onLogin}
+        suppressHydrationWarning
+      >
+        <div hidden={Boolean(mfa)} className="space-y-5">
           <div>
-            <label className="block text-sm font-medium">
+            <label className="block text-sm font-medium" htmlFor="login-username">
               {t.auth.identifier}
-              <input
-                className="field-control focus-ring mt-1.5"
-                value={identifier}
-                onChange={(ev) => {
-                  setIdentifier(ev.target.value);
-                  if (phase === "error") setPhase("idle");
-                }}
-                autoComplete="username"
-                inputMode={identifierInputMode(identifier)}
-                placeholder={t.auth.identifierPlaceholder}
-                suppressHydrationWarning
-              />
             </label>
+            <input
+              id="login-username"
+              className="field-control focus-ring mt-1.5"
+              value={identifier}
+              onChange={(ev) => {
+                setIdentifier(ev.target.value);
+                if (phase === "error") setPhase("idle");
+              }}
+              {...LOGIN_IDENTIFIER_FIELD}
+              inputMode={identifierInputMode(identifier)}
+              placeholder={t.auth.identifierPlaceholder}
+              suppressHydrationWarning
+            />
           </div>
           <AuthPasswordInput
+            id="login-password"
             label={t.auth.password}
             value={password}
             onChange={(value) => {
@@ -274,50 +290,57 @@ export function LoginForm() {
             }}
             showPasswordLabel={t.auth.passwordShow}
             hidePasswordLabel={t.auth.passwordHide}
-            autoComplete="current-password"
+            name={LOGIN_PASSWORD_FIELD.name}
+            autoComplete={LOGIN_PASSWORD_FIELD.autoComplete}
           />
-          {error && (
+          {!mfa && error ? (
             <p className="text-sm text-[var(--danger)]" role="alert">
               {error}
             </p>
-          )}
-          <AuthSubmitButton phase={locked ? "idle" : phase} labels={loginLabels} disabled={locked} />
-          <p className="text-center text-sm">
-            <Link href="/auth/forgot" className="font-medium text-[var(--accent)] underline-offset-4 hover:underline">
-              {t.auth.forgotPassword}
-            </Link>
-          </p>
-          <p className="text-center text-sm text-muted-foreground">
-            <Link
-              href={`/auth/register?next=${encodeURIComponent(safeNextPath(searchParams.get("next"), "/admin/calendar"))}`}
-              className="font-medium text-[var(--accent)] underline-offset-4 hover:underline"
-            >
-              {t.auth.registerLink}
-            </Link>
-          </p>
-        </form>
-      ) : (
-        <form className="mt-8 space-y-5" onSubmit={onMfa}>
-          <p className="text-sm text-muted-foreground">{t.auth.mfaTitle}</p>
-          <input
-            className="field-control focus-ring tracking-[0.35em]"
-            value={mfaCode}
-            onChange={(ev) => {
-              setMfaCode(ev.target.value);
-              if (phase === "error") setPhase("idle");
-            }}
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            suppressHydrationWarning
-          />
-          {error && (
-            <p className="text-sm text-[var(--danger)]" role="alert">
-              {error}
-            </p>
-          )}
-          <AuthSubmitButton phase={locked ? "idle" : phase} labels={mfaLabels} disabled={locked} />
-        </form>
-      )}
+          ) : null}
+          {!mfa ? (
+            <>
+              <AuthSubmitButton phase={locked ? "idle" : phase} labels={loginLabels} disabled={locked} />
+              <p className="text-center text-sm">
+                <Link href="/auth/forgot" className="font-medium text-[var(--accent)] underline-offset-4 hover:underline">
+                  {t.auth.forgotPassword}
+                </Link>
+              </p>
+              <p className="text-center text-sm text-muted-foreground">
+                <Link
+                  href={`/auth/register?next=${encodeURIComponent(safeNextPath(searchParams.get("next"), "/admin/calendar"))}`}
+                  className="font-medium text-[var(--accent)] underline-offset-4 hover:underline"
+                >
+                  {t.auth.registerLink}
+                </Link>
+              </p>
+            </>
+          ) : null}
+        </div>
+        {mfa ? (
+          <>
+            <p className="text-sm text-muted-foreground">{t.auth.mfaTitle}</p>
+            <input
+              name="one-time-code"
+              className="field-control focus-ring tracking-[0.35em]"
+              value={mfaCode}
+              onChange={(ev) => {
+                setMfaCode(ev.target.value);
+                if (phase === "error") setPhase("idle");
+              }}
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              suppressHydrationWarning
+            />
+            {error ? (
+              <p className="text-sm text-[var(--danger)]" role="alert">
+                {error}
+              </p>
+            ) : null}
+            <AuthSubmitButton phase={locked ? "idle" : phase} labels={mfaLabels} disabled={locked} />
+          </>
+        ) : null}
+      </form>
     </section>
   );
 }

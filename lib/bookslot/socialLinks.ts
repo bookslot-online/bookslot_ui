@@ -13,6 +13,11 @@ export function normalizeSocialHandle(raw: string | null | undefined): string {
   return value.replace(/^@/, "").replace(/\/+$/, "");
 }
 
+export function optionalInstagramHandle(raw: string | null | undefined): string | undefined {
+  const handle = normalizeSocialHandle(raw);
+  return handle || undefined;
+}
+
 function profileUrl(
   handle: string | null | undefined,
   build: (id: string) => string,

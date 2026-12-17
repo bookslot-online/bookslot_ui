@@ -15,6 +15,10 @@ export type UiCopy = {
   lastName: string;
   phone: string;
   phoneInvalid: string;
+  instagram: string;
+  instagramOptional: string;
+  instagramPlaceholder: string;
+  instagramHint: string;
   address: string;
   mapsOpen: string;
   hours: string;
@@ -92,6 +96,10 @@ const en: UiCopy = {
   lastName: "Last name",
   phone: "Phone",
   phoneInvalid: "Enter a phone number with 8–15 digits, e.g. +420777123456",
+  instagram: "Instagram",
+  instagramOptional: "Instagram (optional)",
+  instagramPlaceholder: "@username",
+  instagramHint: "The studio can write you here if needed",
   address: "Address",
   mapsOpen: "Open in Maps",
   hours: "Opening hours",
@@ -151,7 +159,7 @@ const en: UiCopy = {
   bookingTimeEvening: "Evening",
   bookingChangeDate: "Change",
   fieldRequired: "Fill out this field.",
-  bookingConsent: "I agree that this salon and Bookslot may use my name and phone to make this appointment.",
+  bookingConsent: "I agree that this salon and Bookslot may use my name, phone, and Instagram if I add it to make this appointment.",
 };
 
 const cs: UiCopy = {
@@ -169,6 +177,10 @@ const cs: UiCopy = {
   lastName: "Příjmení",
   phone: "Telefon",
   phoneInvalid: "Zadejte telefon s 8–15 číslicemi, např. +420777123456",
+  instagram: "Instagram",
+  instagramOptional: "Instagram (volitelné)",
+  instagramPlaceholder: "@prezdivka",
+  instagramHint: "Studio vám sem může napsat, kdyby to bylo potřeba",
   address: "Adresa",
   mapsOpen: "Otevřít v Mapách",
   hours: "Otevírací doba",
@@ -228,7 +240,7 @@ const cs: UiCopy = {
   bookingTimeEvening: "Večer",
   bookingChangeDate: "Změnit",
   fieldRequired: "Vyplňte toto pole.",
-  bookingConsent: "Souhlasím, aby toto studio a Bookslot použily mé jméno a telefon k vytvoření této rezervace.",
+  bookingConsent: "Souhlasím, aby toto studio a Bookslot použily mé jméno, telefon a Instagram, pokud ho uvedu, k vytvoření této rezervace.",
 };
 
 const uk: UiCopy = {
@@ -246,6 +258,10 @@ const uk: UiCopy = {
   lastName: "Прізвище",
   phone: "Телефон",
   phoneInvalid: "Вкажіть телефон із 8–15 цифрами, наприклад +420777123456",
+  instagram: "Instagram",
+  instagramOptional: "Instagram (необовʼязково)",
+  instagramPlaceholder: "@нік",
+  instagramHint: "Студія зможе написати вам сюди, якщо знадобиться",
   address: "Адреса",
   mapsOpen: "Відкрити в картах",
   hours: "Години роботи",
@@ -305,7 +321,7 @@ const uk: UiCopy = {
   bookingTimeEvening: "Вечір",
   bookingChangeDate: "Змінити",
   fieldRequired: "Заповніть це поле.",
-  bookingConsent: "Я погоджуюсь, що ця студія і Bookslot можуть використати моє ім’я та телефон, щоб зробити цей запис.",
+  bookingConsent: "Я погоджуюсь, що ця студія і Bookslot можуть використати моє ім’я, телефон і Instagram, якщо я його вкажу, щоб зробити цей запис.",
 };
 
 const ru: UiCopy = {
@@ -323,6 +339,10 @@ const ru: UiCopy = {
   lastName: "Фамилия",
   phone: "Телефон",
   phoneInvalid: "Укажите телефон из 8–15 цифр, например +420777123456",
+  instagram: "Instagram",
+  instagramOptional: "Instagram (необязательно)",
+  instagramPlaceholder: "@ник",
+  instagramHint: "Студия сможет написать вам сюда, если понадобится",
   address: "Адрес",
   mapsOpen: "Открыть в картах",
   hours: "Часы работы",
@@ -382,7 +402,7 @@ const ru: UiCopy = {
   bookingTimeEvening: "Вечер",
   bookingChangeDate: "Изменить",
   fieldRequired: "Заполните это поле.",
-  bookingConsent: "Я соглашаюсь, что эта студия и Bookslot могут использовать моё имя и телефон, чтобы сделать эту запись.",
+  bookingConsent: "Я соглашаюсь, что эта студия и Bookslot могут использовать моё имя, телефон и Instagram, если я его укажу, чтобы сделать эту запись.",
 };
 
 const de: UiCopy = {
@@ -401,6 +421,10 @@ const de: UiCopy = {
   lastName: "Nachname",
   phone: "Telefon",
   phoneInvalid: "Telefon mit 8–15 Ziffern eingeben, z. B. +420777123456",
+  instagram: "Instagram",
+  instagramOptional: "Instagram (optional)",
+  instagramPlaceholder: "@nutzername",
+  instagramHint: "Das Studio kann Ihnen hier schreiben, wenn nötig",
   address: "Adresse",
   mapsOpen: "In Maps öffnen",
   hours: "Öffnungszeiten",
@@ -429,7 +453,7 @@ const de: UiCopy = {
   bookingTimeEvening: "Abend",
   bookingChangeDate: "Ändern",
   fieldRequired: "Bitte füllen Sie dieses Feld aus.",
-  bookingConsent: "Ich stimme zu, dass dieses Studio und Bookslot meinen Namen und meine Telefonnummer für diesen Termin verwenden dürfen.",
+  bookingConsent: "Ich stimme zu, dass dieses Studio und Bookslot meinen Namen, meine Telefonnummer und Instagram, falls ich ihn angebe, für diesen Termin verwenden dürfen.",
 };
 
 const fr: UiCopy = {
@@ -448,6 +472,10 @@ const fr: UiCopy = {
   lastName: "Nom",
   phone: "Téléphone",
   phoneInvalid: "Indiquez un numéro de 8 à 15 chiffres, p. ex. +420777123456",
+  instagram: "Instagram",
+  instagramOptional: "Instagram (facultatif)",
+  instagramPlaceholder: "@identifiant",
+  instagramHint: "Le studio peut vous écrire ici si besoin",
   address: "Adresse",
   mapsOpen: "Ouvrir dans Maps",
   hours: "Horaires",
@@ -475,7 +503,7 @@ const fr: UiCopy = {
   bookingTimeEvening: "Soir",
   bookingChangeDate: "Modifier",
   fieldRequired: "Veuillez renseigner ce champ.",
-  bookingConsent: "J’accepte que ce salon et Bookslot utilisent mon nom et mon téléphone pour prendre ce rendez-vous.",
+  bookingConsent: "J’accepte que ce salon et Bookslot utilisent mon nom, mon téléphone et Instagram si je le renseigne pour prendre ce rendez-vous.",
 };
 
 const es: UiCopy = {
@@ -494,6 +522,10 @@ const es: UiCopy = {
   lastName: "Apellido",
   phone: "Teléfono",
   phoneInvalid: "Introduzca un teléfono de 8–15 dígitos, p. ej. +420777123456",
+  instagram: "Instagram",
+  instagramOptional: "Instagram (opcional)",
+  instagramPlaceholder: "@usuario",
+  instagramHint: "El estudio puede escribirte aquí si hace falta",
   address: "Dirección",
   mapsOpen: "Abrir en Maps",
   hours: "Horario",
@@ -521,7 +553,7 @@ const es: UiCopy = {
   bookingTimeEvening: "Noche",
   bookingChangeDate: "Cambiar",
   fieldRequired: "Rellene este campo.",
-  bookingConsent: "Acepto que este salón y Bookslot usen mi nombre y teléfono para hacer esta cita.",
+  bookingConsent: "Acepto que este salón y Bookslot usen mi nombre, teléfono e Instagram si lo indico para hacer esta cita.",
 };
 
 const pl: UiCopy = {
@@ -540,6 +572,10 @@ const pl: UiCopy = {
   lastName: "Nazwisko",
   phone: "Telefon",
   phoneInvalid: "Podaj telefon z 8–15 cyframi, np. +420777123456",
+  instagram: "Instagram",
+  instagramOptional: "Instagram (opcjonalnie)",
+  instagramPlaceholder: "@nick",
+  instagramHint: "Studio może napisać tutaj, jeśli będzie trzeba",
   address: "Adres",
   mapsOpen: "Otwórz w Mapach",
   hours: "Godziny otwarcia",
@@ -563,13 +599,16 @@ const pl: UiCopy = {
   bookingTimeEvening: "Wieczór",
   bookingChangeDate: "Zmień",
   fieldRequired: "Wypełnij to pole.",
-  bookingConsent: "Zgadzam się, aby to studio i Bookslot użyły mojego imienia i telefonu do tej rezerwacji.",
+  bookingConsent: "Zgadzam się, aby to studio i Bookslot użyły mojego imienia, telefonu i Instagrama, jeśli go podam, do tej rezerwacji.",
 };
 
 const ptBR: UiCopy = {
   ...es,
+  instagramOptional: "Instagram (opcional)",
+  instagramPlaceholder: "@usuario",
+  instagramHint: "O estúdio pode escrever aqui se precisar",
   bookingConsent:
-    "Concordo que este salão e o Bookslot usem meu nome e telefone para fazer este agendamento.",
+    "Concordo que este salão e o Bookslot usem meu nome, telefone e Instagram, se eu informar, para fazer este agendamento.",
 };
 
 const byLocale: Record<AppLocale, UiCopy> = {

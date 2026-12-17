@@ -280,6 +280,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   }
 
   const wordmarkHref = mounted && origin ? platformApexUrl(origin) : "/";
+  const currentPage = navItems.find(
+    (item) => pathname === item.href || pathname.startsWith(`${item.href}/`),
+  );
 
   const nav = (
     <nav className="flex flex-col gap-6 p-5">
@@ -287,8 +290,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <ChromeLink href={wordmarkHref} className="flex items-center gap-2 rounded-lg outline-none focus-ring">
           <BrandMark className="size-9" />
           <div>
-            <p className="text-sm font-semibold tracking-tight">{copy.brandLabel}</p>
-            <p className="text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground">{t.common.adminTitle}</p>
+            <p className="text-base font-semibold tracking-tight">{copy.brandLabel}</p>
+            <p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">{t.common.adminTitle}</p>
           </div>
         </ChromeLink>
       </div>
@@ -337,20 +340,20 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="salon-brand-themed flex min-h-screen" style={salonThemeStyle(brandColors)}>
+    <div className="admin-app salon-brand-themed flex min-h-screen" style={salonThemeStyle(brandColors)}>
       {open ? (
         <button
           type="button"
-          className="fixed inset-0 top-[57px] z-[85] bg-[color-mix(in_srgb,var(--foreground)_28%,transparent)] md:hidden"
+          className="fixed inset-0 top-14 z-[85] bg-[color-mix(in_srgb,var(--foreground)_28%,transparent)] md:hidden"
           aria-label={t.common.cancel}
           onClick={() => setOpen(false)}
         />
       ) : null}
       <aside
         id="admin-sidebar"
-        className={`glass-panel z-[90] w-64 shrink-0 flex-col overflow-hidden border-r ${
+        className={`admin-sidebar glass-panel-strong z-[90] w-64 shrink-0 flex-col overflow-hidden border-r ${
           open
-            ? "flex fixed inset-y-0 left-0 md:sticky md:top-0 md:h-dvh md:self-start"
+            ? "flex fixed top-14 bottom-0 left-0 md:sticky md:top-0 md:h-dvh md:self-start"
             : "!hidden"
         }`}
       >
@@ -359,20 +362,23 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       <div className="flex min-h-screen min-w-0 flex-1 flex-col">
-        <header className="glass-panel sticky top-0 z-[95] flex items-center justify-between gap-3 overflow-visible border-0 px-4 py-3">
-          <div className="flex items-center gap-2">
+        <header className="admin-app-header glass-panel sticky top-0 z-[95] flex min-h-14 items-center justify-between gap-3 overflow-visible border-0 px-3 py-2 md:px-4 md:py-3">
+          <div className="flex min-w-0 flex-1 items-center gap-2">
             <button
               type="button"
               aria-label={open ? t.common.cancel : copy.brandLabel}
               aria-expanded={open}
               aria-controls="admin-sidebar"
-              className="btn-ghost focus-ring relative z-[100] p-2"
+              className="btn-ghost focus-ring relative z-[100] grid size-11 shrink-0 place-items-center p-0"
               onClick={() => setOpen((value) => !value)}
             >
-              {open ? <X size={20} /> : <Menu size={20} />}
+              {open ? <X size={22} /> : <Menu size={22} />}
             </button>
+            <p className="admin-page-title truncate md:hidden">
+              {currentPage?.label ?? t.common.adminTitle}
+            </p>
             {!open ? (
-              <ChromeLink href={wordmarkHref} aria-label={copy.brandLabel} className="focus-ring inline-flex items-center rounded-lg">
+              <ChromeLink href={wordmarkHref} aria-label={copy.brandLabel} className="focus-ring hidden items-center rounded-lg md:inline-flex">
                 <BrandLockup className="h-8" />
               </ChromeLink>
             ) : null}

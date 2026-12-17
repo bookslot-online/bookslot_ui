@@ -120,15 +120,15 @@ export default function AdminClientsPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">{t.admin.clients}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{t.admin.clientsLead}</p>
+        <h1 className="section-title hidden md:block">{t.admin.clients}</h1>
+        <p className="mt-1 text-sm text-muted-foreground md:mt-1">{t.admin.clientsLead}</p>
       </div>
       {error && <p className="text-sm text-red-600">{error}</p>}
       <form onSubmit={(ev) => void saveClient(ev)} className="glass-panel grid gap-3 rounded-2xl p-5 sm:grid-cols-3">
         <label className="text-sm">
           {t.admin.givenName}
           <input
-            className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2 text-sm"
+            className="field-control mt-1"
             value={form.givenName}
             onChange={(e) => setForm((f) => ({ ...f, givenName: e.target.value }))}
             autoComplete="given-name"
@@ -138,7 +138,7 @@ export default function AdminClientsPage() {
         <label className="text-sm">
           {t.admin.familyName}
           <input
-            className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2 text-sm"
+            className="field-control mt-1"
             value={form.familyName}
             onChange={(e) => setForm((f) => ({ ...f, familyName: e.target.value }))}
             autoComplete="family-name"
@@ -147,7 +147,7 @@ export default function AdminClientsPage() {
         <label className="text-sm">
           {t.admin.phone}
           <input
-            className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2 text-sm"
+            className="field-control mt-1"
             value={form.phone}
             onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
             autoComplete="tel"
@@ -163,7 +163,7 @@ export default function AdminClientsPage() {
         <label className="text-sm sm:col-span-3">
           {t.admin.email}
           <input
-            className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2 text-sm"
+            className="field-control mt-1"
             value={form.email}
             onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
             autoComplete="email"
@@ -174,7 +174,7 @@ export default function AdminClientsPage() {
           {t.admin.clientNote}
           <textarea
             rows={2}
-            className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2 text-sm"
+            className="field-control mt-1"
             value={form.note}
             onChange={(e) => setForm((f) => ({ ...f, note: e.target.value }))}
           />
@@ -190,7 +190,7 @@ export default function AdminClientsPage() {
           <button
             type="submit"
             disabled={pending || (!editing && !staffConsent)}
-            className="btn-primary disabled:opacity-50"
+            className="btn-primary min-h-11 w-full disabled:opacity-50 sm:w-auto"
           >
             {pending ? "…" : editing ? t.admin.saveClient : t.admin.addClient}
           </button>
@@ -206,12 +206,12 @@ export default function AdminClientsPage() {
       ) : (
         <ul className="space-y-2">
           {items.map((p) => (
-            <li key={p.id} className="glass-panel flex flex-wrap items-center justify-between gap-2 rounded-xl px-4 py-3 text-sm">
+            <li key={p.id} className="glass-panel flex flex-wrap items-center justify-between gap-2 rounded-xl px-4 py-3.5 text-base">
               <Link href={`/admin/clients/${p.id}`} className="min-w-0 flex-1 hover:text-[var(--accent)]">
-                <span className="font-medium">
+                <span className="font-semibold tracking-tight">
                   {formatPatronDisplayName(p.givenName, p.familyName)}
                 </span>
-                <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                <span className="mt-0.5 block truncate text-sm text-muted-foreground">
                   {formatPatronVisitSummary({
                     visitCount: p.visitCount ?? 0,
                     lastVisitAt: p.lastVisitAt,
@@ -226,18 +226,18 @@ export default function AdminClientsPage() {
                   })}
                 </span>
                 {clientLanguageLabel(p.locale) ? (
-                  <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                  <span className="mt-0.5 block truncate text-sm text-muted-foreground">
                     {clientLanguageLabel(p.locale)}
                   </span>
                 ) : null}
-                {p.note ? <span className="mt-0.5 block truncate text-xs text-muted-foreground">{p.note}</span> : null}
+                {p.note ? <span className="mt-0.5 block truncate text-sm text-muted-foreground">{p.note}</span> : null}
                 <span className="mt-0.5 block text-muted-foreground sm:hidden">{p.phoneE164}</span>
               </Link>
               <span className="hidden text-muted-foreground sm:inline">{p.phoneE164}</span>
               <div className="flex items-center gap-1">
                 <button
                   type="button"
-                  className="btn-ghost grid size-10 place-items-center"
+                  className="btn-ghost grid size-11 place-items-center"
                   aria-label={t.admin.editClient}
                   onClick={() => startEdit(p)}
                 >
@@ -245,7 +245,7 @@ export default function AdminClientsPage() {
                 </button>
                 <button
                   type="button"
-                  className="btn-ghost grid size-10 place-items-center text-red-600"
+                  className="btn-ghost grid size-11 place-items-center text-red-600"
                   aria-label={t.admin.delete}
                   onClick={() => setDeleteId(p.id)}
                 >

@@ -18,6 +18,15 @@ describe("requestReservation", () => {
     vi.unstubAllGlobals();
   });
 
+  it("posts an optional Instagram handle", async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ id: "rsv_1" }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await requestReservation({ ...body, guestInstagramHandle: "@velvet.nails" });
+    expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toMatchObject({
+      guestInstagramHandle: "@velvet.nails",
+    });
+  });
+
   it("throws ApiRequestError with retryAfter on 429", async () => {
     vi.stubGlobal(
       "fetch",

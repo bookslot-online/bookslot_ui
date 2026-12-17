@@ -575,7 +575,7 @@ export default function AdminServicesPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">{heading}</h1>
+        <h1 className="section-title hidden md:block">{heading}</h1>
         <p className="text-sm text-muted-foreground">{t.admin.servicesHint}</p>
       </div>
 
@@ -622,7 +622,7 @@ export default function AdminServicesPage() {
                   step={1}
                   inputMode="numeric"
                   disabled={catalogLayoutPending}
-                  className="w-24 rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2 tabular-nums"
+                  className="field-control w-24 tabular-nums"
                   value={catalogMinDraft}
                   onChange={(e) => setCatalogMinDraft(e.target.value)}
                   onBlur={() => commitCatalogMinCount()}
@@ -678,7 +678,7 @@ export default function AdminServicesPage() {
             {t.admin.serviceName}
             <input
               required
-              className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
+              className="field-control mt-1"
               value={form.title}
               onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
               suppressHydrationWarning
@@ -726,7 +726,7 @@ export default function AdminServicesPage() {
             {t.admin.price}
             <input
               required
-              className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
+              className="field-control mt-1"
               value={form.price}
               onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))}
               inputMode="decimal"
@@ -736,7 +736,7 @@ export default function AdminServicesPage() {
           <label className="text-sm">
             {t.admin.currency}
             <CurrencySelect
-              className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
+              className="field-control mt-1"
               value={form.currency}
               onChange={(currency) => setForm((f) => ({ ...f, currency }))}
             />
@@ -745,7 +745,7 @@ export default function AdminServicesPage() {
             <label className="text-sm">
               {t.admin.hours}
               <input
-                className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
+                className="field-control mt-1"
                 value={form.hours}
                 onChange={(e) => setForm((f) => ({ ...f, hours: e.target.value }))}
                 inputMode="numeric"
@@ -756,7 +756,7 @@ export default function AdminServicesPage() {
             <label className="text-sm">
               {t.admin.minutes}
               <input
-                className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
+                className="field-control mt-1"
                 value={form.minutes}
                 onChange={(e) => setForm((f) => ({ ...f, minutes: e.target.value }))}
                 inputMode="numeric"
@@ -919,7 +919,7 @@ export default function AdminServicesPage() {
         />
 
         <div className="flex flex-wrap gap-2">
-          <button type="submit" form="service-editor-form" disabled={pending} className="btn-primary disabled:opacity-50">
+          <button type="submit" form="service-editor-form" disabled={pending} className="btn-primary min-h-11 w-full disabled:opacity-50 sm:w-auto">
             {pending ? t.account.saving : editing ? t.admin.saveService : t.admin.addService}
           </button>
           {editing ? (
@@ -976,7 +976,7 @@ export default function AdminServicesPage() {
                 ) : null}
                 <div className="flex flex-wrap items-start justify-between gap-3 p-4">
                   <div className="min-w-0">
-                    <p className="font-medium">{pickLocalized(item.titlesByLocale, locale)}</p>
+                    <p className="text-base font-semibold tracking-tight">{pickLocalized(item.titlesByLocale, locale)}</p>
                     {adminTreatmentCategory(item, locale) ? (
                       <p className="mt-1">
                         <span className="pill-accent">{adminTreatmentCategory(item, locale)}</span>
@@ -1004,7 +1004,7 @@ export default function AdminServicesPage() {
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
-                      className="btn-ghost grid size-10 place-items-center"
+                      className="btn-ghost grid size-11 place-items-center"
                       aria-label={t.admin.editService}
                       onClick={() => startEdit(item)}
                     >
@@ -1012,7 +1012,7 @@ export default function AdminServicesPage() {
                     </button>
                     <button
                       type="button"
-                      className="btn-ghost grid size-10 place-items-center text-red-600"
+                      className="btn-ghost grid size-11 place-items-center text-red-600"
                       aria-label={t.admin.delete}
                       onClick={() => requestDelete(item.id)}
                     >

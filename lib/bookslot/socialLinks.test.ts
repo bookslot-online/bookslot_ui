@@ -3,6 +3,7 @@ import {
   facebookUrl,
   instagramUrl,
   normalizeSocialHandle,
+  optionalInstagramHandle,
   salonSocialLinks,
   tiktokUrl,
   whatsappUrl,
@@ -13,6 +14,12 @@ describe("socialLinks", () => {
   it("strips @ and URLs", () => {
     expect(normalizeSocialHandle("@velvetnails")).toBe("velvetnails");
     expect(normalizeSocialHandle("https://www.instagram.com/velvetnails/")).toBe("velvetnails");
+  });
+
+  it("returns undefined for a blank optional Instagram handle", () => {
+    expect(optionalInstagramHandle("")).toBeUndefined();
+    expect(optionalInstagramHandle("  ")).toBeUndefined();
+    expect(optionalInstagramHandle("@velvet.nails")).toBe("velvet.nails");
   });
 
   it("builds profile URLs", () => {

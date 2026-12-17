@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   blockHeightPx,
   calendarVisibleRange,
+  defaultCalendarView,
   formatVisibleRangeLabel,
   localDayKey,
   shiftAnchor,
@@ -30,6 +31,12 @@ describe("calendarRange", () => {
   it("sizes blocks from duration", () => {
     expect(blockHeightPx(60)).toBe(72);
     expect(blockHeightPx(undefined)).toBeGreaterThanOrEqual(28);
+  });
+
+  it("defaults phone calendars to day and desktop to week", () => {
+    expect(defaultCalendarView(375)).toBe("day");
+    expect(defaultCalendarView(767)).toBe("day");
+    expect(defaultCalendarView(768)).toBe("week");
   });
 
   it("formats a same-month week as a compact span", () => {

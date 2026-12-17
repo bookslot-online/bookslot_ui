@@ -1,7 +1,8 @@
 "use client";
 
 import { Eye, EyeOff } from "lucide-react";
-import { useId, useState, type CSSProperties } from "react";
+import { useId, useState } from "react";
+import { authPasswordInputType } from "@/lib/auth/loginAutofill";
 
 type Props = {
   label: string;
@@ -10,6 +11,8 @@ type Props = {
   showPasswordLabel: string;
   hidePasswordLabel: string;
   autoComplete?: string;
+  name?: string;
+  id?: string;
   required?: boolean;
   invalid?: boolean;
   minLength?: number;
@@ -22,11 +25,14 @@ export function AuthPasswordInput({
   showPasswordLabel,
   hidePasswordLabel,
   autoComplete = "new-password",
+  name = "password",
+  id,
   required,
   invalid,
   minLength,
 }: Props) {
-  const inputId = useId();
+  const generatedId = useId();
+  const inputId = id ?? generatedId;
   const [revealed, setRevealed] = useState(false);
 
   return (
@@ -37,14 +43,12 @@ export function AuthPasswordInput({
       <div className="relative mt-2 w-full">
         <input
           id={inputId}
-          key={revealed ? "shown" : "hidden"}
-          type="text"
-          data-masked={revealed ? "false" : "true"}
+          name={name}
+          type={authPasswordInputType(revealed)}
           spellCheck={false}
           autoCapitalize="none"
           autoCorrect="off"
           className="auth-password-field field-control focus-ring w-full pe-11"
-          style={{ WebkitTextSecurity: revealed ? "none" : "disc" } as CSSProperties}
           value={value}
           onChange={(ev) => onChange(ev.target.value)}
           autoComplete={autoComplete}

@@ -27,6 +27,7 @@ import {
   blockHeightPx,
   blockOffsetPx,
   calendarVisibleRange,
+  defaultCalendarView,
   formatVisibleRangeLabel,
   instantLocalDayKey,
   isCurrentVisibleRange,
@@ -53,7 +54,7 @@ const HOURS = Array.from({ length: 13 }, (_, i) => i + 8);
 
 const HIGHLIGHT_RING = "ring-2 ring-[var(--accent)] ring-offset-2 z-[2]";
 
-const CHIP_BASE = "focus-ring shrink-0 rounded-full text-xs font-semibold px-3 py-1.5";
+const CHIP_BASE = "focus-ring shrink-0 rounded-full text-sm font-semibold min-h-11 px-3.5 py-2";
 const CHIP_IDLE = `${CHIP_BASE} border border-[var(--surface-border)] bg-transparent text-foreground`;
 const CHIP_NEW_SELECTED = `${CHIP_BASE} bg-[var(--accent)] text-[var(--accent-foreground)] shadow-[0_4px_12px_color-mix(in_srgb,var(--accent)_30%,transparent)]`;
 const CHIP_OTHER_SELECTED = `${CHIP_BASE} border border-[color-mix(in_srgb,var(--accent)_45%,var(--surface-border))] bg-[color-mix(in_srgb,var(--accent)_8%,transparent)] text-foreground`;
@@ -96,6 +97,10 @@ export function AdminCalendar() {
   );
   const grouped = useMemo(() => groupByDay(filtered, range.days), [filtered, range.days]);
   const pendingCount = useMemo(() => items.filter((r) => r.status === "PENDING").length, [items]);
+
+  useEffect(() => {
+    setView(defaultCalendarView(window.innerWidth));
+  }, []);
 
   useEffect(() => {
     setStatusFilter(parsedSearch.filter);
@@ -248,8 +253,8 @@ export function AdminCalendar() {
   return (
     <div className="admin-cal space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-        <h1 className="section-title">{calendarTitle}</h1>
-        <div className="control-pill text-xs">
+        <h1 className="section-title hidden md:block">{calendarTitle}</h1>
+        <div className="control-pill">
           {views.map((mode) => (
             <button
               key={mode}
@@ -290,7 +295,7 @@ export function AdminCalendar() {
           <button
             type="button"
             aria-pressed={showingToday}
-            className={`focus-ring min-h-11 flex-1 rounded-full px-4 py-2 text-sm font-semibold tracking-tight transition active:scale-[0.98] md:flex-none md:min-w-[6.75rem] ${
+            className={`focus-ring min-h-11 flex-1 rounded-full px-4 py-2 text-base font-semibold tracking-tight transition active:scale-[0.98] md:flex-none md:min-w-[6.75rem] md:text-sm ${
               showingToday
                 ? "bg-[var(--accent)] text-[var(--accent-foreground)] shadow-[0_4px_12px_color-mix(in_srgb,var(--accent)_30%,transparent)]"
                 : "text-foreground/85 hover:bg-[color-mix(in_srgb,var(--foreground)_7%,transparent)] hover:text-foreground"
@@ -344,7 +349,7 @@ export function AdminCalendar() {
               >
                 {chip.label}
                 {chip.filter === "pending" && pendingCount > 0 ? (
-                  <span className="ml-1 inline-flex min-w-[1.1rem] items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--accent-foreground)_22%,transparent)] px-1 text-[0.65rem] tabular-nums">
+                  <span className="ml-1 inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--accent-foreground)_22%,transparent)] px-1 text-xs tabular-nums">
                     {pendingCount}
                   </span>
                 ) : null}
@@ -354,7 +359,7 @@ export function AdminCalendar() {
         </ChipScroll>
         <button
           type="button"
-          className="btn-secondary w-full justify-center sm:w-auto"
+          className="btn-secondary min-h-11 w-full justify-center sm:w-auto"
           onClick={() => openBusy(anchor)}
         >
           <Plus className="size-4" strokeWidth={2} aria-hidden />
@@ -483,7 +488,7 @@ export function AdminCalendar() {
                   setView("day");
                 }}
               >
-                <p className={`text-xs font-semibold ${isToday ? "text-[var(--accent)]" : ""}`}>
+                <p className={`text-sm font-semibold ${isToday ? "text-[var(--accent)]" : ""}`}>
                   {day.getDate()}
                 </p>
                 {dayItems.length > 0 ? (
@@ -507,7 +512,7 @@ export function AdminCalendar() {
                         role="button"
                         tabIndex={0}
                         ref={bindHighlightRef(r.id)}
-                        className={`block truncate rounded px-1 py-0.5 text-[10px] hover:underline ${eventHighlightClass(r.id, "")}`}
+                        className={`block truncate rounded px-1 py-1 text-xs hover:underline ${eventHighlightClass(r.id, "")}`}
                         style={eventBlockStyle(r.status)}
                         onClick={(e) => {
                           e.stopPropagation();
@@ -544,7 +549,7 @@ export function AdminCalendar() {
             <li
               key={r.id}
               ref={bindHighlightRef(r.id)}
-              className={`admin-cal-list-item glass-panel rounded-xl px-4 py-3 text-sm ${eventHighlightClass(r.id, "")}`}
+              className={`admin-cal-list-item glass-panel rounded-xl px-4 py-3.5 text-base ${eventHighlightClass(r.id, "")}`}
             >
               <button
                 type="button"
@@ -575,7 +580,7 @@ export function AdminCalendar() {
                 {r.status === "PENDING" && (
                   <button
                     type="button"
-                    className="min-h-10 rounded-lg border border-[var(--surface-border)] px-3 py-1 text-xs sm:min-h-0"
+                    className="min-h-11 rounded-lg border border-[var(--surface-border)] px-3 py-2 text-sm sm:min-h-10"
                     onClick={() => void setStatus(r.id, "CONFIRMED")}
                   >
                     {t.admin.confirm}
@@ -584,7 +589,7 @@ export function AdminCalendar() {
                 {r.status !== "CANCELLED" && (
                   <button
                     type="button"
-                    className="min-h-10 rounded-lg border border-red-500/40 px-3 py-1 text-xs text-red-600 sm:min-h-0"
+                    className="min-h-11 rounded-lg border border-red-500/40 px-3 py-2 text-sm text-red-600 sm:min-h-10"
                     onClick={() => setSelectedEvent(r)}
                   >
                     {t.admin.cancel}
@@ -592,7 +597,7 @@ export function AdminCalendar() {
                 )}
                 <button
                   type="button"
-                  className="min-h-10 rounded-lg border border-red-500/40 px-3 py-1 text-xs text-red-600 sm:min-h-0"
+                  className="min-h-11 rounded-lg border border-red-500/40 px-3 py-2 text-sm text-red-600 sm:min-h-10"
                   onClick={() => setDeleteId(r.id)}
                 >
                   {t.admin.delete}

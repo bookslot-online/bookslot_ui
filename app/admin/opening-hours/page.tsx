@@ -57,8 +57,8 @@ export default function AdminOpeningHoursPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-4 pb-16">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">{title}</h1>
-        <button type="button" className="btn-ghost text-sm" onClick={copyWeekdays}>
+        <h1 className="section-title hidden md:block">{title}</h1>
+        <button type="button" className="btn-ghost min-h-11 text-base md:text-sm" onClick={copyWeekdays}>
           {t.admin.copyWeekdays}
         </button>
       </div>
@@ -74,9 +74,9 @@ export default function AdminOpeningHoursPage() {
           return (
             <div key={row.dayOfWeek} className="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:gap-3">
               <div className="flex min-w-0 items-center gap-2 sm:min-w-[13.5rem] sm:shrink-0">
-                <p className="min-w-0 flex-1 truncate text-sm font-medium sm:w-[6.75rem] sm:flex-none">{dayName}</p>
+                <p className="min-w-0 flex-1 truncate text-base font-semibold sm:w-[6.75rem] sm:flex-none sm:text-sm sm:font-medium">{dayName}</p>
                 <CheckboxField
-                  labelClassName="flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap text-sm"
+                  labelClassName="flex min-h-11 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap text-base sm:min-h-0 sm:text-sm"
                   checked={Boolean(row.closed)}
                   onChange={(e) => updateDay(index, { closed: e.target.checked })}
                   label={t.admin.closed}
@@ -102,7 +102,7 @@ export default function AdminOpeningHoursPage() {
           );
         })}
         <div className="sticky bottom-0 pt-4">
-          <button type="submit" disabled={pending} className="btn-primary disabled:opacity-50">
+          <button type="submit" disabled={pending} className="btn-primary min-h-11 w-full disabled:opacity-50 sm:w-auto">
             {pending ? "…" : t.admin.saveHours}
           </button>
         </div>

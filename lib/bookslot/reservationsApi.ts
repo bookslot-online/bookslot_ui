@@ -12,6 +12,7 @@ export type CreateReservationBody = {
   guestGivenName: string;
   guestFamilyName: string;
   guestPhone: string;
+  guestInstagramHandle?: string;
   visitorLocale: string;
   guestConsentAt: string;
 };

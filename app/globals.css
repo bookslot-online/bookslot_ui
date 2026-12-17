@@ -368,22 +368,10 @@ html.light input[type="number"]::-webkit-outer-spin-button {
   opacity: 1;
 }
 
-/* Same padding when masked/unmasked; WebKit security discs sit a touch high otherwise. */
+/* Native type=password discs sit a touch high in the custom field font. */
 .auth-password-field {
   padding-top: 0.75rem;
   padding-bottom: 0.5rem;
-}
-
-/* Mask as discs without type=password — native bullets misalign in custom fonts.
-   iOS WebKit keeps the previous -webkit-text-security until it is set to none. */
-.auth-password-field[data-masked="true"] {
-  -webkit-text-security: disc;
-  -moz-text-security: disc;
-}
-
-.auth-password-field[data-masked="false"] {
-  -webkit-text-security: none;
-  -moz-text-security: none;
 }
 
 @keyframes register-password-hint-in {
@@ -1424,6 +1412,68 @@ html.light input[type="number"]::-webkit-outer-spin-button {
   font-weight: 600;
 }
 
+.admin-page-title {
+  min-width: 0;
+  font-size: 1.125rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+@media (max-width: 767.98px) {
+  .admin-app .admin-sidebar {
+    width: 18rem;
+    background: var(--background);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .admin-app .text-xs {
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  .admin-app .text-sm {
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+
+  .admin-app .section-label {
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+  }
+
+  .admin-app .btn-primary,
+  .admin-app .btn-secondary,
+  .admin-app .btn-danger {
+    min-height: 2.75rem;
+    font-size: 1rem;
+  }
+
+  .admin-app .btn-ghost {
+    min-height: 2.75rem;
+    font-size: 1rem;
+  }
+
+  .admin-app .pill-accent {
+    font-size: 0.8125rem;
+    padding: 0.28rem 0.75rem;
+  }
+
+  .admin-app .time-field-compact {
+    min-height: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .admin-nav-link {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.65rem 0.85rem;
+    font-size: 1.0625rem;
+  }
+}
+
 .focus-ring:focus-visible,
 .btn-primary:focus-visible,
 .btn-secondary:focus-visible,
@@ -1818,9 +1868,9 @@ html.light input[type="number"]::-webkit-outer-spin-button {
 
 .admin-cal .control-pill button {
   flex: 1 1 0;
-  min-height: 2.5rem;
-  padding-inline: 0.4rem;
-  font-size: 0.7rem;
+  min-height: 2.75rem;
+  padding-inline: 0.45rem;
+  font-size: 0.875rem;
 }
 
 @media (min-width: 640px) {
@@ -1831,7 +1881,7 @@ html.light input[type="number"]::-webkit-outer-spin-button {
   .admin-cal .control-pill button {
     flex: 0 0 auto;
     padding-inline: 0.85rem;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
   }
 }
 
@@ -1890,11 +1940,11 @@ html.light input[type="number"]::-webkit-outer-spin-button {
 }
 
 .admin-cal-board {
-  --admin-cal-gutter: 2.85rem;
-  --admin-cal-col: 7.5rem;
+  --admin-cal-gutter: 3.25rem;
+  --admin-cal-col: 9.25rem;
   --admin-cal-hour: 4.5rem;
   --admin-cal-hours: 13;
-  --admin-cal-head-h: 2.65rem;
+  --admin-cal-head-h: 3rem;
   position: relative;
   min-width: 0;
 }
@@ -1968,7 +2018,7 @@ html.light input[type="number"]::-webkit-outer-spin-button {
   gap: 0.05rem;
   min-height: var(--admin-cal-head-h);
   padding: 0 0.4rem 0.4rem;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 650;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -1977,7 +2027,7 @@ html.light input[type="number"]::-webkit-outer-spin-button {
 }
 
 .admin-cal-head-date {
-  font-size: 0.92rem;
+  font-size: 1rem;
   font-weight: 700;
   letter-spacing: -0.02em;
   text-transform: none;
@@ -1997,7 +2047,7 @@ html.light input[type="number"]::-webkit-outer-spin-button {
   }
 
   .admin-cal-head-date {
-    font-size: inherit;
+    font-size: 0.9rem;
     font-weight: 650;
   }
 }
@@ -2025,7 +2075,7 @@ html.light input[type="number"]::-webkit-outer-spin-button {
   position: absolute;
   right: 0.2rem;
   margin-top: 0.15rem;
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
   color: var(--muted-foreground);
 }
@@ -2041,9 +2091,9 @@ html.light input[type="number"]::-webkit-outer-spin-button {
   inset-inline: 0.2rem;
   overflow: hidden;
   border-radius: 0.5rem;
-  padding: 0.2rem 0.35rem;
+  padding: 0.25rem 0.4rem;
   text-align: left;
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
 }
 
 .admin-cal-board--week::after {
@@ -2077,7 +2127,7 @@ html.light input[type="number"]::-webkit-outer-spin-button {
 .admin-cal-month-dow {
   padding: 0 0.1rem;
   text-align: center;
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   font-weight: 650;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -2107,7 +2157,7 @@ html.light input[type="number"]::-webkit-outer-spin-button {
 }
 
 .admin-cal-month-more {
-  font-size: 0.58rem;
+  font-size: 0.75rem;
   font-weight: 650;
   color: var(--muted-foreground);
 }

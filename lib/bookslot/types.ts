@@ -103,6 +103,7 @@ export type ReservationPublicDto = {
   guestGivenName?: string;
   guestFamilyName?: string;
   guestPhone?: string;
+  guestInstagramHandle?: string;
   visitorLocale?: string;
   treatmentSnapshot?: ReservationTreatmentSnapshotDto;
 };

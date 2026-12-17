@@ -42,9 +42,21 @@ describe("uiStrings", () => {
     }
   });
 
+  it("marks Instagram as optional on the booking contact step", () => {
+    expect(uiStrings("uk").instagram).toMatch(/Instagram/i);
+    expect(uiStrings("uk").instagramOptional).toMatch(/необов/iu);
+    expect(uiStrings("en").instagramOptional.toLowerCase()).toMatch(/optional/);
+    for (const locale of APP_LOCALES) {
+      expect(uiStrings(locale).instagram.length, `${locale}.instagram`).toBeGreaterThan(0);
+      expect(uiStrings(locale).instagramOptional.length, `${locale}.instagramOptional`).toBeGreaterThan(0);
+      expect(uiStrings(locale).instagramPlaceholder.length, `${locale}.instagramPlaceholder`).toBeGreaterThan(0);
+      expect(uiStrings(locale).instagramHint.length, `${locale}.instagramHint`).toBeGreaterThan(0);
+    }
+  });
+
   it("includes guest booking consent copy in every locale", () => {
     expect(uiStrings("en").bookingConsent).toBe(
-      "I agree that this salon and Bookslot may use my name and phone to make this appointment.",
+      "I agree that this salon and Bookslot may use my name, phone, and Instagram if I add it to make this appointment.",
     );
     for (const locale of APP_LOCALES) {
       expect(uiStrings(locale).bookingConsent.length, `${locale}.bookingConsent`).toBeGreaterThan(0);

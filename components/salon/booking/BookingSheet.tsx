@@ -36,6 +36,7 @@ import { BookingDateCard } from "./BookingDateCard";
 import { BookingTimeStep } from "./BookingTimeStep";
 import { parseLocalDayKey } from "@/lib/bookslot/monthGrid";
 import { isBookingContactReady } from "@/lib/bookslot/bookingContactReady";
+import { optionalInstagramHandle } from "@/lib/bookslot/socialLinks";
 import { scrollBookingFieldIntoView } from "./useBookingDialogViewport";
 
 type Step = "service" | "date" | "time" | "contact" | "done";
@@ -86,6 +87,7 @@ export function BookingSheet({
   const [givenName, setGivenName] = useState("");
   const [familyName, setFamilyName] = useState("");
   const [phone, setPhone] = useState("");
+  const [instagram, setInstagram] = useState("");
   const [guestConsent, setGuestConsent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -258,6 +260,7 @@ export function BookingSheet({
         guestGivenName: givenName,
         guestFamilyName: familyName,
         guestPhone: normalizePhoneInput(phone),
+        guestInstagramHandle: optionalInstagramHandle(instagram),
         visitorLocale: locale,
         guestConsentAt: new Date().toISOString(),
       });
@@ -514,7 +517,27 @@ export function BookingSheet({
               aria-describedby={phone.trim().length > 0 && !phoneValid ? "booking-phone-error" : undefined}
             />
           </label>
+          <label className="booking-contact-field booking-contact-field--instagram">
+            {copy.instagramOptional}
+            <input
+              className="field-control focus-ring"
+              value={instagram}
+              onChange={(e) => setInstagram(e.target.value)}
+              onFocus={(e) => scrollBookingFieldIntoView(e.currentTarget)}
+              type="text"
+              inputMode="text"
+              autoComplete="username"
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
+              placeholder={copy.instagramPlaceholder}
+              aria-describedby="booking-instagram-hint"
+            />
+          </label>
         </div>
+        <p id="booking-instagram-hint" className="booking-contact-hint text-muted-foreground">
+          {copy.instagramHint}
+        </p>
         {phone.trim().length > 0 && !phoneValid ? (
           <p id="booking-phone-error" className="booking-contact-hint text-[var(--danger)]">
             {copy.phoneInvalid}

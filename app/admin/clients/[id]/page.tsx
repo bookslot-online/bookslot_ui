@@ -101,15 +101,15 @@ export default function AdminClientDetailPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <Link href="/admin/clients" className="text-sm text-[var(--accent)] hover:underline">
+      <Link href="/admin/clients" className="inline-flex min-h-11 items-center text-base text-[var(--accent)] hover:underline md:text-sm">
         ← {t.admin.backToClients}
       </Link>
       {patron && (
         <>
-          <h1 className="text-2xl font-semibold">
+          <h1 className="section-title">
             {formatPatronDisplayName(patron.givenName, patron.familyName)}
           </h1>
-          <p className="text-sm text-muted-foreground">{patron.phoneE164}</p>
+          <p className="text-base text-muted-foreground md:text-sm">{patron.phoneE164}</p>
           {patron.email ? <p className="text-sm text-muted-foreground">{patron.email}</p> : null}
           {clientLanguageLabel(patron.locale) ? (
             <p className="text-sm text-muted-foreground">{clientLanguageLabel(patron.locale)}</p>
@@ -122,7 +122,7 @@ export default function AdminClientDetailPage() {
         <label className="text-sm">
           {t.admin.givenName}
           <input
-            className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
+            className="field-control mt-1"
             value={givenName}
             onChange={(e) => setGivenName(e.target.value)}
             required
@@ -131,7 +131,7 @@ export default function AdminClientDetailPage() {
         <label className="text-sm">
           {t.admin.familyName}
           <input
-            className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
+            className="field-control mt-1"
             value={familyName}
             onChange={(e) => setFamilyName(e.target.value)}
           />
@@ -139,7 +139,7 @@ export default function AdminClientDetailPage() {
         <label className="text-sm sm:col-span-2">
           {t.admin.phone}
           <input
-            className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
+            className="field-control mt-1"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             inputMode="tel"
@@ -154,7 +154,7 @@ export default function AdminClientDetailPage() {
         <label className="text-sm sm:col-span-2">
           {t.admin.email}
           <input
-            className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
+            className="field-control mt-1"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             type="email"
@@ -164,19 +164,19 @@ export default function AdminClientDetailPage() {
         <label className="block text-sm sm:col-span-2">
           {t.admin.clientNote}
           <textarea
-            className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
+            className="field-control mt-1"
             rows={3}
             value={note}
             onChange={(e) => setNote(e.target.value)}
           />
         </label>
         <div className="flex flex-wrap gap-2 sm:col-span-2">
-          <button type="submit" disabled={pending} className="btn-primary disabled:opacity-50">
+          <button type="submit" disabled={pending} className="btn-primary min-h-11 w-full disabled:opacity-50 sm:w-auto">
             {pending ? "…" : t.admin.saveClient}
           </button>
           <button
             type="button"
-            className="btn-ghost text-red-600"
+            className="btn-ghost min-h-11 text-red-600"
             onClick={() => setDeleteOpen(true)}
           >
             {t.admin.delete}
@@ -185,7 +185,7 @@ export default function AdminClientDetailPage() {
       </form>
       <section>
         <h2 className="mb-3 font-medium">{t.admin.visitsHistory}</h2>
-        <ul className="space-y-2 text-sm">
+        <ul className="space-y-2 text-base md:text-sm">
           {visitHistory.map((v) => {
               const service = patronVisitServiceTitle(v.treatmentSnapshot);
               const duration = v.treatmentSnapshot?.durationMinutes;
@@ -212,7 +212,7 @@ export default function AdminClientDetailPage() {
                   <p className="text-muted-foreground">
                     {formatPatronVisitWhen(v.startsAt, duration, dateLocale)}
                   </p>
-                  {meta ? <p className="text-xs text-muted-foreground">{meta}</p> : null}
+                  {meta ? <p className="text-sm text-muted-foreground">{meta}</p> : null}
                 </li>
               );
             })}
