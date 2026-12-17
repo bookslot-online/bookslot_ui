@@ -764,47 +764,47 @@ export default function AdminServicesPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <div>
-        <h1 className="section-title hidden md:block">{heading}</h1>
-        <p className="text-sm text-muted-foreground">{t.admin.servicesHint}</p>
-      </div>
+      <div className="space-y-3">
+        <div>
+          <h1 className="section-title hidden md:block">{heading}</h1>
+          <p className="text-sm text-muted-foreground">{t.admin.servicesHint}</p>
+        </div>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-red-600">{error}</p>}
 
-      <section className="glass-panel space-y-4 rounded-2xl p-5" aria-labelledby="booking-lead-heading">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 id="booking-lead-heading" className="text-base font-semibold">
+        <section
+          className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"
+          aria-labelledby="booking-lead-heading"
+        >
+          <div className="min-w-0">
+            <h2 id="booking-lead-heading" className="text-sm font-semibold">
               {t.admin.bookingLeadDays}
             </h2>
-            <p id="booking-lead-weeks-hint" className="mt-1 text-sm text-muted-foreground">
-              {t.admin.bookingLeadDaysHint}
+            <p className="text-xs text-muted-foreground">
+              {leadUntilDate
+                ? t.admin.bookingLeadWeeksUntil.replace("{date}", leadUntilDate)
+                : t.admin.bookingLeadDaysHint}
             </p>
           </div>
-          <p className="text-xs text-muted-foreground" aria-live="polite">
-            {leadWeeksPending ? t.account.saving : leadWeeksSaved ? t.admin.saved : null}
-          </p>
-        </div>
-        <div className="space-y-2">
-          <BookingLeadWeeksStepper
-            value={leadWeeks}
-            label={t.admin.bookingLeadDays}
-            decreaseLabel={t.admin.bookingLeadWeeksDecrease}
-            increaseLabel={t.admin.bookingLeadWeeksIncrease}
-            unit={bookingLeadWeekUnit(leadWeeks, intlLocale(locale), {
-              one: t.admin.bookingLeadWeekUnitOne,
-              few: t.admin.bookingLeadWeekUnitFew,
-              other: t.admin.bookingLeadWeekUnitOther,
-            })}
-            onChange={changeLeadWeeks}
-          />
-          {leadUntilDate ? (
-            <p className="text-sm text-muted-foreground">
-              {t.admin.bookingLeadWeeksUntil.replace("{date}", leadUntilDate)}
+          <div className="flex shrink-0 items-center gap-2">
+            <p className="text-xs text-muted-foreground" aria-live="polite">
+              {leadWeeksPending ? t.account.saving : leadWeeksSaved ? t.admin.saved : null}
             </p>
-          ) : null}
-        </div>
-      </section>
+            <BookingLeadWeeksStepper
+              value={leadWeeks}
+              label={t.admin.bookingLeadDays}
+              decreaseLabel={t.admin.bookingLeadWeeksDecrease}
+              increaseLabel={t.admin.bookingLeadWeeksIncrease}
+              unit={bookingLeadWeekUnit(leadWeeks, intlLocale(locale), {
+                one: t.admin.bookingLeadWeekUnitOne,
+                few: t.admin.bookingLeadWeekUnitFew,
+                other: t.admin.bookingLeadWeekUnitOther,
+              })}
+              onChange={changeLeadWeeks}
+            />
+          </div>
+        </section>
+      </div>
 
       <section className="glass-panel space-y-4 rounded-2xl p-5" aria-labelledby="service-layout-heading">
         <div className="flex flex-wrap items-start justify-between gap-3">
