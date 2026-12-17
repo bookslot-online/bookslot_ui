@@ -1,33 +1,23 @@
-/** Inclusive calendar days from today; matches server default. */
+/** Inclusive calendar days from today; matches server default (2 weeks). */
 export const DEFAULT_BOOKING_LEAD_DAYS = 14;
+export const DAYS_PER_BOOKING_LEAD_WEEK = 7;
+export const MIN_BOOKING_LEAD_WEEKS = 1;
+export const MAX_BOOKING_LEAD_WEEKS = 8;
+export const DEFAULT_BOOKING_LEAD_WEEKS = 2;
 
-/** Presets shown on studio profile: 1 week, 2 weeks, 3 weeks, 1 month. */
-export const BOOKING_LEAD_DAY_OPTIONS = [7, 14, 21, 30] as const;
-
-export type BookingLeadDaysCopy = {
-  bookingLeadDays1Week: string;
-  bookingLeadDays2Weeks: string;
-  bookingLeadDays3Weeks: string;
-  bookingLeadDays1Month: string;
-  bookingLeadDaysNDays: string;
-};
-
-export function isBookingLeadDayOption(days: number): boolean {
-  return (BOOKING_LEAD_DAY_OPTIONS as readonly number[]).includes(days);
+export function clampBookingLeadWeeks(weeks: number): number {
+  if (!Number.isFinite(weeks)) return DEFAULT_BOOKING_LEAD_WEEKS;
+  return Math.min(MAX_BOOKING_LEAD_WEEKS, Math.max(MIN_BOOKING_LEAD_WEEKS, Math.round(weeks)));
 }
 
-/** Presets plus a stored custom value so an old number is not silently dropped. */
-export function bookingLeadDayChoices(current: number): number[] {
-  if (isBookingLeadDayOption(current)) {
-    return [...BOOKING_LEAD_DAY_OPTIONS];
+export function daysFromBookingLeadWeeks(weeks: number): number {
+  return clampBookingLeadWeeks(weeks) * DAYS_PER_BOOKING_LEAD_WEEK;
+}
+
+/** Maps stored day counts (including old presets) onto a whole week. */
+export function weeksFromBookingLeadDays(days: number | null | undefined): number {
+  if (typeof days !== "number" || !Number.isFinite(days) || days <= 0) {
+    return DEFAULT_BOOKING_LEAD_WEEKS;
   }
-  return [...BOOKING_LEAD_DAY_OPTIONS, current].sort((a, b) => a - b);
-}
-
-export function bookingLeadDaysLabel(days: number, copy: BookingLeadDaysCopy): string {
-  if (days === 7) return copy.bookingLeadDays1Week;
-  if (days === 14) return copy.bookingLeadDays2Weeks;
-  if (days === 21) return copy.bookingLeadDays3Weeks;
-  if (days === 30) return copy.bookingLeadDays1Month;
-  return copy.bookingLeadDaysNDays.replace("{n}", String(days));
+  return clampBookingLeadWeeks(days / DAYS_PER_BOOKING_LEAD_WEEK);
 }

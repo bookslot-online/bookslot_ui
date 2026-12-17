@@ -207,17 +207,12 @@ describe("bookslotTranslations booking lead days", () => {
   it("exposes booking horizon copy in every locale catalog", () => {
     for (const locale of APP_LOCALES) {
       const admin = bookslotTranslations(locale).admin;
-      expect(admin.siteSectionBookingHint.length).toBeGreaterThan(0);
       expect(admin.bookingLeadDays.length).toBeGreaterThan(0);
       expect(admin.bookingLeadDaysHint.length).toBeGreaterThan(0);
-      expect(admin.bookingLeadDays1Week.length).toBeGreaterThan(0);
-      expect(admin.bookingLeadDays2Weeks.length).toBeGreaterThan(0);
-      expect(admin.bookingLeadDays3Weeks.length).toBeGreaterThan(0);
-      expect(admin.bookingLeadDays1Month.length).toBeGreaterThan(0);
-      expect(admin.bookingLeadDaysNDays).toContain("{n}");
+      expect(admin.bookingLeadWeeksSuffix.length).toBeGreaterThan(0);
     }
-    expect(bookslotTranslations("uk").admin.bookingLeadDays).toMatch(/наперед/i);
-    expect(bookslotTranslations("en").admin.bookingLeadDays1Month.toLowerCase()).toMatch(/month/);
+    expect(bookslotTranslations("uk").admin.bookingLeadDays).toMatch(/тижн/i);
+    expect(bookslotTranslations("en").admin.bookingLeadWeeksSuffix.toLowerCase()).toMatch(/week/);
   });
 });
 

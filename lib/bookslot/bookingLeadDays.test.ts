@@ -1,36 +1,32 @@
 import { describe, expect, it } from "vitest";
 import {
-  BOOKING_LEAD_DAY_OPTIONS,
-  bookingLeadDayChoices,
-  bookingLeadDaysLabel,
+  DEFAULT_BOOKING_LEAD_WEEKS,
+  daysFromBookingLeadWeeks,
+  weeksFromBookingLeadDays,
 } from "./bookingLeadDays";
 
-const copy = {
-  bookingLeadDays1Week: "1 week",
-  bookingLeadDays2Weeks: "2 weeks",
-  bookingLeadDays3Weeks: "3 weeks",
-  bookingLeadDays1Month: "1 month",
-  bookingLeadDaysNDays: "{n} days",
-};
-
-describe("bookingLeadDayChoices", () => {
-  it("keeps the week and month presets", () => {
-    expect(bookingLeadDayChoices(14)).toEqual([...BOOKING_LEAD_DAY_OPTIONS]);
+describe("daysFromBookingLeadWeeks", () => {
+  it("converts whole weeks to days", () => {
+    expect(daysFromBookingLeadWeeks(1)).toBe(7);
+    expect(daysFromBookingLeadWeeks(2)).toBe(14);
+    expect(daysFromBookingLeadWeeks(8)).toBe(56);
   });
 
-  it("inserts a stored custom value", () => {
-    expect(bookingLeadDayChoices(10)).toEqual([7, 10, 14, 21, 30]);
+  it("clamps out of range values", () => {
+    expect(daysFromBookingLeadWeeks(0)).toBe(7);
+    expect(daysFromBookingLeadWeeks(12)).toBe(56);
   });
 });
 
-describe("bookingLeadDaysLabel", () => {
-  it("uses week and month copy for presets", () => {
-    expect(bookingLeadDaysLabel(7, copy)).toBe("1 week");
-    expect(bookingLeadDaysLabel(21, copy)).toBe("3 weeks");
-    expect(bookingLeadDaysLabel(30, copy)).toBe("1 month");
+describe("weeksFromBookingLeadDays", () => {
+  it("defaults missing values to two weeks", () => {
+    expect(weeksFromBookingLeadDays(undefined)).toBe(DEFAULT_BOOKING_LEAD_WEEKS);
+    expect(weeksFromBookingLeadDays(null)).toBe(DEFAULT_BOOKING_LEAD_WEEKS);
   });
 
-  it("falls back to day count", () => {
-    expect(bookingLeadDaysLabel(10, copy)).toBe("10 days");
+  it("rounds stored day counts onto weeks", () => {
+    expect(weeksFromBookingLeadDays(14)).toBe(2);
+    expect(weeksFromBookingLeadDays(21)).toBe(3);
+    expect(weeksFromBookingLeadDays(30)).toBe(4);
   });
 });

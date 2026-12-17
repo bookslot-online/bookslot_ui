@@ -17,12 +17,6 @@ import {
   type RetranslatePolicy,
   type WorkspaceAdminDto,
 } from "@/lib/bookslot/workspaceAdminApi";
-import { fetchWorkspaceSettings, patchWorkspaceSettings } from "@/lib/bookslot/workspaceSettingsApi";
-import {
-  DEFAULT_BOOKING_LEAD_DAYS,
-  bookingLeadDayChoices,
-  bookingLeadDaysLabel,
-} from "@/lib/bookslot/bookingLeadDays";
 import { TranslationPolicyDialog } from "@/components/admin/TranslationPolicyDialog";
 import { OwnerCopyTranslationsEditor } from "@/components/admin/OwnerCopyTranslationsEditor";
 import { TranslateAllControl } from "@/components/admin/TranslateAllControl";
@@ -156,7 +150,6 @@ export default function AdminSiteSettingsPage() {
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [hostLabel, setHostLabel] = useState("");
   const [currency, setCurrency] = useState(DEFAULT_SERVICE_CURRENCY);
-  const [bookingLeadDays, setBookingLeadDays] = useState(DEFAULT_BOOKING_LEAD_DAYS);
   const [manualLocalesByField, setManualLocalesByField] = useState<Record<string, string[]>>({});
   const [error, setError] = useState<string | null>(null);
   const [copyPending, setCopyPending] = useState(false);
@@ -171,16 +164,10 @@ export default function AdminSiteSettingsPage() {
   const [activeSection, setActiveSection] = useState("site-profile");
 
   useEffect(() => {
-    Promise.all([
-      fetchAdminWorkspace(workspaceId),
-      fetchWorkspaceSettings(workspaceId).catch(() => null),
-    ])
-      .then(([w, settings]) => {
+    fetchAdminWorkspace(workspaceId)
+      .then((w) => {
         setHostLabel(w.hostLabel);
         setCurrency(normalizeCurrency(w.defaultCurrency));
-        if (typeof settings?.bookingLeadDays === "number") {
-          setBookingLeadDays(settings.bookingLeadDays);
-        }
         setTitlesByLocale(w.titlesByLocale ?? {});
         setTaglineByLocale(w.taglineByLocale ?? {});
         setHeroKickerByLocale(w.heroKickerByLocale ?? {});
@@ -418,10 +405,6 @@ export default function AdminSiteSettingsPage() {
       heroHintEnabled,
       defaultCurrency: currency,
     });
-    const savedSettings = await patchWorkspaceSettings(workspaceId, { bookingLeadDays });
-    if (typeof savedSettings.bookingLeadDays === "number") {
-      setBookingLeadDays(savedSettings.bookingLeadDays);
-    }
     setBrandColors(workspaceBrandColors(savedWs));
     publishWorkspaceAccent(workspaceBrandColors(savedWs));
     applyWorkspace(savedWs);
@@ -1021,31 +1004,7 @@ export default function AdminSiteSettingsPage() {
           />
         </fieldset>
         </SettingsSection>
-        <SettingsSection id="site-booking" title={t.admin.siteSectionBooking} hint={t.admin.siteSectionBookingHint}>
-          <fieldset className="space-y-2">
-            <legend className="text-sm font-medium">{t.admin.bookingLeadDays}</legend>
-            <p className="text-sm text-muted-foreground">{t.admin.bookingLeadDaysHint}</p>
-            <div className="flex flex-wrap gap-2" role="group" aria-label={t.admin.bookingLeadDays}>
-              {bookingLeadDayChoices(bookingLeadDays).map((days) => {
-                const selected = bookingLeadDays === days;
-                return (
-                  <button
-                    key={days}
-                    type="button"
-                    aria-pressed={selected}
-                    onClick={() => setBookingLeadDays(days)}
-                    className={`rounded-full border px-3 py-1.5 text-sm ${
-                      selected
-                        ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-foreground)]"
-                        : "border-[var(--surface-border)] hover:border-[var(--accent)]"
-                    }`}
-                  >
-                    {bookingLeadDaysLabel(days, t.admin)}
-                  </button>
-                );
-              })}
-            </div>
-          </fieldset>
+        <SettingsSection id="site-booking" title={t.admin.siteSectionBooking} hint={t.admin.currencyHint}>
           <label className="block text-sm">
             {t.admin.currency}
             <CurrencySelect
@@ -1054,7 +1013,6 @@ export default function AdminSiteSettingsPage() {
               onChange={setCurrency}
             />
           </label>
-          <p className="text-xs text-muted-foreground">{t.admin.currencyHint}</p>
         </SettingsSection>
         <div className="flex flex-wrap items-center gap-2">
           <button type="submit" disabled={copyPending} className="btn-primary disabled:opacity-50">
