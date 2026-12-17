@@ -117,6 +117,11 @@ export function PhoneSetupWizard() {
     currentPlatform === "ios" &&
     ((view.kind === "step" && view.step !== "allow") || view.kind === "wrong-browser");
   const showHelp = view.kind === "step" || view.kind === "wrong-browser";
+  const screenshotArt =
+    screen.art === "ios-share" ||
+    screen.art === "ios-see-more" ||
+    screen.art === "ios-home-screen" ||
+    screen.art === "ios-add";
   const switchTo: PhoneSetupPlatform | null =
     view.kind === "pick" || view.kind === "done" || !currentPlatform
       ? null
@@ -188,6 +193,12 @@ export function PhoneSetupWizard() {
 
   return (
     <section className="glass-panel-strong mx-auto max-w-lg overflow-hidden rounded-[1.75rem] p-6 md:p-9">
+      {showSafariBanner ? (
+        <p className="mb-6 rounded-2xl border border-[color-mix(in_srgb,var(--accent)_28%,var(--surface-border))] bg-[color-mix(in_srgb,var(--accent)_12%,transparent)] px-4 py-3 text-sm leading-relaxed">
+          {copy.safariBanner}
+        </p>
+      ) : null}
+
       <header className="flex items-center justify-between gap-4">
         <h1 className="min-w-0 text-xl font-semibold tracking-tight md:text-2xl">{copy.title}</h1>
         <button type="button" className="btn-chip focus-ring shrink-0" onClick={exit}>
@@ -215,15 +226,6 @@ export function PhoneSetupWizard() {
             </ol>
           ) : null}
 
-          {showSafariBanner ? (
-            <p className="mt-6 rounded-2xl border border-[color-mix(in_srgb,var(--accent)_28%,var(--surface-border))] bg-[color-mix(in_srgb,var(--accent)_12%,transparent)] px-4 py-3 text-sm leading-relaxed">
-              {copy.safariBanner}
-            </p>
-          ) : null}
-
-          <div className="phone-setup-art mt-6 py-7">
-            <PhoneSetupArt id={screen.art} />
-          </div>
           <h2 className="mt-6 text-xl font-semibold tracking-tight">{screen.title}</h2>
           <p className="mt-3 text-[0.9375rem] leading-relaxed text-foreground/80">{screen.body}</p>
           {screen.action ? (
@@ -235,6 +237,10 @@ export function PhoneSetupWizard() {
           {surface === "desktop" && view.kind === "step" ? (
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{copy.desktopHint}</p>
           ) : null}
+
+          <div className={screenshotArt ? "mt-6" : "phone-setup-art mt-6 py-7"}>
+            <PhoneSetupArt id={screen.art} />
+          </div>
 
           {view.kind === "pick" ? (
             <div className="mt-8 flex flex-col gap-3">
