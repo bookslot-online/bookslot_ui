@@ -101,4 +101,15 @@ describe("phoneSetupStrings", () => {
     expect(phoneSetupStrings("pl").title).not.toBe(phoneSetupStrings("uk").title);
     expect(phoneSetupStrings("pt-BR").title).not.toBe(phoneSetupStrings("es").title);
   });
+
+  it("tells Android users to open the icon, sign in, and allow notifications", () => {
+    const uk = phoneSetupStrings("uk");
+    const en = phoneSetupStrings("en");
+    const ukClose = "Далі відкрий іконку Bookslot, увійди в кабінет і дозволь сповіщення.";
+    const enClose = "Then open the Bookslot icon, sign in, and allow notifications.";
+    expect(uk.stepIosConfirmBody).toContain(ukClose);
+    expect(en.stepIosConfirmBody).toContain(enClose);
+    expect(uk.stepAndroidConfirmBody).toContain(ukClose);
+    expect(en.stepAndroidConfirmBody).toContain(enClose);
+  });
 });
