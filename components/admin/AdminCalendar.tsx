@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   BusyBlockDialog,
@@ -66,7 +66,6 @@ export function AdminCalendar() {
   const t = useBookslotTranslation();
   const calendarTitle = adminNav(locale).find((item) => item.href === "/admin/calendar")?.label ?? t.admin.calendar;
   const dateLocale = intlLocale(locale);
-  const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const parsedSearch = useMemo(() => parseCalendarSearchParams(searchParams), [searchParams]);
@@ -134,7 +133,8 @@ export function AdminCalendar() {
     const next = new URLSearchParams(searchParams.toString());
     next.set("filter", nextFilter);
     const qs = next.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    const url = qs ? `${pathname}?${qs}` : pathname;
+    window.history.replaceState(window.history.state, "", url);
   }
 
   function bindHighlightRef(id: string) {

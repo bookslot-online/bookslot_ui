@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Link from "next/link";
 import { Check, ChevronRight, Clock, Globe, ImageIcon, Images } from "lucide-react";
 import { ConsentCheckbox } from "@/components/legal/ConsentCheckbox";
 import { LIVE_NEXT_STEP_HREFS, type LiveNextStepId } from "@/lib/bookslot/onboardingLiveNextSteps";
@@ -79,9 +78,9 @@ export function StepPublish({
         <div className="glass-panel space-y-3 rounded-2xl p-4">
           <h3 className="text-base font-semibold tracking-tight">{copy.livePayTitle}</h3>
           <p className="text-sm leading-relaxed text-muted-foreground">{copy.livePayBody}</p>
-          <Link href="/admin/billing" className="btn-primary focus-ring inline-flex">
+          <a href="/admin/billing" className="btn-primary focus-ring inline-flex">
             {copy.livePayCta}
-          </Link>
+          </a>
         </div>
         <p className="text-sm font-medium text-[var(--accent)]">{copy.liveFinishHint}</p>
         <p className="text-sm text-muted-foreground">{copy.livePaySkip}</p>
@@ -90,7 +89,7 @@ export function StepPublish({
             const Icon = STEP_ICONS[step.id];
             return (
               <li key={step.id}>
-                <Link
+                <a
                   href={LIVE_NEXT_STEP_HREFS[step.id]}
                   className="group flex items-center gap-3 rounded-[1.35rem] border border-[color-mix(in_srgb,var(--accent)_32%,var(--surface-border))] bg-[color-mix(in_srgb,var(--accent)_9%,transparent)] px-3 py-3 no-underline transition-[border-color,background,transform] duration-150 hover:-translate-y-px hover:border-[color-mix(in_srgb,var(--accent)_58%,var(--surface-border))] hover:bg-[color-mix(in_srgb,var(--accent)_16%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                 >
@@ -107,7 +106,7 @@ export function StepPublish({
                     className="size-5 shrink-0 text-[var(--accent)] transition-transform duration-150 group-hover:translate-x-0.5"
                     aria-hidden
                   />
-                </Link>
+                </a>
               </li>
             );
           })}

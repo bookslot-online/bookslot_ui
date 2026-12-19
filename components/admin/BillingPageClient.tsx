@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
@@ -144,9 +143,9 @@ export function BillingPageClient() {
       {unpublished ? (
         <p className="text-sm text-muted-foreground">
           {copy.publishFirst}{" "}
-          <Link href="/onboarding" className="font-medium text-[var(--accent)] underline-offset-4 hover:underline">
+          <a href="/onboarding" className="font-medium text-[var(--accent)] underline-offset-4 hover:underline">
             /onboarding
-          </Link>
+          </a>
         </p>
       ) : null}
 

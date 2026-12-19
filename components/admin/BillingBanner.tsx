@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import type { BookslotBillingStatus } from "@/lib/bookslot/billingApi";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { billingStrings, formatDaysLeft } from "@/lib/i18n/billing-strings";
@@ -39,9 +38,9 @@ export function BillingBanner({
   return (
     <div className="glass-panel mb-8 flex flex-col gap-3 rounded-2xl px-4 py-3 md:mb-10 sm:flex-row sm:items-center sm:justify-between">
       <p className="text-sm leading-relaxed">{message}</p>
-      <Link href="/admin/billing" className="btn-primary focus-ring shrink-0 self-start sm:self-auto">
+      <a href="/admin/billing" className="btn-primary focus-ring shrink-0 self-start sm:self-auto">
         {copy.payNow}
-      </Link>
+      </a>
     </div>
   );
 }

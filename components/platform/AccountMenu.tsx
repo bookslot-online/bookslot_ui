@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -42,7 +41,7 @@ import {
 } from "@/lib/i18n/detectPreferredLocale";
 import { platformStrings } from "@/lib/i18n/platform-strings";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
-import { shouldUseDocumentNavigation } from "@/lib/admin/adminDocumentNav";
+import { navigateDocument } from "@/lib/admin/adminDocumentNav";
 import { useTheme } from "@/lib/theme/AppThemeProvider";
 
 function subscribeAuth(onStoreChange: () => void) {
@@ -67,19 +66,11 @@ function MenuLink({
 }) {
   const className =
     "flex items-center gap-3 px-4 py-2 text-sm outline-none hover:bg-[color-mix(in_srgb,var(--foreground)_6%,transparent)]";
-  if (shouldUseDocumentNavigation(href)) {
-    return (
-      <a href={href} role="menuitem" className={className} onClick={onNavigate}>
-        <Icon className="size-4 opacity-80" strokeWidth={1.7} aria-hidden />
-        {children}
-      </a>
-    );
-  }
   return (
-    <Link href={href} role="menuitem" className={className} onNavigate={onNavigate}>
+    <a href={href} role="menuitem" className={className} onClick={onNavigate}>
       <Icon className="size-4 opacity-80" strokeWidth={1.7} aria-hidden />
       {children}
-    </Link>
+    </a>
   );
 }
 
@@ -172,7 +163,6 @@ function measureLangListPlacement(
 export function AccountMenu({ showGuestAuth = true }: { showGuestAuth?: boolean }) {
   const { locale, setLocale } = useAppLocale();
   const copy = platformStrings(locale);
-  const router = useRouter();
   const pathname = usePathname();
   const { theme, resolvedTheme, setTheme } = useTheme();
   const [open, setOpen] = useState(false);
@@ -451,7 +441,7 @@ export function AccountMenu({ showGuestAuth = true }: { showGuestAuth?: boolean 
                   className="flex w-full items-center gap-3 px-4 py-2 text-sm outline-none hover:bg-[color-mix(in_srgb,var(--foreground)_6%,transparent)]"
                   onClick={() => {
                     const next = pathname || "/";
-                    router.push(`/auth/login?next=${encodeURIComponent(next.startsWith("/auth/") ? "/" : next)}`);
+                    navigateDocument(`/auth/login?next=${encodeURIComponent(next.startsWith("/auth/") ? "/" : next)}`);
                     setOpen(false);
                   }}
                 >
@@ -462,7 +452,7 @@ export function AccountMenu({ showGuestAuth = true }: { showGuestAuth?: boolean 
                   type="button"
                   className="flex w-full items-center gap-3 px-4 py-2 text-sm outline-none hover:bg-[color-mix(in_srgb,var(--foreground)_6%,transparent)]"
                   onClick={() => {
-                    router.push("/auth/register");
+                    navigateDocument("/auth/register");
                     setOpen(false);
                   }}
                 >

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
@@ -183,12 +182,12 @@ export function PushEnableStrip() {
         {copy.instruction ? (
           <p className="text-sm font-medium tracking-tight">{copy.instruction}</p>
         ) : null}
-        <Link
+        <a
           href={phoneSetupGuideHref()}
           className="text-sm font-medium text-[var(--accent)] underline-offset-4 hover:underline"
         >
           {phoneSetupStrings(locale).stripShowSteps}
-        </Link>
+        </a>
       </div>
       <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
         {copy.showAllow ? (

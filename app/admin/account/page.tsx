@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { AccountUserInfoForm } from "@/components/admin/AccountUserInfoForm";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
@@ -48,9 +47,9 @@ export default function AdminAccountPage() {
       <section className="glass-panel space-y-3 rounded-2xl p-6">
         <h2 className="text-xl font-semibold">{guide.accountCardTitle}</h2>
         <p className="text-sm text-muted-foreground">{guide.accountCardBody}</p>
-        <Link href={phoneSetupGuideHref()} className="btn-primary focus-ring inline-flex min-h-11 items-center">
+        <a href={phoneSetupGuideHref()} className="btn-primary focus-ring inline-flex min-h-11 items-center">
           {guide.accountCardCta}
-        </Link>
+        </a>
       </section>
       <section className="glass-panel space-y-3 rounded-2xl p-6">
         <h2 className="text-xl font-semibold text-[var(--danger)]">{t.account.deleteAccount}</h2>

@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { ExternalLink, Menu, X } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useHydrated } from "@/lib/hydration/useHydrated";
@@ -36,7 +35,7 @@ import { AccountMenu } from "@/components/platform/AccountMenu";
 import { BrandMark } from "@/components/platform/PlatformHeader";
 import { shouldRedirectAdminToOnboarding, shouldRedirectPlatformAdminToSites } from "@/lib/admin/adminGate";
 import { mobileNavOpenAfterPathnameChange } from "@/lib/admin/adminChromeNav";
-import { shouldUseDocumentNavigation } from "@/lib/admin/adminDocumentNav";
+import { navigateDocument } from "@/lib/admin/adminDocumentNav";
 import { hasPlatformAdminAccess } from "@/lib/auth/jwtRoles";
 import { PlatformShell } from "@/components/platform/PlatformShell";
 import { platformClaimStrings } from "@/lib/i18n/platform-claim-strings";
@@ -68,27 +67,15 @@ function ChromeLink({
   className?: string;
   children: React.ReactNode;
 }) {
-  if (
-    shouldUseDocumentNavigation(href) ||
-    href.startsWith("http://") ||
-    href.startsWith("https://")
-  ) {
-    return (
-      <a href={href} className={className}>
-        {children}
-      </a>
-    );
-  }
   return (
-    <Link href={href} className={className}>
+    <a href={href} className={className}>
       {children}
-    </Link>
+    </a>
   );
 }
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const router = useRouter();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const mobileNavPathRef = useRef(pathname);
 
@@ -123,14 +110,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       try {
         const next = new URL(data.url, window.location.origin);
         if (next.origin !== window.location.origin) return;
-        router.push(`${next.pathname}${next.search}${next.hash}`);
+        navigateDocument(`${next.pathname}${next.search}${next.hash}`);
       } catch {
         window.location.assign(data.url);
       }
     };
     navigator.serviceWorker.addEventListener("message", onMessage);
     return () => navigator.serviceWorker.removeEventListener("message", onMessage);
-  }, [router]);
+  }, []);
   const [liveBrandColors, setLiveBrandColors] = useState<SalonBrandColors | null>(null);
   const { locale } = useAppLocale();
   const t = useBookslotTranslation();
@@ -189,7 +176,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       !platformAdmin &&
       shouldRedirectAdminToOnboarding(mounted, workspaceId, Boolean(token), platformAdmin)
     ) {
-      router.replace("/onboarding");
+      navigateDocument("/onboarding", "replace");
       return;
     }
     if (
@@ -201,9 +188,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         search: supportOpts.search,
       })
     ) {
-      router.replace("/admin/platform/sites");
+      navigateDocument("/admin/platform/sites", "replace");
     }
-  }, [mounted, router, token, workspaceId, platformAdmin, platformRoute, supportOpts.search]);
+  }, [mounted, token, workspaceId, platformAdmin, platformRoute, supportOpts.search]);
 
   useEffect(() => {
     if (!workspaceId) return;
@@ -238,7 +225,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         workspaceId,
       })
     ) {
-      router.replace("/admin/phone-setup");
+      navigateDocument("/admin/phone-setup", "replace");
     }
   }, [
     mounted,
@@ -248,7 +235,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     workspaceId,
     workspaceKnown,
     workspacePublished,
-    router,
   ]);
 
   useEffect(() => subscribeWorkspaceAccent(setLiveBrandColors), []);
@@ -290,23 +276,13 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
               return (
                 <li key={item.href}>
-                  {shouldUseDocumentNavigation(item.href) ? (
-                    <a
-                      href={item.href}
-                      data-active={active ? "true" : "false"}
-                      className="admin-nav-link focus-ring"
-                    >
-                      {item.label}
-                    </a>
-                  ) : (
-                    <Link
-                      href={item.href}
-                      data-active={active ? "true" : "false"}
-                      className="admin-nav-link focus-ring"
-                    >
-                      {item.label}
-                    </Link>
-                  )}
+                  <a
+                    href={item.href}
+                    data-active={active ? "true" : "false"}
+                    className="admin-nav-link focus-ring"
+                  >
+                    {item.label}
+                  </a>
                 </li>
               );
             })}
@@ -388,7 +364,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               onPublished={() => setPublishedOverride(true)}
               onBack={() => {
                 clearSupportWorkspaceId(window.sessionStorage);
-                router.push("/admin/platform/sites");
+                navigateDocument("/admin/platform/sites");
               }}
             />
           ) : null}

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ConsentCheckbox } from "@/components/legal/ConsentCheckbox";
@@ -174,12 +173,12 @@ export function ClaimClient() {
           ) : null}
           {view === "guest" ? (
             <div className="mt-8 flex flex-col gap-3">
-              <Link href={`/auth/register?next=${encodeURIComponent(nextClaim)}`} className="btn-primary w-full text-center">
+              <a href={`/auth/register?next=${encodeURIComponent(nextClaim)}`} className="btn-primary w-full text-center">
                 {copy.registerCta}
-              </Link>
-              <Link href={`/auth/login?next=${encodeURIComponent(nextClaim)}`} className="btn-secondary w-full text-center">
+              </a>
+              <a href={`/auth/login?next=${encodeURIComponent(nextClaim)}`} className="btn-secondary w-full text-center">
                 {copy.loginCta}
-              </Link>
+              </a>
             </div>
           ) : null}
           {showConfirm ? (
@@ -202,14 +201,14 @@ export function ClaimClient() {
             </div>
           ) : null}
           {view === "claimed" ? (
-            <Link href="/auth/login?next=%2Fadmin%2Fcalendar" className="btn-primary mt-8 block w-full text-center">
+            <a href="/auth/login?next=%2Fadmin%2Fcalendar" className="btn-primary mt-8 block w-full text-center">
               {copy.loginCta}
-            </Link>
+            </a>
           ) : null}
           {view === "already_owned" ? (
-            <Link href="/admin/calendar" className="btn-primary mt-8 block w-full text-center">
+            <a href="/admin/calendar" className="btn-primary mt-8 block w-full text-center">
               {copy.openAdmin}
-            </Link>
+            </a>
           ) : null}
         </>
       )}

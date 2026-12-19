@@ -1,7 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { navigateDocument } from "@/lib/admin/adminDocumentNav";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { ApiRequestError } from "@/lib/api";
 import { getBearerToken, applyAuthSessionForToken } from "@/lib/auth/authSession";
@@ -88,7 +88,6 @@ function errorText(err: unknown, fallback: string): string {
 }
 
 export function OnboardingWizard() {
-  const router = useRouter();
   const { locale } = useAppLocale();
   const copy = onboardingStrings(locale);
 
@@ -176,7 +175,7 @@ export function OnboardingWizard() {
     let cancelled = false;
     const token = getBearerToken();
     if (!token) {
-      router.replace("/auth/register?next=/onboarding");
+      navigateDocument("/auth/register?next=/onboarding", "replace");
       return;
     }
     const stored = readOnboardingUiStep();
@@ -237,7 +236,7 @@ export function OnboardingWizard() {
     void Promise.all([fetchAdminWorkspace(workspaceId, true), loadProfilePhone])
       .then(async ([w]) => {
         if (shouldRedirectPublishedOnboarding(w)) {
-          if (!cancelled) router.replace("/admin/calendar");
+          if (!cancelled) navigateDocument("/admin/calendar", "replace");
           return;
         }
         let drafts: OnboardingTreatmentDraft[] = [];
@@ -257,7 +256,7 @@ export function OnboardingWizard() {
     return () => {
       cancelled = true;
     };
-  }, [router]);
+  }, []);
 
   useEffect(() => {
     if (!ready) return;

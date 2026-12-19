@@ -1,17 +1,40 @@
-# Task 3 report: Phone send + public hourly limiter use unified 429
+# Task 3 report: Drop dead next/link fallbacks in admin chrome
 
-**Status:** done  
-**Commits:** none  
-**Tests:** `mvn -o -Dtest=GlobalExceptionHandlerTest,BookslotContentReportServiceTest,BookslotPrivacyDeletionServiceTest,PhoneVerificationServiceImplTest test` — **33 tests, 0 failures** (BUILD SUCCESS)
+## Status
 
-## What changed
+DONE (not committed)
 
-- `PhoneVerificationServiceImpl.assertSendAllowed` throws `ResendCooldownException` (cooldown) and `PhoneSendRateLimitException(3600)` (hourly cap) instead of `IllegalStateException` (HTTP 400).
-- New `PhoneSendRateLimitException` (mirrors email) and `RateLimitedException`.
-- `GlobalExceptionHandler` maps those **before** generic `IllegalStateException` to 429 + `Retry-After`: `PHONE_SEND_RATE_LIMIT`, `RATE_LIMITED`.
-- `KeyedHourlyRateLimiter` throws `RateLimitedException` with seconds until the oldest hit leaves the 1-hour window (no more `ResponseStatusException` / `errorCode=rate_limited`).
+## TDD
 
-## Concerns
+### RED
 
-- Phone hourly retry is a **fixed 3600s**, not computed from the oldest send in the rolling window (email send does compute). Followed the task brief.
-- Other tests still stub `ResponseStatusException(..., "rate_limited")` on mocked collaborators (`BookslotSecurityAuditServiceTest`, `BookslotAdminTreatmentServiceTest`); those paths do not go through `KeyedHourlyRateLimiter`.
+Appended `NO_NEXT_LINK_CHROME` + describe `"admin chrome does not import next/link"` to `lib/admin/adminDocumentNav.source.test.ts` (Task 2 `NO_NEXT_LINK` list left as-is).
+
+```
+npx vitest run lib/admin/adminDocumentNav.source.test.ts
+```
+
+- 13 passed (Task 2)
+- 3 failed as expected:
+  - `components/admin/AdminShell.tsx`
+  - `components/platform/PlatformShell.tsx`
+  - `components/platform/AccountMenu.tsx`
+- Failure: `expected … not to match /from ["']next\/link["']/` because each file still had `import Link from "next/link"`.
+
+### GREEN
+
+Removed unreachable `Link` branches and unused imports.
+
+- `AdminShell`: `ChromeLink` always `<a href={href}>`; sidebar items always `<a>`; dropped `Link` and `shouldUseDocumentNavigation`.
+- `PlatformShell`: wordmark always `<a href={wordmarkHref}>` (covers `/` and `https://…`); sites always `<a href={sitesHref}>`; dropped `Link` and `shouldUseDocumentNavigation`.
+- `AccountMenu`: `MenuLink` always native `<a href={href} role="menuitem" className={className} onClick={onNavigate}>` (no `preventDefault`); dropped `Link` and `shouldUseDocumentNavigation`. `navigateDocument` still used elsewhere in the file.
+
+```
+npx vitest run lib/admin/adminDocumentNav.test.ts lib/admin/adminDocumentNav.source.test.ts lib/admin/adminChromeNav.test.ts
+```
+
+- 3 files, 24 tests passed.
+
+## Commits
+
+None (per brief).

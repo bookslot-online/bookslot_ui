@@ -1,7 +1,8 @@
 "use client";
 
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { navigateDocument } from "@/lib/admin/adminDocumentNav";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { currentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
@@ -75,7 +76,6 @@ function resolveView(input: {
 }
 
 export function PhoneSetupWizard() {
-  const router = useRouter();
   const search = useSearchParams();
   const { locale } = useAppLocale();
   const copy = phoneSetupStrings(locale);
@@ -138,7 +138,7 @@ export function PhoneSetupWizard() {
 
   function exit() {
     writePhoneSetupSkipped(window.localStorage, true);
-    router.replace(phoneSetupExitPath(search.toString()));
+    navigateDocument(phoneSetupExitPath(search.toString()), "replace");
   }
 
   function pick(platform: PhoneSetupPlatform) {

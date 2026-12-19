@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
@@ -153,17 +152,17 @@ function SitesPageInner() {
           <h1 className="text-2xl font-semibold tracking-tight">{copy.listTitle}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{copy.listSubtitle}</p>
         </div>
-        <Link href="/admin/platform/sites/new" className="btn-primary">
+        <a href="/admin/platform/sites/new" className="btn-primary">
           {copy.newCta}
-        </Link>
+        </a>
       </div>
       <div className="flex gap-2">
-        <Link href="/admin/platform/sites" className={tabClass(!claimedTab)}>
+        <a href="/admin/platform/sites" className={tabClass(!claimedTab)}>
           {copy.tabQueue}
-        </Link>
-        <Link href="/admin/platform/sites?tab=claimed" className={tabClass(claimedTab)}>
+        </a>
+        <a href="/admin/platform/sites?tab=claimed" className={tabClass(claimedTab)}>
           {copy.tabClaimed}
-        </Link>
+        </a>
       </div>
       {error ? (
         <p className="text-sm text-[var(--danger)]">
@@ -180,9 +179,9 @@ function SitesPageInner() {
           {!claimedTab ? (
             <>
               <p className="mt-2 text-sm text-muted-foreground">{copy.emptyBody}</p>
-              <Link href="/admin/platform/sites/new" className="btn-primary mt-4 inline-flex">
+              <a href="/admin/platform/sites/new" className="btn-primary mt-4 inline-flex">
                 {copy.newCta}
-              </Link>
+              </a>
             </>
           ) : null}
         </div>
@@ -234,9 +233,9 @@ function SitesPageInner() {
                         >
                           {copy.actionPublish}
                         </button>
-                        <Link href={platformStudioHref(row.workspace.id)} className="btn-secondary text-sm">
+                        <a href={platformStudioHref(row.workspace.id)} className="btn-secondary text-sm">
                           {copy.actionFinish}
-                        </Link>
+                        </a>
                       </>
                     ) : null}
                     {primary === "copy" ? (
@@ -262,9 +261,9 @@ function SitesPageInner() {
                           </button>
                         ) : null}
                         {primary !== "finish" ? (
-                          <Link href={platformStudioHref(row.workspace.id)} className="btn-secondary text-sm">
+                          <a href={platformStudioHref(row.workspace.id)} className="btn-secondary text-sm">
                             {copy.editSite}
-                          </Link>
+                          </a>
                         ) : null}
                       </>
                     ) : null}

@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
+import { navigateDocument } from "@/lib/admin/adminDocumentNav";
 import { ClientLanguageSelect } from "@/components/admin/ClientLanguageSelect";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { eventPillStyle, eventStatusLabel } from "@/lib/bookslot/eventStatus";
@@ -22,7 +22,6 @@ import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 export default function AdminClientDetailPage() {
   const params = useParams<{ id: string }>();
   const id = params.id;
-  const router = useRouter();
   const { locale } = useAppLocale();
   const t = useBookslotTranslation();
   const dateLocale = intlLocale(locale);
@@ -84,7 +83,7 @@ export default function AdminClientDetailPage() {
     setDeletePending(true);
     try {
       await deletePatron(id);
-      router.push("/admin/clients");
+      navigateDocument("/admin/clients");
     } catch (err) {
       setError(err instanceof Error ? err.message : "delete_failed");
       setDeleteOpen(false);
@@ -101,9 +100,9 @@ export default function AdminClientDetailPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <Link href="/admin/clients" className="inline-flex min-h-11 items-center text-base text-[var(--accent)] hover:underline md:text-sm">
+      <a href="/admin/clients" className="inline-flex min-h-11 items-center text-base text-[var(--accent)] hover:underline md:text-sm">
         ← {t.admin.backToClients}
-      </Link>
+      </a>
       {patron && (
         <>
           <h1 className="section-title">

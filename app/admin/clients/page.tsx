@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { Pencil, Trash2 } from "lucide-react";
 import { useCallback, useLayoutEffect, useState } from "react";
 import { ClientLanguageSelect } from "@/components/admin/ClientLanguageSelect";
@@ -209,7 +208,7 @@ export default function AdminClientsPage() {
         <ul className="space-y-2">
           {items.map((p) => (
             <li key={p.id} className="glass-panel flex flex-wrap items-center justify-between gap-2 rounded-xl px-4 py-3.5 text-base">
-              <Link href={`/admin/clients/${p.id}`} className="min-w-0 flex-1 hover:text-[var(--accent)]">
+              <a href={`/admin/clients/${p.id}`} className="min-w-0 flex-1 hover:text-[var(--accent)]">
                 <span className="font-semibold tracking-tight">
                   {formatPatronDisplayName(p.givenName, p.familyName)}
                 </span>
@@ -234,7 +233,7 @@ export default function AdminClientsPage() {
                 ) : null}
                 {p.note ? <span className="mt-0.5 block truncate text-sm text-muted-foreground">{p.note}</span> : null}
                 <span className="mt-0.5 block text-muted-foreground sm:hidden">{p.phoneE164}</span>
-              </Link>
+              </a>
               <span className="hidden text-muted-foreground sm:inline">{p.phoneE164}</span>
               <div className="flex items-center gap-1">
                 <button
