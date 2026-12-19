@@ -36,6 +36,7 @@ import { AccountMenu } from "@/components/platform/AccountMenu";
 import { BrandMark } from "@/components/platform/PlatformHeader";
 import { shouldRedirectAdminToOnboarding, shouldRedirectPlatformAdminToSites } from "@/lib/admin/adminGate";
 import { mobileNavOpenAfterPathnameChange } from "@/lib/admin/adminChromeNav";
+import { shouldUseDocumentNavigation } from "@/lib/admin/adminDocumentNav";
 import { hasPlatformAdminAccess } from "@/lib/auth/jwtRoles";
 import { PlatformShell } from "@/components/platform/PlatformShell";
 import { platformClaimStrings } from "@/lib/i18n/platform-claim-strings";
@@ -66,7 +67,11 @@ function ChromeLink({
   className?: string;
   children: React.ReactNode;
 }) {
-  if (href.startsWith("http://") || href.startsWith("https://")) {
+  if (
+    shouldUseDocumentNavigation(href) ||
+    href.startsWith("http://") ||
+    href.startsWith("https://")
+  ) {
     return (
       <a href={href} className={className}>
         {children}
@@ -283,13 +288,23 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
               return (
                 <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    data-active={active ? "true" : "false"}
-                    className="admin-nav-link focus-ring"
-                  >
-                    {item.label}
-                  </Link>
+                  {shouldUseDocumentNavigation(item.href) ? (
+                    <a
+                      href={item.href}
+                      data-active={active ? "true" : "false"}
+                      className="admin-nav-link focus-ring"
+                    >
+                      {item.label}
+                    </a>
+                  ) : (
+                    <Link
+                      href={item.href}
+                      data-active={active ? "true" : "false"}
+                      className="admin-nav-link focus-ring"
+                    >
+                      {item.label}
+                    </Link>
+                  )}
                 </li>
               );
             })}
@@ -376,9 +391,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           {platformAdmin && !workspaceId ? (
             <div className="glass-panel mb-4 rounded-2xl p-4">
               <p className="font-medium">{claimCopy.noSalonTitle}</p>
-              <Link href="/admin/platform/sites" className="btn-primary mt-3 inline-flex">
+              <a href="/admin/platform/sites" className="btn-primary mt-3 inline-flex">
                 {claimCopy.noSalonCta}
-              </Link>
+              </a>
             </div>
           ) : null}
           {isPhoneSetupPath(pathname) ? null : <PushEnableStrip />}

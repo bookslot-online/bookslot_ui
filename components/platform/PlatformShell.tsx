@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { mobileNavOpenAfterPathnameChange } from "@/lib/admin/adminChromeNav";
+import { shouldUseDocumentNavigation } from "@/lib/admin/adminDocumentNav";
 import { AdminSidebarAppearance } from "@/components/admin/AdminSidebarAppearance";
 import { AccountMenu } from "@/components/platform/AccountMenu";
 import { BrandMark } from "@/components/platform/PlatformHeader";
@@ -68,24 +69,48 @@ export function PlatformShell({ children }: { children: React.ReactNode }) {
       >
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <nav className="flex flex-col gap-6 p-5">
-            <Link href={wordmarkHref} className="mb-2 flex items-center gap-2 rounded-lg px-1 outline-none focus-ring">
-              <BrandMark className="size-9" />
-              <div>
-                <p className="text-sm font-semibold tracking-tight">{copy.brandLabel}</p>
-                <p className="text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground">
-                  {copy.menuSuperAdminOnly}
-                </p>
-              </div>
-            </Link>
+            {shouldUseDocumentNavigation(wordmarkHref) ||
+            wordmarkHref.startsWith("http://") ||
+            wordmarkHref.startsWith("https://") ? (
+              <a href={wordmarkHref} className="mb-2 flex items-center gap-2 rounded-lg px-1 outline-none focus-ring">
+                <BrandMark className="size-9" />
+                <div>
+                  <p className="text-sm font-semibold tracking-tight">{copy.brandLabel}</p>
+                  <p className="text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground">
+                    {copy.menuSuperAdminOnly}
+                  </p>
+                </div>
+              </a>
+            ) : (
+              <Link href={wordmarkHref} className="mb-2 flex items-center gap-2 rounded-lg px-1 outline-none focus-ring">
+                <BrandMark className="size-9" />
+                <div>
+                  <p className="text-sm font-semibold tracking-tight">{copy.brandLabel}</p>
+                  <p className="text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground">
+                    {copy.menuSuperAdminOnly}
+                  </p>
+                </div>
+              </Link>
+            )}
             <ul className="space-y-0.5">
               <li>
-                <Link
-                  href={sitesHref}
-                  className="admin-nav-link focus-ring"
-                  data-active={sitesActive ? "true" : "false"}
-                >
-                  {copy.menuSuperAdminOnly}
-                </Link>
+                {shouldUseDocumentNavigation(sitesHref) ? (
+                  <a
+                    href={sitesHref}
+                    className="admin-nav-link focus-ring"
+                    data-active={sitesActive ? "true" : "false"}
+                  >
+                    {copy.menuSuperAdminOnly}
+                  </a>
+                ) : (
+                  <Link
+                    href={sitesHref}
+                    className="admin-nav-link focus-ring"
+                    data-active={sitesActive ? "true" : "false"}
+                  >
+                    {copy.menuSuperAdminOnly}
+                  </Link>
+                )}
               </li>
             </ul>
           </nav>
