@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { mobileNavOpenAfterPathnameChange } from "@/lib/admin/adminChromeNav";
 import { AdminSidebarAppearance } from "@/components/admin/AdminSidebarAppearance";
 import { AccountMenu } from "@/components/platform/AccountMenu";
-import { BrandLockup, BrandMark } from "@/components/platform/PlatformHeader";
+import { BrandMark } from "@/components/platform/PlatformHeader";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { platformApexUrl } from "@/lib/bookslot/platformOrigin";
 import { platformSitesNavActive } from "@/lib/bookslot/platformSiteQueue";
@@ -18,18 +19,26 @@ export function PlatformShell({ children }: { children: React.ReactNode }) {
   const { locale } = useAppLocale();
   const t = useBookslotTranslation();
   const copy = platformStrings(locale);
-  const [open, setOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const mobileNavPathRef = useRef(pathname);
   const [origin, setOrigin] = useState("");
 
   useEffect(() => {
     const media = window.matchMedia("(min-width: 768px)");
-    setOpen(media.matches);
     const onViewport = () => {
-      if (!media.matches) setOpen(false);
+      if (media.matches) setMobileNavOpen(false);
     };
     media.addEventListener("change", onViewport);
     return () => media.removeEventListener("change", onViewport);
   }, []);
+
+  useEffect(() => {
+    const from = mobileNavPathRef.current;
+    mobileNavPathRef.current = pathname;
+    if (!mobileNavOpenAfterPathnameChange(from, pathname)) {
+      setMobileNavOpen(false);
+    }
+  }, [pathname]);
 
   useEffect(() => {
     setOrigin(window.location.origin);
@@ -41,20 +50,20 @@ export function PlatformShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-screen">
-      {open ? (
+      {mobileNavOpen ? (
         <button
           type="button"
           className="fixed inset-0 top-[57px] z-[85] bg-[color-mix(in_srgb,var(--foreground)_28%,transparent)] md:hidden"
           aria-label={t.common.cancel}
-          onClick={() => setOpen(false)}
+          onClick={() => setMobileNavOpen(false)}
         />
       ) : null}
       <aside
         id="platform-sidebar"
-        className={`glass-panel z-[90] w-64 shrink-0 flex-col overflow-hidden border-r ${
-          open
+        className={`glass-panel isolate z-[90] w-64 shrink-0 flex-col overflow-hidden border-r ${
+          mobileNavOpen
             ? "flex fixed inset-y-0 left-0 md:sticky md:top-0 md:h-dvh md:self-start"
-            : "!hidden"
+            : "hidden md:flex md:sticky md:top-0 md:h-dvh md:self-start"
         }`}
       >
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
@@ -74,9 +83,6 @@ export function PlatformShell({ children }: { children: React.ReactNode }) {
                   href={sitesHref}
                   className="admin-nav-link focus-ring"
                   data-active={sitesActive ? "true" : "false"}
-                  onClick={() => {
-                    if (window.matchMedia("(max-width: 767px)").matches) setOpen(false);
-                  }}
                 >
                   {copy.menuSuperAdminOnly}
                 </Link>
@@ -87,23 +93,18 @@ export function PlatformShell({ children }: { children: React.ReactNode }) {
         <AdminSidebarAppearance />
       </aside>
       <div className="flex min-h-screen min-w-0 flex-1 flex-col">
-        <header className="glass-panel sticky top-0 z-[95] flex items-center justify-between gap-3 overflow-visible border-0 px-4 py-3">
+        <header className="admin-app-header glass-panel sticky top-0 z-[95] flex items-center justify-between gap-3 overflow-hidden border-0 px-4 py-3">
           <div className="flex items-center gap-2">
             <button
               type="button"
-              aria-expanded={open}
+              aria-expanded={mobileNavOpen}
               aria-controls="platform-sidebar"
-              aria-label={open ? t.common.cancel : copy.brandLabel}
-              className="btn-ghost focus-ring relative z-[100] p-2"
-              onClick={() => setOpen((value) => !value)}
+              aria-label={mobileNavOpen ? t.common.cancel : copy.brandLabel}
+              className="btn-ghost focus-ring relative z-[100] p-2 md:hidden"
+              onClick={() => setMobileNavOpen((value) => !value)}
             >
-              {open ? <X size={20} /> : <Menu size={20} />}
+              {mobileNavOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
-            {!open ? (
-              <Link href={wordmarkHref} className="focus-ring inline-flex items-center rounded-lg">
-                <BrandLockup className="h-8" />
-              </Link>
-            ) : null}
           </div>
           <AccountMenu />
         </header>

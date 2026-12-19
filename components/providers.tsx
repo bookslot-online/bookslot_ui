@@ -1,6 +1,7 @@
 "use client";
 
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { createAdminQueryClient } from "@/lib/admin/adminQueryClient";
 import { AppThemeProvider } from "@/lib/theme/AppThemeProvider";
 import { useEffect, useState, type ReactNode } from "react";
 import { disconnectExtensionAttrStrip } from "@/lib/hydration/disconnectExtensionAttrStrip";
@@ -17,7 +18,7 @@ export function Providers({
   children: ReactNode;
   initialLocale: AppLocale;
 }) {
-  const [client] = useState(() => new QueryClient());
+  const [client] = useState(() => createAdminQueryClient());
   useEffect(() => {
     let cancelled = false;
     const id = requestAnimationFrame(() => {

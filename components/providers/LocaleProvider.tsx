@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { APP_LOCALES, type AppLocale } from "@/lib/i18n/locales";
 import { setLocaleCookie } from "@/lib/i18n/localeCookie";
@@ -23,7 +22,6 @@ export function LocaleProvider({
   children: ReactNode;
   initialLocale?: AppLocale;
 }) {
-  const router = useRouter();
   const [locale, setLocaleState] = useState<AppLocale>(initialLocale);
   const hydrateLocale = useCallback((next: AppLocale) => {
     setLocaleState(next);
@@ -39,13 +37,12 @@ export function LocaleProvider({
       setLocale: (next) => {
         setLocaleState(next);
         setLocaleCookie(next);
-        router.refresh();
       },
       hydrateLocale,
       copy: uiStrings(locale),
       locales: APP_LOCALES,
     }),
-    [locale, router, hydrateLocale],
+    [locale, hydrateLocale],
   );
 
   return (

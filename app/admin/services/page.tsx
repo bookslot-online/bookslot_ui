@@ -1,7 +1,7 @@
 "use client";
 
 import { Pencil, Trash2 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ServiceResultPhotoFrame } from "@/components/media/ServiceResultPhotoFrame";
 import { ServiceResultPhotosEditor } from "@/components/admin/ServiceResultPhotosEditor";
 import { currentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
@@ -45,6 +45,8 @@ import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { adminNav } from "@/lib/i18n/adminNav";
 import { intlLocale } from "@/lib/i18n/bookslotTranslations";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
+import { useAdminTreatments } from "@/lib/bookslot/hooks/useAdminTreatments";
+import { useAdminWorkspace } from "@/lib/bookslot/hooks/useAdminWorkspace";
 import { fetchAdminWorkspace, patchAdminWorkspace, type RetranslatePolicy } from "@/lib/bookslot/workspaceAdminApi";
 import { fetchWorkspaceSettings, patchWorkspaceSettings } from "@/lib/bookslot/workspaceSettingsApi";
 import {
@@ -127,7 +129,9 @@ export default function AdminServicesPage() {
   const { locale } = useAppLocale();
   const t = useBookslotTranslation();
   const heading = adminNav(locale).find((item) => item.href === "/admin/services")?.label ?? t.admin.services;
-  const [items, setItems] = useState<TreatmentAdminDto[]>([]);
+  const treatmentsQuery = useAdminTreatments(workspaceId);
+  const workspaceQuery = useAdminWorkspace(workspaceId);
+  const [items, setItems] = useState<TreatmentAdminDto[]>(() => treatmentsQuery.data ?? []);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [editing, setEditing] = useState<TreatmentAdminDto | null>(null);
@@ -177,27 +181,31 @@ export default function AdminServicesPage() {
       .catch((e: Error) => setError(e.message));
   }, [workspaceId, locale]);
 
+  useLayoutEffect(() => {
+    if (treatmentsQuery.data) setItems(treatmentsQuery.data);
+  }, [treatmentsQuery.data]);
+
+  useLayoutEffect(() => {
+    const w = workspaceQuery.data;
+    if (!w) return;
+    const code = resolveDisplayCurrency(w.defaultCurrency);
+    setWorkspaceCurrency(code);
+    setForm((f) => (f.title || f.price ? f : { ...f, currency: code }));
+    const minCount = resolvedServiceCatalogMinCount(w.serviceCatalogMinCount);
+    setCatalogEnabled(w.serviceCatalogEnabled !== false);
+    setCatalogMinCount(minCount);
+    setCatalogMinDraft(String(minCount));
+    setCatalogDetailSize(resolvedServiceCatalogDetailSize(w.serviceCatalogDetailSize));
+    setGroupCatalog(w.serviceGroupNamesByLocale?.[locale] ?? []);
+  }, [workspaceQuery.data, locale]);
+
   useEffect(() => {
-    void reload();
-    void fetchAdminWorkspace(workspaceId)
-      .then((w) => {
-        const code = resolveDisplayCurrency(w.defaultCurrency);
-        setWorkspaceCurrency(code);
-        setForm((f) => (f.title || f.price ? f : { ...f, currency: code }));
-        const minCount = resolvedServiceCatalogMinCount(w.serviceCatalogMinCount);
-        setCatalogEnabled(w.serviceCatalogEnabled !== false);
-        setCatalogMinCount(minCount);
-        setCatalogMinDraft(String(minCount));
-        setCatalogDetailSize(resolvedServiceCatalogDetailSize(w.serviceCatalogDetailSize));
-        setGroupCatalog(w.serviceGroupNamesByLocale?.[locale] ?? []);
-      })
-      .catch((e: Error) => setError(e.message));
     void fetchWorkspaceSettings(workspaceId)
       .then((settings) => {
         setLeadWeeks(weeksFromBookingLeadDays(settings.bookingLeadDays));
       })
       .catch((e: Error) => setError(e.message));
-  }, [reload, workspaceId, locale]);
+  }, [workspaceId]);
 
   async function saveCatalogLayout(
     patch: Partial<{

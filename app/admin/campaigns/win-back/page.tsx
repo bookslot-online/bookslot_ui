@@ -3,19 +3,13 @@
 import { MockNotifyButton } from "@/components/admin/MockNotifyButton";
 import { NotificationLog } from "@/components/admin/NotificationLog";
 import { useWorkspacePrefs } from "@/lib/admin/useWorkspacePrefs";
-import { useEffect, useState } from "react";
-import { fetchPatrons } from "@/lib/bookslot/patronsAdminApi";
+import { useAdminPatrons } from "@/lib/bookslot/hooks/useAdminPatrons";
 
 export default function WinBackCampaignPage() {
   const { workspaceId, prefs, patch } = useWorkspacePrefs();
   const days = prefs.winBackDays ?? 60;
-  const [audience, setAudience] = useState(0);
-
-  useEffect(() => {
-    fetchPatrons(workspaceId)
-      .then((list) => setAudience(list.length))
-      .catch(() => setAudience(0));
-  }, [workspaceId]);
+  const patronsQuery = useAdminPatrons(workspaceId);
+  const audience = patronsQuery.data?.length ?? 0;
 
   return (
     <div className="space-y-6">

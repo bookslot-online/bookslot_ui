@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { Pencil, Trash2 } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useLayoutEffect, useState } from "react";
 import { ClientLanguageSelect } from "@/components/admin/ClientLanguageSelect";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { ConsentCheckbox } from "@/components/legal/ConsentCheckbox";
 import { currentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
+import { useAdminPatrons } from "@/lib/bookslot/hooks/useAdminPatrons";
 import {
   createPatron,
   deletePatron,
@@ -30,7 +31,8 @@ export default function AdminClientsPage() {
   const t = useBookslotTranslation();
   const { locale } = useAppLocale();
   const dateLocale = intlLocale(locale);
-  const [items, setItems] = useState<PatronAdminDto[]>([]);
+  const patronsQuery = useAdminPatrons(workspaceId);
+  const [items, setItems] = useState<PatronAdminDto[]>(() => patronsQuery.data ?? []);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [editing, setEditing] = useState<PatronAdminDto | null>(null);
@@ -45,9 +47,9 @@ export default function AdminClientsPage() {
       .catch((e: Error) => setError(e.message));
   }, [workspaceId]);
 
-  useEffect(() => {
-    void reload();
-  }, [reload]);
+  useLayoutEffect(() => {
+    if (patronsQuery.data) setItems(patronsQuery.data);
+  }, [patronsQuery.data]);
 
   function startEdit(patron: PatronAdminDto) {
     setEditing(patron);

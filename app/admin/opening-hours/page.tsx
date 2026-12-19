@@ -2,9 +2,10 @@
 
 import { CheckboxField } from "@/components/ui/Checkbox";
 import { TimeField } from "@/components/ui/TimeField";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { currentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
-import { fetchAdminWorkspace, patchAdminWorkspace } from "@/lib/bookslot/workspaceAdminApi";
+import { useAdminWorkspace } from "@/lib/bookslot/hooks/useAdminWorkspace";
+import { patchAdminWorkspace } from "@/lib/bookslot/workspaceAdminApi";
 import type { WeeklyHourBlock } from "@/lib/bookslot/types";
 import { normalizeWeeklyHours } from "@/lib/bookslot/weeklyHours";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
@@ -16,26 +17,31 @@ export default function AdminOpeningHoursPage() {
   const { locale } = useAppLocale();
   const t = useBookslotTranslation();
   const title = adminNav(locale).find((item) => item.href === "/admin/opening-hours")?.label ?? t.admin.openingHours;
-  const [hours, setHours] = useState<WeeklyHourBlock[]>(() => normalizeWeeklyHours());
+  const workspaceQuery = useAdminWorkspace(workspaceId);
+  const [hours, setHours] = useState<WeeklyHourBlock[] | undefined>(undefined);
+  const [syncedWorkspace, setSyncedWorkspace] = useState(workspaceQuery.data);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [saved, setSaved] = useState(false);
-
-  useEffect(() => {
-    fetchAdminWorkspace(workspaceId)
-      .then((w) => setHours(normalizeWeeklyHours(w.weeklyHours)))
-      .catch((e: Error) => setError(e.message));
-  }, [workspaceId]);
+  if (workspaceQuery.data && workspaceQuery.data !== syncedWorkspace) {
+    setSyncedWorkspace(workspaceQuery.data);
+    setHours(normalizeWeeklyHours(workspaceQuery.data.weeklyHours));
+  }
+  const rows = hours ?? (workspaceQuery.data ? normalizeWeeklyHours(workspaceQuery.data.weeklyHours) : []);
 
   function updateDay(index: number, patch: Partial<WeeklyHourBlock>) {
-    setHours((prev) => prev.map((row, i) => (i === index ? { ...row, ...patch } : row)));
+    setHours((prev) => (prev ?? rows).map((row, i) => (i === index ? { ...row, ...patch } : row)));
   }
 
   function copyWeekdays() {
-    const source = hours[0];
-    if (!source) return;
-    setHours((prev) =>
-      prev.map((row, i) => (i >= 1 && i <= 4 ? { ...row, closed: source.closed, opensAt: source.opensAt, closesAt: source.closesAt } : row)),
+    const weekday = rows[0];
+    if (!weekday) return;
+    setHours(
+      rows.map((row, i) =>
+        i >= 1 && i <= 4
+          ? { ...row, closed: weekday.closed, opensAt: weekday.opensAt, closesAt: weekday.closesAt }
+          : row,
+      ),
     );
   }
 
@@ -45,7 +51,7 @@ export default function AdminOpeningHoursPage() {
     setSaved(false);
     setError(null);
     try {
-      await patchAdminWorkspace(workspaceId, { weeklyHours: hours });
+      await patchAdminWorkspace(workspaceId, { weeklyHours: rows });
       setSaved(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "save_failed");
@@ -69,7 +75,7 @@ export default function AdminOpeningHoursPage() {
         onSubmit={(ev) => void save(ev)}
         className="glass-panel scroll-mt-28 overflow-visible space-y-2 rounded-[1.75rem] p-4 md:p-6"
       >
-        {hours.map((row, index) => {
+        {rows.map((row, index) => {
           const dayName = t.admin.weekdays[index];
           return (
             <div key={row.dayOfWeek} className="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:gap-3">

@@ -20,9 +20,11 @@ export const metadata: Metadata = {
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense fallback={<AdminLoadingFallback />}>
+    <>
       <BrandTabIcon />
-      <AdminShell>{children}</AdminShell>
-    </Suspense>
+      <AdminShell>
+        <Suspense fallback={<AdminLoadingFallback />}>{children}</Suspense>
+      </AdminShell>
+    </>
   );
 }

@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { currentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
+import { useAdminWorkspace } from "@/lib/bookslot/hooks/useAdminWorkspace";
 import { CurrencySelect } from "@/components/bookslot/CurrencySelect";
 import { DEFAULT_SERVICE_CURRENCY, normalizeCurrency } from "@/lib/bookslot/currency";
 import { Upload } from "lucide-react";
@@ -108,6 +109,7 @@ export default function AdminSiteSettingsPage() {
   );
   const publicCopy = uiStrings(locale);
   const heading = adminNav(locale).find((item) => item.href === "/admin/settings/site")?.label ?? t.admin.salonProfile;
+  const workspaceQuery = useAdminWorkspace(workspaceId);
   const [title, setTitle] = useState("");
   const [tagline, setTagline] = useState("");
   const [heroKicker, setHeroKicker] = useState("");
@@ -163,48 +165,46 @@ export default function AdminSiteSettingsPage() {
   }
   const [activeSection, setActiveSection] = useState("site-profile");
 
-  useEffect(() => {
-    fetchAdminWorkspace(workspaceId)
-      .then((w) => {
-        setHostLabel(w.hostLabel);
-        setCurrency(normalizeCurrency(w.defaultCurrency));
-        setTitlesByLocale(w.titlesByLocale ?? {});
-        setTaglineByLocale(w.taglineByLocale ?? {});
-        setHeroKickerByLocale(w.heroKickerByLocale ?? {});
-        setHeroHintByLocale(w.heroHintByLocale ?? {});
-        setAboutByLocale(w.aboutByLocale ?? {});
-        setTitle(pickLocalized(w.titlesByLocale, locale));
-        setTagline(pickLocalized(w.taglineByLocale, locale));
-        setHeroKicker(pickLocaleOverride(w.heroKickerByLocale, locale) ?? publicCopy.heroKicker);
-        setHeroHint(pickLocaleOverride(w.heroHintByLocale, locale) ?? publicCopy.flowHint);
-        setHeroKickerEnabled(w.heroKickerEnabled === true);
-        setHeroHintEnabled(w.heroHintEnabled !== false);
-        setAbout(pickLocalized(w.aboutByLocale, locale));
-        setPhone(w.phoneE164 ?? "");
-        setAddressLine(w.addressLine ?? "");
-        setCity(w.city ?? "");
-        setMapsPlaceId(w.mapsPlaceId ?? "");
-        setInstagram(w.instagramHandle ?? "");
-        setFacebook(w.facebookHandle ?? "");
-        setTiktok(w.tiktokHandle ?? "");
-        setYoutube(w.youtubeHandle ?? "");
-        setPinterest(w.pinterestHandle ?? "");
-        setTelegram(w.telegramHandle ?? "");
-        setXHandle(w.xHandle ?? "");
-        setWhatsapp(w.whatsappHandle ?? "");
-        setBrandColors(workspaceBrandColors(w));
-        setLogoPath(w.logoAssetPath ?? "");
-        const paths = w.heroAssetPaths?.length ? w.heroAssetPaths : w.heroAssetPath ? [w.heroAssetPath] : [];
-        setHeroPaths(paths);
-        setHeroSlideLayouts(alignHeroSlideLayouts(paths.length, w.heroSlideLayouts));
-        setHeroTextMode(normalizeHeroTextMode(w.heroTextMode));
-        setHeroTextSize(normalizeHeroTextSize(w.heroTextSize));
-        setHeroCopyX(normalizeHeroCopyPercent(w.heroCopyX, HERO_COPY_DEFAULT_X));
-        setHeroCopyY(normalizeHeroCopyPercent(w.heroCopyY, HERO_COPY_DEFAULT_Y));
-        setManualLocalesByField(w.manualLocalesByField ?? {});
-      })
-      .catch((e: Error) => setError(e.message));
-  }, [workspaceId, locale]);
+  useLayoutEffect(() => {
+    const w = workspaceQuery.data;
+    if (!w) return;
+    setHostLabel(w.hostLabel);
+    setCurrency(normalizeCurrency(w.defaultCurrency));
+    setTitlesByLocale(w.titlesByLocale ?? {});
+    setTaglineByLocale(w.taglineByLocale ?? {});
+    setHeroKickerByLocale(w.heroKickerByLocale ?? {});
+    setHeroHintByLocale(w.heroHintByLocale ?? {});
+    setAboutByLocale(w.aboutByLocale ?? {});
+    setTitle(pickLocalized(w.titlesByLocale, locale));
+    setTagline(pickLocalized(w.taglineByLocale, locale));
+    setHeroKicker(pickLocaleOverride(w.heroKickerByLocale, locale) ?? publicCopy.heroKicker);
+    setHeroHint(pickLocaleOverride(w.heroHintByLocale, locale) ?? publicCopy.flowHint);
+    setHeroKickerEnabled(w.heroKickerEnabled === true);
+    setHeroHintEnabled(w.heroHintEnabled !== false);
+    setAbout(pickLocalized(w.aboutByLocale, locale));
+    setPhone(w.phoneE164 ?? "");
+    setAddressLine(w.addressLine ?? "");
+    setCity(w.city ?? "");
+    setMapsPlaceId(w.mapsPlaceId ?? "");
+    setInstagram(w.instagramHandle ?? "");
+    setFacebook(w.facebookHandle ?? "");
+    setTiktok(w.tiktokHandle ?? "");
+    setYoutube(w.youtubeHandle ?? "");
+    setPinterest(w.pinterestHandle ?? "");
+    setTelegram(w.telegramHandle ?? "");
+    setXHandle(w.xHandle ?? "");
+    setWhatsapp(w.whatsappHandle ?? "");
+    setBrandColors(workspaceBrandColors(w));
+    setLogoPath(w.logoAssetPath ?? "");
+    const paths = w.heroAssetPaths?.length ? w.heroAssetPaths : w.heroAssetPath ? [w.heroAssetPath] : [];
+    setHeroPaths(paths);
+    setHeroSlideLayouts(alignHeroSlideLayouts(paths.length, w.heroSlideLayouts));
+    setHeroTextMode(normalizeHeroTextMode(w.heroTextMode));
+    setHeroTextSize(normalizeHeroTextSize(w.heroTextSize));
+    setHeroCopyX(normalizeHeroCopyPercent(w.heroCopyX, HERO_COPY_DEFAULT_X));
+    setHeroCopyY(normalizeHeroCopyPercent(w.heroCopyY, HERO_COPY_DEFAULT_Y));
+    setManualLocalesByField(w.manualLocalesByField ?? {});
+  }, [workspaceQuery.data, locale, publicCopy.heroKicker, publicCopy.flowHint]);
 
   useEffect(() => {
     const ids = ["site-profile", "site-hero", "site-contact", "site-socials", "site-look", "site-booking"];

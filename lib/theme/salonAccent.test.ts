@@ -3,8 +3,11 @@ import {
   accentForeground,
   normalizeHex,
   parseFlexibleHex,
+  peekPersistedSalonBrandColors,
   pruneSalonBrandColors,
+  publishSalonBrandThemeVars,
   publishWorkspaceAccent,
+  resolveCachedSalonBrandColors,
   resolveSalonAccentForeground,
   resolveSalonAccentHex,
   salonBrandThemeStyle,
@@ -135,6 +138,29 @@ describe("workspaceBrandColors", () => {
     const style = salonBrandThemeStyle(colors);
     expect(style["--salon-accent-light" as string]).toBe("#9a3040");
     expect(style["--salon-accent-dark" as string]).toBe("#8eb4c9");
+  });
+});
+
+describe("resolveCachedSalonBrandColors", () => {
+  it("keeps the last painted salon color when the next page has not loaded workspace yet", () => {
+    const data = new Map<string, string>();
+    Object.defineProperty(globalThis, "sessionStorage", {
+      configurable: true,
+      value: {
+        getItem: (key: string) => data.get(key) ?? null,
+        setItem: (key: string, value: string) => {
+          data.set(key, value);
+        },
+        removeItem: (key: string) => {
+          data.delete(key);
+        },
+      },
+    });
+    const root = { style: { setProperty() {} } } as unknown as HTMLElement;
+    publishSalonBrandThemeVars({ accentColorHex: "#2a7564" }, root);
+    expect(peekPersistedSalonBrandColors()?.accentColorHex).toBe("#2a7564");
+    expect(resolveCachedSalonBrandColors().accentColorHex).toBe("#2a7564");
+    expect(resolveCachedSalonBrandColors({}).accentColorHex).toBe("#2a7564");
   });
 });
 

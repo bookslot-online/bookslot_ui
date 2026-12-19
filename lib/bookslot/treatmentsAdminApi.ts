@@ -1,3 +1,6 @@
+import { rememberAdminEntity } from "@/lib/admin/adminEntityCache";
+import { cacheAdminQueryData } from "@/lib/admin/adminQueryClient";
+import { adminTreatmentsEntityKey, adminTreatmentsQueryKey } from "@/lib/admin/adminQueryKeys";
 import { fetchJSON } from "@/lib/api";
 import { apiUrl, getApiBase } from "@/lib/apiBase";
 import type { HeroSlideLayout } from "./heroSlideLayout";
@@ -35,7 +38,10 @@ export type TreatmentAdminDto = {
 export async function fetchAdminTreatments(workspaceId: string): Promise<TreatmentAdminDto[]> {
   const u = apiUrl("/api/v1/bookslot/admin/treatments");
   u.searchParams.set("workspaceId", workspaceId);
-  return fetchJSON<TreatmentAdminDto[]>(u.toString());
+  const items = await fetchJSON<TreatmentAdminDto[]>(u.toString());
+  rememberAdminEntity(adminTreatmentsEntityKey(workspaceId), items);
+  cacheAdminQueryData(adminTreatmentsQueryKey(workspaceId), items);
+  return items;
 }
 
 export async function createTreatment(body: Omit<TreatmentAdminDto, "id"> & { id?: string }): Promise<TreatmentAdminDto> {

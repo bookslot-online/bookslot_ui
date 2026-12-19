@@ -1,3 +1,6 @@
+import { rememberAdminEntity } from "@/lib/admin/adminEntityCache";
+import { cacheAdminQueryData } from "@/lib/admin/adminQueryClient";
+import { adminPatronsEntityKey, adminPatronsQueryKey } from "@/lib/admin/adminQueryKeys";
 import { fetchJSON } from "@/lib/api";
 import { apiUrl, getApiBase } from "@/lib/apiBase";
 import type { ReservationPublicDto } from "./types";
@@ -22,7 +25,10 @@ export type PatronAdminDto = {
 export async function fetchPatrons(workspaceId: string): Promise<PatronAdminDto[]> {
   const u = apiUrl("/api/v1/bookslot/admin/patrons");
   u.searchParams.set("workspaceId", workspaceId);
-  return fetchJSON<PatronAdminDto[]>(u.toString());
+  const items = await fetchJSON<PatronAdminDto[]>(u.toString());
+  rememberAdminEntity(adminPatronsEntityKey(workspaceId), items);
+  cacheAdminQueryData(adminPatronsQueryKey(workspaceId), items);
+  return items;
 }
 
 export async function fetchPatron(id: string): Promise<PatronAdminDto> {

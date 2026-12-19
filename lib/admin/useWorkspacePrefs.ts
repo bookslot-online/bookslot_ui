@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { peekAdminEntity } from "@/lib/admin/adminEntityCache";
+import { ADMIN_QUERY_STALE_MS, adminSettingsQueryKey } from "@/lib/admin/adminQueryKeys";
 import { currentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
 import {
   fetchWorkspaceSettings,
@@ -17,9 +19,11 @@ export function useWorkspacePrefs() {
   const migratedRef = useRef(false);
 
   const { data: prefs = {}, isLoading, error } = useQuery({
-    queryKey: ["bookslot", "settings", workspaceId],
+    queryKey: adminSettingsQueryKey(workspaceId),
     queryFn: () => fetchWorkspaceSettings(workspaceId),
     enabled: Boolean(workspaceId),
+    staleTime: ADMIN_QUERY_STALE_MS,
+    placeholderData: () => peekAdminEntity<WorkspaceSettingsDto>(`settings:${workspaceId}`),
   });
 
   useEffect(() => {
@@ -34,14 +38,14 @@ export function useWorkspacePrefs() {
     }
     migratedRef.current = true;
     void patchWorkspaceSettings(workspaceId, local as WorkspaceSettingsDto).then(() => {
-      queryClient.invalidateQueries({ queryKey: ["bookslot", "settings", workspaceId] });
+      queryClient.invalidateQueries({ queryKey: adminSettingsQueryKey(workspaceId) });
     });
   }, [workspaceId, isLoading, prefs, queryClient]);
 
   const save = useCallback(
     async (next: WorkspacePrefs) => {
       const updated = await patchWorkspaceSettings(workspaceId, next);
-      queryClient.setQueryData(["bookslot", "settings", workspaceId], updated);
+      queryClient.setQueryData(adminSettingsQueryKey(workspaceId), updated);
     },
     [workspaceId, queryClient],
   );
@@ -49,7 +53,7 @@ export function useWorkspacePrefs() {
   const patch = useCallback(
     async (partial: Partial<WorkspacePrefs>) => {
       const updated = await patchWorkspaceSettings(workspaceId, partial);
-      queryClient.setQueryData(["bookslot", "settings", workspaceId], updated);
+      queryClient.setQueryData(adminSettingsQueryKey(workspaceId), updated);
     },
     [workspaceId, queryClient],
   );
@@ -57,7 +61,7 @@ export function useWorkspacePrefs() {
   const appendNotification = useCallback(
     async (channel: string, message: string) => {
       const updated = await mockSendNotification(workspaceId, channel, message);
-      queryClient.setQueryData(["bookslot", "settings", workspaceId], updated);
+      queryClient.setQueryData(adminSettingsQueryKey(workspaceId), updated);
       const log = updated.notificationLog ?? [];
       return log[log.length - 1];
     },

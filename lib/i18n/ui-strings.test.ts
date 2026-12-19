@@ -50,7 +50,7 @@ describe("uiStrings", () => {
     for (const locale of APP_LOCALES) {
       expect(uiStrings(locale).instagram.length, `${locale}.instagram`).toBeGreaterThan(0);
       expect(uiStrings(locale).instagramOptional.length, `${locale}.instagramOptional`).toBeGreaterThan(0);
-      expect(uiStrings(locale).instagramPlaceholder.length, `${locale}.instagramPlaceholder`).toBeGreaterThan(0);
+      expect(uiStrings(locale).instagramPlaceholder, `${locale}.instagramPlaceholder`).toBe("@username");
       expect(uiStrings(locale).instagramHint.length, `${locale}.instagramHint`).toBeGreaterThan(0);
     }
   });

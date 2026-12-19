@@ -25,9 +25,9 @@ import {
   Globe,
   type LucideIcon,
 } from "lucide-react";
-import { clearAllAuthSessions, discardExpiredAuthSession, peekStoredAuthToken } from "@/lib/auth/authSession";
+import { discardExpiredAuthSession, peekStoredAuthToken } from "@/lib/auth/authSession";
+import { leaveAuthenticatedSession } from "@/lib/auth/clientLogout";
 import { useHydrated } from "@/lib/hydration/useHydrated";
-import { clearOnboardingDraft } from "@/lib/bookslot/onboardingDraft";
 import { hasPlatformAdminAccess } from "@/lib/auth/jwtRoles";
 import { readHostLabelFromToken, readWorkspaceIdFromToken } from "@/lib/auth/jwtWorkspace";
 import { hostStorefrontAbsoluteUrl } from "@/lib/bookslot/demoSalonUrl";
@@ -198,6 +198,12 @@ export function AccountMenu({ showGuestAuth = true }: { showGuestAuth?: boolean 
     if (!discardExpiredAuthSession()) return;
     window.dispatchEvent(new CustomEvent("auth:changed", { detail: { reason: "expired" } }));
   }, []);
+
+  useEffect(() => {
+    setOpen(false);
+    setLangOpen(false);
+  }, [pathname, locale]);
+
   const hostLabel = readHostLabelFromToken(token);
   const origin = useSyncExternalStore(
     () => () => {},
@@ -261,9 +267,9 @@ export function AccountMenu({ showGuestAuth = true }: { showGuestAuth?: boolean 
 
   function chooseLocale(next: AppLocale) {
     setLangOpen(false);
+    setOpen(false);
     if (next === locale) return;
     setLocale(next);
-    router.refresh();
   }
 
   return (
@@ -425,10 +431,7 @@ export function AccountMenu({ showGuestAuth = true }: { showGuestAuth?: boolean 
                   className="flex w-full items-center gap-3 px-4 py-2 text-sm text-[var(--danger)] outline-none hover:bg-[color-mix(in_srgb,var(--danger)_10%,transparent)]"
                   onClick={() => {
                     setOpen(false);
-                    clearOnboardingDraft();
-                    clearAllAuthSessions();
-                    window.dispatchEvent(new CustomEvent("auth:changed", { detail: { reason: "logout" } }));
-                    router.replace("/");
+                    leaveAuthenticatedSession();
                   }}
                 >
                   <LogOut className="size-4" strokeWidth={1.7} aria-hidden />

@@ -185,11 +185,53 @@ export function salonThemeStyle(accentHex: string | SalonBrandColors): CSSProper
   return salonBrandThemeStyle(accentHex);
 }
 
+export const SALON_BRAND_VARS_STORAGE_KEY = "bookslot_salon_brand_vars";
+export const SALON_BRAND_COLORS_STORAGE_KEY = "bookslot_salon_brand_colors";
+
+function persistSalonBrandSnapshot(colors: SalonBrandColors) {
+  if (typeof sessionStorage === "undefined") return;
+  const pruned = pruneSalonBrandColors(colors);
+  const style = salonBrandThemeStyle(pruned);
+  try {
+    sessionStorage.setItem(SALON_BRAND_COLORS_STORAGE_KEY, JSON.stringify(pruned));
+    sessionStorage.setItem(SALON_BRAND_VARS_STORAGE_KEY, JSON.stringify(style));
+  } catch {
+    /* quota / private mode */
+  }
+}
+
+export function persistSalonBrandFromWorkspace(source: SalonBrandColorSource) {
+  persistSalonBrandSnapshot(workspaceBrandColors(source));
+}
+
+export function peekPersistedSalonBrandColors(): SalonBrandColors | undefined {
+  if (typeof sessionStorage === "undefined") return undefined;
+  try {
+    const raw = sessionStorage.getItem(SALON_BRAND_COLORS_STORAGE_KEY);
+    if (!raw) return undefined;
+    return pruneSalonBrandColors(JSON.parse(raw) as SalonBrandColors);
+  } catch {
+    return undefined;
+  }
+}
+
+/** Prefer workspace/API colors, then the last painted salon, never a one-frame cream default. */
+export function resolveCachedSalonBrandColors(source?: SalonBrandColorSource | null): SalonBrandColors {
+  const fromSource = workspaceBrandColors(source ?? {});
+  const hasCustom =
+    Boolean(source?.accentColorHex) ||
+    Boolean(source?.accentColorHexLight) ||
+    Boolean(source?.accentColorHexDark);
+  if (hasCustom) return fromSource;
+  return peekPersistedSalonBrandColors() ?? fromSource;
+}
+
 export function publishSalonBrandThemeVars(colors: SalonBrandColors, root: HTMLElement = document.documentElement) {
   const style = salonBrandThemeStyle(colors);
   for (const [key, value] of Object.entries(style)) {
     if (typeof value === "string") root.style.setProperty(key, value);
   }
+  persistSalonBrandSnapshot(colors);
 }
 
 export function clearSalonBrandThemeVars(root: HTMLElement = document.documentElement) {

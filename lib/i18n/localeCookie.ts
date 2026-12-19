@@ -1,6 +1,14 @@
-import type { AppLocale } from "./locales";
+import { parseAppLocale, type AppLocale } from "./locales";
 
 export const LOCALE_COOKIE = "app_locale";
+
+/** Cookie wins so a client language switch is not overwritten by a stale server locale. */
+export function localeFromCookieOrServer(
+  cookieRaw: string | null | undefined,
+  serverLocale: AppLocale,
+): AppLocale {
+  return parseAppLocale(cookieRaw) ?? serverLocale;
+}
 
 export function setLocaleCookie(locale: AppLocale) {
   if (typeof document === "undefined") return;

@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { ExternalLink, Menu, X } from "lucide-react";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useHydrated } from "@/lib/hydration/useHydrated";
 import { adminNav } from "@/lib/i18n/adminNav";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
@@ -23,25 +23,28 @@ import { readHostLabelFromToken, readWorkspaceIdFromToken } from "@/lib/auth/jwt
 import { clearSupportWorkspaceId } from "@/lib/bookslot/platformSupportWorkspace";
 import { hostStorefrontAbsoluteUrl } from "@/lib/bookslot/demoSalonUrl";
 import { platformApexUrl } from "@/lib/bookslot/platformOrigin";
-import { fetchAdminBilling, type BookslotBillingDto } from "@/lib/bookslot/billingApi";
-import { fetchAdminWorkspace } from "@/lib/bookslot/workspaceAdminApi";
+import { adminBillingQueryKey, ADMIN_QUERY_STALE_MS } from "@/lib/admin/adminQueryKeys";
+import { fetchAdminBilling } from "@/lib/bookslot/billingApi";
+import { useAdminWorkspace } from "@/lib/bookslot/hooks/useAdminWorkspace";
+import { useQuery } from "@tanstack/react-query";
 import { persistAdminInterfaceLocale } from "@/lib/users/meApi";
 import { BillingBanner } from "@/components/admin/BillingBanner";
 import { PushEnableStrip } from "@/components/admin/PushEnableStrip";
 import { SupportStudioBanner } from "@/components/admin/SupportStudioBanner";
 import { AdminSidebarAppearance } from "@/components/admin/AdminSidebarAppearance";
 import { AccountMenu } from "@/components/platform/AccountMenu";
-import { BrandLockup, BrandMark } from "@/components/platform/PlatformHeader";
+import { BrandMark } from "@/components/platform/PlatformHeader";
 import { shouldRedirectAdminToOnboarding, shouldRedirectPlatformAdminToSites } from "@/lib/admin/adminGate";
+import { mobileNavOpenAfterPathnameChange } from "@/lib/admin/adminChromeNav";
 import { hasPlatformAdminAccess } from "@/lib/auth/jwtRoles";
 import { PlatformShell } from "@/components/platform/PlatformShell";
 import { platformClaimStrings } from "@/lib/i18n/platform-claim-strings";
 import {
   clearSalonBrandThemeVars,
   publishSalonBrandThemeVars,
+  resolveCachedSalonBrandColors,
   salonThemeStyle,
   subscribeWorkspaceAccent,
-  workspaceBrandColors,
   type SalonBrandColors,
 } from "@/lib/theme/salonAccent";
 
@@ -80,19 +83,25 @@ function ChromeLink({
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const routerSearch = searchParams.toString();
-  const [open, setOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const mobileNavPathRef = useRef(pathname);
 
   useEffect(() => {
     const media = window.matchMedia("(min-width: 768px)");
-    setOpen(media.matches);
     const onViewport = () => {
-      if (!media.matches) setOpen(false);
+      if (media.matches) setMobileNavOpen(false);
     };
     media.addEventListener("change", onViewport);
     return () => media.removeEventListener("change", onViewport);
   }, []);
+
+  useEffect(() => {
+    const from = mobileNavPathRef.current;
+    mobileNavPathRef.current = pathname;
+    if (!mobileNavOpenAfterPathnameChange(from, pathname)) {
+      setMobileNavOpen(false);
+    }
+  }, [pathname]);
 
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return;
@@ -116,11 +125,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     navigator.serviceWorker.addEventListener("message", onMessage);
     return () => navigator.serviceWorker.removeEventListener("message", onMessage);
   }, [router]);
-  const [fetchedHostLabel, setFetchedHostLabel] = useState<string | null>(null);
-  const [workspacePublished, setWorkspacePublished] = useState(true);
-  const [workspaceKnown, setWorkspaceKnown] = useState(false);
-  const [billing, setBilling] = useState<BookslotBillingDto | null>(null);
-  const [brandColors, setBrandColors] = useState<SalonBrandColors>(() => workspaceBrandColors());
+  const [liveBrandColors, setLiveBrandColors] = useState<SalonBrandColors | null>(null);
   const { locale } = useAppLocale();
   const t = useBookslotTranslation();
   const copy = platformStrings(locale);
@@ -135,27 +140,43 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   const mounted = useHydrated();
   const platformAdmin = hasPlatformAdminAccess(mounted ? token : null);
+  const routerSearch =
+    mounted && typeof window !== "undefined" ? window.location.search.replace(/^\?/, "") : "";
   const supportOpts = {
     isPlatformAdmin: platformAdmin,
-    search: routerSearch
-      ? `?${routerSearch}`
-      : typeof window === "undefined" || !mounted
-        ? ""
-        : window.location.search,
+    search: routerSearch ? `?${routerSearch}` : "",
     storage: typeof window === "undefined" || !mounted ? null : window.sessionStorage,
   };
   const workspaceId = resolveCurrentAdminWorkspaceId({
     jwtWorkspaceId: readWorkspaceIdFromToken(mounted ? token : null) ?? "",
     ...supportOpts,
   });
+  const workspaceQuery = useAdminWorkspace(workspaceId);
+  const workspace = workspaceQuery.data;
+  const [publishedOverride, setPublishedOverride] = useState<boolean | null>(null);
   const supportPinned = hasPinnedSupportWorkspace(supportOpts);
   const platformRoute = pathname.startsWith("/admin/platform");
   const claimCopy = platformClaimStrings(locale);
-  const hostLabel = fetchedHostLabel ?? readHostLabelFromToken(mounted ? token : null);
+  const hostLabel = workspace?.hostLabel ?? readHostLabelFromToken(mounted ? token : null);
+  const workspacePublished = publishedOverride ?? Boolean(workspace?.published);
+  const workspaceKnown = Boolean(workspace) || workspaceQuery.isFetched || !workspaceId;
+  const brandColors = liveBrandColors ?? resolveCachedSalonBrandColors(workspace);
+  const billingQuery = useQuery({
+    queryKey: adminBillingQueryKey(workspaceId),
+    queryFn: fetchAdminBilling,
+    enabled: Boolean(workspaceId),
+    staleTime: ADMIN_QUERY_STALE_MS,
+  });
+  const billing = billingQuery.data ?? null;
   const origin = mounted && typeof window !== "undefined" ? window.location.origin : "";
   const siteUrl = mounted
     ? hostStorefrontAbsoluteUrl(hostLabel, origin, process.env.NODE_ENV ?? "development")
     : null;
+
+  useEffect(() => {
+    setPublishedOverride(null);
+    setLiveBrandColors(null);
+  }, [workspaceId]);
 
   useEffect(() => {
     if (
@@ -188,33 +209,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     document.addEventListener("visibilitychange", onVisible);
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, [workspaceId]);
-
-  useEffect(() => {
-    if (!workspaceId) {
-      setWorkspaceKnown(false);
-      setWorkspacePublished(false);
-      return;
-    }
-    setWorkspaceKnown(false);
-    setWorkspacePublished(false);
-    let cancelled = false;
-    fetchAdminWorkspace(workspaceId)
-      .then((w) => {
-        if (cancelled) return;
-        if (w.hostLabel) setFetchedHostLabel(w.hostLabel);
-        setBrandColors(workspaceBrandColors(w));
-        setWorkspacePublished(Boolean(w.published));
-        setWorkspaceKnown(true);
-      })
-      .catch(() => {
-        if (cancelled) return;
-        setWorkspaceKnown(true);
-        /* keep JWT-derived label */
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [workspaceId, pathname]);
 
   useEffect(() => {
     if (!mounted || platformRoute) return;
@@ -251,29 +245,15 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     router,
   ]);
 
-  useEffect(() => subscribeWorkspaceAccent(setBrandColors), []);
+  useEffect(() => subscribeWorkspaceAccent(setLiveBrandColors), []);
 
   useEffect(() => {
-    if (platformRoute) return;
-    const root = document.documentElement;
-    publishSalonBrandThemeVars(brandColors, root);
-    return () => clearSalonBrandThemeVars(root);
+    if (platformRoute) {
+      clearSalonBrandThemeVars(document.documentElement);
+      return;
+    }
+    publishSalonBrandThemeVars(brandColors);
   }, [brandColors, platformRoute]);
-
-  useEffect(() => {
-    if (!workspaceId) return;
-    let cancelled = false;
-    void fetchAdminBilling()
-      .then((dto) => {
-        if (!cancelled) setBilling(dto);
-      })
-      .catch(() => {
-        /* banner stays hidden */
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [workspaceId, pathname]);
 
   if (platformRoute) {
     return <PlatformShell>{children}</PlatformShell>;
@@ -307,9 +287,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                     href={item.href}
                     data-active={active ? "true" : "false"}
                     className="admin-nav-link focus-ring"
-                    onClick={() => {
-                      if (window.matchMedia("(max-width: 767px)").matches) setOpen(false);
-                    }}
                   >
                     {item.label}
                   </Link>
@@ -341,20 +318,20 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="admin-app salon-brand-themed flex min-h-screen" style={salonThemeStyle(brandColors)}>
-      {open ? (
+      {mobileNavOpen ? (
         <button
           type="button"
           className="fixed inset-0 top-14 z-[85] bg-[color-mix(in_srgb,var(--foreground)_28%,transparent)] md:hidden"
           aria-label={t.common.cancel}
-          onClick={() => setOpen(false)}
+          onClick={() => setMobileNavOpen(false)}
         />
       ) : null}
       <aside
         id="admin-sidebar"
-        className={`admin-sidebar glass-panel-strong z-[90] w-64 shrink-0 flex-col overflow-hidden border-r ${
-          open
+        className={`admin-sidebar glass-panel-strong isolate z-[90] w-64 shrink-0 flex-col overflow-hidden border-r ${
+          mobileNavOpen
             ? "flex fixed top-14 bottom-0 left-0 md:sticky md:top-0 md:h-dvh md:self-start"
-            : "!hidden"
+            : "hidden md:flex md:sticky md:top-0 md:h-dvh md:self-start"
         }`}
       >
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{nav}</div>
@@ -362,26 +339,21 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       <div className="flex min-h-screen min-w-0 flex-1 flex-col">
-        <header className="admin-app-header glass-panel sticky top-0 z-[95] flex min-h-14 items-center justify-between gap-3 overflow-visible border-0 px-3 py-2 md:px-4 md:py-3">
+        <header className="admin-app-header glass-panel sticky top-0 z-[95] flex min-h-14 items-center justify-between gap-3 overflow-hidden border-0 px-3 py-2 md:px-4 md:py-3">
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <button
               type="button"
-              aria-label={open ? t.common.cancel : copy.brandLabel}
-              aria-expanded={open}
+              aria-label={mobileNavOpen ? t.common.cancel : copy.brandLabel}
+              aria-expanded={mobileNavOpen}
               aria-controls="admin-sidebar"
-              className="btn-ghost focus-ring relative z-[100] grid size-11 shrink-0 place-items-center p-0"
-              onClick={() => setOpen((value) => !value)}
+              className="btn-ghost focus-ring relative z-[100] grid size-11 shrink-0 place-items-center p-0 md:hidden"
+              onClick={() => setMobileNavOpen((value) => !value)}
             >
-              {open ? <X size={22} /> : <Menu size={22} />}
+              {mobileNavOpen ? <X size={22} /> : <Menu size={22} />}
             </button>
             <p className="admin-page-title truncate md:hidden">
               {currentPage?.label ?? t.common.adminTitle}
             </p>
-            {!open ? (
-              <ChromeLink href={wordmarkHref} aria-label={copy.brandLabel} className="focus-ring hidden items-center rounded-lg md:inline-flex">
-                <BrandLockup className="h-8" />
-              </ChromeLink>
-            ) : null}
           </div>
           {chromeActions}
         </header>
@@ -394,7 +366,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               host={hostLabel ?? ""}
               workspaceId={workspaceId}
               published={workspacePublished}
-              onPublished={() => setWorkspacePublished(true)}
+              onPublished={() => setPublishedOverride(true)}
               onBack={() => {
                 clearSupportWorkspaceId(window.sessionStorage);
                 router.push("/admin/platform/sites");

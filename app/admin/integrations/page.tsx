@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useWorkspacePrefs } from "@/lib/admin/useWorkspacePrefs";
 import { currentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
-import { fetchAdminWorkspace } from "@/lib/bookslot/workspaceAdminApi";
+import { useAdminWorkspace } from "@/lib/bookslot/hooks/useAdminWorkspace";
 import { BookslotImage } from "@/components/public/BookslotImage";
 import { Checkbox } from "@/components/ui/Checkbox";
 
@@ -17,15 +16,10 @@ const INTEGRATION_LABELS: Record<string, string> = {
 export default function IntegrationsPage() {
   const workspaceId = currentAdminWorkspaceId();
   const { prefs, patch, isLoading } = useWorkspacePrefs();
+  const workspaceQuery = useAdminWorkspace(workspaceId);
   const integrations = prefs.integrations ?? { googleReserve: false, metaBooking: false };
-  const [hostLabel, setHostLabel] = useState("salon");
+  const hostLabel = workspaceQuery.data?.hostLabel ?? "salon";
   const bookingUrl = `https://${hostLabel}.${ROOT}`;
-
-  useEffect(() => {
-    fetchAdminWorkspace(workspaceId)
-      .then((w) => setHostLabel(w.hostLabel))
-      .catch(() => undefined);
-  }, [workspaceId]);
 
   return (
     <div className="space-y-6">

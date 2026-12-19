@@ -1,5 +1,6 @@
 import { fetchJSON } from "@/lib/api";
 import { getApiBase } from "@/lib/apiBase";
+import { rememberAdminWorkspace } from "./adminWorkspaceCache";
 import type { WeeklyHourBlock } from "./types";
 import type { HeroSlideLayout } from "./heroSlideLayout";
 
@@ -74,11 +75,13 @@ export async function fetchAdminWorkspace(
   workspaceId: string,
   skipAuthRedirect?: boolean,
 ): Promise<WorkspaceAdminDto> {
-  return fetchJSON<WorkspaceAdminDto>(
+  const dto = await fetchJSON<WorkspaceAdminDto>(
     `${API_BASE}/api/v1/bookslot/admin/workspaces/${encodeURIComponent(workspaceId)}`,
     undefined,
     skipAuthRedirect,
   );
+  rememberAdminWorkspace(dto);
+  return dto;
 }
 
 export async function patchAdminWorkspace(
@@ -86,7 +89,7 @@ export async function patchAdminWorkspace(
   patch: Partial<WorkspaceAdminDto>,
   skipAuthRedirect?: boolean,
 ): Promise<WorkspaceAdminDto> {
-  return fetchJSON<WorkspaceAdminDto>(
+  const dto = await fetchJSON<WorkspaceAdminDto>(
     `${API_BASE}/api/v1/bookslot/admin/workspaces/${encodeURIComponent(workspaceId)}`,
     {
       method: "PATCH",
@@ -94,6 +97,8 @@ export async function patchAdminWorkspace(
     },
     skipAuthRedirect,
   );
+  rememberAdminWorkspace(dto);
+  return dto;
 }
 
 export async function runWorkspaceTranslations(
@@ -151,10 +156,12 @@ export async function uploadWorkspaceLogo(
 ): Promise<WorkspaceAdminDto> {
   const data = new FormData();
   data.set("file", file);
-  return fetchJSON<WorkspaceAdminDto>(
+  const dto = await fetchJSON<WorkspaceAdminDto>(
     `${API_BASE}/api/v1/bookslot/admin/workspaces/${encodeURIComponent(workspaceId)}/logo`,
     { method: "POST", body: data },
   );
+  rememberAdminWorkspace(dto);
+  return dto;
 }
 
 export async function uploadWorkspaceHero(
@@ -163,8 +170,10 @@ export async function uploadWorkspaceHero(
 ): Promise<WorkspaceAdminDto> {
   const data = new FormData();
   data.set("file", file);
-  return fetchJSON<WorkspaceAdminDto>(
+  const dto = await fetchJSON<WorkspaceAdminDto>(
     `${API_BASE}/api/v1/bookslot/admin/workspaces/${encodeURIComponent(workspaceId)}/hero`,
     { method: "POST", body: data },
   );
+  rememberAdminWorkspace(dto);
+  return dto;
 }
