@@ -1,4 +1,4 @@
-import { redirect } from "next/navigation";
+import { ClientRedirect } from "@/components/navigation/ClientRedirect";
 import { platformStudioHref } from "@/lib/bookslot/platformSupportWorkspace";
 
 export default async function EditPlatformSiteRedirect({
@@ -7,5 +7,5 @@ export default async function EditPlatformSiteRedirect({
   params: Promise<{ workspaceId: string }>;
 }) {
   const { workspaceId } = await params;
-  redirect(platformStudioHref(workspaceId));
+  return <ClientRedirect href={platformStudioHref(workspaceId)} />;
 }

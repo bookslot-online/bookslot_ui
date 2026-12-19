@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { ClientRedirect } from "@/components/navigation/ClientRedirect";
 
 export default function SecuritySettingsRedirectPage() {
-  redirect("/admin/account");
+  return <ClientRedirect href="/admin/account" />;
 }

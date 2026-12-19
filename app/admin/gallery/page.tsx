@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { ClientRedirect } from "@/components/navigation/ClientRedirect";
 
 export default function AdminGalleryRedirectPage() {
-  redirect("/admin/services");
+  return <ClientRedirect href="/admin/services" />;
 }

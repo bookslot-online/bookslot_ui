@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { ClientRedirect } from "@/components/navigation/ClientRedirect";
 
-export default function QrRedirectPage() {
-  redirect("/admin/integrations");
+export default function AdminQrRedirectPage() {
+  return <ClientRedirect href="/admin/integrations" />;
 }

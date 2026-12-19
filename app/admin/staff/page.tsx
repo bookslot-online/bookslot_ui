@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { ClientRedirect } from "@/components/navigation/ClientRedirect";
 
-export default function StaffPage() {
-  redirect("/admin/calendar");
+export default function AdminStaffRedirectPage() {
+  return <ClientRedirect href="/admin/calendar" />;
 }

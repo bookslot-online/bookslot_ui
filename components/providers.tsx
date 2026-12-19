@@ -10,6 +10,7 @@ import { LocaleProvider } from "@/components/providers/LocaleProvider";
 import { NativeValidityI18n } from "@/components/providers/NativeValidityI18n";
 import { IosInputZoomFix } from "@/components/layout/IosInputZoomFix";
 import { CookieBanner } from "@/components/legal/CookieBanner";
+import { StaleRedirectMarkerGuard } from "@/components/navigation/StaleRedirectMarkerGuard";
 
 export function Providers({
   children,
@@ -37,6 +38,7 @@ export function Providers({
         <IosInputZoomFix />
         <LocaleProvider initialLocale={initialLocale}>
           <NativeValidityI18n />
+          <StaleRedirectMarkerGuard />
           {children}
           <CookieBanner />
         </LocaleProvider>

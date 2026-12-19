@@ -24,6 +24,17 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async redirects() {
+    return [
+      { source: "/admin", destination: "/admin/calendar", permanent: false },
+      { source: "/admin/gallery", destination: "/admin/services", permanent: false },
+      { source: "/admin/analytics", destination: "/admin/calendar", permanent: false },
+      { source: "/admin/staff", destination: "/admin/calendar", permanent: false },
+      { source: "/admin/qr", destination: "/admin/integrations", permanent: false },
+      { source: "/admin/settings/security", destination: "/admin/account", permanent: false },
+      { source: "/admin/security", destination: "/admin/account", permanent: false },
+    ];
+  },
   async rewrites() {
     return [
       {

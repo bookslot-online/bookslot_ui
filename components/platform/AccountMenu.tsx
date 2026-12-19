@@ -56,12 +56,12 @@ function subscribeAuth(onStoreChange: () => void) {
 function MenuLink({
   href,
   icon: Icon,
-  onClick,
+  onNavigate,
   children,
 }: {
   href: string;
   icon: LucideIcon;
-  onClick: () => void;
+  onNavigate: () => void;
   children: ReactNode;
 }) {
   return (
@@ -69,7 +69,7 @@ function MenuLink({
       href={href}
       role="menuitem"
       className="flex items-center gap-3 px-4 py-2 text-sm outline-none hover:bg-[color-mix(in_srgb,var(--foreground)_6%,transparent)]"
-      onClick={onClick}
+      onNavigate={onNavigate}
     >
       <Icon className="size-4 opacity-80" strokeWidth={1.7} aria-hidden />
       {children}
@@ -378,25 +378,25 @@ export function AccountMenu({ showGuestAuth = true }: { showGuestAuth?: boolean 
               <>
                 {hasWorkspace ? (
                   <>
-                    <MenuLink href="/admin/calendar" icon={CalendarDays} onClick={() => setOpen(false)}>
+                    <MenuLink href="/admin/calendar" icon={CalendarDays} onNavigate={() => setOpen(false)}>
                       {copy.menuCalendar}
                     </MenuLink>
-                    <MenuLink href="/admin/services" icon={List} onClick={() => setOpen(false)}>
+                    <MenuLink href="/admin/services" icon={List} onNavigate={() => setOpen(false)}>
                       {copy.menuServices}
                     </MenuLink>
-                    <MenuLink href="/admin/opening-hours" icon={Clock} onClick={() => setOpen(false)}>
+                    <MenuLink href="/admin/opening-hours" icon={Clock} onNavigate={() => setOpen(false)}>
                       {copy.menuOpeningHours}
                     </MenuLink>
-                    <MenuLink href="/admin/settings/site" icon={Store} onClick={() => setOpen(false)}>
+                    <MenuLink href="/admin/settings/site" icon={Store} onNavigate={() => setOpen(false)}>
                       {copy.menuStudioProfile}
                     </MenuLink>
-                    <MenuLink href="/admin/account" icon={CircleUserRound} onClick={() => setOpen(false)}>
+                    <MenuLink href="/admin/account" icon={CircleUserRound} onNavigate={() => setOpen(false)}>
                       {copy.menuAccount}
                     </MenuLink>
-                    <MenuLink href="/admin/billing" icon={CreditCard} onClick={() => setOpen(false)}>
+                    <MenuLink href="/admin/billing" icon={CreditCard} onNavigate={() => setOpen(false)}>
                       {copy.menuBilling}
                     </MenuLink>
-                    <MenuLink href="/admin/clients" icon={Users} onClick={() => setOpen(false)}>
+                    <MenuLink href="/admin/clients" icon={Users} onNavigate={() => setOpen(false)}>
                       {copy.menuClients}
                     </MenuLink>
                     {siteUrl ? (
@@ -414,14 +414,14 @@ export function AccountMenu({ showGuestAuth = true }: { showGuestAuth?: boolean 
                     ) : null}
                   </>
                 ) : (
-                  <MenuLink href="/onboarding" icon={Sparkles} onClick={() => setOpen(false)}>
+                  <MenuLink href="/onboarding" icon={Sparkles} onNavigate={() => setOpen(false)}>
                     {copy.menuOnboarding}
                   </MenuLink>
                 )}
                 {platformAdmin ? (
                   <div className="mt-1 border-t border-[var(--surface-border)] pt-2">
                     <p className="section-label px-4 py-1">{copy.menuSuperAdminOnly}</p>
-                    <MenuLink href="/admin/platform/sites" icon={Globe} onClick={() => setOpen(false)}>
+                    <MenuLink href="/admin/platform/sites" icon={Globe} onNavigate={() => setOpen(false)}>
                       {copy.menuClientSites}
                     </MenuLink>
                   </div>
@@ -444,9 +444,9 @@ export function AccountMenu({ showGuestAuth = true }: { showGuestAuth?: boolean 
                   type="button"
                   className="flex w-full items-center gap-3 px-4 py-2 text-sm outline-none hover:bg-[color-mix(in_srgb,var(--foreground)_6%,transparent)]"
                   onClick={() => {
-                    setOpen(false);
                     const next = pathname || "/";
                     router.push(`/auth/login?next=${encodeURIComponent(next.startsWith("/auth/") ? "/" : next)}`);
+                    setOpen(false);
                   }}
                 >
                   <LogIn className="size-4 opacity-80" strokeWidth={1.7} aria-hidden />
@@ -456,8 +456,8 @@ export function AccountMenu({ showGuestAuth = true }: { showGuestAuth?: boolean 
                   type="button"
                   className="flex w-full items-center gap-3 px-4 py-2 text-sm outline-none hover:bg-[color-mix(in_srgb,var(--foreground)_6%,transparent)]"
                   onClick={() => {
-                    setOpen(false);
                     router.push("/auth/register");
+                    setOpen(false);
                   }}
                 >
                   <UserPlus className="size-4 opacity-80" strokeWidth={1.7} aria-hidden />
