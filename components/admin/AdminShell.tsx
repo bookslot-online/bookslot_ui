@@ -42,6 +42,7 @@ import { PlatformShell } from "@/components/platform/PlatformShell";
 import { platformClaimStrings } from "@/lib/i18n/platform-claim-strings";
 import {
   clearSalonBrandThemeVars,
+  isImplicitSalonBrandDefault,
   publishSalonBrandThemeVars,
   resolveCachedSalonBrandColors,
   salonThemeStyle,
@@ -257,8 +258,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       clearSalonBrandThemeVars(document.documentElement);
       return;
     }
+    if (liveBrandColors == null && isImplicitSalonBrandDefault(brandColors)) return;
     publishSalonBrandThemeVars(brandColors);
-  }, [brandColors, platformRoute]);
+  }, [brandColors, liveBrandColors, platformRoute]);
 
   if (platformRoute) {
     return <PlatformShell>{children}</PlatformShell>;
@@ -331,8 +333,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     </div>
   );
 
+  const paintBrand = liveBrandColors != null || !isImplicitSalonBrandDefault(brandColors);
+
   return (
-    <div className="admin-app salon-brand-themed flex min-h-screen" style={salonThemeStyle(brandColors)}>
+    <div className="admin-app salon-brand-themed flex min-h-screen" style={paintBrand ? salonThemeStyle(brandColors) : undefined}>
       {mobileNavOpen ? (
         <button
           type="button"

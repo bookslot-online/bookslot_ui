@@ -3,7 +3,9 @@ import {
   accentForeground,
   normalizeHex,
   parseFlexibleHex,
+  isImplicitSalonBrandDefault,
   peekPersistedSalonBrandColors,
+  persistSalonBrandFromWorkspace,
   pruneSalonBrandColors,
   publishSalonBrandThemeVars,
   publishWorkspaceAccent,
@@ -138,6 +140,46 @@ describe("workspaceBrandColors", () => {
     const style = salonBrandThemeStyle(colors);
     expect(style["--salon-accent-light" as string]).toBe("#9a3040");
     expect(style["--salon-accent-dark" as string]).toBe("#8eb4c9");
+  });
+});
+
+describe("implicit default must not clobber a painted salon", () => {
+  function mockSessionStorage() {
+    const data = new Map<string, string>();
+    Object.defineProperty(globalThis, "sessionStorage", {
+      configurable: true,
+      value: {
+        getItem: (key: string) => data.get(key) ?? null,
+        setItem: (key: string, value: string) => {
+          data.set(key, value);
+        },
+        removeItem: (key: string) => {
+          data.delete(key);
+        },
+      },
+    });
+  }
+
+  it("persistSalonBrandFromWorkspace skips sources with no accent fields", () => {
+    mockSessionStorage();
+    const root = { style: { setProperty() {} } } as unknown as HTMLElement;
+    publishSalonBrandThemeVars({ accentColorHex: "#2a7564" }, root);
+    persistSalonBrandFromWorkspace({});
+    expect(peekPersistedSalonBrandColors()?.accentColorHex).toBe("#2a7564");
+  });
+
+  it("still persists an explicit champagne save from the workspace DTO", () => {
+    mockSessionStorage();
+    const root = { style: { setProperty() {} } } as unknown as HTMLElement;
+    publishSalonBrandThemeVars({ accentColorHex: "#2a7564" }, root);
+    persistSalonBrandFromWorkspace({ accentColorHex: "#c9a27a" });
+    expect(peekPersistedSalonBrandColors()?.accentColorHex).toBe("#c9a27a");
+  });
+
+  it("isImplicitSalonBrandDefault is true only for pruned champagne with no overrides", () => {
+    expect(isImplicitSalonBrandDefault({ accentColorHex: "#c9a27a" })).toBe(true);
+    expect(isImplicitSalonBrandDefault({ accentColorHex: "#2a7564" })).toBe(false);
+    expect(isImplicitSalonBrandDefault({ accentColorHex: "#c9a27a", accentColorHexLight: "#9a3040" })).toBe(false);
   });
 });
 

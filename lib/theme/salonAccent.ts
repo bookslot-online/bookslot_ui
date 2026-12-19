@@ -106,6 +106,19 @@ export type SalonBrandColorSource = {
   accentForegroundHexDark?: string | null;
 };
 
+export function salonBrandSourceHasCustom(source?: SalonBrandColorSource | null): boolean {
+  return Boolean(source?.accentColorHex || source?.accentColorHexLight || source?.accentColorHexDark);
+}
+
+export function isImplicitSalonBrandDefault(colors: SalonBrandColors): boolean {
+  const pruned = pruneSalonBrandColors(colors);
+  return (
+    pruned.accentColorHex === "#c9a27a" &&
+    !pruned.accentColorHexLight &&
+    !pruned.accentColorHexDark
+  );
+}
+
 /** Workspace/public DTO → pruned brand colors, including per-theme fills. */
 export function workspaceBrandColors(source: SalonBrandColorSource = {}): SalonBrandColors {
   return pruneSalonBrandColors({
@@ -201,6 +214,7 @@ function persistSalonBrandSnapshot(colors: SalonBrandColors) {
 }
 
 export function persistSalonBrandFromWorkspace(source: SalonBrandColorSource) {
+  if (!salonBrandSourceHasCustom(source)) return;
   persistSalonBrandSnapshot(workspaceBrandColors(source));
 }
 
@@ -218,11 +232,7 @@ export function peekPersistedSalonBrandColors(): SalonBrandColors | undefined {
 /** Prefer workspace/API colors, then the last painted salon, never a one-frame cream default. */
 export function resolveCachedSalonBrandColors(source?: SalonBrandColorSource | null): SalonBrandColors {
   const fromSource = workspaceBrandColors(source ?? {});
-  const hasCustom =
-    Boolean(source?.accentColorHex) ||
-    Boolean(source?.accentColorHexLight) ||
-    Boolean(source?.accentColorHexDark);
-  if (hasCustom) return fromSource;
+  if (salonBrandSourceHasCustom(source)) return fromSource;
   return peekPersistedSalonBrandColors() ?? fromSource;
 }
 
