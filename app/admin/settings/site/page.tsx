@@ -189,7 +189,7 @@ export default function AdminSiteSettingsPage() {
   function markSaved() {
     setSaved(true);
     if (savedClearTimer.current) window.clearTimeout(savedClearTimer.current);
-    savedClearTimer.current = window.setTimeout(() => {
+    savedClearTimer.current = setTimeout(() => {
       setSaved(false);
       savedClearTimer.current = null;
     }, SAVED_NOTICE_MS);
