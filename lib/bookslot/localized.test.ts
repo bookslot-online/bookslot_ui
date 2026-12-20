@@ -69,6 +69,14 @@ describe("pickLocalizedRichText", () => {
   });
 });
 
+describe("pickLocalized", () => {
+  it("prefers the requested locale over the first map value", () => {
+    const map = { cs: "Individuální focení", uk: "Індивідуальна зйомка", en: "Individual photoshoot" };
+    expect(pickLocalized(map, "uk")).toBe("Індивідуальна зйомка");
+    expect(pickLocalized(map, "cs")).toBe("Individuální focení");
+  });
+});
+
 describe("owner-written service copy", () => {
   it("reads the first non-empty value regardless of UI locale", () => {
     expect(pickOwnerText({ uk: "Манікюр", en: "Manicure" })).toBe("Манікюр");

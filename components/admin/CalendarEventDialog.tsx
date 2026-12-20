@@ -12,7 +12,7 @@ import {
   EVENT_DELETE_OUTLINE_CLASS,
 } from "@/lib/bookslot/cancelBookingOnlyClass";
 import { eventPillStyle, eventStatusLabel } from "@/lib/bookslot/eventStatus";
-import { pickOwnerText } from "@/lib/bookslot/localized";
+import { pickLocalized } from "@/lib/bookslot/localized";
 import { clientLanguageLabel } from "@/lib/bookslot/clientLanguage";
 import type { ReservationPublicDto } from "@/lib/bookslot/types";
 import { intlLocale } from "@/lib/i18n/bookslotTranslations";
@@ -83,7 +83,7 @@ export function CalendarEventDialog({
     : `${event?.guestGivenName ?? ""} ${event?.guestFamilyName ?? ""}`.trim() || t.admin.eventDetails;
   const showBusyNoteBlock = Boolean(busyNote);
   const showGuestTitle = !blocked || !showBusyNoteBlock;
-  const service = event ? pickOwnerText(event.treatmentSnapshot?.titlesByLocale) : "";
+  const service = event ? pickLocalized(event.treatmentSnapshot?.titlesByLocale, locale) : "";
   const duration = event?.treatmentSnapshot?.durationMinutes;
   const when = event ? formatEventWhen(event.startsAt, duration, dateLocale) : "";
   const statusLabel = event ? eventStatusLabel(event.status, t.admin) : "";
@@ -168,7 +168,7 @@ export function CalendarEventDialog({
                     {event.bookingAnswers.map((item) => (
                       <Detail
                         key={item.questionId}
-                        label={pickOwnerText(item.promptByLocale)}
+                        label={pickLocalized(item.promptByLocale, locale)}
                         value={item.answer}
                       />
                     ))}

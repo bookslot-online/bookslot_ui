@@ -1,8 +1,11 @@
-import { pickOwnerText } from "./localized";
+import { pickLocalized } from "./localized";
 import type { ReservationTreatmentSnapshotDto } from "./types";
 
-export function patronVisitServiceTitle(snapshot?: ReservationTreatmentSnapshotDto | null): string {
-  return pickOwnerText(snapshot?.titlesByLocale).trim();
+export function patronVisitServiceTitle(
+  snapshot: ReservationTreatmentSnapshotDto | null | undefined,
+  locale: string,
+): string {
+  return pickLocalized(snapshot?.titlesByLocale, locale).trim();
 }
 
 export function formatPatronVisitWhen(

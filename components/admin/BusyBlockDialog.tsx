@@ -11,7 +11,7 @@ import { ConsentCheckbox } from "@/components/legal/ConsentCheckbox";
 import { fetchPatrons } from "@/lib/bookslot/patronsAdminApi";
 import { formatPatronDisplayName } from "@/lib/bookslot/patronDisplay";
 import { fetchAdminTreatments, type TreatmentAdminDto } from "@/lib/bookslot/treatmentsAdminApi";
-import { pickOwnerText } from "@/lib/bookslot/localized";
+import { pickLocalized } from "@/lib/bookslot/localized";
 import { hourlyMinMax, isHourlyPricing, resolveTreatmentPricing } from "@/lib/bookslot/treatmentPricing";
 import { intlLocale } from "@/lib/i18n/bookslotTranslations";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
@@ -320,7 +320,7 @@ export function BusyBlockDialog({
                   labelledBy={serviceLabelId}
                   options={treatments.map((treatment) => ({
                     value: treatment.id,
-                    label: pickOwnerText(treatment.titlesByLocale) || treatment.id,
+                    label: pickLocalized(treatment.titlesByLocale, locale) || treatment.id,
                     detail: treatment.published
                       ? `${defaultBlockMinutes(treatment)} min`
                       : `${defaultBlockMinutes(treatment)} min · ${t.admin.hidden}`,

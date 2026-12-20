@@ -186,7 +186,7 @@ export default function AdminClientDetailPage() {
         <h2 className="mb-3 font-medium">{t.admin.visitsHistory}</h2>
         <ul className="space-y-2 text-base md:text-sm">
           {visitHistory.map((v) => {
-              const service = patronVisitServiceTitle(v.treatmentSnapshot);
+              const service = patronVisitServiceTitle(v.treatmentSnapshot, locale);
               const duration = v.treatmentSnapshot?.durationMinutes;
               const price =
                 v.treatmentSnapshot?.priceMinorUnits != null

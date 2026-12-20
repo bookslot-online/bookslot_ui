@@ -5,15 +5,18 @@ import type { ReservationPublicDto } from "./types";
 describe("patronVisitServiceTitle", () => {
   it("uses the treatment name from the snapshot", () => {
     expect(
-      patronVisitServiceTitle({
-        titlesByLocale: { uk: "Манікюр", en: "Manicure" },
-      }),
+      patronVisitServiceTitle(
+        {
+          titlesByLocale: { cs: "Manikúra", uk: "Манікюр", en: "Manicure" },
+        },
+        "uk",
+      ),
     ).toBe("Манікюр");
   });
 
   it("returns empty when there is no service", () => {
-    expect(patronVisitServiceTitle(undefined)).toBe("");
-    expect(patronVisitServiceTitle({})).toBe("");
+    expect(patronVisitServiceTitle(undefined, "uk")).toBe("");
+    expect(patronVisitServiceTitle({}, "cs")).toBe("");
   });
 });
 

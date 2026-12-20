@@ -24,7 +24,7 @@ export function CalendarEventBlockContent({
   showMeta?: boolean;
 }) {
   const guest = calendarEventGuestLine(reservation, blockedLabel);
-  const service = calendarEventServiceLine(reservation);
+  const service = calendarEventServiceLine(reservation, locale);
   const blocked = reservation.status === "BLOCKED";
   const meta = calendarEventMetaLine(reservation, timeLocale, locale, {
     includeTime: layout !== "list",

@@ -15,7 +15,7 @@ const base: ReservationPublicDto = {
   guestGivenName: "Denys",
   guestFamilyName: "Panasiuk",
   treatmentSnapshot: {
-    titlesByLocale: { cs: "Rodinné focení" },
+    titlesByLocale: { cs: "Rodinné focení", uk: "Сімейна фотосесія", en: "Family photoshoot" },
     durationMinutes: 60,
     priceMinorUnits: 45000,
     currency: "CZK",
@@ -25,7 +25,12 @@ const base: ReservationPublicDto = {
 describe("calendarEventSummary", () => {
   it("formats guest and service lines", () => {
     expect(calendarEventGuestLine(base, "Blocked")).toBe("Denys Panasiuk");
-    expect(calendarEventServiceLine(base)).toBe("Rodinné focení");
+    expect(calendarEventServiceLine(base, "cs")).toBe("Rodinné focení");
+  });
+
+  it("shows the service name in the admin panel locale", () => {
+    expect(calendarEventServiceLine(base, "uk")).toBe("Сімейна фотосесія");
+    expect(calendarEventServiceLine(base, "en")).toBe("Family photoshoot");
   });
 
   it("builds meta with time, duration, and price", () => {

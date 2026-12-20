@@ -1,5 +1,5 @@
 import { formatDurationForLocale } from "@/lib/bookslot/formatDuration";
-import { formatMinorUnits, pickOwnerText } from "@/lib/bookslot/localized";
+import { formatMinorUnits, pickLocalized } from "@/lib/bookslot/localized";
 import type { ReservationPublicDto } from "@/lib/bookslot/types";
 
 export function calendarEventGuestLine(
@@ -12,8 +12,8 @@ export function calendarEventGuestLine(
   return `${reservation.guestGivenName ?? ""} ${reservation.guestFamilyName ?? ""}`.trim();
 }
 
-export function calendarEventServiceLine(reservation: ReservationPublicDto): string {
-  return pickOwnerText(reservation.treatmentSnapshot?.titlesByLocale).trim();
+export function calendarEventServiceLine(reservation: ReservationPublicDto, locale: string): string {
+  return pickLocalized(reservation.treatmentSnapshot?.titlesByLocale, locale).trim();
 }
 
 export function calendarEventTimeLine(reservation: ReservationPublicDto, timeLocale: string): string {
@@ -59,7 +59,7 @@ export function calendarEventMonthDetailLine(
   locale: string,
 ): string {
   const parts: string[] = [calendarEventTimeLine(reservation, timeLocale)];
-  const service = calendarEventServiceLine(reservation);
+  const service = calendarEventServiceLine(reservation, locale);
   if (service) parts.push(service);
   const duration = reservation.treatmentSnapshot?.durationMinutes;
   if (duration) parts.push(formatDurationForLocale(duration, locale));
