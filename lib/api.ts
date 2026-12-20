@@ -3,6 +3,34 @@ import { clearAllAuthSessions, readNamedCookie } from "@/lib/auth/authSession";
 const CSRF_COOKIE = "XSRF-TOKEN";
 const CSRF_HEADER = "X-XSRF-TOKEN";
 const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+const CSRF_SEED_PATH = "/api/v1/users/me";
+
+const CSRF_IGNORED_EXACT = new Set([
+  "/api/v1/stripe/webhook",
+  "/api/auth/login",
+  "/api/auth/register",
+  "/api/auth/password-reset/request",
+  "/api/auth/captcha",
+]);
+
+let csrfSeedInFlight: Promise<void> | null = null;
+
+function requestPathname(url: string): string {
+  try {
+    const parsed =
+      url.startsWith("http://") || url.startsWith("https://") ? new URL(url) : new URL(url, "http://local.invalid");
+    return parsed.pathname;
+  } catch {
+    return url.split("?")[0] || url;
+  }
+}
+
+export function isCsrfIgnoredPath(url: string): boolean {
+  const path = requestPathname(url);
+  if (CSRF_IGNORED_EXACT.has(path)) return true;
+  if (path.startsWith("/api/auth/captcha/")) return true;
+  return /^\/api\/auth\/oauth\/[^/]+\/(callback|start)$/.test(path);
+}
 
 async function handleUnauthorized() {
   if (typeof window === "undefined") return;
@@ -74,8 +102,33 @@ export function apiSessionInit(init?: RequestInit): RequestInit {
   };
 }
 
+export async function ensureXsrfCookie(url: string, method?: string | null): Promise<void> {
+  if (!isMutatingHttpMethod(method)) return;
+  if (isCsrfIgnoredPath(url)) return;
+  if (readNamedCookie(CSRF_COOKIE)) return;
+  if (typeof fetch !== "function") return;
+
+  if (!csrfSeedInFlight) {
+    csrfSeedInFlight = (async () => {
+      try {
+        await fetch(CSRF_SEED_PATH, { method: "GET", credentials: "include" });
+      } catch {
+        /* seed is best-effort; mutation still runs */
+      }
+    })().finally(() => {
+      csrfSeedInFlight = null;
+    });
+  }
+  await csrfSeedInFlight;
+}
+
+export async function prepareApiSession(url: string, init?: RequestInit): Promise<RequestInit> {
+  await ensureXsrfCookie(url, init?.method);
+  return apiSessionInit(init);
+}
+
 export async function fetchJSON<T>(url: string, init?: RequestInit, skipAuthRedirect?: boolean): Promise<T> {
-  const res = await fetch(url, apiSessionInit(init));
+  const res = await fetch(url, await prepareApiSession(url, init));
 
   if (res.status === 401 && !skipAuthRedirect) {
     void handleUnauthorized();

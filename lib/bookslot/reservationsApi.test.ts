@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiRequestError } from "@/lib/api";
 import { requestReservation } from "./reservationsApi";
 
@@ -14,6 +14,10 @@ const body = {
 };
 
 describe("requestReservation", () => {
+  beforeEach(() => {
+    vi.stubGlobal("document", { cookie: "XSRF-TOKEN=test-csrf" });
+  });
+
   afterEach(() => {
     vi.unstubAllGlobals();
   });

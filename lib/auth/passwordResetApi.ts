@@ -1,4 +1,4 @@
-import { ApiRequestError, apiSessionInit } from "@/lib/api";
+import { ApiRequestError, apiSessionInit, prepareApiSession } from "@/lib/api";
 import { getApiBase } from "@/lib/apiBase";
 
 const API_BASE = getApiBase();
@@ -32,9 +32,10 @@ export async function requestPasswordReset(email: string): Promise<void> {
 }
 
 export async function confirmPasswordReset(token: string, password: string): Promise<void> {
+  const url = `${API_BASE}/api/auth/password-reset/confirm`;
   const res = await fetch(
-    `${API_BASE}/api/auth/password-reset/confirm`,
-    apiSessionInit({
+    url,
+    await prepareApiSession(url, {
       method: "POST",
       body: JSON.stringify({ token, password }),
     }),

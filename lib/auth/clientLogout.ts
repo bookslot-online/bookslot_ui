@@ -1,4 +1,4 @@
-import { apiSessionInit } from "@/lib/api";
+import { apiSessionInit, prepareApiSession, xsrfHeadersFromCookie } from "@/lib/api";
 import { clearAdminEntityCache } from "@/lib/admin/adminEntityCache";
 import { getAdminQueryClient } from "@/lib/admin/adminQueryClient";
 import { rememberCurrentUser } from "@/lib/auth/currentWorkspace";
@@ -13,14 +13,17 @@ export const AUTH_LOGOUT_PATH = "/api/auth/logout";
 function persistLogout(
   doFetch: typeof fetch,
 ): void {
-  void doFetch(
-    `${getApiBase()}${AUTH_LOGOUT_PATH}`,
-    apiSessionInit({
-      method: "POST",
-      keepalive: true,
-      body: "{}",
-    }),
-  );
+  const url = `${getApiBase()}${AUTH_LOGOUT_PATH}`;
+  const init: RequestInit = {
+    method: "POST",
+    keepalive: true,
+    body: "{}",
+  };
+  if (Object.keys(xsrfHeadersFromCookie()).length) {
+    void doFetch(url, apiSessionInit(init));
+    return;
+  }
+  void prepareApiSession(url, init).then((prepared) => doFetch(url, prepared));
 }
 
 function clearPersistedSalonBrand(): void {

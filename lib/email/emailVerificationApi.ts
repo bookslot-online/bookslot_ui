@@ -1,4 +1,4 @@
-import { ApiRequestError, apiSessionInit } from "@/lib/api";
+import { ApiRequestError, apiSessionInit, prepareApiSession } from "@/lib/api";
 import { parseRetryAfterSeconds } from "@/lib/auth/authHttpError";
 import { getApiBase } from "@/lib/apiBase";
 
@@ -51,9 +51,10 @@ export async function sendEmailVerificationCode(
   locale: string,
   _token?: string | null,
 ): Promise<EmailVerificationSendResponse> {
+  const url = `${API_BASE}/api/auth/email-verification/send`;
   const res = await fetch(
-    `${API_BASE}/api/auth/email-verification/send`,
-    apiSessionInit({
+    url,
+    await prepareApiSession(url, {
       method: "POST",
       body: JSON.stringify({ email, purpose, locale }),
     }),
@@ -69,9 +70,10 @@ export async function verifyEmailVerificationCode(
   email: string,
   code: string,
 ): Promise<EmailVerificationVerifyResponse> {
+  const url = `${API_BASE}/api/auth/email-verification/verify`;
   const res = await fetch(
-    `${API_BASE}/api/auth/email-verification/verify`,
-    apiSessionInit({
+    url,
+    await prepareApiSession(url, {
       method: "POST",
       body: JSON.stringify({ challengeId, email, code }),
     }),

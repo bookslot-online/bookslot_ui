@@ -1,4 +1,4 @@
-import { ApiRequestError, apiSessionInit } from "@/lib/api";
+import { ApiRequestError, apiSessionInit, prepareApiSession } from "@/lib/api";
 import { parseRetryAfterSeconds } from "@/lib/auth/authHttpError";
 import { getApiBase } from "@/lib/apiBase";
 
@@ -51,9 +51,10 @@ export async function sendPhoneVerificationCode(
   locale: string,
   _token?: string | null,
 ): Promise<PhoneVerificationSendResponse> {
+  const url = `${API_BASE}/api/auth/phone-verification/send`;
   const res = await fetch(
-    `${API_BASE}/api/auth/phone-verification/send`,
-    apiSessionInit({
+    url,
+    await prepareApiSession(url, {
       method: "POST",
       body: JSON.stringify({ phone, purpose, locale }),
     }),
@@ -69,9 +70,10 @@ export async function verifyPhoneVerificationCode(
   phone: string,
   code: string,
 ): Promise<PhoneVerificationVerifyResponse> {
+  const url = `${API_BASE}/api/auth/phone-verification/verify`;
   const res = await fetch(
-    `${API_BASE}/api/auth/phone-verification/verify`,
-    apiSessionInit({
+    url,
+    await prepareApiSession(url, {
       method: "POST",
       body: JSON.stringify({ challengeId, phone, code }),
     }),

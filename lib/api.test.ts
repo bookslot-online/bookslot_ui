@@ -160,4 +160,88 @@ describe("fetchJSON", () => {
     const headers = fetchFn.mock.calls[0]?.[1]?.headers as Record<string, string>;
     expect(headers["X-XSRF-TOKEN"]).toBeUndefined();
   });
+
+  it("seeds XSRF-TOKEN via GET /api/v1/users/me before the first protected mutation", async () => {
+    let cookie = "";
+    vi.stubGlobal("document", {
+      get cookie() {
+        return cookie;
+      },
+      set cookie(value: string) {
+        cookie = value;
+      },
+    });
+    const fetchFn = vi.fn(async (url: string, init?: RequestInit) => {
+      if (url === "/api/v1/users/me" && (!init?.method || init.method === "GET")) {
+        cookie = "XSRF-TOKEN=seeded-csrf";
+        return mockResponse({
+          status: 401,
+          ok: false,
+          text: async () => "Unauthorized",
+          headers: { get: () => "text/plain" },
+        });
+      }
+      return mockResponse({
+        status: 204,
+        ok: true,
+        text: async () => "",
+        headers: { get: () => null },
+      });
+    });
+    vi.stubGlobal("fetch", fetchFn);
+    const locationReplace = vi.fn();
+    vi.stubGlobal("window", { location: { replace: locationReplace }, dispatchEvent: vi.fn() });
+
+    await fetchJSON("/api/v1/bookslot/admin/workspaces/ws", { method: "PUT", body: "{}" });
+
+    expect(fetchFn.mock.calls[0]?.[0]).toBe("/api/v1/users/me");
+    expect(fetchFn.mock.calls[0]?.[1]).toMatchObject({ method: "GET", credentials: "include" });
+    expect(fetchFn.mock.calls[1]?.[0]).toBe("/api/v1/bookslot/admin/workspaces/ws");
+    const headers = fetchFn.mock.calls[1]?.[1]?.headers as Record<string, string>;
+    expect(headers["X-XSRF-TOKEN"]).toBe("seeded-csrf");
+    expect(headers.Authorization).toBeUndefined();
+    expect(locationReplace).not.toHaveBeenCalled();
+  });
+
+  it("does not seed CSRF before ignored auth POSTs", async () => {
+    vi.stubGlobal("document", { cookie: "" });
+    const fetchFn = vi.fn(async () =>
+      mockResponse({
+        status: 204,
+        ok: true,
+        text: async () => "",
+        headers: { get: () => null },
+      }),
+    );
+    vi.stubGlobal("fetch", fetchFn);
+
+    await fetchJSON("/api/auth/login", { method: "POST", body: "{}" });
+    await fetchJSON("/api/auth/register", { method: "POST", body: "{}" });
+    await fetchJSON("/api/auth/password-reset/request", { method: "POST", body: "{}" });
+    await fetchJSON("/api/auth/oauth/google/start", { method: "POST", body: "{}" });
+    await fetchJSON("/api/v1/stripe/webhook", { method: "POST", body: "{}" });
+
+    expect(fetchFn).toHaveBeenCalledTimes(5);
+    for (const call of fetchFn.mock.calls) {
+      expect(call[0]).not.toBe("/api/v1/users/me");
+      const headers = call[1]?.headers as Record<string, string>;
+      expect(headers["X-XSRF-TOKEN"]).toBeUndefined();
+    }
+  });
+
+  it("does not GET /users/me when XSRF-TOKEN is already present", async () => {
+    vi.stubGlobal("document", { cookie: "XSRF-TOKEN=plain-csrf" });
+    const fetchFn = vi.fn(async () =>
+      mockResponse({
+        status: 204,
+        ok: true,
+        text: async () => "",
+        headers: { get: () => null },
+      }),
+    );
+    vi.stubGlobal("fetch", fetchFn);
+    await fetchJSON("/api/auth/logout", { method: "POST", body: "{}" });
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+    expect(fetchFn.mock.calls[0]?.[0]).toBe("/api/auth/logout");
+  });
 });
