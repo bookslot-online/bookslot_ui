@@ -24,6 +24,35 @@ describe("checkEmailAvailability", () => {
     });
     await expect(checkEmailAvailability("user@example.com")).rejects.toBeInstanceOf(ApiRequestError);
   });
+
+  it("throws ApiRequestError on 500 instead of treating email as available", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        new Response(JSON.stringify({ message: "internal" }), {
+          status: 500,
+          statusText: "Internal Server Error",
+        }),
+      ),
+    );
+    await expect(checkEmailAvailability("user@example.com")).rejects.toBeInstanceOf(ApiRequestError);
+    await expect(checkEmailAvailability("user@example.com")).rejects.toMatchObject({
+      status: 500,
+    });
+  });
+
+  it("returns false when 200 body has emailAvailable false", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        new Response(JSON.stringify({ emailAvailable: false }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }),
+      ),
+    );
+    await expect(checkEmailAvailability("user@example.com")).resolves.toBe(false);
+  });
 });
 
 describe("sendEmailVerificationCode", () => {

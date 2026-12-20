@@ -110,7 +110,7 @@ export async function checkEmailAvailability(email: string, excludeLogin?: strin
     method: "GET",
     cache: "no-store",
   });
-  if (res.status === 429) {
+  if (!res.ok) {
     const data = (await res.json().catch(() => null)) as {
       errorCode?: unknown;
       retryAfterSeconds?: unknown;
@@ -126,7 +126,6 @@ export async function checkEmailAvailability(email: string, excludeLogin?: strin
       parseRetryAfterSeconds(data?.retryAfterSeconds, res.headers.get("Retry-After")),
     );
   }
-  if (!res.ok) return true;
   const data = (await res.json()) as { emailAvailable?: boolean };
   return data.emailAvailable !== false;
 }
