@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { EXTENSION_ATTR_STRIP_SCRIPT } from "@/lib/hydration/extensionAttrStripScript";
-import { THEME_BOOTSTRAP_SCRIPT } from "@/lib/theme/themeBootstrapScript";
+import { EXTENSION_ATTR_STRIP_SCRIPT } from "../hydration/extensionAttrStripScript";
+import { THEME_BOOTSTRAP_SCRIPT } from "../theme/themeBootstrapScript";
 
 export type BookslotHeader = { key: string; value: string };
 
