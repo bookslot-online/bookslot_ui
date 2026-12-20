@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   attachCaptchaToken,
+  interpretLoginAttemptFailure,
   isCaptchaRequiredBody,
+  LOGIN_CAPTCHA_AFTER_FAILURES,
   TURNSTILE_LOGIN_ACTION,
   TURNSTILE_SCRIPT_SRC,
 } from "./loginCaptcha";
@@ -34,6 +36,60 @@ describe("attachCaptchaToken", () => {
   it("does not attach oversized tokens", () => {
     const body = { email: "a@b.com", password: "x" };
     expect(attachCaptchaToken(body, "x".repeat(2049))).toEqual(body);
+  });
+});
+
+describe("interpretLoginAttemptFailure", () => {
+  it("shows captcha for CAPTCHA_REQUIRED even on 401", () => {
+    expect(
+      interpretLoginAttemptFailure({
+        fetchFailed: false,
+        status: 401,
+        body: { errorCode: "CAPTCHA_REQUIRED", captchaRequired: true },
+        priorFailures: 0,
+      }),
+    ).toEqual({ showCaptcha: true, unreachable: false });
+  });
+
+  it("does not call a 401 invalid-credentials response unreachable", () => {
+    expect(
+      interpretLoginAttemptFailure({
+        fetchFailed: false,
+        status: 401,
+        body: { error: "INVALID_CREDENTIALS" },
+        priorFailures: 1,
+      }),
+    ).toEqual({ showCaptcha: false, unreachable: false });
+  });
+
+  it("treats a first Failed to fetch as unreachable, not captcha", () => {
+    expect(
+      interpretLoginAttemptFailure({
+        fetchFailed: true,
+        priorFailures: 0,
+      }),
+    ).toEqual({ showCaptcha: false, unreachable: true });
+  });
+
+  it("shows captcha instead of unreachable after N failed logins when fetch fails", () => {
+    expect(LOGIN_CAPTCHA_AFTER_FAILURES).toBe(3);
+    expect(
+      interpretLoginAttemptFailure({
+        fetchFailed: true,
+        priorFailures: 3,
+      }),
+    ).toEqual({ showCaptcha: true, unreachable: false });
+  });
+
+  it("keeps real 5xx as unreachable", () => {
+    expect(
+      interpretLoginAttemptFailure({
+        fetchFailed: false,
+        status: 502,
+        body: {},
+        priorFailures: 3,
+      }),
+    ).toEqual({ showCaptcha: false, unreachable: true });
   });
 });
 

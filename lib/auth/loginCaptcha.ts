@@ -15,7 +15,9 @@ export function isCaptchaRequiredBody(
   body: CaptchaAuthBody | null | undefined,
 ): boolean {
   if (!body) return false;
-  if (body.captchaRequired === true) return true;
+  if (body.captchaRequired === true || body.captchaRequired === "true") {
+    return true;
+  }
   const code =
     typeof body.errorCode === "string"
       ? body.errorCode
@@ -36,4 +38,41 @@ export function attachCaptchaToken<T extends object>(
 export function getTurnstileSiteKey(): string | null {
   const key = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim();
   return key ? key : null;
+}
+
+/** Matches server `app.captcha.failed-attempts-before-challenge`. */
+export const LOGIN_CAPTCHA_AFTER_FAILURES = 3;
+
+export type LoginAttemptFailureView = {
+  showCaptcha: boolean;
+  unreachable: boolean;
+};
+
+export type LoginAttemptFailureInput = {
+  fetchFailed: boolean;
+  status?: number;
+  body?: CaptchaAuthBody | null;
+  priorFailures: number;
+};
+
+export function interpretLoginAttemptFailure(
+  input: LoginAttemptFailureInput,
+): LoginAttemptFailureView {
+  if (isCaptchaRequiredBody(input.body)) {
+    return { showCaptcha: true, unreachable: false };
+  }
+  if (typeof input.status === "number" && input.status >= 500) {
+    return { showCaptcha: false, unreachable: true };
+  }
+  const atThreshold = input.priorFailures >= LOGIN_CAPTCHA_AFTER_FAILURES;
+  if (input.fetchFailed && atThreshold) {
+    return { showCaptcha: true, unreachable: false };
+  }
+  if (input.fetchFailed) {
+    return { showCaptcha: false, unreachable: true };
+  }
+  if (atThreshold) {
+    return { showCaptcha: true, unreachable: false };
+  }
+  return { showCaptcha: false, unreachable: false };
 }

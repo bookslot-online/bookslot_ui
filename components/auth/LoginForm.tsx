@@ -25,7 +25,10 @@ import { safeNextPath } from "@/lib/auth/safeNextPath";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 import { getApiBase } from "@/lib/apiBase";
 import { LoginTurnstile, type LoginTurnstileHandle } from "@/components/auth/LoginTurnstile";
-import { attachCaptchaToken, isCaptchaRequiredBody } from "@/lib/auth/loginCaptcha";
+import {
+  attachCaptchaToken,
+  interpretLoginAttemptFailure,
+} from "@/lib/auth/loginCaptcha";
 import { AuthPasswordInput } from "@/components/auth/AuthPasswordInput";
 import { AuthSubmitButton } from "@/components/auth/AuthSubmitButton";
 import {
@@ -75,6 +78,7 @@ export function LoginForm() {
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [captchaNeeded, setCaptchaNeeded] = useState(false);
   const [captchaToken, setCaptchaToken] = useState<string | undefined>();
+  const [consecutiveLoginFailures, setConsecutiveLoginFailures] = useState(0);
   const turnstileRef = useRef<LoginTurnstileHandle>(null);
 
   const lockRemainingSeconds = Math.max(0, Math.ceil((lockedUntilMs - nowMs) / 1000));
@@ -193,6 +197,48 @@ export function LoginForm() {
     return { res, data };
   }
 
+  function presentLoginFailure(input: {
+    fetchFailed: boolean;
+    status?: number;
+    body?: AuthJson;
+    res?: Response;
+  }): void {
+    const outcome = interpretLoginAttemptFailure({
+      fetchFailed: input.fetchFailed,
+      status: input.status,
+      body: input.body,
+      priorFailures: consecutiveLoginFailures,
+    });
+    setConsecutiveLoginFailures(consecutiveLoginFailures + 1);
+    if (outcome.showCaptcha) setCaptchaNeeded(true);
+    setPhase("error");
+    if (input.res && input.body) {
+      const classified = classifyAuthHttpError(
+        input.res.status,
+        input.body,
+        input.res.headers.get("Retry-After"),
+      );
+      if (classified.kind === "lock") {
+        applyLock(classified.retryAfterSeconds);
+        setError(authLockMessage(t.auth.temporarilyLocked, classified.retryAfterSeconds));
+        return;
+      }
+    }
+    if (outcome.showCaptcha) {
+      setError(t.auth.captchaRequired);
+      return;
+    }
+    if (outcome.unreachable) {
+      setError(t.auth.serverUnreachable);
+      return;
+    }
+    if (input.res && input.body) {
+      setError(messageForFailedResponse(input.res, input.body, t.auth.loginFailed));
+      return;
+    }
+    setError(t.auth.loginFailed);
+  }
+
   async function onLogin(e: FormEvent) {
     e.preventDefault();
     setError(null);
@@ -210,29 +256,30 @@ export function LoginForm() {
         attachCaptchaToken(body, captchaToken),
       );
       if (!res.ok) {
-        if (isCaptchaRequiredBody(data)) {
-          setCaptchaNeeded(true);
-          throw new Error(t.auth.captchaRequired);
-        }
-        throw new Error(messageForFailedResponse(res, data, t.auth.loginFailed));
+        presentLoginFailure({
+          fetchFailed: false,
+          status: res.status,
+          body: data,
+          res,
+        });
+        return;
       }
+      setConsecutiveLoginFailures(0);
       if ((data.mfaRequired || data.challengeId) && data.challengeId && data.method) {
         void offerStorePasswordCredential(identifier, password);
         setMfa({ challengeId: data.challengeId, method: data.method });
         setPhase("idle");
         return;
       }
-      if (!data.accessToken) throw new Error(t.auth.loginFailed);
+      if (!data.accessToken) {
+        setPhase("error");
+        setError(t.auth.loginFailed);
+        return;
+      }
       setPhase("success");
       await finishLogin(data.accessToken, data);
     } catch (err) {
-      const message = isUnreachableLoginFailure(err)
-        ? t.auth.serverUnreachable
-        : err instanceof Error
-          ? err.message
-          : t.auth.loginFailed;
-      setPhase("error");
-      setError(message);
+      presentLoginFailure({ fetchFailed: isUnreachableLoginFailure(err) });
     } finally {
       turnstileRef.current?.reset();
     }
