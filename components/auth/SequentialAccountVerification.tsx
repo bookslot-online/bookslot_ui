@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
+import { LoginTurnstile, type LoginTurnstileHandle } from "@/components/auth/LoginTurnstile";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
+import { getTurnstileSiteKey, TURNSTILE_OTP_ACTION } from "@/lib/auth/loginCaptcha";
 import {
   sendEmailVerificationCode,
   verifyEmailVerificationCode,
@@ -88,6 +90,9 @@ export function SequentialAccountVerification({
   const [error, setError] = useState<string | null>(null);
   const [resendSecondsLeft, setResendSecondsLeft] = useState(0);
   const [emailToken, setEmailToken] = useState<string | null>(null);
+  const [captchaToken, setCaptchaToken] = useState<string | undefined>();
+  const turnstileRef = useRef<LoginTurnstileHandle>(null);
+  const siteKey = getTurnstileSiteKey();
   const verifyInFlightRef = useRef(false);
   const initialSendDoneRef = useRef(false);
 
@@ -103,7 +108,13 @@ export function SequentialAccountVerification({
     setError(null);
     setPendingAction("send");
     try {
-      const data = await sendEmailVerificationCode(normalizedEmail, purpose, smsLocale, authToken);
+      const data = await sendEmailVerificationCode(
+        normalizedEmail,
+        purpose,
+        smsLocale,
+        authToken,
+        captchaToken,
+      );
       setChallengeId(data.challengeId);
       setResendSecondsLeft(data.resendCooldownSeconds);
       setCode("");
@@ -124,9 +135,10 @@ export function SequentialAccountVerification({
         ),
       );
     } finally {
+      turnstileRef.current?.reset();
       setPendingAction(null);
     }
-  }, [authToken, copy, lockTemplate, normalizedEmail, purpose, smsLocale]);
+  }, [authToken, captchaToken, copy, lockTemplate, normalizedEmail, purpose, smsLocale]);
 
   const sendPhoneCode = useCallback(async () => {
     if (!isValidPhoneNumber(normalizedPhone)) {
@@ -141,6 +153,7 @@ export function SequentialAccountVerification({
         toPhoneVerificationPurpose(purpose),
         smsLocale,
         authToken,
+        captchaToken,
       );
       setChallengeId(data.challengeId);
       setResendSecondsLeft(data.resendCooldownSeconds);
@@ -162,15 +175,17 @@ export function SequentialAccountVerification({
         ),
       );
     } finally {
+      turnstileRef.current?.reset();
       setPendingAction(null);
     }
-  }, [authToken, copy, lockTemplate, normalizedPhone, purpose, smsLocale]);
+  }, [authToken, captchaToken, copy, lockTemplate, normalizedPhone, purpose, smsLocale]);
 
   useEffect(() => {
     if (initialSendDoneRef.current) return;
+    if (siteKey && !captchaToken) return;
     initialSendDoneRef.current = true;
     void sendEmailCode();
-  }, [sendEmailCode]);
+  }, [captchaToken, sendEmailCode, siteKey]);
 
   const resend = () => {
     if (step === "email") {
@@ -319,6 +334,8 @@ export function SequentialAccountVerification({
         <p className="mt-1 text-sm text-muted-foreground">{codeSentHint}</p>
       </div>
 
+      <LoginTurnstile ref={turnstileRef} action={TURNSTILE_OTP_ACTION} onToken={setCaptchaToken} />
+
       <label className="block text-sm font-medium">
         {copy.mfaCodeLabel}
         <input
@@ -354,7 +371,7 @@ export function SequentialAccountVerification({
         </button>
         <button
           type="button"
-          disabled={pending || resendSecondsLeft > 0}
+          disabled={pending || resendSecondsLeft > 0 || Boolean(siteKey && !captchaToken)}
           onClick={resend}
           className="text-sm font-medium text-[var(--accent)] underline-offset-4 hover:underline disabled:opacity-40"
         >

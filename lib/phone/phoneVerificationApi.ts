@@ -1,5 +1,6 @@
 import { ApiRequestError, apiSessionInit, prepareApiSession } from "@/lib/api";
 import { parseRetryAfterSeconds } from "@/lib/auth/authHttpError";
+import { attachCaptchaToken } from "@/lib/auth/loginCaptcha";
 import { getApiBase } from "@/lib/apiBase";
 
 const API_BASE = getApiBase();
@@ -50,13 +51,14 @@ export async function sendPhoneVerificationCode(
   purpose: PhoneVerificationPurpose,
   locale: string,
   _token?: string | null,
+  captchaToken?: string,
 ): Promise<PhoneVerificationSendResponse> {
   const url = `${API_BASE}/api/auth/phone-verification/send`;
   const res = await fetch(
     url,
     await prepareApiSession(url, {
       method: "POST",
-      body: JSON.stringify({ phone, purpose, locale }),
+      body: JSON.stringify(attachCaptchaToken({ phone, purpose, locale }, captchaToken)),
     }),
   );
   if (!res.ok) {

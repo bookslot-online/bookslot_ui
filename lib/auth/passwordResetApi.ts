@@ -1,4 +1,5 @@
 import { ApiRequestError, apiSessionInit, prepareApiSession } from "@/lib/api";
+import { attachCaptchaToken } from "@/lib/auth/loginCaptcha";
 import { getApiBase } from "@/lib/apiBase";
 
 const API_BASE = getApiBase();
@@ -20,12 +21,12 @@ async function throwIfNotOk(res: Response): Promise<void> {
   throw new ApiRequestError(data.message || "password_reset_failed", res.status, data.errorCode, retryAfterSeconds);
 }
 
-export async function requestPasswordReset(email: string): Promise<void> {
+export async function requestPasswordReset(email: string, captchaToken?: string): Promise<void> {
   const res = await fetch(
     `${API_BASE}/api/auth/password-reset/request`,
     apiSessionInit({
       method: "POST",
-      body: JSON.stringify({ email: email.trim().toLowerCase() }),
+      body: JSON.stringify(attachCaptchaToken({ email: email.trim().toLowerCase() }, captchaToken)),
     }),
   );
   await throwIfNotOk(res);

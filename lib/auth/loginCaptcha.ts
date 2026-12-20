@@ -2,6 +2,9 @@ export const TURNSTILE_SCRIPT_SRC =
   "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 
 export const TURNSTILE_LOGIN_ACTION = "login";
+export const TURNSTILE_REGISTER_ACTION = "register";
+export const TURNSTILE_OTP_ACTION = "otp";
+export const TURNSTILE_RESET_ACTION = "reset";
 
 export const TURNSTILE_MAX_TOKEN_LENGTH = 2048;
 

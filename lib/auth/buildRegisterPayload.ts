@@ -1,3 +1,4 @@
+import { attachCaptchaToken } from "./loginCaptcha";
 import { loginFromEmail } from "./loginFromEmail";
 
 export type RegisterFormFields = {
@@ -10,6 +11,7 @@ export type RegisterFormFields = {
   emailVerificationToken: string;
   phoneVerificationToken: string;
   termsAcceptedAt?: string;
+  captchaToken?: string;
 };
 
 export type RegisterRequestPayload = {
@@ -22,6 +24,7 @@ export type RegisterRequestPayload = {
   emailVerificationToken: string;
   phoneVerificationToken: string;
   termsAcceptedAt?: string;
+  captchaToken?: string;
 };
 
 export function registerPhoneFieldsFromVerification(result: {
@@ -58,5 +61,5 @@ export function buildRegisterPayload(fields: RegisterFormFields): RegisterReques
   if (fields.termsAcceptedAt) {
     payload.termsAcceptedAt = fields.termsAcceptedAt;
   }
-  return payload;
+  return attachCaptchaToken(payload, fields.captchaToken);
 }

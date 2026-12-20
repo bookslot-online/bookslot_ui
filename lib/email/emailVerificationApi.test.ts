@@ -73,6 +73,25 @@ describe("sendEmailVerificationCode", () => {
     expect(headers["X-XSRF-TOKEN"]).toBe("csrf-plain");
   });
 
+  it("attaches captchaToken for anonymous OTP send", async () => {
+    const fetchFn = vi.fn(
+      async () =>
+        new Response(JSON.stringify({ challengeId: "c1", expiresAt: "", resendAvailableAt: "", resendCooldownSeconds: 1 }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }),
+    );
+    vi.stubGlobal("fetch", fetchFn);
+    vi.stubGlobal("document", { cookie: "XSRF-TOKEN=csrf-plain" });
+    await sendEmailVerificationCode("user@example.com", "REGISTER", "uk", undefined, "turnstile-otp");
+    const init = fetchFn.mock.calls[0]?.[1] as { body?: string };
+    expect(JSON.parse(init.body ?? "{}")).toMatchObject({
+      email: "user@example.com",
+      purpose: "REGISTER",
+      captchaToken: "turnstile-otp",
+    });
+  });
+
   it("parses Retry-After when the body omits retryAfterSeconds", async () => {
     vi.stubGlobal(
       "fetch",

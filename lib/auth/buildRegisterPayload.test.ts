@@ -29,8 +29,21 @@ describe("buildRegisterPayload", () => {
       phoneVerificationToken: "phone-tok",
       termsAcceptedAt: "2026-12-09T12:00:00.000Z",
     });
-    expect(payload).toHaveProperty("emailVerificationToken", "email-tok");
-    expect(payload).toHaveProperty("phoneVerificationToken", "phone-tok");
+  });
+
+  it("attaches captchaToken when present", () => {
+    const payload = buildRegisterPayload({
+      email: "a@b.com",
+      password: "secret123",
+      firstName: "A",
+      lastName: "",
+      phone: "",
+      emailVerificationToken: "e",
+      phoneVerificationToken: "",
+      captchaToken: "turnstile-register",
+    });
+    expect(payload.captchaToken).toBe("turnstile-register");
+    expect(payload.emailVerificationToken).toBe("e");
   });
 
   it("omits blank phone and blank verification tokens", () => {

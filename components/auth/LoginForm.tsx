@@ -26,6 +26,7 @@ import { LoginTurnstile, type LoginTurnstileHandle } from "@/components/auth/Log
 import {
   attachCaptchaToken,
   interpretLoginAttemptFailure,
+  TURNSTILE_LOGIN_ACTION,
 } from "@/lib/auth/loginCaptcha";
 import { AuthPasswordInput } from "@/components/auth/AuthPasswordInput";
 import { AuthSubmitButton } from "@/components/auth/AuthSubmitButton";
@@ -362,7 +363,7 @@ export function LoginForm() {
             autoComplete={LOGIN_PASSWORD_FIELD.autoComplete}
           />
           {!mfa && captchaNeeded ? (
-            <LoginTurnstile ref={turnstileRef} onToken={setCaptchaToken} />
+            <LoginTurnstile ref={turnstileRef} action={TURNSTILE_LOGIN_ACTION} onToken={setCaptchaToken} />
           ) : null}
           {!mfa && error ? (
             <p className="text-sm text-[var(--danger)]" role="alert">

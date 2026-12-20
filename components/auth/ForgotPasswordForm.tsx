@@ -1,8 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useState } from "react";
+import { FormEvent, useRef, useState } from "react";
+import { LoginTurnstile, type LoginTurnstileHandle } from "@/components/auth/LoginTurnstile";
+import { getTurnstileSiteKey, isCaptchaRequiredBody, TURNSTILE_RESET_ACTION } from "@/lib/auth/loginCaptcha";
 import { isValidEmailAddress } from "@/lib/email/emailVerificationApi";
+import { ApiRequestError } from "@/lib/api";
 import { authLockMessage } from "@/lib/auth/authHttpError";
 import { useSubmitLock } from "@/lib/auth/useSubmitLock";
 import { requestPasswordReset } from "@/lib/auth/passwordResetApi";
@@ -15,6 +18,9 @@ export function ForgotPasswordForm() {
   const [pending, setPending] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [captchaToken, setCaptchaToken] = useState<string | undefined>();
+  const turnstileRef = useRef<LoginTurnstileHandle>(null);
+  const captchaNeeded = Boolean(getTurnstileSiteKey());
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -26,11 +32,17 @@ export function ForgotPasswordForm() {
     }
     setPending(true);
     try {
-      await requestPasswordReset(email);
+      await requestPasswordReset(email, captchaToken);
       setSent(true);
     } catch (err) {
-      setError(lock.applyLockFromUnknown(err) ?? t.auth.resetFailed);
+      setError(
+        lock.applyLockFromUnknown(err) ??
+          (err instanceof ApiRequestError && isCaptchaRequiredBody({ errorCode: err.errorCode, error: err.message })
+            ? t.auth.captchaRequired
+            : t.auth.resetFailed),
+      );
     } finally {
+      turnstileRef.current?.reset();
       setPending(false);
     }
   }
@@ -77,7 +89,12 @@ export function ForgotPasswordForm() {
               {lock.locked ? authLockMessage(t.auth.temporarilyLocked, lock.remainingSeconds) : error}
             </p>
           ) : null}
-          <button type="submit" disabled={pending || lock.submitDisabled} className="btn-primary focus-ring w-full">
+          <LoginTurnstile ref={turnstileRef} action={TURNSTILE_RESET_ACTION} onToken={setCaptchaToken} />
+          <button
+            type="submit"
+            disabled={pending || lock.submitDisabled || (captchaNeeded && !captchaToken)}
+            className="btn-primary focus-ring w-full"
+          >
             {pending ? t.auth.sending : lock.locked ? lock.waitLabel : t.auth.sendResetLink}
           </button>
           <p className="text-center text-sm">

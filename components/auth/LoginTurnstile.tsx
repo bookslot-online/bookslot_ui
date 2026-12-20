@@ -36,8 +36,8 @@ export type LoginTurnstileHandle = {
 
 export const LoginTurnstile = forwardRef<
   LoginTurnstileHandle,
-  { onToken: (token: string | undefined) => void }
->(function LoginTurnstile({ onToken }, ref) {
+  { onToken: (token: string | undefined) => void; action?: string }
+>(function LoginTurnstile({ onToken, action = TURNSTILE_LOGIN_ACTION }, ref) {
   const hostRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<TurnstileWidgetId | null>(null);
   const siteKey = getTurnstileSiteKey();
@@ -48,12 +48,12 @@ export const LoginTurnstile = forwardRef<
     }
     widgetIdRef.current = window.turnstile.render(hostRef.current, {
       sitekey: siteKey,
-      action: TURNSTILE_LOGIN_ACTION,
+      action,
       callback: (token) => onToken(token),
       "expired-callback": () => onToken(undefined),
       "error-callback": () => onToken(undefined),
     });
-  }, [onToken, siteKey]);
+  }, [action, onToken, siteKey]);
 
   useImperativeHandle(ref, () => ({
     reset() {

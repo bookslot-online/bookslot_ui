@@ -82,4 +82,23 @@ describe("sendPhoneVerificationCode", () => {
       retryAfterSeconds: 40,
     });
   });
+
+  it("attaches captchaToken for anonymous OTP send", async () => {
+    const fetchFn = vi.fn(
+      async () =>
+        new Response(JSON.stringify({ challengeId: "c1", expiresAt: "", resendAvailableAt: "", resendCooldownSeconds: 1 }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }),
+    );
+    vi.stubGlobal("fetch", fetchFn);
+    vi.stubGlobal("document", { cookie: "XSRF-TOKEN=csrf-plain" });
+    await sendPhoneVerificationCode("+420723140416", "REGISTER", "uk", undefined, "turnstile-otp");
+    const init = fetchFn.mock.calls[0]?.[1] as { body?: string };
+    expect(JSON.parse(init.body ?? "{}")).toMatchObject({
+      phone: "+420723140416",
+      purpose: "REGISTER",
+      captchaToken: "turnstile-otp",
+    });
+  });
 });

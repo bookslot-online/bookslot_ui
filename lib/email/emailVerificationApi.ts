@@ -1,5 +1,6 @@
 import { ApiRequestError, apiSessionInit, prepareApiSession } from "@/lib/api";
 import { parseRetryAfterSeconds } from "@/lib/auth/authHttpError";
+import { attachCaptchaToken } from "@/lib/auth/loginCaptcha";
 import { getApiBase } from "@/lib/apiBase";
 
 const API_BASE = getApiBase();
@@ -50,13 +51,14 @@ export async function sendEmailVerificationCode(
   purpose: EmailVerificationPurpose,
   locale: string,
   _token?: string | null,
+  captchaToken?: string,
 ): Promise<EmailVerificationSendResponse> {
   const url = `${API_BASE}/api/auth/email-verification/send`;
   const res = await fetch(
     url,
     await prepareApiSession(url, {
       method: "POST",
-      body: JSON.stringify({ email, purpose, locale }),
+      body: JSON.stringify(attachCaptchaToken({ email, purpose, locale }, captchaToken)),
     }),
   );
   if (!res.ok) {

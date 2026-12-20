@@ -5,6 +5,9 @@ import {
   isCaptchaRequiredBody,
   LOGIN_CAPTCHA_AFTER_FAILURES,
   TURNSTILE_LOGIN_ACTION,
+  TURNSTILE_OTP_ACTION,
+  TURNSTILE_REGISTER_ACTION,
+  TURNSTILE_RESET_ACTION,
   TURNSTILE_SCRIPT_SRC,
 } from "./loginCaptcha";
 
@@ -99,5 +102,11 @@ describe("Turnstile login widget contract", () => {
     expect(TURNSTILE_SCRIPT_SRC).toBe(
       "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit",
     );
+  });
+
+  it("uses matching actions for register, otp, and reset", () => {
+    expect(TURNSTILE_REGISTER_ACTION).toBe("register");
+    expect(TURNSTILE_OTP_ACTION).toBe("otp");
+    expect(TURNSTILE_RESET_ACTION).toBe("reset");
   });
 });
