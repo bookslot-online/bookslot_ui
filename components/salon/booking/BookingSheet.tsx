@@ -20,6 +20,8 @@ import {
   resolveTreatmentPricing,
   type TreatmentPricing,
 } from "@/lib/bookslot/treatmentPricing";
+import { afterDurationPick, shouldFetchHourlyAvailability } from "@/lib/bookslot/hourlyBookingFlow";
+import { durationListOverflows } from "@/lib/bookslot/durationListOverflow";
 import {
   groupedTreatments,
   matchesServiceQuery,
@@ -114,9 +116,7 @@ export function BookingSheet({
     return initialHourly ? "duration" : "date";
   });
   const [treatmentId, setTreatmentId] = useState<string | null>(initialTreatmentId);
-  const [durationMinutes, setDurationMinutes] = useState<number | null>(() =>
-    initialHourly && initialPricing ? hourlyMinMax(initialPricing).min : null,
-  );
+  const [durationMinutes, setDurationMinutes] = useState<number | null>(null);
   const [date, setDate] = useState("");
   const [slot, setSlot] = useState<PublicSlot | null>(null);
   const [slotsByDate, setSlotsByDate] = useState<Record<string, PublicSlot[]>>({});
@@ -132,6 +132,10 @@ export function BookingSheet({
   const [slotChecking, setSlotChecking] = useState(false);
   const slotCheckingRef = useRef(false);
   const datePickPendingRef = useRef(false);
+  const durationListRef = useRef<HTMLUListElement>(null);
+  const [durationListCanScroll, setDurationListCanScroll] = useState(false);
+  const [durationPeek, setDurationPeek] = useState(false);
+  const durationPeekPlayedRef = useRef(false);
   const pollPausedUntilRef = useRef(0);
   const [reservationId, setReservationId] = useState<string | null>(null);
   const [bookedWhen, setBookedWhen] = useState<{ dayKey: string; localTime: string } | null>(null);
@@ -152,6 +156,29 @@ export function BookingSheet({
   const optionalGuestQuestions = guestQuestions.filter((q) => !q.required);
   const selectedPricing = selected ? resolveTreatmentPricing(selected) : null;
   const selectedHourly = selectedPricing ? isHourlyPricing(selectedPricing) : false;
+
+  useEffect(() => {
+    if (step !== "duration") {
+      durationPeekPlayedRef.current = false;
+      setDurationPeek(false);
+      setDurationListCanScroll(false);
+      return;
+    }
+    const el = durationListRef.current;
+    if (!el) return;
+    const measure = () => {
+      const overflows = durationListOverflows(el.scrollHeight, el.clientHeight);
+      setDurationListCanScroll(overflows);
+      if (overflows && !durationPeekPlayedRef.current) {
+        durationPeekPlayedRef.current = true;
+        setDurationPeek(true);
+      }
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [step, selectedPricing]);
   const catalog = shouldUseServiceCatalog(treatments, serviceCatalogLayout, visitorLocale);
   const categories = uniqueCategories(treatments, visitorLocale);
   const visibleTreatments = useMemo(() => {
@@ -206,6 +233,10 @@ export function BookingSheet({
   const refreshSlots = useCallback(
     async (opts?: { silent?: boolean }) => {
       if (!treatmentId) return null;
+      if (!shouldFetchHourlyAvailability(selectedHourly, durationMinutes)) {
+        if (!opts?.silent) setSlotsLoading(false);
+        return null;
+      }
       if (!opts?.silent) setSlotsLoading(true);
       try {
         const data = await fetchPublicAvailability({
@@ -355,7 +386,7 @@ export function BookingSheet({
     const pricing = treatment ? resolveTreatmentPricing(treatment) : null;
     const hourly = pricing ? isHourlyPricing(pricing) : false;
     setTreatmentId(id);
-    setDurationMinutes(hourly && pricing ? hourlyMinMax(pricing).min : null);
+    setDurationMinutes(null);
     setDate("");
     setSlot(null);
     setAnswers({});
@@ -364,14 +395,16 @@ export function BookingSheet({
   };
 
   const pickDuration = (minutes: number) => {
-    if (minutes !== durationMinutes) {
+    const result = afterDurationPick(minutes, durationMinutes);
+    if (result.clearSlots) {
       setDate("");
       setSlot(null);
       setSlotsByDate({});
       setSlotsLoading(true);
     }
-    setDurationMinutes(minutes);
+    setDurationMinutes(result.durationMinutes);
     setError(null);
+    setStep(result.nextStep);
   };
 
   const goToTimeStep = (dayKey?: string) => {
@@ -459,7 +492,7 @@ export function BookingSheet({
 
   const durationStep =
     step === "duration" && selected && selectedPricing ? (
-      <div className="space-y-4">
+      <div className="booking-duration-step">
         <button
           type="button"
           className="booking-step-back focus-ring"
@@ -472,43 +505,44 @@ export function BookingSheet({
           ← {copy.changeService}
         </button>
         <p className="text-sm font-semibold">{copy.durationHoursNeeded}</p>
-        <ul className="space-y-2">
-          {hourlyDurationOptions(hourlyMinMax(selectedPricing).min, hourlyMinMax(selectedPricing).max).map((minutes) => {
-            const currency = resolveDisplayCurrency(defaultCurrency, selected.currency);
-            const quote = formatMinorUnits(quoteTreatmentMinorUnits(selectedPricing, minutes), currency, intl);
-            const selectedOption = durationMinutes === minutes;
-            return (
-              <li key={minutes}>
-                <button
-                  type="button"
-                  className={`salon-service-pick booking-service-pick focus-ring w-full${
-                    selectedOption ? " is-selected" : ""
-                  }`}
-                  aria-pressed={selectedOption}
-                  onClick={() => pickDuration(minutes)}
-                >
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-semibold leading-snug">
-                      {formatDurationForLocale(minutes, locale)}
+        <div className="booking-duration-list-wrap">
+          <ul
+            ref={durationListRef}
+            className={`booking-duration-list${durationPeek ? " is-peeking" : ""}`}
+            tabIndex={durationListCanScroll ? 0 : undefined}
+            onScroll={() => setDurationPeek(false)}
+            onAnimationEnd={() => setDurationPeek(false)}
+          >
+            {hourlyDurationOptions(hourlyMinMax(selectedPricing).min, hourlyMinMax(selectedPricing).max).map((minutes) => {
+              const currency = resolveDisplayCurrency(defaultCurrency, selected.currency);
+              const quote = formatMinorUnits(quoteTreatmentMinorUnits(selectedPricing, minutes), currency, intl);
+              const selectedOption = durationMinutes === minutes;
+              return (
+                <li key={minutes}>
+                  <button
+                    type="button"
+                    className={`salon-service-pick booking-service-pick booking-duration-pick focus-ring w-full${
+                      selectedOption ? " is-selected" : ""
+                    }`}
+                    aria-pressed={selectedOption}
+                    onClick={() => pickDuration(minutes)}
+                  >
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold leading-snug">
+                        {formatDurationForLocale(minutes, locale)}
+                      </span>
+                      <span className="mt-1 block text-sm text-muted-foreground">{quote}</span>
                     </span>
-                    <span className="mt-1 block text-sm text-muted-foreground">{quote}</span>
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-        <button
-          type="button"
-          className="btn-primary focus-ring w-full"
-          disabled={durationMinutes == null}
-          onClick={() => {
-            setError(null);
-            setStep("date");
-          }}
-        >
-          {copy.next}
-        </button>
+                    <span className="booking-service-pick-chevron" aria-hidden>
+                      <ChevronRight className="size-4" strokeWidth={2.25} />
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          {durationListCanScroll ? <div className="booking-duration-list-fade" aria-hidden /> : null}
+        </div>
       </div>
     ) : null;
 
