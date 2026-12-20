@@ -1,29 +1,36 @@
 "use client";
 
 import { useEffect, type RefObject } from "react";
+import {
+  bookingDialogViewportFrame,
+  shouldResetDocumentScroll,
+} from "@/lib/bookslot/bookingDialogViewport";
 
 const PHONE_MQ = "(max-width: 767.98px)";
-const KEYBOARD_PX = 80;
 
 function applyVisualViewport(dialog: HTMLDialogElement) {
   const vv = window.visualViewport;
-  const top = Math.round(vv?.offsetTop ?? 0);
-  const left = Math.round(vv?.offsetLeft ?? 0);
-  const width = Math.round(vv?.width ?? window.innerWidth);
-  const height = Math.round(vv?.height ?? window.innerHeight);
-  const keyboard = Math.max(0, window.innerHeight - height - top);
-  const next = `${top}|${left}|${width}|${height}`;
+  const frame = bookingDialogViewportFrame({
+    layoutWidth: window.innerWidth,
+    layoutHeight: window.innerHeight,
+    visualOffsetTop: vv?.offsetTop ?? 0,
+    visualOffsetLeft: vv?.offsetLeft ?? 0,
+    visualWidth: vv?.width ?? window.innerWidth,
+    visualHeight: vv?.height ?? window.innerHeight,
+    keyboardWasOpen: dialog.classList.contains("salon-dialog--keyboard"),
+  });
+  const next = `${frame.top}|${frame.left}|${frame.width}|${frame.height}|${frame.keyboardOpen ? 1 : 0}`;
 
   if (dialog.dataset.vv !== next) {
     dialog.dataset.vv = next;
-    dialog.style.setProperty("--vv-top", `${top}px`);
-    dialog.style.setProperty("--vv-left", `${left}px`);
-    dialog.style.setProperty("--vv-width", `${width}px`);
-    dialog.style.setProperty("--vv-height", `${height}px`);
-    dialog.classList.toggle("salon-dialog--keyboard", keyboard > KEYBOARD_PX);
+    dialog.style.setProperty("--vv-top", `${frame.top}px`);
+    dialog.style.setProperty("--vv-left", `${frame.left}px`);
+    dialog.style.setProperty("--vv-width", `${frame.width}px`);
+    dialog.style.setProperty("--vv-height", `${frame.height}px`);
+    dialog.classList.toggle("salon-dialog--keyboard", frame.keyboardOpen);
   }
 
-  if (window.scrollY !== 0 || window.scrollX !== 0) {
+  if (shouldResetDocumentScroll(window.scrollX, window.scrollY)) {
     window.scrollTo(0, 0);
   }
 }

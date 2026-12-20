@@ -60,7 +60,7 @@ export function SalonBookingMount({
   return (
     <dialog
       ref={dialogRef}
-      className="salon-dialog z-[100] m-0 h-full max-h-full w-full max-w-none border-0 bg-transparent p-0 open:fixed open:inset-0 open:flex open:items-center open:justify-center open:md:p-6"
+      className="salon-dialog z-[100] m-0 h-full max-h-full w-full max-w-none border-0 bg-transparent p-0 open:fixed open:flex open:items-center open:justify-center open:md:inset-0 open:md:p-6"
       onCancel={(e) => {
         e.preventDefault();
         requestClose();
