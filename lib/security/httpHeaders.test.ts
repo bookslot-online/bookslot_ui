@@ -1,10 +1,23 @@
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import nextConfig from "../../next.config";
+import { EXTENSION_ATTR_STRIP_SCRIPT } from "@/lib/hydration/extensionAttrStripScript";
+import { THEME_BOOTSTRAP_SCRIPT } from "@/lib/theme/themeBootstrapScript";
 import {
   BOOKSLOT_IMAGE_REMOTE_PATTERNS,
   BOOKSLOT_SECURITY_HEADERS,
   bookslotSecurityHeaders,
 } from "./httpHeaders";
+
+function sha256Csp(source: string): string {
+  return `'sha256-${createHash("sha256").update(source, "utf8").digest("base64")}'`;
+}
+
+function directive(csp: string, name: string): string {
+  const match = csp.match(new RegExp(`${name} ([^;]+)`));
+  if (!match) throw new Error(`missing ${name}`);
+  return match[1];
+}
 
 describe("httpHeaders", () => {
   it("sends clickjacking, sniffing, HSTS, and CSP headers", () => {
@@ -24,12 +37,30 @@ describe("httpHeaders", () => {
     expect(map["Content-Security-Policy"]).toMatch(
       /frame-src[^;]*https:\/\/challenges\.cloudflare\.com/,
     );
-    expect(map["Content-Security-Policy"]).toContain("'unsafe-inline'");
-    expect(map["Content-Security-Policy"]).toContain("'unsafe-eval'");
+    const scriptSrc = directive(map["Content-Security-Policy"], "script-src");
+    expect(scriptSrc).not.toContain("'unsafe-eval'");
+    expect(scriptSrc).not.toContain("'unsafe-inline'");
+    expect(scriptSrc).toContain(sha256Csp(THEME_BOOTSTRAP_SCRIPT));
+    expect(scriptSrc).toContain(sha256Csp(EXTENSION_ATTR_STRIP_SCRIPT));
+    expect(map["Content-Security-Policy"]).toMatch(/style-src[^;]*'unsafe-inline'/);
     expect(map["Content-Security-Policy"]).toContain("upgrade-insecure-requests");
-    // Hero/portfolio video is stored on R2 (https), not the API origin.
-    // Without media-src, default-src 'self' blocks <video src="https://…">.
-    expect(map["Content-Security-Policy"]).toContain("media-src 'self' blob: https:");
+    expect(map["Content-Security-Policy"]).toMatch(
+      /media-src[^;]*'self'[^;]*blob:[^;]*https:\/\/bookslot\.online/,
+    );
+    expect(map["Content-Security-Policy"]).toContain("https://*.r2.dev");
+  });
+
+  it("drops localhost from prod connect-src and keeps it for local", () => {
+    const prod = Object.fromEntries(
+      bookslotSecurityHeaders({ enforceHttps: true }).map((h) => [h.key, h.value]),
+    )["Content-Security-Policy"];
+    const local = Object.fromEntries(
+      bookslotSecurityHeaders({ enforceHttps: false }).map((h) => [h.key, h.value]),
+    )["Content-Security-Policy"];
+    expect(directive(prod, "connect-src")).not.toContain("localhost");
+    expect(directive(prod, "connect-src")).not.toContain("127.0.0.1");
+    expect(directive(local, "connect-src")).toContain("localhost:9999");
+    expect(directive(local, "connect-src")).toContain("127.0.0.1:9999");
   });
 
   it("keeps HSTS and HTTPS upgrade only when HTTPS is enforced", () => {

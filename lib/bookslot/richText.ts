@@ -1,4 +1,7 @@
+import DOMPurify from "isomorphic-dompurify";
+
 const ALLOWED = new Set(["p", "br", "strong", "b", "em", "i", "u", "ul", "ol", "li", "h2", "h3", "a"]);
+const ALLOWED_TAGS = [...ALLOWED];
 const VOID = new Set(["br"]);
 const AS_P = new Set(["div", "section", "article"]);
 const AS_H3 = new Set(["h1", "h4", "h5", "h6"]);
@@ -125,11 +128,21 @@ export function sanitizeAboutHtml(input: string): string {
     stack.push(tag);
   }
   while (stack.length) out.push(`</${stack.pop()}>`);
-  return out
+  const cleaned = out
     .join("")
     .replace(/<p>\s*(<br>)?\s*<\/p>/g, "")
     .replace(/(<br>)+/g, "<br>")
     .trim();
+  return purifyOwnerHtml(cleaned);
+}
+
+export function purifyOwnerHtml(html: string): string {
+  if (!html) return "";
+  return DOMPurify.sanitize(html, {
+    ALLOWED_TAGS,
+    ALLOWED_ATTR: ["href", "rel", "target"],
+    ALLOW_DATA_ATTR: false,
+  });
 }
 
 export function aboutToDisplayHtml(raw: string): string {
