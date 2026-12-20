@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import Script from "next/script";
+import { Suspense } from "react";
 import "./globals.css";
 import { LocalizedApp } from "@/components/layout/LocalizedApp";
 import { EXTENSION_ATTR_STRIP_SCRIPT } from "@/lib/hydration/extensionAttrStripScript";
@@ -45,9 +46,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           dangerouslySetInnerHTML={{ __html: EXTENSION_ATTR_STRIP_SCRIPT }}
         />
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP_SCRIPT }} />
-        <LocalizedApp>
-          {children}
-        </LocalizedApp>
+        <Suspense fallback={null}>
+          <LocalizedApp>{children}</LocalizedApp>
+        </Suspense>
       </body>
     </html>
   );

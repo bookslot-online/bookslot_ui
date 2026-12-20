@@ -83,8 +83,10 @@ describe("html lang and legal a11y leftovers", () => {
     const src = readFileSync(join(root, "app/layout.tsx"), "utf8");
     expect(src).not.toMatch(/readRequestAppLocale/);
     expect(src).not.toMatch(/cookies\(|headers\(/);
+    expect(src).toMatch(/<Suspense fallback=\{null\}>/);
     expect(src).toMatch(/<LocalizedApp>/);
     expect(src).not.toMatch(/RootLocaleSync/);
+    expect(src).not.toMatch(/initialLocale="uk"/);
   });
 
   it("adds focus-ring on ConfirmDialog confirm", () => {
