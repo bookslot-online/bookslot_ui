@@ -224,6 +224,10 @@ export type BookslotAdminTranslations = {
   logoCropReset: string;
   logoCropDragHint: string;
   saveProfile: string;
+  unsavedChangesTitle: string;
+  unsavedChangesBody: string;
+  unsavedChangesSave: string;
+  unsavedChangesDiscard: string;
   translating: string;
   translationPolicyTitle: string;
   translationPolicyBody: string;
@@ -660,6 +664,10 @@ const adminCs: BookslotAdminTranslations = {
   logoCropReset: "Vycentrovat",
   logoCropDragHint: "Přidržte a posuňte",
   saveProfile: "Uložit profil",
+  unsavedChangesTitle: "Neuložené změny",
+  unsavedChangesBody: "Když odejdete bez uložení, úpravy na této stránce se ztratí.",
+  unsavedChangesSave: "Uložit",
+  unsavedChangesDiscard: "Neukládat",
   translating: "Překládáme do dalších jazyků…",
   translationPolicyTitle: "Aktualizovat překlady?",
   translationPolicyBody: "Změnili jste výchozí text a některé jazyky jste upravili ručně.",
@@ -986,6 +994,10 @@ const adminEn: BookslotAdminTranslations = {
   logoCropReset: "Center",
   logoCropDragHint: "Press and drag",
   saveProfile: "Save profile",
+  unsavedChangesTitle: "Unsaved changes",
+  unsavedChangesBody: "If you leave without saving, your edits on this page will be lost.",
+  unsavedChangesSave: "Save",
+  unsavedChangesDiscard: "Don't save",
   translating: "Translating into other languages…",
   translationPolicyTitle: "Update translations?",
   translationPolicyBody: "You changed the source text and some languages have manual edits.",
@@ -1312,6 +1324,10 @@ const adminUk: BookslotAdminTranslations = {
   logoCropReset: "По центру",
   logoCropDragHint: "Затисни й посунь",
   saveProfile: "Зберегти профіль",
+  unsavedChangesTitle: "Незбережені зміни",
+  unsavedChangesBody: "Якщо вийти без збереження, зміни на цій сторінці буде втрачено.",
+  unsavedChangesSave: "Зберегти",
+  unsavedChangesDiscard: "Не зберігати",
   translating: "Перекладаємо іншими мовами…",
   translationPolicyTitle: "Оновити переклади?",
   translationPolicyBody: "Ви змінили вихідний текст, а в деяких мовах є ручні правки.",
@@ -1638,6 +1654,10 @@ const adminRu: BookslotAdminTranslations = {
   logoCropReset: "По центру",
   logoCropDragHint: "Зажмите и сдвиньте",
   saveProfile: "Сохранить профиль",
+  unsavedChangesTitle: "Несохранённые изменения",
+  unsavedChangesBody: "Если уйти без сохранения, правки на этой странице пропадут.",
+  unsavedChangesSave: "Сохранить",
+  unsavedChangesDiscard: "Не сохранять",
   translating: "Переводим на другие языки…",
   translationPolicyTitle: "Обновить переводы?",
   translationPolicyBody: "Вы изменили исходный текст, а в некоторых языках есть ручные правки.",
@@ -1964,6 +1984,10 @@ const adminDe: BookslotAdminTranslations = {
   logoCropReset: "Zentrieren",
   logoCropDragHint: "Gedrückt halten und ziehen",
   saveProfile: "Profil speichern",
+  unsavedChangesTitle: "Ungespeicherte Änderungen",
+  unsavedChangesBody: "Wenn Sie ohne Speichern gehen, gehen die Änderungen auf dieser Seite verloren.",
+  unsavedChangesSave: "Speichern",
+  unsavedChangesDiscard: "Nicht speichern",
   translating: "Wird in andere Sprachen übersetzt…",
   translationPolicyTitle: "Übersetzungen aktualisieren?",
   translationPolicyBody: "Sie haben den Ausgangstext geändert und manche Sprachen manuell bearbeitet.",
@@ -2290,6 +2314,10 @@ const adminFr: BookslotAdminTranslations = {
   logoCropReset: "Recentrer",
   logoCropDragHint: "Maintenez et déplacez",
   saveProfile: "Enregistrer le profil",
+  unsavedChangesTitle: "Modifications non enregistrées",
+  unsavedChangesBody: "Si vous quittez sans enregistrer, les modifications de cette page seront perdues.",
+  unsavedChangesSave: "Enregistrer",
+  unsavedChangesDiscard: "Ne pas enregistrer",
   translating: "Traduction vers les autres langues…",
   translationPolicyTitle: "Mettre à jour les traductions ?",
   translationPolicyBody: "Vous avez modifié le texte source et certaines langues ont des corrections manuelles.",

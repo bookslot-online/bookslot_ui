@@ -2303,3 +2303,159 @@ html.light input[type="number"]::-webkit-outer-spin-button {
     border-radius: 1.35rem 1.35rem 1.05rem 1.05rem;
   }
 }
+
+.site-profile-page {
+  --site-profile-nav-offset: 7.5rem;
+  padding-bottom: 7.5rem;
+}
+
+.site-profile-section-nav.chip-scroll {
+  position: sticky;
+  top: 3.5rem;
+  z-index: 20;
+  margin-inline: -0.25rem;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 0.5rem;
+  backdrop-filter: blur(20px) saturate(1.15);
+  -webkit-backdrop-filter: blur(20px) saturate(1.15);
+}
+
+.site-profile-section-nav .chip-scroll-track > a {
+  scroll-snap-align: center;
+}
+
+.site-profile-nav-chip {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  border: 1px solid var(--surface-border);
+  padding: 0.35rem 0.9rem 0.35rem 0.7rem;
+  font-size: 0.875rem;
+  font-weight: 550;
+  line-height: 1;
+  transition:
+    border-color 0.18s ease,
+    background-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.site-profile-nav-chip-icon {
+  display: grid;
+  place-items: center;
+}
+
+.site-profile-nav-chip:hover {
+  border-color: var(--accent);
+}
+
+.site-profile-nav-chip.is-active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.site-profile-nav-chip:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.site-profile-section {
+  scroll-margin-top: var(--site-profile-nav-offset);
+}
+
+.site-profile-subpanel {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1rem 0 0;
+  border-top: 1px solid color-mix(in srgb, var(--surface-border) 80%, transparent);
+}
+
+.site-profile-save-dock {
+  position: fixed;
+  z-index: 40;
+  inset-inline: 1rem;
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+.site-profile-save-bar {
+  pointer-events: auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-radius: 1.25rem;
+}
+
+.site-profile-save-status {
+  font-size: 0.875rem;
+}
+
+.site-profile-save-status:not(:has(span:not(.sr-only))) {
+  display: none;
+}
+
+.site-profile-save-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.site-profile-save-actions .btn-secondary {
+  min-height: 2.75rem;
+  width: 100%;
+}
+
+@media (min-width: 640px) {
+  .site-profile-section-nav.chip-scroll {
+    top: 4.125rem;
+  }
+
+  .site-profile-save-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+  }
+
+  .site-profile-save-actions .btn-secondary {
+    width: auto;
+  }
+}
+
+@media (min-width: 768px) {
+  .site-profile-save-dock {
+    inset-inline-start: 16rem;
+    inset-inline-end: 1.5rem;
+    bottom: 1.5rem;
+    justify-content: flex-end;
+  }
+
+  .site-profile-save-bar {
+    width: fit-content;
+    max-width: min(28rem, 100%);
+    flex: 0 0 auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0.55rem 0.5rem 0.9rem;
+  }
+
+  .site-profile-save-actions .btn-primary,
+  .site-profile-save-actions .btn-secondary {
+    width: auto;
+    min-height: 2.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-profile-nav-chip {
+    transition: none;
+  }
+}

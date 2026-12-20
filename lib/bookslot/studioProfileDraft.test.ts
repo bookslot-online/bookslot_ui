@@ -1,0 +1,40 @@
+import { describe, expect, it } from "vitest";
+import { studioProfileDraftSnapshot, type StudioProfileDraft } from "./studioProfileDraft";
+
+const base: StudioProfileDraft = {
+  title: "Velvet",
+  about: "Hi",
+  tagline: "",
+  heroKicker: "",
+  heroHint: "",
+  heroKickerEnabled: false,
+  heroHintEnabled: true,
+  heroTextMode: "glass",
+  heroTextSize: "m",
+  phone: "",
+  addressLine: "",
+  city: "",
+  mapsPlaceId: "",
+  instagram: "",
+  facebook: "",
+  tiktok: "",
+  youtube: "",
+  pinterest: "",
+  telegram: "",
+  xHandle: "",
+  whatsapp: "",
+  currency: "CZK",
+  brandColors: { accentColorHex: "#c9a27a" },
+};
+
+describe("studioProfileDraftSnapshot", () => {
+  it("stays stable for the same draft", () => {
+    expect(studioProfileDraftSnapshot(base)).toBe(studioProfileDraftSnapshot({ ...base }));
+  });
+
+  it("changes when a saved field changes", () => {
+    expect(studioProfileDraftSnapshot({ ...base, title: "Other" })).not.toBe(
+      studioProfileDraftSnapshot(base),
+    );
+  });
+});
