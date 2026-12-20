@@ -1,4 +1,6 @@
+import { requiresEmailChangeStepUp } from "@/lib/auth/jwtRoles";
 import type { PhoneVerificationPurpose } from "@/lib/phone/phoneVerificationApi";
+import type { UserMeUpdateBody } from "@/lib/users/meApi";
 
 export type UserProfileUpdateInput = {
   firstName: string;
@@ -9,15 +11,14 @@ export type UserProfileUpdateInput = {
   savedPhone: string;
   phone: string;
   phoneVerificationToken?: string;
+  roles?: string[] | null;
+  currentPassword?: string;
+  mfaCode?: string;
 };
 
-export type UserProfileUpdatePayload = {
+export type UserProfileUpdatePayload = UserMeUpdateBody & {
   firstName: string;
   lastName: string;
-  email?: string;
-  emailVerificationToken?: string;
-  phone?: string;
-  phoneVerificationToken?: string;
 };
 
 function normalizeContact(value: string): string {
@@ -39,6 +40,12 @@ export function buildUserProfileUpdate(input: UserProfileUpdateInput): UserProfi
   if (nextEmail && nextEmail !== savedEmail && input.emailVerificationToken) {
     payload.email = nextEmail;
     payload.emailVerificationToken = input.emailVerificationToken;
+    if (requiresEmailChangeStepUp(input.roles)) {
+      const currentPassword = input.currentPassword?.trim();
+      const mfaCode = input.mfaCode?.trim();
+      if (currentPassword) payload.currentPassword = currentPassword;
+      if (mfaCode) payload.mfaCode = mfaCode;
+    }
   }
 
   const nextPhone = normalizeContact(input.phone);

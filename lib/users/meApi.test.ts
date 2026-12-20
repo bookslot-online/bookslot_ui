@@ -45,6 +45,26 @@ describe("meApi", () => {
     );
   });
 
+  it("serializes currentPassword or mfaCode on PUT /users/me", async () => {
+    await updateCurrentUser({
+      email: "new@studio.com",
+      emailVerificationToken: "email-tok",
+      currentPassword: "hunter2",
+    });
+    await updateCurrentUser({
+      email: "new@studio.com",
+      emailVerificationToken: "email-tok",
+      mfaCode: "123456",
+    });
+
+    expect(JSON.parse(fetchJSON.mock.calls[0][1].body)).toEqual(
+      expect.objectContaining({ currentPassword: "hunter2" }),
+    );
+    expect(JSON.parse(fetchJSON.mock.calls[1][1].body)).toEqual(
+      expect.objectContaining({ mfaCode: "123456" }),
+    );
+  });
+
   it("saves the admin interface locale to the user profile", async () => {
     await persistAdminInterfaceLocale("en");
     expect(fetchJSON).toHaveBeenCalledWith(

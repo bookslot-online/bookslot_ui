@@ -336,6 +336,9 @@ export type BookslotAccountTranslations = {
   newEmail: string;
   newPhone: string;
   sendCode: string;
+  currentPassword: string;
+  authenticatorOrRecoveryCode: string;
+  emailStepUpHint: string;
   loading: string;
   saving: string;
   saved: string;
@@ -2431,6 +2434,9 @@ const accountEn: BookslotAccountTranslations = {
   newEmail: "New email",
   newPhone: "New phone",
   sendCode: "Send code",
+  currentPassword: "Current password",
+  authenticatorOrRecoveryCode: "Authenticator or recovery code",
+  emailStepUpHint: "Confirm this email change with your current password or an authenticator code.",
   loading: "Loading…",
   saving: "Saving…",
   saved: "Saved",
@@ -2471,6 +2477,9 @@ const accountUk: BookslotAccountTranslations = {
   newEmail: "Новий email",
   newPhone: "Новий телефон",
   sendCode: "Надіслати код",
+  currentPassword: "Поточний пароль",
+  authenticatorOrRecoveryCode: "Код аутентифікатора або recovery",
+  emailStepUpHint: "Підтвердіть зміну email поточним паролем або кодом аутентифікатора.",
   loading: "Завантаження…",
   saving: "Збереження…",
   saved: "Збережено",
@@ -2511,6 +2520,9 @@ const accountRu: BookslotAccountTranslations = {
   newEmail: "Новый email",
   newPhone: "Новый телефон",
   sendCode: "Отправить код",
+  currentPassword: "Текущий пароль",
+  authenticatorOrRecoveryCode: "Код аутентификатора или recovery",
+  emailStepUpHint: "Подтвердите смену email текущим паролем или кодом аутентификатора.",
   loading: "Загрузка…",
   saving: "Сохранение…",
   saved: "Сохранено",
@@ -2551,6 +2563,9 @@ const accountCs: BookslotAccountTranslations = {
   newEmail: "Nový e-mail",
   newPhone: "Nový telefon",
   sendCode: "Odeslat kód",
+  currentPassword: "Současné heslo",
+  authenticatorOrRecoveryCode: "Kód z authenticatoru nebo recovery",
+  emailStepUpHint: "Potvrďte změnu e-mailu současným heslem nebo kódem z authenticatoru.",
   loading: "Načítání…",
   saving: "Ukládání…",
   saved: "Uloženo",
@@ -2591,6 +2606,9 @@ const accountDe: BookslotAccountTranslations = {
   newEmail: "Neue E-Mail",
   newPhone: "Neues Telefon",
   sendCode: "Code senden",
+  currentPassword: "Aktuelles Passwort",
+  authenticatorOrRecoveryCode: "Authenticator- oder Wiederherstellungscode",
+  emailStepUpHint: "Bestätigen Sie die E-Mail-Änderung mit Ihrem aktuellen Passwort oder einem Authenticator-Code.",
   loading: "Laden…",
   saving: "Speichern…",
   saved: "Gespeichert",
@@ -2631,6 +2649,9 @@ const accountFr: BookslotAccountTranslations = {
   newEmail: "Nouvel e-mail",
   newPhone: "Nouveau téléphone",
   sendCode: "Envoyer le code",
+  currentPassword: "Mot de passe actuel",
+  authenticatorOrRecoveryCode: "Code d’authentificateur ou de récupération",
+  emailStepUpHint: "Confirmez ce changement d’e-mail avec votre mot de passe actuel ou un code d’authentificateur.",
   loading: "Chargement…",
   saving: "Enregistrement…",
   saved: "Enregistré",

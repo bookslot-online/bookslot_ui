@@ -45,3 +45,8 @@ export function hasSalonAdminAccess(token: string | null | undefined): boolean {
 export function hasPlatformAdminAccess(token: string | null | undefined): boolean {
   return hasPlatformAdminRoles(decodeJwtRoles(token));
 }
+
+/** Matches server `SalonAdminRoles.hasSalonAdminRole` for PUT /users/me email step-up. */
+export function requiresEmailChangeStepUp(roles: string[] | null | undefined): boolean {
+  return hasAnyRole(roles ?? [], ["SALON_OWNER", "SALON_ADMIN"]);
+}

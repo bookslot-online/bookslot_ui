@@ -37,6 +37,81 @@ describe("buildUserProfileUpdate", () => {
     });
   });
 
+  it("puts currentPassword on the PUT JSON when a salon owner changes email", () => {
+    const payload = buildUserProfileUpdate({
+      firstName: "Maria",
+      lastName: "Nails",
+      savedEmail: "old@studio.com",
+      email: "new@studio.com",
+      emailVerificationToken: "email-tok",
+      savedPhone: "+380501112233",
+      phone: "+380501112233",
+      roles: ["USER", "SALON_OWNER"],
+      currentPassword: "hunter2",
+    });
+    expect(JSON.parse(JSON.stringify(payload))).toEqual(
+      expect.objectContaining({
+        email: "new@studio.com",
+        emailVerificationToken: "email-tok",
+        currentPassword: "hunter2",
+      }),
+    );
+    expect(payload).not.toHaveProperty("mfaCode");
+  });
+
+  it("puts mfaCode on the PUT JSON when a salon admin changes email", () => {
+    const payload = buildUserProfileUpdate({
+      firstName: "Maria",
+      lastName: "Nails",
+      savedEmail: "old@studio.com",
+      email: "new@studio.com",
+      emailVerificationToken: "email-tok",
+      savedPhone: "+380501112233",
+      phone: "+380501112233",
+      roles: ["SALON_ADMIN"],
+      mfaCode: "123456",
+    });
+    expect(JSON.parse(JSON.stringify(payload))).toEqual(
+      expect.objectContaining({
+        email: "new@studio.com",
+        mfaCode: "123456",
+      }),
+    );
+    expect(payload).not.toHaveProperty("currentPassword");
+  });
+
+  it("omits step-up fields for non-salon-admin email changes", () => {
+    const payload = buildUserProfileUpdate({
+      firstName: "Maria",
+      lastName: "Nails",
+      savedEmail: "old@studio.com",
+      email: "new@studio.com",
+      emailVerificationToken: "email-tok",
+      savedPhone: "+380501112233",
+      phone: "+380501112233",
+      roles: ["USER"],
+      currentPassword: "hunter2",
+      mfaCode: "123456",
+    });
+    expect(payload).not.toHaveProperty("currentPassword");
+    expect(payload).not.toHaveProperty("mfaCode");
+  });
+
+  it("does not send step-up fields when a salon owner only updates a name", () => {
+    const payload = buildUserProfileUpdate({
+      firstName: "Maria",
+      lastName: "Nails",
+      savedEmail: "maria@studio.com",
+      email: "maria@studio.com",
+      savedPhone: "+380501112233",
+      phone: "+380501112233",
+      roles: ["SALON_OWNER"],
+      currentPassword: "hunter2",
+      mfaCode: "123456",
+    });
+    expect(payload).toEqual({ firstName: "Maria", lastName: "Nails" });
+  });
+
   it("includes phone and verification token only when phone changed", () => {
     expect(
       buildUserProfileUpdate({

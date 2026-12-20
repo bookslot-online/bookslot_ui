@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Mail, Phone } from "lucide-react";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
+import { requiresEmailChangeStepUp } from "@/lib/auth/jwtRoles";
 import { buildUserProfileUpdate, phoneChangePurpose } from "@/lib/users/buildUserProfileUpdate";
 import { fetchCurrentUser, isAccountSaveEnabled, updateCurrentUser } from "@/lib/users/meApi";
 import { AccountContactVerify, type AccountContactChannel } from "./AccountContactVerify";
@@ -13,6 +14,7 @@ export function AccountUserInfoForm() {
   const [lastName, setLastName] = useState("");
   const [savedEmail, setSavedEmail] = useState("");
   const [savedPhone, setSavedPhone] = useState("");
+  const [roles, setRoles] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [profileLoaded, setProfileLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -30,6 +32,7 @@ export function AccountUserInfoForm() {
         setLastName(u.lastName || "");
         setSavedEmail(u.email || "");
         setSavedPhone(u.phone || "");
+        setRoles(u.roles ?? []);
         setProfileLoaded(true);
       })
       .catch((e: unknown) => {
@@ -58,6 +61,7 @@ export function AccountUserInfoForm() {
           email: savedEmail,
           savedPhone,
           phone: savedPhone,
+          roles,
         }),
       );
       setOk(t.account.saved);
@@ -70,7 +74,12 @@ export function AccountUserInfoForm() {
     }
   };
 
-  const saveVerifiedContact = async (channel: AccountContactChannel, value: string, verificationToken: string) => {
+  const saveVerifiedContact = async (
+    channel: AccountContactChannel,
+    value: string,
+    verificationToken: string,
+    stepUp?: { currentPassword?: string; mfaCode?: string },
+  ) => {
     setContactSaving(true);
     setError(null);
     try {
@@ -83,6 +92,9 @@ export function AccountUserInfoForm() {
         savedPhone,
         phone: channel === "phone" ? value : savedPhone,
         phoneVerificationToken: channel === "phone" ? verificationToken : undefined,
+        roles,
+        currentPassword: stepUp?.currentPassword,
+        mfaCode: stepUp?.mfaCode,
       });
       await updateCurrentUser(payload);
       if (channel === "email") setSavedEmail(value);
@@ -158,9 +170,10 @@ export function AccountUserInfoForm() {
           phonePurpose={phoneChangePurpose(savedPhone)}
           currentEmail={savedEmail}
           currentPhone={savedPhone}
+          requireEmailStepUp={requiresEmailChangeStepUp(roles)}
           onCancel={() => setVerifyChannel(null)}
-          onVerified={({ value, verificationToken }) =>
-            saveVerifiedContact(verifyChannel, value, verificationToken)
+          onVerified={({ value, verificationToken, currentPassword, mfaCode }) =>
+            saveVerifiedContact(verifyChannel, value, verificationToken, { currentPassword, mfaCode })
           }
         />
       ) : null}

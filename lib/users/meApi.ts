@@ -26,6 +26,8 @@ export type UserMeUpdateBody = {
   emailVerificationToken?: string;
   phone?: string;
   phoneVerificationToken?: string;
+  currentPassword?: string;
+  mfaCode?: string;
   locale?: string;
   zoneId?: string;
   parameters?: Record<string, unknown>;

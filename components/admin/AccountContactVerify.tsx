@@ -40,7 +40,13 @@ type Props = {
   phonePurpose?: PhoneVerificationPurpose;
   currentEmail?: string;
   currentPhone?: string;
-  onVerified: (result: { value: string; verificationToken: string }) => void | Promise<void>;
+  requireEmailStepUp?: boolean;
+  onVerified: (result: {
+    value: string;
+    verificationToken: string;
+    currentPassword?: string;
+    mfaCode?: string;
+  }) => void | Promise<void>;
   onCancel: () => void;
 };
 
@@ -49,6 +55,7 @@ export function AccountContactVerify({
   phonePurpose = "CHANGE_PHONE",
   currentEmail,
   currentPhone,
+  requireEmailStepUp = false,
   onVerified,
   onCancel,
 }: Props) {
@@ -60,6 +67,8 @@ export function AccountContactVerify({
   const [value, setValue] = useState("");
   const [challengeId, setChallengeId] = useState<string | null>(null);
   const [code, setCode] = useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [mfaCode, setMfaCode] = useState("");
   const [pending, setPending] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [phoneFieldCommitted, setPhoneFieldCommitted] = useState(false);
@@ -159,13 +168,26 @@ export function AccountContactVerify({
       setActionError(channel === "email" ? copy.emailVerificationInvalidCode : copy.phoneVerificationInvalidCode);
       return;
     }
+    const stepUpPassword = currentPassword.trim();
+    const stepUpMfa = mfaCode.trim();
+    if (channel === "email" && requireEmailStepUp && !stepUpPassword && !stepUpMfa) {
+      setActionError(t.account.emailStepUpHint);
+      return;
+    }
     verifyInFlightRef.current = true;
     setPending(true);
     setActionError(null);
     try {
       if (channel === "email") {
         const data = await verifyEmailVerificationCode(challengeId, normalizedEmail, trimmedCode);
-        await Promise.resolve(onVerified({ value: data.email, verificationToken: data.verificationToken }));
+        await Promise.resolve(
+          onVerified({
+            value: data.email,
+            verificationToken: data.verificationToken,
+            currentPassword: stepUpPassword || undefined,
+            mfaCode: stepUpMfa || undefined,
+          }),
+        );
       } else {
         const data = await verifyPhoneVerificationCode(challengeId, normalizedPhone, trimmedCode);
         await Promise.resolve(onVerified({ value: data.phone, verificationToken: data.verificationToken }));
@@ -203,7 +225,21 @@ export function AccountContactVerify({
       verifyInFlightRef.current = false;
       setPending(false);
     }
-  }, [challengeId, channel, code, copy, normalizedEmail, normalizedPhone, onVerified, pending, t.auth.temporarilyLocked]);
+  }, [
+    challengeId,
+    channel,
+    code,
+    copy,
+    currentPassword,
+    mfaCode,
+    normalizedEmail,
+    normalizedPhone,
+    onVerified,
+    pending,
+    requireEmailStepUp,
+    t.account.emailStepUpHint,
+    t.auth.temporarilyLocked,
+  ]);
 
   const codeSentHint =
     channel === "email"
@@ -253,6 +289,30 @@ export function AccountContactVerify({
               placeholder={copy.mfaCodePlaceholder}
             />
           </label>
+          {channel === "email" && requireEmailStepUp ? (
+            <>
+              <p className="text-sm text-muted-foreground">{t.account.emailStepUpHint}</p>
+              <label className="block text-sm">
+                {t.account.currentPassword}
+                <input
+                  type="password"
+                  autoComplete="current-password"
+                  className="field-control focus-ring mt-1 w-full"
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                />
+              </label>
+              <label className="block text-sm">
+                {t.account.authenticatorOrRecoveryCode}
+                <input
+                  autoComplete="one-time-code"
+                  className="field-control focus-ring mt-1 w-full"
+                  value={mfaCode}
+                  onChange={(e) => setMfaCode(e.target.value)}
+                />
+              </label>
+            </>
+          ) : null}
         </>
       ) : null}
 
@@ -277,7 +337,11 @@ export function AccountContactVerify({
           <>
             <button
               type="button"
-              disabled={pending || code.length !== 6}
+              disabled={
+                pending ||
+                code.length !== 6 ||
+                (channel === "email" && requireEmailStepUp && !currentPassword.trim() && !mfaCode.trim())
+              }
               onClick={() => void verifyCode()}
               className="btn-primary focus-ring h-10 px-4 disabled:opacity-60"
             >
