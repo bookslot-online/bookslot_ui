@@ -10,7 +10,7 @@ export function clearAuthCookie() {
   document.cookie = "at=; Path=/; Max-Age=0; SameSite=Lax";
 }
 
-export function setAuthCookie(token: string, maxAgeSeconds = 7200) {
+export function setAuthCookie(token: string, maxAgeSeconds = 36000) {
   if (typeof document === "undefined") return;
   const secure = location.protocol === "https:" ? "; Secure" : "";
   document.cookie = `at=${token}; Path=/; Max-Age=${maxAgeSeconds}; SameSite=Lax${secure}`;

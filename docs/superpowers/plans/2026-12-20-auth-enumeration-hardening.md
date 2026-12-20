@@ -67,7 +67,7 @@ todos:
 3. **Gmail:** `UserEmailLookup` wraps `EmailIdentity.canonicalize`. Store `User.canonicalEmail`. Lookup: `findByCanonicalEmail` then fallback `findByEmail` (legacy rows). Register/OAuth/login/reset/OTP “already in use” use the lookup so `a.b+tag@googlemail.com` collides with `ab@gmail.com`.
 4. **check-availability:** public GET must **not** call `existsByEmail`. Always `emailAvailable=true` without a user lookup. Login/phone checks unchanged. Register still returns `EMAIL_TAKEN` (same copy as today). UI `checkEmailAvailability`: any non-OK except handled 429 must **not** return true (throw `ApiRequestError`).
 5. **Reset tokens:** random secret in the email URL; Mongo `_id` is not the secret; store SHA-256 hex (`BookslotClaimTokens.sha256Hex` or a tiny `PasswordResetTokens` helper in `service.users` — do not put auth tokens in the bookslot package if that mixes domains; prefer `com.panasiuk.pidkati.service.users.PasswordResetTokens` copying the sha256Hex pattern).
-6. **JWT TTL:** default `app.jwt.access-ttl-seconds` / `JWT_TTL_SECONDS` **7200** (2h), was 36000 (10h). UI `setAuthCookie` default maxAge **7200**. Leave localStorage + non-httpOnly `at` cookie as-is except TTL.
+6. **JWT TTL:** keep **36000** (10h). Denys rejected 2h (salon owners must not re-login every 2 hours). Do **not** implement httpOnly cookies in this wave. Leave localStorage + non-httpOnly `at` cookie. Document residual XSS.
 7. **Turnstile:** `app.captcha.enabled=false`; `failedAttemptsBeforeChallenge=3`; `LoginRequestDTO.captchaToken`; `TurnstileVerifier` HTTP siteverify; fail closed when enabled and verify fails/times out. UI widget only when server returns `CAPTCHA_REQUIRED` or `captchaRequired=true`.
 
 ## File map

@@ -30,12 +30,12 @@ describe("setAuthCookie", () => {
     vi.unstubAllGlobals();
   });
 
-  it("sets Max-Age=7200 by default", () => {
+  it("sets Max-Age=36000 by default", () => {
     const document = { cookie: "" };
     vi.stubGlobal("document", document);
     vi.stubGlobal("location", { protocol: "https:" });
     setAuthCookie("tok");
-    expect(document.cookie).toContain("Max-Age=7200");
+    expect(document.cookie).toContain("Max-Age=36000");
   });
 });
 

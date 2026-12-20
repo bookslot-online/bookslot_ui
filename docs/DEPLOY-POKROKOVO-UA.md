@@ -188,7 +188,7 @@ Spring у `prod` очікує змінні. Якщо Apple **не** потріб
 
 | Змінна | За замовчуванням |
 |--------|------------------|
-| `JWT_TTL_SECONDS` | `7200` (2 години; дефолт у коді **7200**, не 36000) |
+| `JWT_TTL_SECONDS` | `36000` (10 годин; дефолт у коді **36000**) |
 | `APP_CLIENT_IP_TRUST_CLOUDFLARE_HEADERS` | `true` (**уже** в ops після orange-cloud на `api`; не вимикай) |
 | `CAPTCHA_ENABLED` | `false` (Turnstile у коді; увімкни лише коли є site/secret ключі — не коміть їх) |
 | `BOOKSLOT_REGISTER_VERIFICATION_REQUIRED` | `true` |
