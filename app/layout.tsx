@@ -3,7 +3,7 @@ import { Plus_Jakarta_Sans } from "next/font/google";
 import Script from "next/script";
 import { Suspense } from "react";
 import "./globals.css";
-import { readRequestAppLocale, RootLocaleSync } from "@/components/layout/RootLocaleProviders";
+import { RootLocaleSync } from "@/components/layout/RootLocaleProviders";
 import { Providers } from "@/components/providers";
 import { EXTENSION_ATTR_STRIP_SCRIPT } from "@/lib/hydration/extensionAttrStripScript";
 import { THEME_BOOTSTRAP_SCRIPT } from "@/lib/theme/themeBootstrapScript";
@@ -32,10 +32,9 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const locale = await readRequestAppLocale();
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang={locale} className={`${brandFont.variable} h-full`} suppressHydrationWarning>
+    <html lang="uk" className={`${brandFont.variable} h-full`} suppressHydrationWarning>
       <head>
         <link rel="icon" href="/icon?v=png2" type="image/png" sizes="64x64" />
         <link rel="shortcut icon" href="/favicon.ico?v=bmp1" type="image/x-icon" sizes="32x32" />
@@ -48,7 +47,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           dangerouslySetInnerHTML={{ __html: EXTENSION_ATTR_STRIP_SCRIPT }}
         />
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP_SCRIPT }} />
-        <Providers initialLocale={locale}>
+        <Providers>
           <Suspense fallback={null}>
             <RootLocaleSync />
           </Suspense>

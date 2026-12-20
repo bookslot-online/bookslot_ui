@@ -17,7 +17,7 @@ export function Providers({
   initialLocale,
 }: {
   children: ReactNode;
-  initialLocale: AppLocale;
+  initialLocale?: AppLocale;
 }) {
   const [client] = useState(() => createAdminQueryClient());
   useEffect(() => {
