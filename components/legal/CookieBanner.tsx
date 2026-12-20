@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { Checkbox } from "@/components/ui/Checkbox";
@@ -58,9 +57,9 @@ export function CookieBanner() {
           <p className="text-sm font-semibold">{t.cookieBannerTitle}</p>
           <p className="mt-1 text-pretty text-sm leading-snug text-muted-foreground">{t.cookieBannerBody}</p>
           <p className="mt-2">
-            <Link href="/cookies" className="focus-ring rounded-sm text-sm underline-offset-4 hover:underline">
+            <a href="/cookies" className="focus-ring rounded-sm text-sm underline-offset-4 hover:underline">
               {t.cookiePolicyLink}
-            </Link>
+            </a>
           </p>
         </div>
 

@@ -22,7 +22,7 @@ import {
   alignHeroSlideLayouts,
   coverOverflow,
   defaultHeroSlideLayout,
-  heroFocusStyle,
+  heroCoverImageStyle,
   pointerToHeroFocusPercent,
   type HeroFit,
   type HeroSlideLayout,
@@ -44,8 +44,6 @@ function HeroSlide({
   priority,
   loop,
   fit = "contain",
-  focusX,
-  focusY,
   onEnded,
   onMediaSize,
 }: {
@@ -54,13 +52,9 @@ function HeroSlide({
   priority?: boolean;
   loop?: boolean;
   fit?: HeroFit;
-  focusX?: number;
-  focusY?: number;
   onEnded: () => void;
   onMediaSize?: (size: { width: number; height: number }) => void;
 }) {
-  const position = fit === "cover" ? heroFocusStyle(focusX ?? 50, focusY ?? 50) : undefined;
-
   if (isHeroVideo(src)) {
     return (
       <HeroBackgroundVideo
@@ -68,7 +62,6 @@ function HeroSlide({
         active={active}
         loop={loop}
         fit={fit}
-        style={position}
         onEnded={onEnded}
         onMediaSize={onMediaSize}
       />
@@ -80,7 +73,6 @@ function HeroSlide({
       src={src}
       alt=""
       fit={fit}
-      style={position}
       className={fit === "contain" ? "object-contain" : "object-cover"}
       priority={priority}
       sizes="100vw"
@@ -310,7 +302,15 @@ export function SalonHero({
                   <BookslotImage src={src} alt="" fit="cover" className="object-cover" sizes="100vw" />
                 </div>
               ) : null}
-              <div className="salon-hero-sharp" data-fit={layers.sharpFit}>
+              <div
+                className="salon-hero-sharp"
+                data-fit={layers.sharpFit}
+                style={
+                  layers.sharpFit === "cover"
+                    ? heroCoverImageStyle(layout.focusX, layout.focusY, layout.scale)
+                    : undefined
+                }
+              >
                 {heroLead && i === 0 && isHeroVideo(src) ? (
                   <HeroLeadPlayback
                     active={i === current}
@@ -330,8 +330,6 @@ export function SalonHero({
                     priority={i === 0}
                     loop={count < 2}
                     fit={layers.sharpFit}
-                    focusX={layout.focusX}
-                    focusY={layout.focusY}
                     onMediaSize={(size) => {
                       naturalSizeRef.current[i] = size;
                     }}

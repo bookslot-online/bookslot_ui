@@ -377,19 +377,19 @@ export function RegisterForm() {
           error={termsError}
         >
           {copy.registerConsent.split("{terms}")[0]}
-          <Link
+          <a
             href="/terms"
             className="focus-ring rounded-sm font-medium text-[var(--accent)] underline-offset-4 hover:underline"
           >
             {copy.registerConsentTerms}
-          </Link>
+          </a>
           {copy.registerConsent.split("{terms}")[1]?.split("{privacy}")[0]}
-          <Link
+          <a
             href="/privacy"
             className="focus-ring rounded-sm font-medium text-[var(--accent)] underline-offset-4 hover:underline"
           >
             {copy.registerConsentPrivacy}
-          </Link>
+          </a>
           {copy.registerConsent.split("{privacy}")[1]}
         </ConsentCheckbox>
         <button

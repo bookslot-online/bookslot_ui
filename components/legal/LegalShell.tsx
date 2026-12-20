@@ -1,7 +1,6 @@
 "use client";
 
 import type { ReactNode } from "react";
-import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
@@ -57,10 +56,10 @@ export function LegalShell({
     <div className="auth-mesh min-h-screen">
       <article lang={locale} className="mx-auto max-w-2xl px-4 py-12">
         <p>
-          <Link href="/" className="btn-primary focus-ring min-h-11">
+          <a href="/" className="btn-primary focus-ring min-h-11">
             <ArrowLeft className="size-4" aria-hidden />
             {t.backHome}
-          </Link>
+          </a>
         </p>
         <h1 className="mt-6 text-3xl font-semibold tracking-tight">{title}</h1>
         <p className="mt-2 text-sm text-muted-foreground">
@@ -72,13 +71,13 @@ export function LegalShell({
           <p className="mt-1">{t.imprintAddress}</p>
           <nav className="mt-4 flex flex-wrap gap-x-4 gap-y-2" aria-label={t.legalNavLabel}>
             {LEGAL_PAGE_LINKS.filter((item) => item.href !== pathname).map((item) => (
-              <Link
+              <a
                 key={item.href}
                 href={item.href}
                 className="focus-ring rounded-sm text-foreground underline-offset-4 hover:underline"
               >
                 {t[item.titleKey]}
-              </Link>
+              </a>
             ))}
           </nav>
         </footer>

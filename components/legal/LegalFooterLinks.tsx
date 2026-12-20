@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import type { AppLocale } from "@/lib/i18n/locales";
 import { LEGAL_PAGE_LINKS, legalStrings } from "@/lib/i18n/legal-strings";
@@ -26,13 +25,13 @@ export function LegalFooterLinks({
       }
     >
       {LEGAL_PAGE_LINKS.map((item) => (
-        <Link
+        <a
           key={item.href}
           href={item.href}
           className="focus-ring rounded-sm underline-offset-4 hover:underline hover:text-foreground"
         >
           {t[item.titleKey]}
-        </Link>
+        </a>
       ))}
     </nav>
   );

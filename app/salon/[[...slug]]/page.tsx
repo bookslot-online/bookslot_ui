@@ -61,7 +61,6 @@ export default async function SalonPage() {
             src={lead.src}
             loop={lead.loop}
             fit={lead.fit}
-            objectPosition={lead.objectPosition}
           />
         ) : null
       }

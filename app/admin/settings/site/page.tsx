@@ -107,6 +107,8 @@ function SettingsSection({
   );
 }
 
+const SAVED_NOTICE_MS = 2400;
+
 export default function AdminSiteSettingsPage() {
   const workspaceId = currentAdminWorkspaceId();
   const { locale } = useAppLocale();
@@ -154,6 +156,7 @@ export default function AdminSiteSettingsPage() {
   const [heroBusy, setHeroBusy] = useState(false);
   const heroSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const heroLayoutTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const savedClearTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingHeroRef = useRef<string[] | null>(null);
   const pendingCopyRef = useRef<{ x: number; y: number } | null>(null);
   const [logoPath, setLogoPath] = useState("");
@@ -169,11 +172,28 @@ export default function AdminSiteSettingsPage() {
   const [heldPatch, setHeldPatch] = useState<Partial<WorkspaceAdminDto> | null>(null);
   const [jobOpenNonce, setJobOpenNonce] = useState(0);
   const [cleanDraft, setCleanDraft] = useState<string | null>(null);
+  const [activeSection, setActiveSection] = useState("site-profile");
 
   function revealTranslationJob(queued?: boolean) {
     if (queued) setJobOpenNonce((n) => n + 1);
   }
-  const [activeSection, setActiveSection] = useState("site-profile");
+
+  function clearSavedNotice() {
+    if (savedClearTimer.current) {
+      window.clearTimeout(savedClearTimer.current);
+      savedClearTimer.current = null;
+    }
+    setSaved(false);
+  }
+
+  function markSaved() {
+    setSaved(true);
+    if (savedClearTimer.current) window.clearTimeout(savedClearTimer.current);
+    savedClearTimer.current = window.setTimeout(() => {
+      setSaved(false);
+      savedClearTimer.current = null;
+    }, SAVED_NOTICE_MS);
+  }
 
   useLayoutEffect(() => {
     const w = workspaceQuery.data;
@@ -306,6 +326,7 @@ export default function AdminSiteSettingsPage() {
   }
 
   function persistHeroPaths(next: string[]) {
+    clearSavedNotice();
     const layouts = remapHeroSlideLayouts(heroPaths, heroSlideLayouts, next);
     setHeroPaths(next);
     setHeroSlideLayouts(layouts);
@@ -324,7 +345,7 @@ export default function AdminSiteSettingsPage() {
           const paths = w.heroAssetPaths?.length ? w.heroAssetPaths : w.heroAssetPath ? [w.heroAssetPath] : [];
           setHeroPaths(paths);
           setHeroSlideLayouts(alignHeroSlideLayouts(paths.length, w.heroSlideLayouts));
-          setSaved(true);
+          markSaved();
         })
         .catch((err: unknown) => {
           setError(err instanceof Error ? err.message : "save_failed");
@@ -333,6 +354,7 @@ export default function AdminSiteSettingsPage() {
   }
 
   function scheduleHeroLayoutSave(point: { x: number; y: number }) {
+    clearSavedNotice();
     pendingCopyRef.current = point;
     if (heroLayoutTimer.current) window.clearTimeout(heroLayoutTimer.current);
     heroLayoutTimer.current = setTimeout(() => {
@@ -346,12 +368,12 @@ export default function AdminSiteSettingsPage() {
           if (pendingCopyRef.current) return;
           if (!heroCopyPatchEchoed(w, next)) {
             setError("save_failed");
-            setSaved(false);
+            clearSavedNotice();
             return;
           }
           setHeroCopyX(normalizeHeroCopyPercent(w.heroCopyX, next.x));
           setHeroCopyY(normalizeHeroCopyPercent(w.heroCopyY, next.y));
-          setSaved(true);
+          markSaved();
         })
         .catch((err: unknown) => {
           setError(err instanceof Error ? err.message : "save_failed");
@@ -360,12 +382,13 @@ export default function AdminSiteSettingsPage() {
   }
 
   function scheduleHeroSlideLayoutSave(nextLayouts: HeroSlideLayout[]) {
+    clearSavedNotice();
     if (heroLayoutTimer.current) window.clearTimeout(heroLayoutTimer.current);
     heroLayoutTimer.current = setTimeout(() => {
       void patchAdminWorkspace(workspaceId, { heroSlideLayouts: nextLayouts })
         .then((w) => {
           setHeroSlideLayouts(alignHeroSlideLayouts(heroPaths.length, w.heroSlideLayouts));
-          setSaved(true);
+          markSaved();
         })
         .catch((err: unknown) => {
           setError(err instanceof Error ? err.message : "save_failed");
@@ -404,6 +427,7 @@ export default function AdminSiteSettingsPage() {
   useEffect(() => () => {
     if (heroSaveTimer.current) window.clearTimeout(heroSaveTimer.current);
     if (heroLayoutTimer.current) window.clearTimeout(heroLayoutTimer.current);
+    if (savedClearTimer.current) window.clearTimeout(savedClearTimer.current);
   }, []);
 
   async function persist(patch: Partial<WorkspaceAdminDto>) {
@@ -483,14 +507,19 @@ export default function AdminSiteSettingsPage() {
   const dirty = cleanDraft !== null && draftSnapshot !== cleanDraft;
   const leaveGuard = useUnsavedNavigationGuard(dirty);
 
+  useEffect(() => {
+    if (!dirty) return;
+    clearSavedNotice();
+  }, [dirty]);
+
   async function saveProfile(): Promise<boolean> {
     setError(null);
-    setSaved(false);
+    clearSavedNotice();
     setCopyPending(true);
     const patch = siteCopyPatch();
     try {
       const savedWs = await persist(patch);
-      setSaved(true);
+      markSaved();
       setCleanDraft(draftSnapshot);
       revealTranslationJob(savedWs.translationQueued);
       return true;
@@ -537,7 +566,7 @@ export default function AdminSiteSettingsPage() {
       });
       setPolicyOpen(false);
       setHeldPatch(null);
-      setSaved(true);
+      markSaved();
       setCleanDraft(draftSnapshot);
       revealTranslationJob(savedWs.translationQueued);
       const href = leaveGuard.consumeHref();
@@ -564,7 +593,7 @@ export default function AdminSiteSettingsPage() {
   ];
 
   return (
-    <div className="site-profile-page mx-auto max-w-4xl space-y-5 pb-6">
+    <div className="site-profile-page mx-auto max-w-4xl space-y-5 pb-36 sm:pb-28">
       <header className="space-y-2 px-0.5">
         <h1 className="text-2xl font-semibold tracking-tight">{heading}</h1>
         <p className="text-sm text-muted-foreground">
@@ -666,7 +695,7 @@ export default function AdminSiteSettingsPage() {
               void uploadWorkspaceLogo(workspaceId, cropped)
                 .then((w) => {
                   setLogoPath(w.logoAssetPath ?? "");
-                  setSaved(true);
+                  markSaved();
                 })
                 .catch((err: unknown) => {
                   setError(err instanceof Error ? err.message : "upload_failed");
@@ -738,7 +767,7 @@ export default function AdminSiteSettingsPage() {
           pending={copyPending}
           onSave={async (payload) => {
             setError(null);
-            setSaved(false);
+            clearSavedNotice();
             setCopyPending(true);
             const patch: Partial<WorkspaceAdminDto> = {
               ...siteCopyPatch(payload),
@@ -746,7 +775,7 @@ export default function AdminSiteSettingsPage() {
             };
             try {
               const savedWs = await persist(patch);
-              setSaved(true);
+              markSaved();
               setCleanDraft(draftSnapshot);
               revealTranslationJob(savedWs.translationQueued);
             } catch (err) {
@@ -989,7 +1018,7 @@ export default function AdminSiteSettingsPage() {
                     : [];
                 setHeroPaths(paths);
                 setHeroSlideLayouts(alignHeroSlideLayouts(paths.length, latest.heroSlideLayouts));
-                setSaved(true);
+                markSaved();
               } catch (err: unknown) {
                 setError(err instanceof Error ? err.message : "upload_failed");
               } finally {

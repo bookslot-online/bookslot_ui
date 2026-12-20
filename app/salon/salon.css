@@ -346,6 +346,20 @@ html.dark:has(.salon-page) body {
   z-index: 1;
 }
 
+/*
+  Cover always overflows both axes (not only the object-fit leftover).
+  Otherwise a landscape pan in admin only changes X, and a phone crop
+  (vertical leftover) never moves.
+*/
+.salon-hero-sharp[data-fit="cover"] {
+  --hero-cover-span: 1.35;
+  inset: auto;
+  width: calc(100% * var(--photo-zoom, 1) * var(--hero-cover-span));
+  height: calc(100% * var(--photo-zoom, 1) * var(--hero-cover-span));
+  left: calc(var(--photo-focus-x, 50%) * (1 - var(--photo-zoom, 1) * var(--hero-cover-span)));
+  top: calc(var(--photo-focus-y, 50%) * (1 - var(--photo-zoom, 1) * var(--hero-cover-span)));
+}
+
 .salon-hero-sharp img,
 .salon-hero-sharp video {
   object-fit: contain;

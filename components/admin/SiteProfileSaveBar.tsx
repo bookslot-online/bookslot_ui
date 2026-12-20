@@ -19,24 +19,26 @@ export function SiteProfileSaveBar({
 }) {
   return (
     <div className="site-profile-save-dock">
-    <div className="site-profile-save-bar glass-panel-strong">
-      <p className="site-profile-save-status" role="status" aria-live="polite">
-        {error ? <span className="text-red-600">{error}</span> : null}
-        {!error && saved ? <span className="text-emerald-600">{savedLabel}</span> : null}
-        {!error && !saved ? <span className="sr-only">{saveLabel}</span> : null}
-      </p>
-      <div className="site-profile-save-actions">
-        <button
-          type="submit"
-          form="salon-profile-form"
-          disabled={pending}
-          className="btn-primary min-h-11 w-full disabled:opacity-50 sm:w-auto"
-        >
-          {pending ? savingLabel : saveLabel}
-        </button>
-        {extra}
+      <div className="site-profile-save-bar glass-panel-strong">
+        <p className="site-profile-save-status" role="status" aria-live="polite">
+          {error ? <span className="site-profile-save-status-chip is-error">{error}</span> : null}
+          {!error && saved ? (
+            <span className="site-profile-save-status-chip is-ok">{savedLabel}</span>
+          ) : null}
+          {!error && !saved ? <span className="sr-only">{saveLabel}</span> : null}
+        </p>
+        <div className="site-profile-save-actions">
+          <button
+            type="submit"
+            form="salon-profile-form"
+            disabled={pending}
+            className="btn-primary disabled:opacity-50"
+          >
+            {pending ? savingLabel : saveLabel}
+          </button>
+          {extra}
+        </div>
       </div>
-    </div>
     </div>
   );
 }

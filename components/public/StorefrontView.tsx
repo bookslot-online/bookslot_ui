@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, type ReactNode } from "react";
-import Link from "next/link";
 import {
   clearSalonBrandThemeVars,
   publishSalonBrandThemeVars,
@@ -187,17 +186,17 @@ export function StorefrontView({
               <p>{footer.copyright}</p>
               <p>{footer.operatorLine}</p>
               <p>
-                <Link href="/report" className="focus-ring rounded-sm underline-offset-4 hover:underline hover:text-foreground">
+                <a href="/report" className="focus-ring rounded-sm underline-offset-4 hover:underline hover:text-foreground">
                   {legal.reportTitle}
-                </Link>
+                </a>
                 {" · "}
-                <Link href="/terms" className="focus-ring rounded-sm underline-offset-4 hover:underline hover:text-foreground">
+                <a href="/terms" className="focus-ring rounded-sm underline-offset-4 hover:underline hover:text-foreground">
                   {legal.termsTitle}
-                </Link>
+                </a>
                 {" · "}
-                <Link href="/privacy" className="focus-ring rounded-sm underline-offset-4 hover:underline hover:text-foreground">
+                <a href="/privacy" className="focus-ring rounded-sm underline-offset-4 hover:underline hover:text-foreground">
                   {legal.privacyTitle}
-                </Link>
+                </a>
               </p>
             </div>
           </div>

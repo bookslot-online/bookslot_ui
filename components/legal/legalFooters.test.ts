@@ -32,4 +32,19 @@ describe("platform and salon footers", () => {
     expect(src).toContain("salonFooterCopy");
     expect(src).toContain("/report");
   });
+
+  it("storefront and legal chrome use document anchors, not next/link", () => {
+    const storefront = readFileSync(join(root, "components/public/StorefrontView.tsx"), "utf8");
+    const footer = readFileSync(join(root, "components/legal/LegalFooterLinks.tsx"), "utf8");
+    const shell = readFileSync(join(root, "components/legal/LegalShell.tsx"), "utf8");
+    const cookies = readFileSync(join(root, "components/legal/CookieBanner.tsx"), "utf8");
+    expect(storefront).not.toMatch(/<Link href="\/(terms|privacy|report)"/);
+    expect(storefront).toMatch(/<a href="\/terms"/);
+    expect(footer).not.toContain('from "next/link"');
+    expect(footer).toContain("<a");
+    expect(shell).not.toMatch(/<Link href=/);
+    expect(shell).toMatch(/<a href="\/"/);
+    expect(cookies).not.toMatch(/<Link href="\/cookies"/);
+    expect(cookies).toMatch(/<a href="\/cookies"/);
+  });
 });

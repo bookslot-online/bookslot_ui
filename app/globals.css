@@ -2376,29 +2376,76 @@ html.light input[type="number"]::-webkit-outer-spin-button {
 .site-profile-save-dock {
   position: fixed;
   z-index: 40;
-  inset-inline: 1rem;
+  inset-inline: 0.75rem;
   bottom: max(0.75rem, env(safe-area-inset-bottom));
   display: flex;
-  justify-content: flex-end;
+  justify-content: stretch;
   pointer-events: none;
 }
 
 .site-profile-save-bar {
   pointer-events: auto;
+  position: relative;
   width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  padding: 0.85rem 1rem;
-  border-radius: 1.25rem;
+  padding: 0.65rem;
+  border-radius: 1.15rem;
 }
 
 .site-profile-save-status {
-  font-size: 0.875rem;
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(100% + 0.4rem);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
 }
 
 .site-profile-save-status:not(:has(span:not(.sr-only))) {
   display: none;
+}
+
+.site-profile-save-status-chip {
+  max-width: min(100%, 22rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  background: var(--surface-strong);
+  backdrop-filter: blur(16px) saturate(1.15);
+  border: 1px solid color-mix(in srgb, var(--surface-border) 80%, transparent);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+  animation: site-profile-save-status-in 180ms ease-out;
+}
+
+.site-profile-save-status-chip.is-ok {
+  color: #059669;
+}
+
+.site-profile-save-status-chip.is-error {
+  color: #dc2626;
+  white-space: normal;
+}
+
+.dark .site-profile-save-status-chip.is-ok {
+  color: #34d399;
+}
+
+.dark .site-profile-save-status-chip.is-error {
+  color: #f87171;
+}
+
+@keyframes site-profile-save-status-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .site-profile-save-actions {
@@ -2407,6 +2454,7 @@ html.light input[type="number"]::-webkit-outer-spin-button {
   gap: 0.5rem;
 }
 
+.site-profile-save-actions .btn-primary,
 .site-profile-save-actions .btn-secondary {
   min-height: 2.75rem;
   width: 100%;
@@ -2419,13 +2467,18 @@ html.light input[type="number"]::-webkit-outer-spin-button {
 
   .site-profile-save-actions {
     flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    align-items: center;
+    flex-wrap: nowrap;
+    align-items: stretch;
+  }
+
+  .site-profile-save-actions .btn-primary {
+    flex: 1 1 auto;
   }
 
   .site-profile-save-actions .btn-secondary {
+    flex: 0 1 auto;
     width: auto;
+    white-space: nowrap;
   }
 }
 
@@ -2433,29 +2486,34 @@ html.light input[type="number"]::-webkit-outer-spin-button {
   .site-profile-save-dock {
     inset-inline-start: 16rem;
     inset-inline-end: 1.5rem;
-    bottom: 1.5rem;
+    bottom: 1.25rem;
     justify-content: flex-end;
   }
 
   .site-profile-save-bar {
-    width: fit-content;
-    max-width: min(28rem, 100%);
-    flex: 0 0 auto;
-    flex-direction: row;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.5rem 0.55rem 0.5rem 0.9rem;
+    width: auto;
+    max-width: min(36rem, 100%);
+    padding: 0.45rem;
+  }
+
+  .site-profile-save-status {
+    justify-content: flex-end;
   }
 
   .site-profile-save-actions .btn-primary,
   .site-profile-save-actions .btn-secondary {
     width: auto;
-    min-height: 2.5rem;
+    min-height: 2.75rem;
+    white-space: nowrap;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .site-profile-nav-chip {
     transition: none;
+  }
+
+  .site-profile-save-status-chip {
+    animation: none;
   }
 }
