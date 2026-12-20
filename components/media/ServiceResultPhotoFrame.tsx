@@ -5,9 +5,9 @@ import { ServiceResultVideo } from "@/components/media/ServiceResultVideo";
 import { isHeroVideo } from "@/lib/bookslot/assetUrl";
 import {
   sanitizeServiceResultPhotoLayout,
-  serviceResultPhotoZoomStyle,
   type ServiceResultPhotoLayout,
 } from "@/lib/bookslot/serviceResultPhotoLayout";
+import { heroCoverClass } from "@/lib/csp/styleClasses";
 
 export function ServiceResultPhotoFrame({
   src,
@@ -29,18 +29,17 @@ export function ServiceResultPhotoFrame({
   warm?: boolean;
 }) {
   const normalized = sanitizeServiceResultPhotoLayout(layout);
-  const objectPosition = `${normalized.focusX}% ${normalized.focusY}%`;
+  const coverClass = heroCoverClass(normalized.focusX, normalized.focusY, normalized.scale);
   const isBlob = src.startsWith("blob:");
   const video = isHeroVideo(src);
 
   return (
     <div className={`absolute inset-0 overflow-hidden ${className ?? ""}`}>
-      <div className="absolute inset-0" style={serviceResultPhotoZoomStyle(normalized)}>
+      <div className={`absolute inset-0 ${coverClass}`}>
         {video ? (
           <ServiceResultVideo
             src={src}
-            className="absolute inset-0 size-full object-cover"
-            style={{ objectPosition }}
+            className={`absolute inset-0 size-full object-cover ${coverClass}`}
             autoPlay={autoPlay}
             warm={warm}
             onLoad={onLoad}
@@ -50,8 +49,7 @@ export function ServiceResultPhotoFrame({
           <img
             src={src}
             alt={alt}
-            className="absolute inset-0 size-full object-cover"
-            style={{ objectPosition }}
+            className={`absolute inset-0 size-full object-cover ${coverClass}`}
             draggable={false}
             onLoad={(event) => {
               const width = event.currentTarget.naturalWidth;
@@ -65,7 +63,7 @@ export function ServiceResultPhotoFrame({
             alt={alt}
             fit="cover"
             sizes={sizes}
-            style={{ objectPosition }}
+            className={coverClass}
             onLoad={onLoad}
           />
         )}

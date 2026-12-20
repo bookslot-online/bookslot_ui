@@ -251,20 +251,19 @@ export function CircularLogoCropDialog({
               alt=""
               draggable={false}
               onLoad={(event) => onImageLoad(event.currentTarget)}
-              className="absolute max-w-none select-none"
-              style={{
-                width: imageWidth,
-                height: imageHeight,
-                left: imageLeft,
-                top: imageTop,
-              }}
+              className="sr-only"
             />
-            <div
-              className="pointer-events-none absolute inset-0 rounded-full"
-              style={{
-                boxShadow: `inset 0 0 0 2px color-mix(in srgb, ${accent} 88%, white)`,
-              }}
-            />
+            <svg className="pointer-events-none absolute inset-0 size-full" aria-hidden>
+              <image
+                href={objectUrl}
+                x={imageLeft}
+                y={imageTop}
+                width={imageWidth}
+                height={imageHeight}
+                preserveAspectRatio="none"
+              />
+            </svg>
+            <div className="logo-crop-ring pointer-events-none absolute inset-0 rounded-full" />
             {!stageTouched ? (
               <p className="logo-crop-stage-hint">{copy.dragHint}</p>
             ) : null}

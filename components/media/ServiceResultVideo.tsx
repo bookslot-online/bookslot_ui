@@ -1,13 +1,12 @@
 "use client";
 
-import { useLayoutEffect, useRef, type CSSProperties } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { resolveBookslotSrc } from "@/lib/bookslot/assetUrl";
 import { bindServiceResultVideo } from "@/lib/bookslot/heroVideoPlayback";
 
 export function ServiceResultVideo({
   src,
   className,
-  style,
   autoPlay = false,
   warm = false,
   loop = true,
@@ -15,7 +14,6 @@ export function ServiceResultVideo({
 }: {
   src: string;
   className?: string;
-  style?: CSSProperties;
   autoPlay?: boolean;
   /** Decode and buffer this clip so the next carousel step can start without waiting. */
   warm?: boolean;
@@ -48,7 +46,6 @@ export function ServiceResultVideo({
       ref={ref}
       src={resolveBookslotSrc(src)}
       className={`bookslot-result-video ${className ?? ""}`}
-      style={style}
       muted
       playsInline
       loop={loop}

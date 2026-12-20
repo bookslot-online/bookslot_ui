@@ -49,8 +49,9 @@ import { onboardingBrandPatch } from "@/lib/bookslot/onboardingCopy";
 import { pickLocalized } from "@/lib/bookslot/localized";
 import { writeTranslationJobDismissed } from "@/lib/bookslot/translationJobUi";
 import { fetchAdminWorkspace, patchAdminWorkspace, type WorkspaceAdminDto } from "@/lib/bookslot/workspaceAdminApi";
-import { salonThemeStyle, workspaceBrandColors } from "@/lib/theme/salonAccent";
+import { workspaceBrandColors } from "@/lib/theme/salonAccent";
 import { AccountMenu } from "@/components/platform/AccountMenu";
+import { BrandThemeLink } from "@/components/theme/BrandThemeLink";
 import { PlatformWordmark } from "@/components/platform/PlatformHeader";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { onboardingStrings } from "@/lib/i18n/onboarding-strings";
@@ -472,8 +473,8 @@ export function OnboardingWizard() {
   return (
     <div
       className={`mx-auto flex min-h-screen max-w-lg flex-col px-4 py-5${workspace ? " salon-brand-themed" : ""}`}
-      style={workspace ? salonThemeStyle(workspaceBrandColors(workspace)) : undefined}
     >
+      {workspace ? <BrandThemeLink colors={workspaceBrandColors(workspace)} /> : null}
       <header className="flex items-center justify-between gap-4">
         <PlatformWordmark label={copy.brandLabel} className="h-8" />
         <AccountMenu />
@@ -487,11 +488,7 @@ export function OnboardingWizard() {
           return (
             <li key={label} className="min-w-0">
               <div
-                className="h-2 rounded-full"
-                style={{
-                  background: current || done ? "var(--accent)" : "color-mix(in srgb, var(--accent) 22%, transparent)",
-                  opacity: current || done ? 1 : 0.5,
-                }}
+                className={`h-2 rounded-full ${current || done ? "onboarding-step-dot-active" : "onboarding-step-dot"}`}
               />
               <span className="mt-2 hidden truncate text-[10px] text-muted-foreground sm:block">{label}</span>
             </li>

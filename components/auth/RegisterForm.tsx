@@ -196,7 +196,6 @@ export function RegisterForm() {
       }),
     );
     const data = (await res.json().catch(() => ({}))) as {
-      accessToken?: string;
       locale?: string;
       user?: { locale?: string };
       error?: string;

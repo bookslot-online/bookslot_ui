@@ -236,8 +236,8 @@ export function BusyBlockDialog({
           <p className="text-sm text-muted-foreground">
             {kind === "reservation" ? t.admin.eventKindReservationHint : t.admin.busyBlockHint}
           </p>
-          {error ? <p className="text-sm" style={{ color: "var(--danger)" }}>{error}</p> : null}
-          {formError ? <p className="text-sm" style={{ color: "var(--danger)" }}>{formError}</p> : null}
+          {error ? <p className="text-sm text-danger">{error}</p> : null}
+          {formError ? <p className="text-sm text-danger">{formError}</p> : null}
           {kind === "reservation" ? (
             <>
               <div className="block text-sm text-foreground">
@@ -397,7 +397,7 @@ export function BusyBlockDialog({
               />
             </label>
           </div>
-          {timeError ? <p className="text-sm" style={{ color: "var(--danger)" }}>{timeError}</p> : null}
+          {timeError ? <p className="text-sm text-danger">{timeError}</p> : null}
           {kind === "busy" ? (
             <>
               <label className="block text-sm text-foreground">

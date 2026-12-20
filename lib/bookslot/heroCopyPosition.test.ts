@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { heroCopyStackClass } from "@/lib/csp/styleClasses";
 import {
   HERO_COPY_DEFAULT_X,
   HERO_COPY_DEFAULT_Y,
@@ -30,6 +31,8 @@ describe("heroCopyPosition", () => {
       translate: "-100% -82%",
     });
     expect(heroCopyStackStyle(50, 50)).not.toHaveProperty("transform");
+    expect(heroCopyStackClass(0, 0)).toContain("hero-copy-x-0");
+    expect(heroCopyStackClass(100, 82)).toBe("hero-copy-stack hero-copy-x-100 hero-copy-y-82");
   });
 
   it("inverts pointer movement into percents", () => {

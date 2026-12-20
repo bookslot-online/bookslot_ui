@@ -17,6 +17,8 @@ describe("heroAutoplaySrcDoc", () => {
     expect(html).toContain("webkit-playsinline");
     expect(html).toContain('src="/api/v1/bookslot/public/portfolio-files/ws/clip.mp4"');
     expect(html).toContain(" loop");
+    expect(html).toContain("hero-autoplay-video");
+    expect(html).not.toContain("style=");
   });
 
   it("escapes quotes in the media URL", () => {

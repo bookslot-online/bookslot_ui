@@ -32,7 +32,7 @@ function contentSecurityPolicy(enforceHttps: boolean): string {
     IMG_SRC,
     MEDIA_SRC,
     "font-src 'self' https://fonts.gstatic.com data:",
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "style-src 'self' https://fonts.googleapis.com",
     `script-src 'self' ${SCRIPT_SRC_HASHES} https://maps.googleapis.com https://maps.gstatic.com https://challenges.cloudflare.com`,
     "frame-src 'self' https://challenges.cloudflare.com",
     `connect-src 'self' https://bookslot.online https://*.bookslot.online${connectLocal} https://maps.googleapis.com https://maps.gstatic.com`,

@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { Mail } from "lucide-react";
 import type { AppLocale } from "@/lib/i18n/locales";
@@ -46,7 +46,7 @@ export function PlatformLanding({
     <div className="auth-mesh min-h-screen" lang={locale}>
       <PlatformHeader
         actions={
-          <Link href="/onboarding" className="btn-primary btn-primary--invite" style={{ "--invite-delay": "0.8s" } as CSSProperties}>
+          <Link href="/onboarding" className="btn-primary btn-primary--invite invite-delay-08">
             {copy.navCta}
           </Link>
         }
@@ -63,7 +63,7 @@ export function PlatformLanding({
               {copy.subtitle}
             </p>
             <div className="mt-8 flex flex-col gap-4 sm:flex-row">
-              <Link href="/onboarding" className="btn-primary btn-primary--invite w-full sm:w-auto" style={{ "--invite-delay": "0.15s" } as CSSProperties}>
+              <Link href="/onboarding" className="btn-primary btn-primary--invite invite-delay-015 w-full sm:w-auto">
                 {copy.heroCta}
               </Link>
               <a
@@ -99,7 +99,7 @@ export function PlatformLanding({
             <p className="mt-2 text-sm text-muted-foreground">{copy.priceNote}</p>
             <p className="mt-1 text-sm text-muted-foreground">{copy.priceNoCard}</p>
             <p className="mt-1 text-sm text-muted-foreground">{copy.priceTrial}</p>
-            <Link href="/onboarding" className="btn-primary btn-primary--invite mt-8" style={{ "--invite-delay": "1.6s" } as CSSProperties}>
+            <Link href="/onboarding" className="btn-primary btn-primary--invite invite-delay-16 mt-8">
               {copy.heroCta}
             </Link>
           </div>

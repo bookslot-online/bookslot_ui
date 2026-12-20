@@ -21,13 +21,13 @@ describe("landing Create a site invite animation", () => {
     const invites = src.match(/btn-primary--invite/g) ?? [];
     expect(invites).toHaveLength(3);
     expect(src).toMatch(
-      /<Link href="\/onboarding" className="btn-primary btn-primary--invite" style=\{\{ "--invite-delay": "0\.8s" \}/,
+      /<Link href="\/onboarding" className="btn-primary btn-primary--invite invite-delay-08"/,
     );
     expect(src).toMatch(
-      /<Link href="\/onboarding" className="btn-primary btn-primary--invite w-full sm:w-auto" style=\{\{ "--invite-delay": "0\.15s" \}/,
+      /<Link href="\/onboarding" className="btn-primary btn-primary--invite invite-delay-015 w-full sm:w-auto"/,
     );
     expect(src).toMatch(
-      /<Link href="\/onboarding" className="btn-primary btn-primary--invite mt-8" style=\{\{ "--invite-delay": "1\.6s" \}/,
+      /<Link href="\/onboarding" className="btn-primary btn-primary--invite invite-delay-16 mt-8"/,
     );
     expect(src).toMatch(/<Link href="\/onboarding">\{copy\.navCta\}<\/Link>/);
   });

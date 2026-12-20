@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useMemo, useRef, type CSSProperties } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import { resolveBookslotSrc } from "@/lib/bookslot/assetUrl";
 import { heroAutoplaySrcDoc } from "@/lib/bookslot/heroAutoplaySrcDoc";
 import { bindMutedHeroVideoAutoplay, primeMutedHeroVideo } from "@/lib/bookslot/heroVideoPlayback";
@@ -11,7 +11,6 @@ export function HeroBackgroundVideo({
   active,
   loop,
   fit = "contain",
-  style,
   onEnded,
   onMediaSize,
 }: {
@@ -19,7 +18,6 @@ export function HeroBackgroundVideo({
   active: boolean;
   loop?: boolean;
   fit?: HeroFit;
-  style?: CSSProperties;
   onEnded: () => void;
   onMediaSize?: (size: { width: number; height: number }) => void;
 }) {
@@ -30,16 +28,14 @@ export function HeroBackgroundVideo({
   onMediaSizeRef.current = onMediaSize;
 
   const srcUrl = resolveBookslotSrc(src);
-  const objectPosition = typeof style?.objectPosition === "string" ? style.objectPosition : undefined;
   const markup = useMemo(
     () =>
       heroAutoplaySrcDoc({
         src: srcUrl,
         objectFit: fit === "cover" ? "cover" : "contain",
-        objectPosition,
         loop,
       }),
-    [srcUrl, fit, objectPosition, loop],
+    [srcUrl, fit, loop],
   );
 
   useLayoutEffect(() => {
@@ -69,7 +65,6 @@ export function HeroBackgroundVideo({
     <div
       ref={hostRef}
       className="absolute inset-0 size-full"
-      style={style}
       suppressHydrationWarning
       dangerouslySetInnerHTML={{ __html: markup }}
     />

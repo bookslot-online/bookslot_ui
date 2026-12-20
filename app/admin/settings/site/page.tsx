@@ -7,6 +7,7 @@ import { CurrencySelect } from "@/components/bookslot/CurrencySelect";
 import { DEFAULT_SERVICE_CURRENCY, normalizeCurrency } from "@/lib/bookslot/currency";
 import { ImageIcon, Palette, Phone, Share2, Upload, UserRound, Wallet } from "lucide-react";
 import { CircularLogoCropDialog } from "@/components/media/CircularLogoCropDialog";
+import { BrandThemeLink } from "@/components/theme/BrandThemeLink";
 import { BookslotImage } from "@/components/public/BookslotImage";
 import { SortableMediaEditor } from "@/components/admin/SortableMediaEditor";
 import { ApiRequestError } from "@/lib/api";
@@ -43,7 +44,6 @@ import {
   pruneSalonBrandColors,
   publishWorkspaceAccent,
   resolveSalonAccentHex,
-  salonThemeStyle,
   workspaceBrandColors,
   type SalonBrandColors,
 } from "@/lib/theme/salonAccent";
@@ -600,7 +600,8 @@ export default function AdminSiteSettingsPage() {
           {t.admin.subdomain}: <span className="font-medium text-foreground">{hostLabel || "…"}</span>
         </p>
       </header>
-      <div className="salon-brand-themed space-y-5" style={salonThemeStyle(brandColors)}>
+      <div className="salon-brand-themed space-y-5">
+      <BrandThemeLink colors={brandColors} />
       <SiteProfileSectionNav
         items={sectionNavItems}
         activeId={activeSection}
@@ -793,7 +794,7 @@ export default function AdminSiteSettingsPage() {
         </SettingsSection>
         <form id="salon-profile-form" onSubmit={(ev) => void save(ev)} className="space-y-5">
         <SettingsSection id="site-hero" title={t.admin.siteSectionHero} hint={t.admin.siteSectionHeroHint}>
-        <div className="salon-brand-themed" style={salonThemeStyle(brandColors)}>
+        <div className="salon-brand-themed">
           <p className="sr-only">{t.admin.heroLivePreview}</p>
           <HeroLivePreview
             pan={

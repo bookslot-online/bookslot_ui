@@ -159,20 +159,13 @@ export function ServicePhotoFocalStage({
     }
   }
 
-  const aspect = frame.width / frame.height;
-
   return (
     <div className="space-y-3">
       <div
         ref={stageRef}
-        className={`service-photo-crop-stage relative overflow-hidden rounded-[1.15rem] bg-[#161210] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] ${
+        className={`service-photo-crop-stage relative overflow-hidden rounded-[1.15rem] bg-[#161210] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] aspect-[4/3] ${
           dragging ? "cursor-grabbing" : "cursor-grab"
         }`}
-        style={{
-          ["--crop-aspect" as string]: String(aspect),
-          aspectRatio: `${frame.width} / ${frame.height}`,
-          touchAction: "none",
-        }}
         onPointerDown={panStart}
         onPointerMove={panMove}
         onPointerUp={panEnd}

@@ -213,14 +213,7 @@ export function PhoneSetupWizard() {
               {Array.from({ length: progressTotal }, (_, i) => (
                 <li
                   key={i}
-                  className="h-1 flex-1 rounded-full"
-                  style={{
-                    background:
-                      i < progressFilled
-                        ? "var(--accent)"
-                        : "color-mix(in srgb, var(--accent) 22%, transparent)",
-                    opacity: i < progressFilled ? 1 : 0.45,
-                  }}
+                  className={`h-1 flex-1 rounded-full ${i < progressFilled ? "onboarding-step-dot-active" : "onboarding-step-dot"}`}
                 />
               ))}
             </ol>

@@ -11,7 +11,8 @@ import {
   CANCEL_BOOKING_ONLY_CLASS,
   EVENT_DELETE_OUTLINE_CLASS,
 } from "@/lib/bookslot/cancelBookingOnlyClass";
-import { eventPillStyle, eventStatusLabel } from "@/lib/bookslot/eventStatus";
+import { eventStatusLabel } from "@/lib/bookslot/eventStatus";
+import { eventPillClass } from "@/lib/csp/styleClasses";
 import { pickLocalized } from "@/lib/bookslot/localized";
 import { clientLanguageLabel } from "@/lib/bookslot/clientLanguage";
 import type { ReservationPublicDto } from "@/lib/bookslot/types";
@@ -130,7 +131,7 @@ export function CalendarEventDialog({
             <div>
               <dt className="text-muted-foreground">{t.admin.status}</dt>
               <dd className="mt-1">
-                <span style={eventPillStyle(event.status)}>
+                <span className={eventPillClass(event.status)}>
                   {statusLabel}
                 </span>
               </dd>

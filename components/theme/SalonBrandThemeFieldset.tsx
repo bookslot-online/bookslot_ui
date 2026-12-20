@@ -13,6 +13,7 @@ import {
   type SalonAccentPreset,
   type SalonBrandColors,
 } from "@/lib/theme/salonAccent";
+import { accentSwatchClass } from "@/lib/csp/styleClasses";
 
 type ThemeId = "light" | "dark";
 
@@ -89,11 +90,9 @@ function ThemeFillQuickPick({
               title={p.name}
               aria-label={p.name}
               aria-pressed={selected}
-              className="h-8 w-8 rounded-lg border-2 transition hover:scale-105 focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2"
-              style={{
-                background: hex,
-                borderColor: selected ? "var(--accent)" : "color-mix(in srgb, var(--foreground) 12%, transparent)",
-              }}
+              className={`h-8 w-8 rounded-lg border-2 transition hover:scale-105 focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 ${accentSwatchClass(hex)} ${
+                selected ? "border-[var(--accent)]" : "border-[color-mix(in_srgb,var(--foreground)_12%,transparent)]"
+              }`}
               onClick={() => onPick(hex)}
             />
           </li>
@@ -173,7 +172,6 @@ function ThemeCard({
         type="button"
         className="btn-primary mt-1 w-full text-sm"
         tabIndex={-1}
-        style={{ background: accent, color: textOverride ? normalizeHex(textOverride) : autoText }}
       >
         {bookLabel}
       </button>
@@ -243,11 +241,9 @@ export function SalonBrandThemeFieldset({
             <button
               type="button"
               title={p.name}
-              className="h-9 w-9 rounded-lg border-2 border-transparent ring-offset-2 transition hover:scale-105 focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
-              style={{
-                background: p.hex,
-                borderColor: base === normalizeHex(p.hex) ? "var(--accent)" : "transparent",
-              }}
+              className={`h-9 w-9 rounded-lg border-2 ring-offset-2 transition hover:scale-105 focus-visible:ring-2 focus-visible:ring-[var(--ring)] ${accentSwatchClass(p.hex)} ${
+                base === normalizeHex(p.hex) ? "border-[var(--accent)]" : "border-transparent"
+              }`}
               onClick={() => pickBrand(p.hex)}
             />
           </li>
@@ -289,17 +285,15 @@ export function SalonBrandThemeFieldset({
           return (
             <div
               key={theme}
-              className={`rounded-xl border p-3 ${panelClass}`}
-              style={{ borderColor: `color-mix(in srgb, ${accent} ${theme === "light" ? "22%" : "20%"}, transparent)` }}
+              className={`rounded-xl border border-[var(--surface-border)] p-3 ${panelClass}`}
             >
               <p className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] opacity-70">
                 {theme === "light" ? themeLightLabel : themeDarkLabel}
               </p>
               <button
                 type="button"
-                className="mt-2 w-full rounded-full px-4 py-2 text-sm font-semibold shadow-sm"
+                className="btn-primary mt-2 w-full rounded-full px-4 py-2 text-sm font-semibold shadow-sm"
                 tabIndex={-1}
-                style={{ background: accent, color: fg }}
               >
                 {bookLabel}
               </button>

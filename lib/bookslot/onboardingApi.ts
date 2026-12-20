@@ -15,7 +15,6 @@ export type HostLabelAvailabilityDto = {
 
 export type OnboardingWorkspaceResponse = {
   workspace: WorkspaceAdminDto;
-  accessToken: string;
 };
 
 export async function fetchHostLabelAvailability(label: string, init?: RequestInit): Promise<HostLabelAvailabilityDto> {

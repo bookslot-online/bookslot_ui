@@ -10,6 +10,7 @@ import {
   normalizeHex,
 } from "@/lib/theme/salonAccent";
 import type { UiCopy } from "@/lib/i18n/ui-strings";
+import { accentSwatchClass } from "@/lib/csp/styleClasses";
 
 export function SalonThemeMenu({
   brandAccent,
@@ -69,8 +70,7 @@ export function SalonThemeMenu({
       >
         <Palette size={17} aria-hidden />
         <span
-          className="salon-theme-swatch"
-          style={{ background: currentAccent }}
+          className="salon-theme-swatch accent-swatch"
           aria-hidden
         />
       </button>
@@ -120,7 +120,7 @@ export function SalonThemeMenu({
                   aria-pressed={normalizeHex(currentAccent) === normalizeHex(p.hex)}
                   onClick={() => pickAccent(p.hex)}
                 >
-                  <span className="salon-accent-chip-fill" style={{ background: p.hex }} />
+                  <span className={`salon-accent-chip-fill ${accentSwatchClass(p.hex)}`} />
                 </button>
               </li>
             ))}

@@ -42,7 +42,10 @@ describe("httpHeaders", () => {
     expect(scriptSrc).not.toContain("'unsafe-inline'");
     expect(scriptSrc).toContain(sha256Csp(THEME_BOOTSTRAP_SCRIPT));
     expect(scriptSrc).toContain(sha256Csp(EXTENSION_ATTR_STRIP_SCRIPT));
-    expect(map["Content-Security-Policy"]).toMatch(/style-src[^;]*'unsafe-inline'/);
+    const styleSrc = directive(map["Content-Security-Policy"], "style-src");
+    expect(styleSrc).not.toContain("'unsafe-inline'");
+    expect(styleSrc).toContain("'self'");
+    expect(styleSrc).toContain("https://fonts.googleapis.com");
     expect(map["Content-Security-Policy"]).toContain("upgrade-insecure-requests");
     expect(map["Content-Security-Policy"]).toMatch(
       /media-src[^;]*'self'[^;]*blob:[^;]*https:\/\/bookslot\.online/,

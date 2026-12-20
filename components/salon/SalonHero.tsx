@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { UiCopy } from "@/lib/i18n/ui-strings";
 import { BookslotImage } from "@/components/public/BookslotImage";
@@ -13,7 +13,6 @@ import { useBooking } from "./booking/BookingContext";
 import {
   HERO_COPY_DEFAULT_X,
   HERO_COPY_DEFAULT_Y,
-  heroCopyStackStyle,
   nudgeHeroCopyPercent,
   pointerToHeroCopyPercent,
   normalizeHeroCopyPercent,
@@ -22,13 +21,13 @@ import {
   alignHeroSlideLayouts,
   coverOverflow,
   defaultHeroSlideLayout,
-  heroCoverImageStyle,
   pointerToHeroFocusPercent,
   type HeroFit,
   type HeroSlideLayout,
 } from "@/lib/bookslot/heroSlideLayout";
+import { BrandThemeLink } from "@/components/theme/BrandThemeLink";
+import { heroCopyStackClass, heroCoverClass } from "@/lib/csp/styleClasses";
 import {
-  heroTextStyleVars,
   normalizeHeroTextColor,
   normalizeHeroTextMode,
   normalizeHeroTextSize,
@@ -127,7 +126,7 @@ export function SalonHero({
   const color = normalizeHeroTextColor(textColor, mode);
   const copyLeft = normalizeHeroCopyPercent(copyX, HERO_COPY_DEFAULT_X);
   const copyTop = normalizeHeroCopyPercent(copyY, HERO_COPY_DEFAULT_Y);
-  const stackStyle = heroCopyStackStyle(copyLeft, copyTop);
+  const stackClass = heroCopyStackClass(copyLeft, copyTop);
   const { open, bookingFlowEnabled } = useBooking();
   const sectionRef = useRef<HTMLElement | null>(null);
   const copyRef = useRef<HTMLDivElement | null>(null);
@@ -217,11 +216,10 @@ export function SalonHero({
   return (
     <section
       ref={sectionRef}
-      className={`salon-hero-cinematic${preview ? " h-full min-h-full" : ""}`}
+      className={`salon-hero-cinematic hero-size-${size}${preview ? " h-full min-h-full" : ""}`}
       data-hero-mode={mode}
       data-hero-size={size}
       data-preview={preview ? "true" : undefined}
-      style={heroTextStyleVars(mode, size, color)}
       aria-labelledby={preview ? "salon-name-preview" : "salon-name"}
       onPointerEnter={() => setPaused(true)}
       onPointerLeave={() => setPaused(false)}
@@ -237,6 +235,7 @@ export function SalonHero({
         else if (delta < -48) go(1);
       }}
     >
+      <BrandThemeLink heroText={color} />
       <div
         className={`salon-hero-cinematic-media${canPan ? " salon-hero-cinematic-media--pan" : ""}`}
         aria-hidden={!canPan}
@@ -303,13 +302,12 @@ export function SalonHero({
                 </div>
               ) : null}
               <div
-                className="salon-hero-sharp"
-                data-fit={layers.sharpFit}
-                style={
+                className={`salon-hero-sharp${
                   layers.sharpFit === "cover"
-                    ? heroCoverImageStyle(layout.focusX, layout.focusY, layout.scale)
-                    : undefined
-                }
+                    ? ` ${heroCoverClass(layout.focusX, layout.focusY, layout.scale)}`
+                    : ""
+                }`}
+                data-fit={layers.sharpFit}
               >
                 {heroLead && i === 0 && isHeroVideo(src) ? (
                   <HeroLeadPlayback
@@ -374,8 +372,7 @@ export function SalonHero({
       <div ref={copyRef} className="salon-hero-copy" suppressHydrationWarning>
         <div
           ref={stackRef}
-          className={`salon-hero-copy-stack${canEditLayout ? " salon-hero-copy-stack--editable" : ""}`}
-          style={stackStyle}
+          className={`salon-hero-copy-stack${canEditLayout ? " salon-hero-copy-stack--editable" : ""} ${stackClass}`}
           tabIndex={canEditLayout ? 0 : undefined}
           aria-label={canEditLayout ? copyPositionLabel : undefined}
           aria-grabbed={canEditLayout ? grabbed : undefined}
@@ -453,8 +450,7 @@ export function SalonHero({
         <div className="salon-hero-actions">
           <button
             type="button"
-            className="btn-primary btn-primary--lux btn-primary--invite"
-            style={{ "--invite-delay": "0.15s" } as CSSProperties}
+            className="btn-primary btn-primary--lux btn-primary--invite invite-delay-015"
             disabled={!bookingFlowEnabled}
             onClick={() => {
               if (!preview) open();

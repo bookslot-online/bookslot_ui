@@ -5,7 +5,8 @@ import { useParams } from "next/navigation";
 import { navigateDocument } from "@/lib/admin/adminDocumentNav";
 import { ClientLanguageSelect } from "@/components/admin/ClientLanguageSelect";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
-import { eventPillStyle, eventStatusLabel } from "@/lib/bookslot/eventStatus";
+import { eventStatusLabel } from "@/lib/bookslot/eventStatus";
+import { eventPillClass } from "@/lib/csp/styleClasses";
 import { formatDurationForLocale } from "@/lib/bookslot/formatDuration";
 import { formatMinorUnits } from "@/lib/bookslot/localized";
 import { mapPatronAdminError } from "@/lib/bookslot/mapPatronAdminError";
@@ -206,7 +207,7 @@ export default function AdminClientDetailPage() {
                 <li key={v.id} className="glass-panel space-y-1 rounded-xl px-4 py-3">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <p className="font-medium">{service || "—"}</p>
-                    <span style={eventPillStyle(v.status)}>{eventStatusLabel(v.status, t.admin)}</span>
+                    <span className={eventPillClass(v.status)}>{eventStatusLabel(v.status, t.admin)}</span>
                   </div>
                   <p className="text-muted-foreground">
                     {formatPatronVisitWhen(v.startsAt, duration, dateLocale)}

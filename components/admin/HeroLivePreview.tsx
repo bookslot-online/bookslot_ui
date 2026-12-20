@@ -1,7 +1,8 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
-import { heroPreviewScale, heroPreviewStageStyle, heroPublicStagePx } from "@/lib/bookslot/heroPreviewFrame";
+import { heroPreviewScale, heroPublicStagePx } from "@/lib/bookslot/heroPreviewFrame";
+import { previewZoomClass } from "@/lib/csp/styleClasses";
 import { coverOverflow, pointerToHeroFocusPercent } from "@/lib/bookslot/heroSlideLayout";
 
 const PAN_IGNORE = "button, a, .salon-hero-copy-stack, .salon-hero-nav, .salon-hero-dots";
@@ -111,19 +112,15 @@ export function HeroLivePreview({
   return (
     <div
       ref={frameRef}
-      className={`relative w-full overflow-hidden rounded-2xl border border-[var(--surface-border)] bg-[#14110f] ${
+      className={`hero-preview-frame relative w-full overflow-hidden rounded-2xl border border-[var(--surface-border)] bg-[#14110f] aspect-[21/9] ${
         pan?.enabled ? (dragging ? "cursor-grabbing" : "cursor-grab") : ""
       }`}
-      style={{
-        aspectRatio: `${stage.width} / ${stage.height}`,
-        touchAction: pan?.enabled ? "none" : undefined,
-      }}
       onPointerDownCapture={panStart}
       onPointerMove={panMove}
       onPointerUp={panEnd}
       onPointerCancel={panEnd}
     >
-      <div style={heroPreviewStageStyle(scale || 0.0001)}>{children}</div>
+      <div className={previewZoomClass(scale || 0.01)}>{children}</div>
     </div>
   );
 }

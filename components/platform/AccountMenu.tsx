@@ -88,75 +88,6 @@ function pickerLocale(locale: AppLocale): PlatformPickerLocale {
     : "uk";
 }
 
-const VIEWPORT_MARGIN_PX = 16;
-const PANEL_MAX_WIDTH_PX = 18.5 * 16;
-const MOBILE_VIEWPORT_MAX_PX = 639;
-
-type PanelPlacement = {
-  top: number;
-  left?: number;
-  right?: number;
-  width?: number;
-};
-
-type LangListPlacement = {
-  top: number;
-  left: number;
-  width: number;
-  maxHeight: number;
-};
-
-/** Keep the menu panel fully inside the viewport; on narrow screens span horizontal insets. */
-function measurePanelPlacement(
-  trigger: DOMRect,
-  viewportWidth: number,
-  viewportHeight: number,
-): PanelPlacement {
-  const margin = VIEWPORT_MARGIN_PX;
-  const maxWidth = Math.min(viewportWidth - margin * 2, PANEL_MAX_WIDTH_PX);
-  const triggerValid = trigger.width > 0 && trigger.height > 0;
-  const anchor = triggerValid
-    ? trigger
-    : new DOMRect(viewportWidth - 56 - margin, margin, 40, 40);
-
-  const top = Math.min(Math.max(margin, anchor.bottom + 8), viewportHeight - margin);
-
-  if (viewportWidth <= MOBILE_VIEWPORT_MAX_PX) {
-    return { top, left: margin, right: margin };
-  }
-
-  let right = Math.max(margin, viewportWidth - anchor.right);
-  const leftEdge = viewportWidth - right - maxWidth;
-  if (leftEdge < margin) {
-    right = viewportWidth - maxWidth - margin;
-  }
-  return { top, right, width: maxWidth };
-}
-
-function measureLangListPlacement(
-  trigger: DOMRect,
-  viewportWidth: number,
-  viewportHeight: number,
-): LangListPlacement {
-  const margin = VIEWPORT_MARGIN_PX;
-  const width = Math.min(Math.max(trigger.width, 0), viewportWidth - margin * 2);
-  let left = trigger.left;
-  if (left + width > viewportWidth - margin) {
-    left = viewportWidth - margin - width;
-  }
-  left = Math.max(margin, left);
-
-  const spaceBelow = viewportHeight - trigger.bottom - margin;
-  const cap = Math.min(viewportHeight * 0.4, 224);
-  const maxHeight = Math.max(88, Math.min(cap, spaceBelow));
-  let top = trigger.bottom + 6;
-  if (top + maxHeight > viewportHeight - margin && trigger.top > maxHeight + margin) {
-    top = trigger.top - 6 - maxHeight;
-  }
-
-  return { top, left, width: width || viewportWidth - margin * 2, maxHeight };
-}
-
 export function AccountMenu({ showGuestAuth = true }: { showGuestAuth?: boolean }) {
   const { locale, setLocale } = useAppLocale();
   const copy = platformStrings(locale);
@@ -170,17 +101,6 @@ export function AccountMenu({ showGuestAuth = true }: { showGuestAuth?: boolean 
   const panelRef = useRef<HTMLDivElement | null>(null);
   const langRef = useRef<HTMLDivElement | null>(null);
   const langListRef = useRef<HTMLUListElement | null>(null);
-  const [panelPlacement, setPanelPlacement] = useState<PanelPlacement>({
-    top: VIEWPORT_MARGIN_PX,
-    right: VIEWPORT_MARGIN_PX,
-    width: PANEL_MAX_WIDTH_PX,
-  });
-  const [langPos, setLangPos] = useState<LangListPlacement>({
-    top: 0,
-    left: 0,
-    width: 0,
-    maxHeight: 160,
-  });
 
   const currentLocale = pickerLocale(locale);
   const loggedIn = mounted && Boolean(user);
@@ -206,20 +126,6 @@ export function AccountMenu({ showGuestAuth = true }: { showGuestAuth?: boolean 
 
   useLayoutEffect(() => {
     if (!open) return;
-    function place() {
-      const el = rootRef.current;
-      if (!el) return;
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-      setPanelPlacement(measurePanelPlacement(el.getBoundingClientRect(), vw, vh));
-      const trigger = langRef.current;
-      if (!trigger) return;
-      setLangPos(measureLangListPlacement(trigger.getBoundingClientRect(), vw, vh));
-    }
-    place();
-    const raf = requestAnimationFrame(place);
-    window.addEventListener("resize", place);
-    window.addEventListener("scroll", place, true);
     function onDoc(e: MouseEvent) {
       const target = e.target as Node;
       const inLang =
@@ -239,9 +145,6 @@ export function AccountMenu({ showGuestAuth = true }: { showGuestAuth?: boolean 
     document.addEventListener("mousedown", onDoc);
     document.addEventListener("keydown", onKey);
     return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("resize", place);
-      window.removeEventListener("scroll", place, true);
       document.removeEventListener("mousedown", onDoc);
       document.removeEventListener("keydown", onKey);
     };
@@ -294,13 +197,7 @@ export function AccountMenu({ showGuestAuth = true }: { showGuestAuth?: boolean 
               />
               <div
                 ref={panelRef}
-                className="glass-panel-strong fixed z-[1] max-h-[min(85dvh,calc(100vh-2rem))] overflow-x-hidden overflow-y-auto overscroll-contain rounded-2xl shadow-xl"
-                style={{
-                  top: panelPlacement.top,
-                  ...(panelPlacement.left != null ? { left: panelPlacement.left } : undefined),
-                  ...(panelPlacement.right != null ? { right: panelPlacement.right } : undefined),
-                  ...(panelPlacement.width != null ? { width: panelPlacement.width } : undefined),
-                }}
+                className="account-menu-panel glass-panel-strong z-[1] max-h-[min(85dvh,calc(100vh-2rem))] overflow-x-hidden overflow-y-auto overscroll-contain rounded-2xl shadow-xl"
                 role="menu"
               >
           <div className="border-b border-[var(--surface-border)] px-4 py-3">
@@ -463,12 +360,6 @@ export function AccountMenu({ showGuestAuth = true }: { showGuestAuth?: boolean 
                   className="account-lang-list"
                   role="listbox"
                   aria-label={copy.language}
-                  style={{
-                    top: langPos.top,
-                    left: langPos.left,
-                    width: langPos.width,
-                    maxHeight: langPos.maxHeight,
-                  }}
                 >
                   {platformPickerOptions().map((opt) => {
                     const active = opt.id === currentLocale;

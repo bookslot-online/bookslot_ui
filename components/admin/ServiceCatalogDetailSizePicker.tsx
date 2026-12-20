@@ -26,8 +26,7 @@ function PreviewWireframe({ size }: { size: ServiceCatalogDetailSize }) {
         {Array.from({ length: copyLines }, (_, i) => (
           <div
             key={i}
-            className="h-1 rounded-full bg-[color-mix(in_srgb,var(--foreground)_12%,transparent)]"
-            style={{ width: i === copyLines - 1 ? "72%" : "100%" }}
+            className={`h-1 rounded-full bg-[color-mix(in_srgb,var(--foreground)_12%,transparent)] ${i === copyLines - 1 ? "w-line-short" : "w-line-full"}`}
           />
         ))}
         <div className="mt-0.5 h-2 w-1/3 rounded-full bg-[color-mix(in_srgb,var(--accent)_45%,transparent)]" />

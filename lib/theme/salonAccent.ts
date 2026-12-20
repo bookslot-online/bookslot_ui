@@ -198,6 +198,46 @@ export function salonThemeStyle(accentHex: string | SalonBrandColors): CSSProper
   return salonBrandThemeStyle(accentHex);
 }
 
+const HEX6 = /^#[0-9a-fA-F]{6}$/;
+
+function cssVarHex(style: CSSProperties, key: string): string {
+  const value = style[key as keyof CSSProperties];
+  return typeof value === "string" && HEX6.test(value) ? value.slice(1).toLowerCase() : "c9a27a";
+}
+
+export function brandThemeHref(
+  colors?: string | SalonBrandColors | null,
+  opts: { scope?: "root" | "preview"; heroText?: string } = {},
+): string {
+  const q = new URLSearchParams();
+  if (colors) {
+    const palette = typeof colors === "string" ? { accentColorHex: normalizeHex(colors) } : colors;
+    const style = salonBrandThemeStyle(palette);
+    q.set("al", cssVarHex(style, "--salon-accent-light"));
+    q.set("ad", cssVarHex(style, "--salon-accent-dark"));
+    q.set("fl", cssVarHex(style, "--salon-accent-fg-light"));
+    q.set("fd", cssVarHex(style, "--salon-accent-fg-dark"));
+  }
+  if (opts.scope === "preview") q.set("scope", "preview");
+  const hero = opts.heroText ? normalizeHex(opts.heroText, "") : "";
+  if (hero && HEX6.test(hero)) q.set("ht", hero.slice(1));
+  return `/csp-theme?${q.toString()}`;
+}
+
+const BRAND_THEME_LINK_ID = "bookslot-csp-brand-theme";
+
+function applyBrandThemeStylesheet(href: string) {
+  if (typeof document === "undefined" || !document.head) return;
+  let link = document.getElementById(BRAND_THEME_LINK_ID) as HTMLLinkElement | null;
+  if (!link) {
+    link = document.createElement("link");
+    link.id = BRAND_THEME_LINK_ID;
+    link.rel = "stylesheet";
+    document.head.appendChild(link);
+  }
+  link.setAttribute("href", href);
+}
+
 export const SALON_BRAND_VARS_STORAGE_KEY = "bookslot_salon_brand_vars";
 export const SALON_BRAND_COLORS_STORAGE_KEY = "bookslot_salon_brand_colors";
 
@@ -236,23 +276,14 @@ export function resolveCachedSalonBrandColors(source?: SalonBrandColorSource | n
   return peekPersistedSalonBrandColors() ?? fromSource;
 }
 
-export function publishSalonBrandThemeVars(colors: SalonBrandColors, root: HTMLElement = document.documentElement) {
-  const style = salonBrandThemeStyle(colors);
-  for (const [key, value] of Object.entries(style)) {
-    if (typeof value === "string") root.style.setProperty(key, value);
-  }
+export function publishSalonBrandThemeVars(colors: SalonBrandColors, _root?: HTMLElement) {
   persistSalonBrandSnapshot(colors);
+  applyBrandThemeStylesheet(brandThemeHref(colors));
 }
 
-export function clearSalonBrandThemeVars(root: HTMLElement = document.documentElement) {
-  for (const key of [
-    "--salon-accent-light",
-    "--salon-accent-dark",
-    "--salon-accent-fg-light",
-    "--salon-accent-fg-dark",
-  ]) {
-    root.style.removeProperty(key);
-  }
+export function clearSalonBrandThemeVars(_root?: HTMLElement) {
+  if (typeof document === "undefined") return;
+  document.getElementById(BRAND_THEME_LINK_ID)?.remove();
 }
 
 const WORKSPACE_ACCENT_EVENT = "bookslot:workspace-accent";

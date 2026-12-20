@@ -27,6 +27,5 @@ export function heroPreviewStageStyle(scale: number): CSSProperties {
   return {
     width: HERO_PUBLIC_STAGE_WIDTH,
     height: HERO_PUBLIC_STAGE_HEIGHT,
-    zoom: scale,
   };
 }

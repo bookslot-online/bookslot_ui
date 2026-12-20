@@ -14,9 +14,9 @@ describe("heroPreviewFrame", () => {
     expect(heroPreviewStageStyle(0.5)).toEqual({
       width: "100vw",
       height: "min(92svh, 46rem)",
-      zoom: 0.5,
     });
     expect(heroPreviewStageStyle(0.5)).not.toHaveProperty("transform");
+    expect(heroPreviewStageStyle(0.5)).not.toHaveProperty("zoom");
   });
 
   it("matches public min(92svh, 46rem) height and scales to the preview frame", () => {

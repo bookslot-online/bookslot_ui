@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import type { CSSProperties } from "react";
 import { resolveBookslotSrc, usesNextImageOptimizer } from "@/lib/bookslot/assetUrl";
 
 export function BookslotImage({
@@ -11,7 +10,6 @@ export function BookslotImage({
   sizes = "(max-width: 768px) 50vw, 33vw",
   priority,
   fit = "cover",
-  style,
   onLoad,
 }: {
   src: string;
@@ -20,7 +18,6 @@ export function BookslotImage({
   sizes?: string;
   priority?: boolean;
   fit?: "cover" | "contain";
-  style?: CSSProperties;
   onLoad?: (size: { width: number; height: number }) => void;
 }) {
   if (!src) {
@@ -42,7 +39,6 @@ export function BookslotImage({
         src={resolved}
         alt={alt}
         className={fillClass}
-        style={style}
         loading={priority ? "eager" : "lazy"}
         onLoad={(event) => reportSize(event.currentTarget.naturalWidth, event.currentTarget.naturalHeight)}
       />
@@ -55,7 +51,6 @@ export function BookslotImage({
       alt={alt}
       fill
       className={`${objectFit} ${className ?? ""}`}
-      style={style}
       sizes={sizes}
       priority={priority}
       onLoad={(event) => reportSize(event.currentTarget.naturalWidth, event.currentTarget.naturalHeight)}

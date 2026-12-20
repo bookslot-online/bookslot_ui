@@ -38,6 +38,7 @@ import { PushEnableStrip } from "@/components/admin/PushEnableStrip";
 import { SupportStudioBanner } from "@/components/admin/SupportStudioBanner";
 import { AdminSidebarAppearance } from "@/components/admin/AdminSidebarAppearance";
 import { AccountMenu } from "@/components/platform/AccountMenu";
+import { BrandThemeLink } from "@/components/theme/BrandThemeLink";
 import { BrandMark } from "@/components/platform/PlatformHeader";
 import { shouldRedirectAdminToOnboarding, shouldRedirectPlatformAdminToSites } from "@/lib/admin/adminGate";
 import { mobileNavOpenAfterPathnameChange } from "@/lib/admin/adminChromeNav";
@@ -50,7 +51,6 @@ import {
   isImplicitSalonBrandDefault,
   publishSalonBrandThemeVars,
   resolveCachedSalonBrandColors,
-  salonThemeStyle,
   subscribeWorkspaceAccent,
   type SalonBrandColors,
 } from "@/lib/theme/salonAccent";
@@ -316,7 +316,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const paintBrand = liveBrandColors != null || !isImplicitSalonBrandDefault(brandColors);
 
   return (
-    <div className="admin-app salon-brand-themed flex min-h-screen" style={paintBrand ? salonThemeStyle(brandColors) : undefined}>
+    <div className="admin-app salon-brand-themed flex min-h-screen">
+      {paintBrand ? <BrandThemeLink colors={brandColors} /> : null}
       {mobileNavOpen ? (
         <button
           type="button"

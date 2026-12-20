@@ -1,7 +1,7 @@
 "use client";
 
 import { CalendarEventBlockContent } from "@/components/admin/CalendarEventBlockContent";
-import { eventBlockStyle } from "@/lib/bookslot/eventStatus";
+import { eventBlockClass } from "@/lib/csp/styleClasses";
 import type { ReservationPublicDto } from "@/lib/bookslot/types";
 import { dayKey, dayLabel } from "@/lib/bookslot/calendarWeek";
 
@@ -40,8 +40,7 @@ export function CalendarWeekGrid({
               {items.map((r) => (
                 <li
                   key={r.id}
-                  className="rounded-lg p-2 text-xs"
-                  style={eventBlockStyle(r.status)}
+                  className={`rounded-lg p-2 text-xs ${eventBlockClass(r.status)}`}
                 >
                   <CalendarEventBlockContent
                     reservation={r}

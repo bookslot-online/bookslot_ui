@@ -24,8 +24,8 @@ export function normalizeHeroCopyPercent(value: number | null | undefined, fallb
 }
 
 export function heroCopyStackStyle(x: number, y: number): { left: string; top: string; translate: string } {
-  const nx = normalizeHeroCopyPercent(x, HERO_COPY_DEFAULT_X);
-  const ny = normalizeHeroCopyPercent(y, HERO_COPY_DEFAULT_Y);
+  const nx = Math.round(normalizeHeroCopyPercent(x, HERO_COPY_DEFAULT_X));
+  const ny = Math.round(normalizeHeroCopyPercent(y, HERO_COPY_DEFAULT_Y));
   return {
     left: `${nx}%`,
     top: `${ny}%`,

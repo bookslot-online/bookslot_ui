@@ -1,16 +1,10 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
 import Script from "next/script";
 import { Suspense } from "react";
 import "./globals.css";
 import { LocalizedApp } from "@/components/layout/LocalizedApp";
 import { EXTENSION_ATTR_STRIP_SCRIPT } from "@/lib/hydration/extensionAttrStripScript";
 import { THEME_BOOTSTRAP_SCRIPT } from "@/lib/theme/themeBootstrapScript";
-
-const brandFont = Plus_Jakarta_Sans({
-  variable: "--font-brand",
-  subsets: ["latin", "latin-ext"],
-});
 
 export const metadata: Metadata = {
   title: "Bookslot",
@@ -33,8 +27,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="uk" className={`${brandFont.variable} h-full`} suppressHydrationWarning>
+    <html lang="uk" className="h-full" suppressHydrationWarning>
       <head>
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+        />
         <link rel="icon" href="/icon?v=png2" type="image/png" sizes="64x64" />
         <link rel="shortcut icon" href="/favicon.ico?v=bmp1" type="image/x-icon" sizes="32x32" />
         <link rel="apple-touch-icon" href="/apple-icon?v=png2" type="image/png" sizes="180x180" />

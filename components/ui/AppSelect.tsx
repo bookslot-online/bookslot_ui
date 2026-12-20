@@ -1,8 +1,7 @@
 "use client";
 
 import { Check, ChevronDown } from "lucide-react";
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 export type AppSelectOption = {
   value: string;
@@ -32,8 +31,7 @@ export function AppSelect({
   const rootRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLUListElement>(null);
   const [open, setOpen] = useState(false);
-  const [portalEl, setPortalEl] = useState<HTMLElement | null>(null);
-  const [menuStyle, setMenuStyle] = useState<CSSProperties>();
+  const [openUp, setOpenUp] = useState(false);
   const selectedIndex = useMemo(
     () => options.findIndex((option) => option.value === value),
     [options, value],
@@ -42,42 +40,12 @@ export function AppSelect({
   const selected = selectedIndex >= 0 ? options[selectedIndex] : undefined;
 
   useLayoutEffect(() => {
-    if (!open) {
-      setPortalEl(null);
-      return;
-    }
+    if (!open) return;
     const trigger = rootRef.current?.querySelector<HTMLElement>(".app-select-trigger");
-    const host = rootRef.current?.closest("dialog") ?? document.body;
-    setPortalEl(host);
-
-    function place() {
-      if (!trigger) return;
-      const box = trigger.getBoundingClientRect();
-      const gap = 6;
-      const maxH = 232;
-      const spaceBelow = window.innerHeight - box.bottom - 12;
-      const openUp = spaceBelow < 140 && box.top > spaceBelow;
-      setMenuStyle({
-        position: "fixed",
-        left: box.left,
-        right: "auto",
-        width: box.width,
-        top: openUp ? "auto" : box.bottom + gap,
-        bottom: openUp ? window.innerHeight - box.top + gap : "auto",
-        maxHeight: Math.min(maxH, openUp ? box.top - 12 : spaceBelow),
-        zIndex: 80,
-      });
-    }
-
-    place();
-    window.addEventListener("resize", place);
-    host.addEventListener("scroll", place, true);
-    document.addEventListener("scroll", place, true);
-    return () => {
-      window.removeEventListener("resize", place);
-      host.removeEventListener("scroll", place, true);
-      document.removeEventListener("scroll", place, true);
-    };
+    if (!trigger) return;
+    const box = trigger.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - box.bottom - 12;
+    setOpenUp(spaceBelow < 140 && box.top > spaceBelow);
   }, [open, options.length]);
 
   useEffect(() => {
@@ -110,51 +78,6 @@ export function AppSelect({
       return (start + delta + options.length) % options.length;
     });
   }
-
-  const menu = open ? (
-    <ul
-      ref={menuRef}
-      id={listId}
-      className="app-select-menu"
-      role="listbox"
-      aria-labelledby={labelledBy}
-      data-portal={portalEl ? "true" : "false"}
-      style={portalEl ? menuStyle : undefined}
-    >
-      {options.length === 0 ? (
-        <li className="app-select-option pointer-events-none opacity-60" role="presentation">
-          <span className="app-select-option-copy">
-            <span className="app-select-option-label">{placeholder}</span>
-          </span>
-        </li>
-      ) : (
-        options.map((option, index) => {
-          const isSelected = option.value === value;
-          return (
-            <li key={option.value} role="presentation">
-              <button
-                type="button"
-                role="option"
-                data-index={index}
-                aria-selected={isSelected}
-                data-selected={isSelected ? "true" : "false"}
-                data-active={index === activeIndex ? "true" : "false"}
-                className="app-select-option"
-                onMouseEnter={() => setActiveIndex(index)}
-                onClick={() => choose(option.value)}
-              >
-                <span className="app-select-option-copy">
-                  <span className="app-select-option-label">{option.label}</span>
-                  {option.detail ? <span className="app-select-option-detail">{option.detail}</span> : null}
-                </span>
-                {isSelected ? <Check className="app-select-check" strokeWidth={2.25} aria-hidden /> : null}
-              </button>
-            </li>
-          );
-        })
-      )}
-    </ul>
-  ) : null;
 
   return (
     <div ref={rootRef} className={`app-select ${open ? "z-30" : "z-[1]"} ${className}`.trim()}>
@@ -194,7 +117,48 @@ export function AppSelect({
         </span>
         <ChevronDown className="app-select-chevron" strokeWidth={2} aria-hidden />
       </button>
-      {menu && portalEl ? createPortal(menu, portalEl) : menu}
+      {open ? (
+        <ul
+          ref={menuRef}
+          id={listId}
+          className={`app-select-menu${openUp ? " app-select-menu--up" : ""}`}
+          role="listbox"
+          aria-labelledby={labelledBy}
+        >
+          {options.length === 0 ? (
+            <li className="app-select-option pointer-events-none opacity-60" role="presentation">
+              <span className="app-select-option-copy">
+                <span className="app-select-option-label">{placeholder}</span>
+              </span>
+            </li>
+          ) : (
+            options.map((option, index) => {
+              const isSelected = option.value === value;
+              return (
+                <li key={option.value} role="presentation">
+                  <button
+                    type="button"
+                    role="option"
+                    data-index={index}
+                    aria-selected={isSelected}
+                    data-selected={isSelected ? "true" : "false"}
+                    data-active={index === activeIndex ? "true" : "false"}
+                    className="app-select-option"
+                    onMouseEnter={() => setActiveIndex(index)}
+                    onClick={() => choose(option.value)}
+                  >
+                    <span className="app-select-option-copy">
+                      <span className="app-select-option-label">{option.label}</span>
+                      {option.detail ? <span className="app-select-option-detail">{option.detail}</span> : null}
+                    </span>
+                    {isSelected ? <Check className="app-select-check" strokeWidth={2.25} aria-hidden /> : null}
+                  </button>
+                </li>
+              );
+            })
+          )}
+        </ul>
+      ) : null}
     </div>
   );
 }

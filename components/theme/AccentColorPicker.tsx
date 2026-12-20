@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { SALON_ACCENT_PRESETS, normalizeHex, parseFlexibleHex } from "@/lib/theme/salonAccent";
+import { accentSwatchClass } from "@/lib/csp/styleClasses";
 
 export function AccentColorPicker({
   accent,
@@ -56,11 +57,9 @@ export function AccentColorPicker({
             <button
               type="button"
               title={p.name}
-              className="h-9 w-9 rounded-lg border-2 border-transparent ring-offset-2 transition hover:scale-105 focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
-              style={{
-                background: p.hex,
-                borderColor: normalizeHex(accent) === normalizeHex(p.hex) ? "var(--accent)" : "transparent",
-              }}
+              className={`h-9 w-9 rounded-lg border-2 ring-offset-2 transition hover:scale-105 focus-visible:ring-2 focus-visible:ring-[var(--ring)] ${accentSwatchClass(p.hex)} ${
+                normalizeHex(accent) === normalizeHex(p.hex) ? "border-[var(--accent)]" : "border-transparent"
+              }`}
               onClick={() => onAccent(p.hex)}
             />
           </li>

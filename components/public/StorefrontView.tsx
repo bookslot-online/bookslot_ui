@@ -5,7 +5,6 @@ import {
   clearSalonBrandThemeVars,
   publishSalonBrandThemeVars,
   resolveSalonAccentHex,
-  salonBrandThemeStyle,
   workspaceBrandColors,
   type SalonBrandColors,
 } from "@/lib/theme/salonAccent";
@@ -18,6 +17,7 @@ import { uiStrings } from "@/lib/i18n/ui-strings";
 import { platformClaimStrings } from "@/lib/i18n/platform-claim-strings";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { BookingProvider } from "@/components/salon/booking/BookingContext";
+import { BrandThemeLink } from "@/components/theme/BrandThemeLink";
 import { salonIconVersion, salonMarkLetter } from "@/lib/bookslot/salonTab";
 import { SalonBrandMark } from "@/components/salon/SalonBrandMark";
 import { SalonHeader } from "@/components/salon/SalonHeader";
@@ -80,7 +80,6 @@ export function StorefrontView({
     resolvedTheme ??
     (typeof document !== "undefined" && document.documentElement.classList.contains("dark") ? "dark" : "light");
   const tabAccent = resolveSalonAccentHex(brandColors, tabTheme);
-  const themeStyle = useMemo(() => salonBrandThemeStyle(brandColors), [brandColors]);
   useEffect(() => {
     const root = document.documentElement;
     publishSalonBrandThemeVars(brandColors, root);
@@ -111,7 +110,8 @@ export function StorefrontView({
 
   return (
     <BookingProvider bookingsEnabled={bookingsEnabled} bookingPreviewOnly={unclaimed}>
-      <div id="top" style={themeStyle} className="salon-page salon-brand-themed min-h-screen" lang={locale}>
+      <div id="top" className="salon-page salon-brand-themed min-h-screen" lang={locale}>
+        <BrandThemeLink colors={brandColors} />
         <SalonTabBrand title={tabTitle} iconVersion={iconVersion} />
         <SalonHeader
           title={title}

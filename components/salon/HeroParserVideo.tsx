@@ -7,18 +7,15 @@ export function HeroParserVideo({
   src,
   loop,
   fit = "contain",
-  objectPosition,
 }: {
   src: string;
   loop?: boolean;
   fit?: HeroFit;
-  objectPosition?: string;
 }) {
   const srcUrl = resolveBookslotSrc(src);
   const html = heroAutoplaySrcDoc({
     src: srcUrl,
     objectFit: fit === "cover" ? "cover" : "contain",
-    objectPosition,
     loop,
   });
   return (

@@ -7,7 +7,8 @@ import { BookslotImage } from "@/components/public/BookslotImage";
 import { AccentColorPicker } from "@/components/theme/AccentColorPicker";
 import { isHeroVideo, resolveBookslotSrc } from "@/lib/bookslot/assetUrl";
 import { assertLogoSourceFile } from "@/lib/bookslot/uploadLimits";
-import { accentForeground, normalizeHex, salonThemeStyle } from "@/lib/theme/salonAccent";
+import { normalizeHex } from "@/lib/theme/salonAccent";
+import { BrandThemeLink } from "@/components/theme/BrandThemeLink";
 import { salonMarkLetter } from "@/lib/bookslot/salonTab";
 import type { OnboardingCopy } from "@/lib/i18n/onboarding-strings";
 import { UploadResponsibilityNote } from "@/components/legal/UploadResponsibilityNote";
@@ -41,7 +42,6 @@ export function StepVisual({
 }) {
   const [cropFile, setCropFile] = useState<File | null>(null);
   const brand = normalizeHex(accent);
-  const onBrand = { color: accentForeground(brand) };
   const studioName = previewName.trim() || "…";
   const markLetter = salonMarkLetter(studioName === "…" ? "" : studioName);
 
@@ -57,7 +57,8 @@ export function StepVisual({
   }
 
   return (
-    <div className="salon-brand-themed space-y-5" style={salonThemeStyle(brand)}>
+    <div className="salon-brand-themed space-y-5">
+      <BrandThemeLink colors={brand} />
       <div>
         <div className="flex items-center gap-2">
           <Palette className="size-5 text-[var(--accent)]" aria-hidden />
@@ -75,16 +76,14 @@ export function StepVisual({
             <div className="flex items-center justify-between gap-3 px-3 py-2">
               <div className="flex min-w-0 items-center gap-2">
                 <span
-                  className={`salon-logo-ring relative grid size-8 shrink-0 place-items-center overflow-hidden rounded-full text-xs font-semibold ${logoPath ? "" : "salon-initial-mark"}`}
-                  style={logoPath ? undefined : { background: brand, ...onBrand }}
+                  className={`salon-logo-ring relative grid size-8 shrink-0 place-items-center overflow-hidden rounded-full text-xs font-semibold ${logoPath ? "" : "salon-initial-mark bg-[var(--accent)] text-[var(--accent-foreground)]"}`}
                 >
                   {logoPath ? <BookslotImage src={logoPath} alt="" sizes="32px" /> : markLetter}
                 </span>
                 <span className="truncate text-sm font-semibold">{studioName}</span>
               </div>
               <span
-                className="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold"
-                style={{ background: brand, ...onBrand }}
+                className="btn-primary shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold"
               >
                 {copy.bookPreview}
               </span>
@@ -114,8 +113,7 @@ export function StepVisual({
         <p className="text-sm leading-relaxed text-muted-foreground">{copy.logoHint}</p>
         <div className="flex items-center gap-4 pt-1">
           <span
-            className={`salon-logo-ring relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-full text-lg font-semibold ${logoPath ? "" : "salon-initial-mark"}`}
-            style={logoPath ? undefined : { background: brand, ...onBrand }}
+            className={`salon-logo-ring relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-full text-lg font-semibold ${logoPath ? "" : "salon-initial-mark bg-[var(--accent)] text-[var(--accent-foreground)]"}`}
           >
             {logoPath ? <BookslotImage src={logoPath} alt="" sizes="56px" /> : markLetter}
           </span>

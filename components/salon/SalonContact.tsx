@@ -1,6 +1,5 @@
 "use client";
 
-import type { CSSProperties } from "react";
 import { MapPin, Phone } from "lucide-react";
 import type { WeeklyHourBlock } from "@/lib/bookslot/types";
 import { formatPhoneDisplay, formatSalonAddress, mapsSearchUrl } from "@/lib/bookslot/salonAddress";
@@ -83,8 +82,7 @@ export function SalonContact({
               ) : null}
               <button
                 type="button"
-                className="btn-primary btn-primary--lux btn-primary--invite focus-ring mt-5 w-full"
-                style={{ "--invite-delay": "1.6s" } as CSSProperties}
+                className="btn-primary btn-primary--lux btn-primary--invite invite-delay-16 focus-ring mt-5 w-full"
                 disabled={!bookingFlowEnabled}
                 onClick={() => open()}
               >

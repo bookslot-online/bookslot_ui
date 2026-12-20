@@ -44,7 +44,14 @@ import {
   reservationStatusForFilter,
   shouldApplyAnchorFromSearch,
 } from "@/lib/bookslot/calendarSearch";
-import { eventBlockStyle, eventPillStyle, eventStatusLabel } from "@/lib/bookslot/eventStatus";
+import { eventStatusLabel } from "@/lib/bookslot/eventStatus";
+import {
+  calendarBlockClass,
+  calendarHourClass,
+  eventBlockClass,
+  eventDotClass,
+  eventPillClass,
+} from "@/lib/csp/styleClasses";
 import { useAdminReservations } from "@/lib/bookslot/hooks/useAdminReservations";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { adminNav } from "@/lib/i18n/adminNav";
@@ -388,7 +395,7 @@ export function AdminCalendar() {
               <div className="admin-cal-head" aria-hidden />
               <div className="admin-cal-gutter-col">
                 {HOURS.map((h) => (
-                  <p key={h} className="admin-cal-hour-label" style={{ top: (h - 8) * 72 }}>
+                  <p key={h} className={`admin-cal-hour-label ${calendarHourClass(h)}`}>
                     {String(h).padStart(2, "0")}:00
                   </p>
                 ))}
@@ -396,10 +403,7 @@ export function AdminCalendar() {
             </div>
             <div className="admin-cal-board-scroll">
               <div
-                className="admin-cal-grid"
-                style={{
-                  gridTemplateColumns: `repeat(${range.days.length}, minmax(var(--admin-cal-col), 1fr))`,
-                }}
+                className={`admin-cal-grid admin-cal-cols-${Math.min(7, Math.max(1, range.days.length))}`}
               >
                 {range.days.map((day) => {
                   const key = localDayKey(day);
@@ -427,8 +431,7 @@ export function AdminCalendar() {
                         <button
                           key={h}
                           type="button"
-                          className="admin-cal-slot hover:bg-[color-mix(in_srgb,var(--foreground)_5%,transparent)]"
-                          style={{ top: (h - 8) * 72, height: 72 }}
+                          className={`admin-cal-slot ${calendarHourClass(h)} hover:bg-[color-mix(in_srgb,var(--foreground)_5%,transparent)]`}
                           aria-label={`${t.admin.busyBlockAdd} ${String(h).padStart(2, "0")}:00`}
                           onClick={() => openBusy(day, h)}
                         />
@@ -440,12 +443,7 @@ export function AdminCalendar() {
                             key={r.id}
                             ref={bindHighlightRef(r.id)}
                             type="button"
-                            className={`admin-cal-event ${eventHighlightClass(r.id)}`}
-                            style={{
-                              ...eventBlockStyle(r.status),
-                              top: blockOffsetPx(r.startsAt),
-                              height: blockHeight,
-                            }}
+                            className={`admin-cal-event ${eventBlockClass(r.status)} ${calendarBlockClass(blockOffsetPx(r.startsAt), blockHeight)} ${eventHighlightClass(r.id)}`}
                             onClick={(e) => {
                               e.stopPropagation();
                               setSelectedEvent(r);
@@ -503,8 +501,7 @@ export function AdminCalendar() {
                     {dayItems.slice(0, 4).map((r) => (
                       <span
                         key={r.id}
-                        className="admin-cal-month-dot"
-                        style={{ background: eventBlockStyle(r.status).background }}
+                        className={`admin-cal-month-dot ${eventDotClass(r.status)}`}
                       />
                     ))}
                     {dayItems.length > 4 ? (
@@ -519,8 +516,7 @@ export function AdminCalendar() {
                         role="button"
                         tabIndex={0}
                         ref={bindHighlightRef(r.id)}
-                        className={`block truncate rounded px-1 py-1 text-xs hover:underline ${eventHighlightClass(r.id, "")}`}
-                        style={eventBlockStyle(r.status)}
+                        className={`block truncate rounded px-1 py-1 text-xs hover:underline ${eventBlockClass(r.status)} ${eventHighlightClass(r.id, "")}`}
                         onClick={(e) => {
                           e.stopPropagation();
                           setSelectedEvent(r);
@@ -580,7 +576,7 @@ export function AdminCalendar() {
                   minute: "2-digit",
                 })}
               </span>
-              <span style={eventPillStyle(r.status)}>
+              <span className={eventPillClass(r.status)}>
                 {eventStatusLabel(r.status, t.admin)}
               </span>
               <div className="flex flex-wrap gap-1">

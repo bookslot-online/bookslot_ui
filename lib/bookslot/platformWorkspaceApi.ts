@@ -68,8 +68,8 @@ export async function fetchPublicClaim(token: string): Promise<PublicClaimDto> {
 export async function claimWorkspace(
   token: string,
   contentResponsibilityAcceptedAt?: string,
-): Promise<{ accessToken: string }> {
-  return fetchJSON<{ accessToken: string }>(
+): Promise<void> {
+  await fetchJSON<{ ok?: boolean }>(
     `${API_BASE}/api/v1/bookslot/public/workspaces:claim`,
     {
       method: "POST",

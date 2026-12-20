@@ -9,6 +9,7 @@ import {
   remapHeroSlideLayouts,
   sanitizeHeroSlideLayout,
 } from "./heroSlideLayout";
+import { heroCoverClass } from "@/lib/csp/styleClasses";
 
 describe("heroSlideLayout", () => {
   it("defaults missing layouts to contain and center", () => {
@@ -52,6 +53,8 @@ describe("heroSlideLayout", () => {
       "--photo-focus-x": "50%",
       "--photo-focus-y": "50%",
     });
+    expect(heroCoverClass(20, 80, 1.5)).toContain("hero-zs-15");
+    expect(heroCoverClass(50, 50, 1)).toContain("hero-fx-50");
   });
 
   it("pans cover overflow with the pointer and ignores locked axes", () => {

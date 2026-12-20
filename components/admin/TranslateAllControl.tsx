@@ -9,6 +9,7 @@ import {
 } from "@/lib/bookslot/workspaceAdminApi";
 import { ApiRequestError } from "@/lib/api";
 import { TranslationPolicyDialog } from "@/components/admin/TranslationPolicyDialog";
+import { widthPctClass } from "@/lib/csp/styleClasses";
 import {
   readTranslationJobDismissed,
   shouldAttachTranslationJobDialog,
@@ -244,7 +245,7 @@ export function TranslateAllControl({
               </div>
             </div>
             <div className="translate-job-progress" aria-hidden="true">
-              <div className="translate-job-progress-fill" style={{ width: `${percent}%` }} />
+              <div className={`translate-job-progress-fill ${widthPctClass(percent)}`} />
             </div>
             <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
               <span className="font-medium tabular-nums">{total > 0 ? countLabel : "—"}</span>

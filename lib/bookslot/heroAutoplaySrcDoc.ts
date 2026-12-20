@@ -15,16 +15,13 @@ function escapeHtmlAttr(value: string): string {
 export function heroAutoplaySrcDoc({
   src,
   objectFit = "contain",
-  objectPosition,
   loop,
 }: {
   src: string;
   objectFit?: "contain" | "cover";
-  objectPosition?: string;
   loop?: boolean;
 }): string {
-  const fit = objectFit === "cover" ? "cover" : "contain";
-  const position = objectPosition ? `object-position:${escapeHtmlAttr(objectPosition)};` : "";
+  const fitClass = objectFit === "cover" ? "hero-autoplay-video hero-autoplay-video--cover" : "hero-autoplay-video";
   const loopAttr = loop ? " loop" : "";
-  return `<video muted autoplay playsinline webkit-playsinline preload="auto" disableremoteplayback controlslist="nofullscreen nodownload noremoteplayback"${loopAttr} src="${escapeHtmlAttr(src)}" style="width:100%;height:100%;object-fit:${fit};${position}display:block"></video>`;
+  return `<video class="${fitClass}" muted autoplay playsinline webkit-playsinline preload="auto" disableremoteplayback controlslist="nofullscreen nodownload noremoteplayback"${loopAttr} src="${escapeHtmlAttr(src)}"></video>`;
 }

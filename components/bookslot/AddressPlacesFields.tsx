@@ -1,8 +1,7 @@
 "use client";
 
 import { Check, ExternalLink, LoaderCircle, MapPin } from "lucide-react";
-import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { formatSalonAddress, mapsSearchUrl } from "@/lib/bookslot/salonAddress";
 import { getGoogleMapsApiKey, loadGoogleMapsPlaces } from "@/lib/bookslot/googleMapsLoader";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
@@ -26,8 +25,6 @@ export type SalonAddressValue = {
 function displayAddress(value: SalonAddressValue): string {
   return formatSalonAddress(value.addressLine, value.city)?.full ?? "";
 }
-
-type MenuBox = { top: number; left: number; width: number; maxHeight: number };
 
 export function AddressPlacesFields({
   value,
@@ -79,7 +76,6 @@ export function AddressPlacesFields({
   const [loading, setLoading] = useState(false);
   const [predictions, setPredictions] = useState<AddressPrediction[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [menuBox, setMenuBox] = useState<MenuBox | null>(null);
   const [mounted, setMounted] = useState(false);
 
   onChangeRef.current = onChange;
@@ -167,36 +163,6 @@ export function AddressPlacesFields({
 
   const showMenu = editing && open && !loadError && query.trim().length >= 2;
 
-  useLayoutEffect(() => {
-    if (!showMenu) {
-      setMenuBox(null);
-      return;
-    }
-    function placeMenu() {
-      const el = wrapRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const gap = 8;
-      const spaceBelow = window.innerHeight - rect.bottom - 16;
-      const spaceAbove = rect.top - 16;
-      const maxHeight = Math.min(320, Math.max(spaceBelow, spaceAbove, 160));
-      const openUp = spaceBelow < 180 && spaceAbove > spaceBelow;
-      setMenuBox({
-        top: openUp ? Math.max(8, rect.top - gap - maxHeight) : rect.bottom + gap,
-        left: rect.left,
-        width: rect.width,
-        maxHeight,
-      });
-    }
-    placeMenu();
-    window.addEventListener("resize", placeMenu);
-    window.addEventListener("scroll", placeMenu, true);
-    return () => {
-      window.removeEventListener("resize", placeMenu);
-      window.removeEventListener("scroll", placeMenu, true);
-    };
-  }, [showMenu, predictions.length, loading]);
-
   useEffect(() => {
     function onPointerDown(event: MouseEvent) {
       const target = event.target as Node;
@@ -282,19 +248,12 @@ export function AddressPlacesFields({
   const mapsHref = displayAddress(value) ? mapsSearchUrl(displayAddress(value), value.mapsPlaceId) : null;
 
   const menu =
-    mounted && showMenu && menuBox
-      ? createPortal(
+    mounted && showMenu ? (
           <div
             ref={menuRef}
             id={listId}
             role="listbox"
-            style={{
-              top: menuBox.top,
-              left: menuBox.left,
-              width: menuBox.width,
-              maxHeight: menuBox.maxHeight,
-            }}
-            className="fixed z-[4000] overflow-y-auto rounded-[1.25rem] border border-[var(--surface-border)] bg-[var(--background)] p-1.5 shadow-[0_24px_60px_rgba(0,0,0,0.38)]"
+            className="absolute left-0 right-0 top-full z-[4000] mt-2 max-h-80 overflow-y-auto rounded-[1.25rem] border border-[var(--surface-border)] bg-[var(--background)] p-1.5 shadow-[0_24px_60px_rgba(0,0,0,0.38)]"
           >
             {predictions.map((prediction, index) => {
               const active = index === activeIndex;
@@ -348,10 +307,8 @@ export function AddressPlacesFields({
             <p className="px-3 pt-1 pb-1.5 text-right text-[10px] tracking-wide text-muted-foreground uppercase">
               Google
             </p>
-          </div>,
-          document.body,
-        )
-      : null;
+          </div>
+    ) : null;
 
   return (
     <div className="space-y-2">
@@ -437,8 +394,8 @@ export function AddressPlacesFields({
                 <LoaderCircle className="size-4 animate-spin text-muted-foreground" aria-hidden />
               </div>
             ) : null}
+            {menu}
           </div>
-          {menu}
           {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
           {!mapsAllowed ? (
             <p className="text-xs text-muted-foreground">

@@ -48,7 +48,6 @@ const LOGIN_TIMEOUT_MS = 20_000;
 type MfaChallenge = { challengeId: string; method: string };
 
 type AuthJson = {
-  accessToken?: string;
   locale?: string;
   user?: { locale?: string };
   challengeId?: string;
