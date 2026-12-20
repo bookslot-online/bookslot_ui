@@ -9,6 +9,7 @@ describe("publicEnvAllowlist", () => {
       "NEXT_PUBLIC_API_BASE_URL",
       "NEXT_PUBLIC_GOOGLE_MAPS_API_KEY",
       "NEXT_PUBLIC_PLATFORM_ROOT_DOMAIN",
+      "NEXT_PUBLIC_TURNSTILE_SITE_KEY",
     ]);
     expect(isPublicEnvName("NEXT_PUBLIC_API_BASE_URL")).toBe(true);
     expect(isPublicEnvName("NEXT_PUBLIC_DEV_WORKSPACE_ID")).toBe(false);

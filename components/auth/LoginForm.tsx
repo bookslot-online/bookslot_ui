@@ -24,6 +24,8 @@ import { postLoginPath } from "@/lib/auth/postLoginPath";
 import { safeNextPath } from "@/lib/auth/safeNextPath";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 import { getApiBase } from "@/lib/apiBase";
+import { LoginTurnstile } from "@/components/auth/LoginTurnstile";
+import { attachCaptchaToken, isCaptchaRequiredBody } from "@/lib/auth/loginCaptcha";
 import { AuthPasswordInput } from "@/components/auth/AuthPasswordInput";
 import { AuthSubmitButton } from "@/components/auth/AuthSubmitButton";
 import {
@@ -53,6 +55,7 @@ type AuthJson = {
   message?: string;
   errorCode?: string;
   error?: string;
+  captchaRequired?: boolean;
   retryAfterSeconds?: number;
   activeSessions?: unknown;
 };
@@ -70,6 +73,8 @@ export function LoginForm() {
   const [mfaCode, setMfaCode] = useState("");
   const [lockedUntilMs, setLockedUntilMs] = useState(0);
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const [captchaNeeded, setCaptchaNeeded] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | undefined>();
 
   const lockRemainingSeconds = Math.max(0, Math.ceil((lockedUntilMs - nowMs) / 1000));
   const locked = lockRemainingSeconds > 0;
@@ -199,8 +204,16 @@ export function LoginForm() {
     }
     setPhase("pending");
     try {
-      const { res, data } = await postAuth("/api/auth/login", body);
+      const { res, data } = await postAuth(
+        "/api/auth/login",
+        attachCaptchaToken(body, captchaToken),
+      );
       if (!res.ok) {
+        if (isCaptchaRequiredBody(data)) {
+          setCaptchaNeeded(true);
+          setCaptchaToken(undefined);
+          throw new Error(t.auth.captchaRequired);
+        }
         throw new Error(messageForFailedResponse(res, data, t.auth.loginFailed));
       }
       if ((data.mfaRequired || data.challengeId) && data.challengeId && data.method) {
@@ -293,6 +306,7 @@ export function LoginForm() {
             name={LOGIN_PASSWORD_FIELD.name}
             autoComplete={LOGIN_PASSWORD_FIELD.autoComplete}
           />
+          {!mfa && captchaNeeded ? <LoginTurnstile onToken={setCaptchaToken} /> : null}
           {!mfa && error ? (
             <p className="text-sm text-[var(--danger)]" role="alert">
               {error}

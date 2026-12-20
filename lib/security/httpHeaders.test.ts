@@ -18,6 +18,14 @@ describe("httpHeaders", () => {
     expect(map["Content-Security-Policy"]).toContain("frame-ancestors 'none'");
     expect(map["Content-Security-Policy"]).toContain("object-src 'none'");
     expect(map["Content-Security-Policy"]).toContain("maps.googleapis.com");
+    expect(map["Content-Security-Policy"]).toMatch(
+      /script-src[^;]*https:\/\/challenges\.cloudflare\.com/,
+    );
+    expect(map["Content-Security-Policy"]).toMatch(
+      /frame-src[^;]*https:\/\/challenges\.cloudflare\.com/,
+    );
+    expect(map["Content-Security-Policy"]).toContain("'unsafe-inline'");
+    expect(map["Content-Security-Policy"]).toContain("'unsafe-eval'");
     expect(map["Content-Security-Policy"]).toContain("upgrade-insecure-requests");
     // Hero/portfolio video is stored on R2 (https), not the API origin.
     // Without media-src, default-src 'self' blocks <video src="https://…">.

@@ -397,6 +397,7 @@ export type BookslotTranslations = {
     mfaSubmit: string;
     registerLink: string;
     loginFailed: string;
+    captchaRequired: string;
     temporarilyLocked: string;
     waitButton: string;
     mfaFailed: string;
@@ -2840,6 +2841,7 @@ const cs: BookslotTranslations = {
     mfaSubmit: "Ověřit MFA",
     registerLink: "Nemáte účet? Zaregistrujte se",
     loginFailed: "Neplatný e-mail, telefon nebo heslo.",
+    captchaRequired: "Dokončete kontrolu, a pak se přihlaste znovu.",
     temporarilyLocked: "Akce je dočasně zablokovaná kvůli příliš mnoha pokusům. Zkuste to znovu za {time}.",
     waitButton: "Počkejte {time}",
     mfaFailed: "Neplatný MFA kód",
@@ -2889,6 +2891,7 @@ const en: BookslotTranslations = {
     mfaSubmit: "Verify",
     registerLink: "No account yet? Create one",
     loginFailed: "Wrong email, phone, or password.",
+    captchaRequired: "Complete the check, then try signing in again.",
     temporarilyLocked: "This action is temporarily locked because of too many attempts. Try again in {time}.",
     waitButton: "Wait {time}",
     mfaFailed: "Invalid MFA code.",
@@ -2938,6 +2941,7 @@ const uk: BookslotTranslations = {
     mfaSubmit: "Підтвердити",
     registerLink: "Немає акаунту? Зареєструватись",
     loginFailed: "Невірний email, телефон або пароль.",
+    captchaRequired: "Пройдіть перевірку, потім спробуйте увійти знову.",
     temporarilyLocked: "Цю дію тимчасово заблоковано через забагато спроб. Спробуйте знову через {time}.",
     waitButton: "Зачекайте {time}",
     mfaFailed: "Невірний MFA-код.",
@@ -2987,6 +2991,7 @@ const ru: BookslotTranslations = {
     mfaSubmit: "Подтвердить",
     registerLink: "Нет аккаунта? Зарегистрироваться",
     loginFailed: "Неверный email, телефон или пароль.",
+    captchaRequired: "Пройдите проверку, затем попробуйте войти снова.",
     temporarilyLocked: "Это действие временно заблокировано из-за слишком большого числа попыток. Попробуйте снова через {time}.",
     waitButton: "Подождите {time}",
     mfaFailed: "Неверный MFA-код.",
