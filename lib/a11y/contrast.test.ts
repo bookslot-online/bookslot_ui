@@ -82,7 +82,9 @@ describe("html lang and legal a11y leftovers", () => {
   it("does not read cookies or headers in the root layout (blocks /_not-found prerender)", () => {
     const src = readFileSync(join(root, "app/layout.tsx"), "utf8");
     expect(src).not.toMatch(/readRequestAppLocale/);
-    expect(src).toMatch(/<RootLocaleSync \/>/);
+    expect(src).not.toMatch(/cookies\(|headers\(/);
+    expect(src).toMatch(/<LocalizedApp>/);
+    expect(src).not.toMatch(/RootLocaleSync/);
   });
 
   it("adds focus-ring on ConfirmDialog confirm", () => {
