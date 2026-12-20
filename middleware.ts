@@ -6,10 +6,18 @@ import { isSalonHostPublicAsset, salonHostBlockedPath, shouldRewriteSalonHostPat
 import { adminRouteAuthFailure } from "@/lib/auth/adminRouteAccess";
 import { loginNextPath } from "@/lib/auth/loginNextPath";
 import { safeNextPath } from "@/lib/auth/safeNextPath";
+import { AUTH_PAGE_CACHE_HEADERS } from "@/lib/security/httpHeaders";
 
 const PLATFORM_ROOT = process.env.PLATFORM_ROOT_DOMAIN ?? "bookslot.online";
 
 const PUBLIC_AUTH = new Set(["/auth/login", "/auth/register", "/auth/forgot", "/auth/reset"]);
+
+function withAuthPageCache(res: NextResponse): NextResponse {
+  for (const header of AUTH_PAGE_CACHE_HEADERS) {
+    res.headers.set(header.key, header.value);
+  }
+  return res;
+}
 
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -59,16 +67,16 @@ export function middleware(req: NextRequest) {
     if (failure === "unauthenticated") {
       const url = new URL("/auth/login", req.url);
       url.searchParams.set("next", safeNextPath(loginNextPath(pathname, req.nextUrl.search), pathname));
-      return NextResponse.redirect(url);
+      return withAuthPageCache(NextResponse.redirect(url));
     }
     if (failure === "forbidden") {
-      return NextResponse.redirect(new URL("/", req.url));
+      return withAuthPageCache(NextResponse.redirect(new URL("/", req.url)));
     }
-    return NextResponse.next({ request: { headers: requestHeaders } });
+    return withAuthPageCache(NextResponse.next({ request: { headers: requestHeaders } }));
   }
 
   if (PUBLIC_AUTH.has(pathname)) {
-    return NextResponse.next({ request: { headers: requestHeaders } });
+    return withAuthPageCache(NextResponse.next({ request: { headers: requestHeaders } }));
   }
 
   if (pathname.startsWith("/onboarding")) {
@@ -76,9 +84,9 @@ export function middleware(req: NextRequest) {
     if (!token) {
       const url = new URL("/auth/register", req.url);
       url.searchParams.set("next", pathname);
-      return NextResponse.redirect(url);
+      return withAuthPageCache(NextResponse.redirect(url));
     }
-    return NextResponse.next({ request: { headers: requestHeaders } });
+    return withAuthPageCache(NextResponse.next({ request: { headers: requestHeaders } }));
   }
 
   if (label && shouldRewriteSalonHostPath(pathname)) {

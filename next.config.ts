@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import { apiRewriteDestination } from "./lib/apiRewrite";
 import {
+  AUTH_PAGE_CACHE_HEADERS,
   BOOKSLOT_IMAGE_REMOTE_PATTERNS,
   bookslotSecurityHeaders,
 } from "./lib/security/httpHeaders";
@@ -15,6 +16,18 @@ const nextConfig: NextConfig = {
         headers: bookslotSecurityHeaders({
           enforceHttps: process.env.NODE_ENV === "production",
         }),
+      },
+      {
+        source: "/admin/:path*",
+        headers: AUTH_PAGE_CACHE_HEADERS,
+      },
+      {
+        source: "/auth/:path*",
+        headers: AUTH_PAGE_CACHE_HEADERS,
+      },
+      {
+        source: "/onboarding/:path*",
+        headers: AUTH_PAGE_CACHE_HEADERS,
       },
       {
         source: "/bookslot-push-sw.js",

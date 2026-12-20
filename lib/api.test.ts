@@ -219,9 +219,10 @@ describe("fetchJSON", () => {
     await fetchJSON("/api/auth/register", { method: "POST", body: "{}" });
     await fetchJSON("/api/auth/password-reset/request", { method: "POST", body: "{}" });
     await fetchJSON("/api/auth/oauth/google/start", { method: "POST", body: "{}" });
+    await fetchJSON("/api/auth/logout", { method: "POST", body: "{}" });
     await fetchJSON("/api/v1/stripe/webhook", { method: "POST", body: "{}" });
 
-    expect(fetchFn).toHaveBeenCalledTimes(5);
+    expect(fetchFn).toHaveBeenCalledTimes(6);
     for (const call of fetchFn.mock.calls) {
       expect(call[0]).not.toBe("/api/v1/users/me");
       const headers = call[1]?.headers as Record<string, string>;

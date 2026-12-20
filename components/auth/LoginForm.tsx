@@ -8,6 +8,7 @@ import { workspaceIdFromUser } from "@/lib/auth/currentWorkspace";
 import { apiSessionInit } from "@/lib/api";
 import { readLocaleFromAuth } from "@/lib/auth/jwtWorkspace";
 import { loadCurrentUser } from "@/lib/users/meApi";
+import { consumeLoggedOutGuard, shouldEnterSessionFromLoginPage } from "@/lib/auth/logoutGuard";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { persistAuthPickerLocale } from "@/lib/i18n/detectPreferredLocale";
 import { readLocaleCookie } from "@/lib/i18n/localeCookie";
@@ -19,6 +20,7 @@ import {
 } from "@/lib/auth/loginAutofill";
 import { identifierInputMode, loginRequestBody } from "@/lib/auth/loginIdentifier";
 import { postLoginPath } from "@/lib/auth/postLoginPath";
+import { reloadIfRestoredFromBfCache } from "@/lib/auth/bfCache";
 import { safeNextPath } from "@/lib/auth/safeNextPath";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 import { getApiBase } from "@/lib/apiBase";
@@ -109,11 +111,14 @@ export function LoginForm() {
 
   useEffect(() => {
     let cancelled = false;
+    const justLoggedOut = consumeLoggedOutGuard(window.sessionStorage);
+    if (justLoggedOut) return;
     void loadCurrentUser().then((user) => {
-      if (cancelled || !user) return;
+      if (cancelled) return;
+      if (!shouldEnterSessionFromLoginPage({ justLoggedOut: false, hasUser: Boolean(user) })) return;
       window.location.replace(
         postLoginPath(
-          { roles: user.roles, workspaceId: workspaceIdFromUser(user) },
+          { roles: user?.roles, workspaceId: workspaceIdFromUser(user) },
           searchParams.get("next"),
         ),
       );
@@ -137,6 +142,7 @@ export function LoginForm() {
       if (!event.persisted) return;
       wipeCredentials();
       setPhase("idle");
+      reloadIfRestoredFromBfCache(true);
     };
     window.addEventListener("auth:changed", onAuthChanged);
     window.addEventListener("pageshow", onPageShow);

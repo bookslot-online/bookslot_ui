@@ -38,6 +38,12 @@ function contentSecurityPolicy(options: { enforceHttps: boolean; isDev: boolean 
   ].join("; ");
 }
 
+/** HTML for /admin, /auth, /onboarding must not enter bfcache. */
+export const AUTH_PAGE_CACHE_HEADERS: BookslotHeader[] = [
+  { key: "Cache-Control", value: "no-store, no-cache, must-revalidate, private" },
+  { key: "Pragma", value: "no-cache" },
+];
+
 const BASE_HEADERS: BookslotHeader[] = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },

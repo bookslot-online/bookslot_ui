@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import nextConfig from "../../next.config";
 import {
+  AUTH_PAGE_CACHE_HEADERS,
   BOOKSLOT_IMAGE_REMOTE_PATTERNS,
   BOOKSLOT_SECURITY_HEADERS,
   bookslotSecurityHeaders,
@@ -96,6 +97,11 @@ describe("httpHeaders", () => {
       : undefined;
     expect(apiRewrite?.destination).toMatch(/\/api\/:path\*$/);
     expect(apiRewrite?.destination).not.toContain("undefined");
+
+    const adminCache = headerSets.find((set) => set.source === "/admin/:path*");
+    expect(adminCache?.headers).toEqual(AUTH_PAGE_CACHE_HEADERS);
+    const authCache = headerSets.find((set) => set.source === "/auth/:path*");
+    expect(authCache?.headers).toEqual(AUTH_PAGE_CACHE_HEADERS);
 
     const swHeaders = headerSets.find((set) => set.source === "/bookslot-push-sw.js");
     expect(swHeaders?.headers).toEqual([

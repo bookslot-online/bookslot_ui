@@ -43,6 +43,7 @@ import { BrandMark } from "@/components/platform/PlatformHeader";
 import { shouldRedirectAdminToOnboarding, shouldRedirectPlatformAdminToSites } from "@/lib/admin/adminGate";
 import { mobileNavOpenAfterPathnameChange } from "@/lib/admin/adminChromeNav";
 import { navigateDocument } from "@/lib/admin/adminDocumentNav";
+import { reloadIfRestoredFromBfCache } from "@/lib/auth/bfCache";
 import { hasPlatformAdminRoles } from "@/lib/auth/jwtRoles";
 import { PlatformShell } from "@/components/platform/PlatformShell";
 import { platformClaimStrings } from "@/lib/i18n/platform-claim-strings";
@@ -75,6 +76,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const mobileNavPathRef = useRef(pathname);
+
+  useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      reloadIfRestoredFromBfCache(event.persisted);
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, []);
 
   useEffect(() => {
     const media = window.matchMedia("(min-width: 768px)");

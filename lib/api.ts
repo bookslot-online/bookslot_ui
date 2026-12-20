@@ -11,6 +11,7 @@ const CSRF_IGNORED_EXACT = new Set([
   "/api/auth/register",
   "/api/auth/password-reset/request",
   "/api/auth/captcha",
+  "/api/auth/logout",
 ]);
 
 let csrfSeedInFlight: Promise<void> | null = null;

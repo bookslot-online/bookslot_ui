@@ -12,6 +12,7 @@ import { platformApexUrl } from "@/lib/bookslot/platformOrigin";
 import { platformSitesNavActive } from "@/lib/bookslot/platformSiteQueue";
 import { platformStrings } from "@/lib/i18n/platform-strings";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
+import { reloadIfRestoredFromBfCache } from "@/lib/auth/bfCache";
 
 export function PlatformShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -21,6 +22,14 @@ export function PlatformShell({ children }: { children: React.ReactNode }) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const mobileNavPathRef = useRef(pathname);
   const [origin, setOrigin] = useState("");
+
+  useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      reloadIfRestoredFromBfCache(event.persisted);
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, []);
 
   useEffect(() => {
     const media = window.matchMedia("(min-width: 768px)");
