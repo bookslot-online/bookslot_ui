@@ -229,6 +229,37 @@ describe("fetchJSON", () => {
     }
   });
 
+  it("redirects to account settings on 403 MFA_REQUIRED", async () => {
+    vi.stubGlobal("document", { cookie: "XSRF-TOKEN=plain-csrf" });
+    const locationReplace = vi.fn();
+    vi.stubGlobal("window", {
+      location: { pathname: "/admin/calendar", replace: locationReplace },
+      dispatchEvent: vi.fn(),
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        mockResponse({
+          status: 403,
+          ok: false,
+          text: async () =>
+            JSON.stringify({
+              error: "MFA_REQUIRED",
+              errorCode: "MFA_REQUIRED",
+              message: "Multi-factor authentication is required",
+            }),
+          headers: { get: () => "application/json" },
+        }),
+      ),
+    );
+
+    await expect(fetchJSON("/api/v1/bookslot/admin/workspaces")).rejects.toMatchObject({
+      status: 403,
+      errorCode: "MFA_REQUIRED",
+    });
+    expect(locationReplace).toHaveBeenCalledWith("/admin/account");
+  });
+
   it("does not GET /users/me when XSRF-TOKEN is already present", async () => {
     vi.stubGlobal("document", { cookie: "XSRF-TOKEN=plain-csrf" });
     const fetchFn = vi.fn(async () =>

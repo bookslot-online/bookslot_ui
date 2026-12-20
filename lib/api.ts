@@ -62,10 +62,16 @@ function parseApiError(
     const parsed = JSON.parse(fallback) as {
       message?: unknown;
       errorCode?: unknown;
+      error?: unknown;
       retryAfterSeconds?: unknown;
     };
     const message = typeof parsed.message === "string" && parsed.message.trim() ? parsed.message : fallback;
-    const errorCode = typeof parsed.errorCode === "string" && parsed.errorCode.trim() ? parsed.errorCode : undefined;
+    const errorCode =
+      typeof parsed.errorCode === "string" && parsed.errorCode.trim()
+        ? parsed.errorCode
+        : typeof parsed.error === "string" && parsed.error.trim()
+          ? parsed.error
+          : undefined;
     const retryAfterSeconds =
       typeof parsed.retryAfterSeconds === "number" && Number.isFinite(parsed.retryAfterSeconds)
         ? Math.max(1, Math.ceil(parsed.retryAfterSeconds))
@@ -138,6 +144,16 @@ export async function fetchJSON<T>(url: string, init?: RequestInit, skipAuthRedi
   if (!res.ok) {
     const text = await res.text().catch(() => `HTTP ${res.status}`);
     const parsed = parseApiError(text, res.status, res.headers.get("Retry-After"));
+    if (
+      res.status === 403 &&
+      parsed.errorCode === "MFA_REQUIRED" &&
+      !skipAuthRedirect &&
+      typeof window !== "undefined" &&
+      window.location?.pathname &&
+      !window.location.pathname.startsWith("/admin/account")
+    ) {
+      window.location.replace("/admin/account");
+    }
     throw new ApiRequestError(parsed.message, res.status, parsed.errorCode, parsed.retryAfterSeconds);
   }
 
