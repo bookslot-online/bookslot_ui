@@ -99,12 +99,13 @@ Atlas створить базу автоматично при першому з�
 1. https://console.upstash.com/ → **Create database**.
 2. Регіон — той самий, що й API (Європа).
 3. **TLS** увімкнено (за замовчуванням на Upstash).
-4. На вкладці **Details** скопіюй:
-   - **Endpoint** → це `REDIS_HOST` (без порту, якщо окремо; див. нижче).
-   - **Port** → `REDIS_PORT` (зазвичай `6379`).
-   - **Password** → `REDIS_PASSWORD`.
+4. На вкладці **Details** скопіюй **`REDIS_URL`** (`rediss://…`, TLS).
 
-> Railway іноді дає змінну `REDIS_URL` — у **цьому** проєкті Spring читає **host/port/password** окремо (див. `application-prod.yml`).
+> Spring у **prod** читає саме **`REDIS_URL`** (`spring.data.redis.url` у `application-prod.yml`), а **не** окремі `REDIS_HOST` / `REDIS_PORT` / `REDIS_PASSWORD`.
+
+Один інстанс API на Railway достатній. Лічильники auth/hourly уже в Redis — готові до **двох** реплік, коли знадобляться.
+
+Помаранчева хмара на `api` і `APP_CLIENT_IP_TRUST_CLOUDFLARE_HEADERS=true` уже зроблені в ops. Далі — [docs/CLOUDFLARE-ABUSE-PROTECTION.md](CLOUDFLARE-ABUSE-PROTECTION.md) (WAF 2 POST / 10s / IP, Managed Challenge на платних POST, **не** на login, Skip First для Stripe).
 
 ---
 
@@ -138,9 +139,7 @@ Atlas створить базу автоматично при першому з�
 | `SPRING_PROFILES_ACTIVE` | `prod` |
 | `MONGODB_URI` | рядок з кроку 1.4 |
 | `MONGODB_DATABASE` | `bookslot` |
-| `REDIS_HOST` | endpoint з Upstash |
-| `REDIS_PORT` | `6379` (або з Upstash) |
-| `REDIS_PASSWORD` | пароль Upstash |
+| `REDIS_URL` | `rediss://…` з Upstash (крок 2). Не підставляй окремо host/port/password — prod їх не читає. |
 | `JWT_SECRET` | довга випадкова строка **≥ 32 символів** (напр. згенеруй: `openssl rand -base64 48`) |
 | `ADMIN_USERNAME` | технічний логін (не для клієнтів), напр. `ops_admin` |
 | `ADMIN_PASSWORD` | довгий пароль |
@@ -189,7 +188,9 @@ Spring у `prod` очікує змінні. Якщо Apple **не** потріб
 
 | Змінна | За замовчуванням |
 |--------|------------------|
-| `JWT_TTL_SECONDS` | `36000` |
+| `JWT_TTL_SECONDS` | `7200` (2 години; дефолт у коді **7200**, не 36000) |
+| `APP_CLIENT_IP_TRUST_CLOUDFLARE_HEADERS` | `true` (**уже** в ops після orange-cloud на `api`; не вимикай) |
+| `CAPTCHA_ENABLED` | `false` (Turnstile у коді; увімкни лише коли є site/secret ключі — не коміть їх) |
 | `BOOKSLOT_REGISTER_VERIFICATION_REQUIRED` | `true` |
 | `PHONE_SMS_PROVIDER` | `logging` (SMS не відправляє, лише лог) |
 
@@ -266,9 +267,11 @@ Wildcard і TLS простіше, якщо DNS керує **Cloudflare** (без
 | CNAME | `@` | те, що дав Vercel для apex *(або A-записи Vercel)* | **DNS only** (сіра хмара) для Vercel apex |
 | CNAME | `www` | `cname.vercel-dns.com` (або з інструкції Vercel) | DNS only |
 | CNAME | `*` | `cname.vercel-dns.com` (wildcard для UI) | DNS only |
-| CNAME | `api` | `xxxx.up.railway.app` (з Railway Custom Domain) | DNS only |
+| CNAME | `api` | `xxxx.up.railway.app` (з Railway Custom Domain) | **Proxied** (помаранчева хмара) — **вже** в ops |
 
-> **Сіра хмара (DNS only)** для Vercel/Railway — щоб TLS видавали вони самі. Помаранчева хмара Cloudflare інколи ламає wildcard на Vercel.
+> **Сіра хмара (DNS only)** для Vercel `@` / `www` / `*` — інакше wildcard TLS на Vercel ламається. **`api`** має бути **помаранчева** (WAF / Bot Fight). Не оранж-клауди Vercel apex і wildcard.
+
+Кліки WAF, Stripe Skip First, Turnstile-флаг: [docs/CLOUDFLARE-ABUSE-PROTECTION.md](CLOUDFLARE-ABUSE-PROTECTION.md). `APP_CLIENT_IP_TRUST_CLOUDFLARE_HEADERS=true` уже виставлено.
 
 ### 5.4 Якщо хочеш лишити DNS тільки в GoDaddy
 
@@ -421,7 +424,7 @@ https://salon.твійдомен.online     https://api.твійдомен.onlin
 | `CORS error` у браузері | `NEXT_PUBLIC_API_BASE_URL` має бути **https** і збігатися з доменом API; CORS у `SecurityConfig` має містити твій домен |
 | Головна показує салон замість платформи | Прибери `DEV_HOST_LABEL` на Vercel; перевір `PLATFORM_ROOT_DOMAIN` |
 | `*.домен` не відкривається | Wildcard DNS `*` → Vercel; потрібен **Vercel Pro**; сертифікат wildcard у Vercel Domains — active |
-| `api.домен` SSL помилка | CNAME `api` → Railway; зачекай 10–30 хв; DNS only в Cloudflare |
+| `api.домен` SSL помилка | CNAME `api` → Railway; SSL/TLS **Full (strict)**; зачекай 10–30 хв; Vercel записи лишай DNS only, `api` — orange-cloud |
 | Mongo `Authentication failed` | Перевір пароль у URI; IP whitelist `0.0.0.0/0` |
 | Листи не йдуть | SMTP, `EMAIL_FROM`, верифікація домену у поштовому провайдері |
 | Stripe checkout не працює | Price IDs, `BOOKSLOT_BILLING_PAYMENTS_ENABLED=true`, webhook secret |
@@ -434,6 +437,7 @@ https://salon.твійдомен.online     https://api.твійдомен.onlin
 |------|--------|
 | `bookslot_ui/.env.example` | зразок env для UI |
 | `bookslot_ui/docs/PRODUCTION.md` | англомовна prod-довідка (архітектура) |
+| `bookslot_ui/docs/CLOUDFLARE-ABUSE-PROTECTION.md` | orange-cloud `api`, WAF 2 POST / 10s / IP, Stripe Skip First, Turnstile-флаг |
 | `bookslot_server/Dockerfile` | білд для Railway |
 | `bookslot_server/src/main/resources/application-prod.yml` | повний список prod env для API |
 | `bookslot_server/STRIPE_SETUP.md` | Stripe |

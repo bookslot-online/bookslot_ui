@@ -1,6 +1,6 @@
 # Cost-endpoint abuse protection Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Cap every money-spending HTTP path (Resend, Twilio, Gemini) with dedicated IP minute buckets plus hourly identity/IP limits, harden Gmail/disposable OTP targets, and document Cloudflare orange-cloud WAF steps.
 
@@ -36,7 +36,7 @@
 - Consumes: existing `KeyedMinuteRateLimiter`, `DeviceUtils`, `AppRateLimitProperties`
 - Produces: `AppRateLimitProperties.maxPaidSendsPerMinute` default 5; `maxPaidAiPostsPerMinute` default 3; `AuthAbuseFilter.Bucket.PAID_SEND`, `PAID_AI`
 
-- [ ] **Step 1: Write failing tests** in `AuthAbuseFilterTest` (after setUp already builds the filter; add properties in those tests and reconstruct the filter):
+- [x] **Step 1: Write failing tests** in `AuthAbuseFilterTest` (after setUp already builds the filter; add properties in those tests and reconstruct the filter):
 
 ```java
     @Test
@@ -102,13 +102,13 @@ Also assert classify:
     }
 ```
 
-- [ ] **Step 2: Run** from `/Users/s4mdeveloper/git/bookslot_server`:
+- [x] **Step 2: Run** from `/Users/s4mdeveloper/git/bookslot_server`:
 
 `"/Applications/IntelliJ IDEA.app/Contents/plugins/maven/lib/maven3/bin/mvn" -o -Dtest=AuthAbuseFilterTest test`
 
 Expected: FAIL (missing properties / buckets).
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 On `AppRateLimitProperties` add:
 
@@ -157,9 +157,9 @@ Wire `limiterFor` and `errorCodeFor`:
 
 Because `errorCodeFor` only has the bucket, encode: PAID_SEND uses AUTH_ERROR only if we split, **or** pass path into `errorCodeFor`. Simplest: `errorCodeFor(bucket, path)` — if `bucket == PAID_SEND && path.startsWith("/api/auth")` then AUTH_ERROR else if LOGIN/AUTH_POST/AUTH_GET then AUTH_ERROR else GENERIC_ERROR.
 
-- [ ] **Step 4: Re-run** `AuthAbuseFilterTest`. Expected PASS. Also run `KeyedMinuteRateLimiterTest`.
+- [x] **Step 4: Re-run** `AuthAbuseFilterTest`. Expected PASS. Also run `KeyedMinuteRateLimiterTest`.
 
-- [ ] **Step 5: Commit** in bookslot_server:
+- [x] **Step 5: Commit** in bookslot_server:
 
 ```bash
 git add src/main/java/com/panasiuk/pidkati/config/security/AppRateLimitProperties.java \
@@ -192,7 +192,7 @@ EOF
 - Consumes: `DeviceUtils.getClientIpAddress`
 - Produces: `EmailIdentity.canonicalize(String)` / `EmailIdentity.assertSendable(String)`; `sendCode(..., String clientIp)`; `EmailVerificationProperties.maxSendPerIpPerHour` default 8; `maxSendPerHour` default **5**
 
-- [ ] **Step 1: Failing tests** `EmailIdentityTest`:
+- [x] **Step 1: Failing tests** `EmailIdentityTest`:
 
 ```java
 class EmailIdentityTest {
@@ -226,9 +226,9 @@ class EmailIdentityTest {
 
 Update `sendCode` signature to add `String clientIp` last. Only `EmailVerificationController` calls it — pass `deviceUtils.getClientIpAddress(httpRequest)`.
 
-- [ ] **Step 2: Run** `EmailIdentityTest` and `EmailVerificationServiceImplTest` — FAIL (classes missing).
+- [x] **Step 2: Run** `EmailIdentityTest` and `EmailVerificationServiceImplTest` — FAIL (classes missing).
 
-- [ ] **Step 3: Implement `EmailIdentity`:**
+- [x] **Step 3: Implement `EmailIdentity`:**
 
 ```java
 public final class EmailIdentity {
@@ -318,9 +318,9 @@ prod yml:
 
 Controller: inject `DeviceUtils` and `HttpServletRequest`.
 
-- [ ] **Step 4: Run** `EmailIdentityTest,EmailVerificationServiceImplTest`. Expected PASS. Compile the module so AuthServiceImpl still compiles (it does not call `sendCode`).
+- [x] **Step 4: Run** `EmailIdentityTest,EmailVerificationServiceImplTest`. Expected PASS. Compile the module so AuthServiceImpl still compiles (it does not call `sendCode`).
 
-- [ ] **Step 5: Commit** server only.
+- [x] **Step 5: Commit** server only.
 
 ```bash
 git commit -m "$(cat <<'EOF'
@@ -351,7 +351,7 @@ EOF
 - Consumes: Task 2 `KeyedHourlyRateLimiter`, `DeviceUtils`
 - Produces: `PhoneVerificationProperties.maxSendPerIpPerHour` default 5; `sendCode(..., String clientIp)`; `PaidAiRateLimitProperties` prefix `app.paid-ai` `maxPerUserPerHour=8` `maxPerIpPerHour=20`; `PaidAiRateLimiter.assertMaySpend(String login, String clientIp)` throws `RateLimitedException`
 
-- [ ] **Step 1: Failing tests**
+- [x] **Step 1: Failing tests**
 
 Phone: in `PhoneVerificationServiceImplTest`, change `sendCode` calls to pass `"198.51.100.7"`. Add:
 
@@ -409,9 +409,9 @@ Phone: in `PhoneVerificationServiceImplTest`, change `sendCode` calls to pass `"
     }
 ```
 
-- [ ] **Step 2: Run tests — FAIL.**
+- [x] **Step 2: Run tests — FAIL.**
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 Phone: `maxSendPerIpPerHour = 5`; `KeyedHourlyRateLimiter` in the impl constructor; wrap to `PhoneSendRateLimitException`. Controller injects `DeviceUtils` + `HttpServletRequest`.
 
@@ -429,9 +429,9 @@ Need `Authentication` / `Principal` + `HttpServletRequest` parameters. Class alr
 
 Enable properties with `@EnableConfigurationProperties` if needed — follow `AppRateLimitProperties` (`@Component` + `@ConfigurationProperties`).
 
-- [ ] **Step 4: Run** `PhoneVerificationServiceImplTest,PaidAiRateLimiterTest`. Expected PASS.
+- [x] **Step 4: Run** `PhoneVerificationServiceImplTest,PaidAiRateLimiterTest`. Expected PASS.
 
-- [ ] **Step 5: Commit** server.
+- [x] **Step 5: Commit** server.
 
 ```bash
 git commit -m "$(cat <<'EOF'
@@ -454,7 +454,7 @@ EOF
 - Consumes: path list and numbers from Tasks 1–3
 - Produces: click-path a human can follow in dash.cloudflare.com
 
-- [ ] **Step 1:** No unit test. Replace/extend `CLOUDFLARE-ABUSE-PROTECTION.md` so it starts with **Why grey cloud did not stop OTP mail**, then **Do this now** numbered clicks:
+- [x] **Step 1:** No unit test. Replace/extend `CLOUDFLARE-ABUSE-PROTECTION.md` so it starts with **Why grey cloud did not stop OTP mail**, then **Do this now** numbered clicks:
 
 1. DNS → `api` record → Proxy status **Proxied** (orange). Leave `@`, `www`, `*` DNS only.
 2. SSL/TLS → **Full (strict)**.
@@ -480,9 +480,9 @@ Keep existing nginx snippets and Turnstile P1 notes.
 
 In DEPLOY-POKROKOVO-UA.md step 5.4, add one sentence: after orange-cloud, follow CLOUDFLARE-ABUSE-PROTECTION.md **Do this now** (OTP/Gemini WAF table).
 
-- [ ] **Step 2:** Grep `ClientIpProperties` for the real config key and use it.
+- [x] **Step 2:** Grep `ClientIpProperties` for the real config key and use it.
 
-- [ ] **Step 3:** Commit in **bookslot_ui**:
+- [x] **Step 3:** Commit in **bookslot_ui**:
 
 ```bash
 git commit -m "$(cat <<'EOF'

@@ -1,12 +1,14 @@
 # Cloudflare / nginx abuse protection (Bookslot)
 
-This is optional **edge hardening**. Application rate limits still apply (`AuthAbuseFilter` in `bookslot_server`: **PAID_SEND** 5/min, **PAID_AI** 3/min, plus hourly caps: email 5/hour mailbox + 8/hour IP, SMS 5/hour IP, Gemini 8/hour user + 20/hour IP). CAPTCHA and “login attempted” emails are **P1** (documented here, not implemented).
+This is optional **edge hardening**. Application rate limits still apply (`AuthAbuseFilter` in `bookslot_server`: **PAID_SEND** 5/min, **PAID_AI** 3/min, plus hourly caps: email 5/hour mailbox + 8/hour IP, SMS 5/hour IP, Gemini 8/hour user + 20/hour IP). Those app-side buckets are independent of the Cloudflare table below.
+
+**Turnstile** is implemented in the app behind `app.captcha.enabled` (default **off** until site/secret keys exist). Owner **login/reset notice emails** are **not coded**.
 
 **Do not paste Cloudflare Account IDs, API tokens, or Turnstile secrets into git.**
 
 ## Why grey cloud did not stop OTP mail
 
-Production DNS for `api` (Railway) and Vercel `@` / `www` / `*` is **DNS-only (grey cloud)**. Grey cloud answers DNS only: traffic never hits Cloudflare’s proxy.
+Production DNS for Vercel `@` / `www` / `*` stays **DNS-only (grey cloud)**. **`api` is already orange-cloud (proxied)** in ops. Grey cloud answers DNS only: traffic never hits Cloudflare’s proxy.
 
 Grey cloud **does not** run:
 
@@ -30,22 +32,24 @@ Click path in [dash.cloudflare.com](https://dash.cloudflare.com) for the Bookslo
 1. **DNS → Records** — open the **`api`** record → **Proxy status** → **Proxied** (orange cloud). Leave `@`, `www`, and `*` **DNS only**.
 2. **SSL/TLS → Overview** — encryption mode **Full (strict)**. Railway must already present a valid certificate for `api.…`. Orange-cloud without Full (strict) can cause certificate loops.
 3. **Security → Bots** — **Bot Fight Mode** **On** (Free plan). Super Bot Fight is paid-only.
-4. **Security → WAF → Rate limiting rules** (or **Custom rules** if the plan has no rate limiting). Create one rule per row. **Action:** Block (or Managed Challenge). **Period:** 1 minute. **Characteristics:** IP.
+4. **Security → WAF → Rate limiting rules** (and **Custom rules** for Managed Challenge). Match **POST** only. **Characteristics:** IP. **Period:** 10 seconds. **Requests:** 2. Edge numbers below are what the dashboard uses; they are **not** the app-side 5/min and 3/min buckets.
 
-| Rule | Expression (Cloudflare) | Limit |
-|---|---|---|
-| otp-email | `(http.request.uri.path eq "/api/auth/email-verification/send")` | 5 / 1 min / IP |
-| otp-phone | `(http.request.uri.path eq "/api/auth/phone-verification/send")` | 5 / 1 min / IP |
-| password-reset | `(http.request.uri.path eq "/api/auth/password-reset/request")` | 5 / 1 min / IP |
-| mfa-send | `(http.request.uri.path in {"/api/v1/mfa/email/send" "/api/v1/mfa/sms/send"})` | 5 / 1 min / IP |
-| otp-mfa-resend | `(http.request.uri.path eq "/api/auth/mfa/resend")` | 5 / 1 min / IP |
-| gemini | `(http.request.uri.path contains "/translations/locale") or (http.request.uri.path contains "/translations/run")` | 3 / 1 min / IP |
-| auth-login | `(http.request.uri.path eq "/api/auth/login")` | 12 / 1 min / IP |
+   **Managed Challenge** on the paid POSTs. **Do not** put Managed Challenge on `/api/auth/login` (rate-limit login only).
 
-These sit in front of the same paid paths the app already buckets (`PAID_SEND` / `PAID_AI`). App hourly limits (mailbox, IP, Gemini user) still apply behind the edge.
+| Rule | Expression (Cloudflare) | Limit | Action |
+|---|---|---|---|
+| otp-email | `(http.request.method eq "POST" and http.request.uri.path eq "/api/auth/email-verification/send")` | 2 POST / 10s / IP | Managed Challenge |
+| otp-phone | `(http.request.method eq "POST" and http.request.uri.path eq "/api/auth/phone-verification/send")` | 2 POST / 10s / IP | Managed Challenge |
+| password-reset | `(http.request.method eq "POST" and http.request.uri.path eq "/api/auth/password-reset/request")` | 2 POST / 10s / IP | Managed Challenge |
+| mfa-send | `(http.request.method eq "POST" and http.request.uri.path in {"/api/v1/mfa/email/send" "/api/v1/mfa/sms/send"})` | 2 POST / 10s / IP | Managed Challenge |
+| otp-mfa-resend | `(http.request.method eq "POST" and http.request.uri.path eq "/api/auth/mfa/resend")` | 2 POST / 10s / IP | Managed Challenge |
+| gemini | `(http.request.method eq "POST" and ((http.request.uri.path contains "/translations/locale") or (http.request.uri.path contains "/translations/run")))` | 2 POST / 10s / IP | Managed Challenge |
+| auth-login | `(http.request.method eq "POST" and http.request.uri.path eq "/api/auth/login")` | 2 POST / 10s / IP | Rate limit only — **no** Managed Challenge |
 
-5. **WAF exception** — skip the rules above when `http.request.uri.path eq "/api/v1/stripe/webhook"` (Skip / exception, or a Custom rule that bypasses rate limiting + Bot Fight for that path). Do **not** JS-challenge Stripe webhooks.
-6. **Railway + client IP** — after orange-cloud is live, confirm API requests carry **`CF-Connecting-IP`** (the visitor, not a Cloudflare anycast IP). **Only then** enable Cloudflare header trust on the JVM.
+These sit in front of the same paid paths the app already buckets (`PAID_SEND` 5/min, `PAID_AI` 3/min). App hourly limits (mailbox, IP, Gemini user) still apply behind the edge.
+
+5. **WAF skip (First)** — Custom rule **Skip**, order **First**, when `http.request.uri.path eq "/api/v1/stripe/webhook"`. Skip **rate limiting**, **Managed Challenge** / custom WAF, and **Super Bot Fight**. Do **not** JS-challenge or Managed-challenge Stripe webhooks.
+6. **Railway + client IP** — `api` is **already** orange-cloud in ops; **`APP_CLIENT_IP_TRUST_CLOUDFLARE_HEADERS=true`** is already set. Confirm API requests still carry **`CF-Connecting-IP`** (the visitor, not a Cloudflare anycast IP). Do not turn the trust flag off.
 
    Property class: `ClientIpProperties` (`@ConfigurationProperties(prefix = "app.client-ip")`, field `trustCloudflareHeaders`, default **false**).
 
@@ -54,7 +58,7 @@ These sit in front of the same paid paths the app already buckets (`PAID_SEND` /
    | YAML | `app.client-ip.trust-cloudflare-headers: true` |
    | Spring env (Railway) | `APP_CLIENT_IP_TRUST_CLOUDFLARE_HEADERS=true` |
 
-   Do **not** set `CLIENT_IP_TRUST_CLOUDFLARE_HEADERS` — Spring does not bind that name. Leave the flag **false** while `api` is grey-cloud (clients can spoof `CF-Connecting-IP`).
+   Do **not** set `CLIENT_IP_TRUST_CLOUDFLARE_HEADERS` — Spring does not bind that name. Leave the flag **false** only if `api` were grey-cloud again (clients can spoof `CF-Connecting-IP`).
 7. Do **not** orange-cloud Vercel `@`, `www`, or `*`.
 
 **Security → DDoS:** L3/L4 is on by default when proxied. Enable L7 HTTP DDoS / “I’m Under Attack” only during incidents (it challenges browsers). Never apply it to `/api/v1/stripe/webhook`.
@@ -78,7 +82,7 @@ Callers can spoof leftmost `X-Forwarded-For` and, on grey-cloud, `CF-Connecting-
 
 When Cloudflare is grey-cloud, leave trust **off**. When orange-cloud is on, enable the flag and trust **only** Cloudflare’s published ranges when taking `CF-Connecting-IP`.
 
-In-memory rate limits are **per JVM**. More than one API replica needs a shared store (Redis) or edge limits do most of the work.
+One Railway API replica is enough. Auth/hourly counters use Redis (`REDIS_URL`) so a second replica would share them. Redis fail-closed on those buckets is stricter than booking/session cache.
 
 ## Suggested nginx (self-hosted or extra reverse proxy)
 
@@ -141,18 +145,19 @@ Railway-only (no nginx): you cannot run these snippets; rely on Cloudflare WAF +
 
 `POST /api/v1/stripe/webhook` is skipped by app rate limits. At Cloudflare:
 
-- **Skip / bypass** WAF rate-limit and Bot Fight for `/api/v1/stripe/webhook`, **or**
+- **Skip (First)** rate limiting, Managed Challenge, and Super Bot Fight for `/api/v1/stripe/webhook`, **or**
 - Allowlist [Stripe webhook IP ranges](https://docs.stripe.com/ips) for that path.
 
-Do **not** apply login-style bans, JS challenges, or “I’m Under Attack” to this path. Failed deliveries look like billing outages. Signature verification (`Stripe-Signature`) remains the real auth.
+Do **not** apply login-style bans, JS challenges, Managed Challenge, or “I’m Under Attack” to this path. Failed deliveries look like billing outages. Signature verification (`Stripe-Signature`) remains the real auth.
 
-## P1 — CAPTCHA (not coded)
+## Turnstile (coded, flag default off)
 
-After **N** failed logins for the same identifier (reuse existing lock counters), show **Cloudflare Turnstile** on the login form. Server: `siteverify` before accepting the password attempt.
+After **N** failed logins for the same identifier (`app.captcha.failed-attempts-before-challenge`, default 3), the login form can show **Cloudflare Turnstile**. Server: `siteverify` before accepting the password attempt.
 
-- Feature flag: `app.captcha.enabled` (default **off** until site/secret keys exist in env).
-- Do not commit Turnstile keys. Keep grey-cloud or orange-cloud independent of this flag (widget can load from Cloudflare’s script CDN either way).
+- Feature flag: `app.captcha.enabled` / `CAPTCHA_ENABLED` (default **off** until site/secret keys exist in env).
+- Do not commit Turnstile keys. Orange-cloud on `api` is independent of this flag (widget can load from Cloudflare’s script CDN either way).
 - Fail closed if `enabled=true` and verify fails or times out.
+- Cloudflare WAF **must not** Managed-challenge `/api/auth/login` (app Turnstile is the login CAPTCHA path).
 
 ## P1 — login/reset emails (not coded)
 
