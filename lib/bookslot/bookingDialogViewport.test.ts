@@ -81,6 +81,19 @@ describe("bookingDialogViewportFrame", () => {
     });
     expect(closed.keyboardOpen).toBe(false);
   });
+
+  it("stays top-aligned (keyboardOpen) while the keyboard inset is still closing past the open threshold", () => {
+    const midClose = bookingDialogViewportFrame({
+      layoutWidth: 390,
+      layoutHeight: 844,
+      visualOffsetTop: 0,
+      visualOffsetLeft: 0,
+      visualWidth: 390,
+      visualHeight: 844 - 40,
+      keyboardWasOpen: true,
+    });
+    expect(midClose.keyboardOpen).toBe(true);
+  });
 });
 
 describe("shouldResetDocumentScroll", () => {

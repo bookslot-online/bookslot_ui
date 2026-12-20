@@ -1926,6 +1926,8 @@ html.dark:has(.salon-page) body {
     position: fixed;
     inset: auto;
     top: var(--vv-top, 0px);
+    right: auto;
+    bottom: auto;
     left: var(--vv-left, 0px);
     width: var(--vv-width, 100%);
     height: var(--vv-height, 100%);
@@ -1938,6 +1940,11 @@ html.dark:has(.salon-page) body {
     padding: 0.85rem;
     overflow: hidden;
     overscroll-behavior: none;
+    transition: none;
+  }
+
+  .salon-dialog[open] .booking-sheet {
+    transition: none;
   }
 
   .salon-dialog[open].salon-dialog--keyboard {
