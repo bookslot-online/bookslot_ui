@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   attachCaptchaToken,
   isCaptchaRequiredBody,
+  TURNSTILE_LOGIN_ACTION,
+  TURNSTILE_SCRIPT_SRC,
 } from "./loginCaptcha";
 
 describe("isCaptchaRequiredBody", () => {
@@ -27,5 +29,19 @@ describe("attachCaptchaToken", () => {
       ...body,
       captchaToken: "turnstile-ok",
     });
+  });
+
+  it("does not attach oversized tokens", () => {
+    const body = { email: "a@b.com", password: "x" };
+    expect(attachCaptchaToken(body, "x".repeat(2049))).toEqual(body);
+  });
+});
+
+describe("Turnstile login widget contract", () => {
+  it("uses the login action and explicit render script", () => {
+    expect(TURNSTILE_LOGIN_ACTION).toBe("login");
+    expect(TURNSTILE_SCRIPT_SRC).toBe(
+      "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit",
+    );
   });
 });

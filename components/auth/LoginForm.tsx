@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import {
   applyAuthSessionForToken,
   discardExpiredAuthSession,
@@ -24,7 +24,7 @@ import { postLoginPath } from "@/lib/auth/postLoginPath";
 import { safeNextPath } from "@/lib/auth/safeNextPath";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 import { getApiBase } from "@/lib/apiBase";
-import { LoginTurnstile } from "@/components/auth/LoginTurnstile";
+import { LoginTurnstile, type LoginTurnstileHandle } from "@/components/auth/LoginTurnstile";
 import { attachCaptchaToken, isCaptchaRequiredBody } from "@/lib/auth/loginCaptcha";
 import { AuthPasswordInput } from "@/components/auth/AuthPasswordInput";
 import { AuthSubmitButton } from "@/components/auth/AuthSubmitButton";
@@ -75,6 +75,7 @@ export function LoginForm() {
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [captchaNeeded, setCaptchaNeeded] = useState(false);
   const [captchaToken, setCaptchaToken] = useState<string | undefined>();
+  const turnstileRef = useRef<LoginTurnstileHandle>(null);
 
   const lockRemainingSeconds = Math.max(0, Math.ceil((lockedUntilMs - nowMs) / 1000));
   const locked = lockRemainingSeconds > 0;
@@ -211,7 +212,6 @@ export function LoginForm() {
       if (!res.ok) {
         if (isCaptchaRequiredBody(data)) {
           setCaptchaNeeded(true);
-          setCaptchaToken(undefined);
           throw new Error(t.auth.captchaRequired);
         }
         throw new Error(messageForFailedResponse(res, data, t.auth.loginFailed));
@@ -233,6 +233,8 @@ export function LoginForm() {
           : t.auth.loginFailed;
       setPhase("error");
       setError(message);
+    } finally {
+      turnstileRef.current?.reset();
     }
   }
 
@@ -306,7 +308,9 @@ export function LoginForm() {
             name={LOGIN_PASSWORD_FIELD.name}
             autoComplete={LOGIN_PASSWORD_FIELD.autoComplete}
           />
-          {!mfa && captchaNeeded ? <LoginTurnstile onToken={setCaptchaToken} /> : null}
+          {!mfa && captchaNeeded ? (
+            <LoginTurnstile ref={turnstileRef} onToken={setCaptchaToken} />
+          ) : null}
           {!mfa && error ? (
             <p className="text-sm text-[var(--danger)]" role="alert">
               {error}
@@ -314,7 +318,11 @@ export function LoginForm() {
           ) : null}
           {!mfa ? (
             <>
-              <AuthSubmitButton phase={locked ? "idle" : phase} labels={loginLabels} disabled={locked} />
+              <AuthSubmitButton
+                phase={locked ? "idle" : phase}
+                labels={loginLabels}
+                disabled={locked || (captchaNeeded && !captchaToken)}
+              />
               <p className="text-center text-sm">
                 <Link href="/auth/forgot" className="font-medium text-[var(--accent)] underline-offset-4 hover:underline">
                   {t.auth.forgotPassword}

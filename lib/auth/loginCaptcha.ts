@@ -1,5 +1,9 @@
 export const TURNSTILE_SCRIPT_SRC =
-  "https://challenges.cloudflare.com/turnstile/v0/api.js";
+  "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+
+export const TURNSTILE_LOGIN_ACTION = "login";
+
+export const TURNSTILE_MAX_TOKEN_LENGTH = 2048;
 
 export type CaptchaAuthBody = {
   captchaRequired?: unknown;
@@ -25,7 +29,7 @@ export function attachCaptchaToken<T extends object>(
   body: T,
   token: string | undefined,
 ): T & { captchaToken?: string } {
-  if (!token) return body;
+  if (!token || token.length > TURNSTILE_MAX_TOKEN_LENGTH) return body;
   return { ...body, captchaToken: token };
 }
 

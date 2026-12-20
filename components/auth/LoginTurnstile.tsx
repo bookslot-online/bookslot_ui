@@ -1,61 +1,89 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { getTurnstileSiteKey, TURNSTILE_SCRIPT_SRC } from "@/lib/auth/loginCaptcha";
+import Script from "next/script";
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef } from "react";
+import {
+  getTurnstileSiteKey,
+  TURNSTILE_LOGIN_ACTION,
+  TURNSTILE_SCRIPT_SRC,
+} from "@/lib/auth/loginCaptcha";
+
+type TurnstileWidgetId = string;
+type TurnstileApi = {
+  render: (
+    container: HTMLElement,
+    options: {
+      sitekey: string;
+      action: string;
+      callback: (token: string) => void;
+      "expired-callback"?: () => void;
+      "error-callback"?: () => void;
+    },
+  ) => TurnstileWidgetId;
+  reset: (widgetId: TurnstileWidgetId) => void;
+  remove: (widgetId: TurnstileWidgetId) => void;
+};
 
 declare global {
   interface Window {
-    turnstile?: {
-      render: (
-        el: HTMLElement,
-        opts: {
-          sitekey: string;
-          callback: (token: string) => void;
-          "expired-callback"?: () => void;
-        },
-      ) => string;
-      remove: (widgetId: string) => void;
-    };
+    turnstile?: TurnstileApi;
   }
 }
 
-function ensureTurnstileScript(): void {
-  if (document.querySelector('script[data-bookslot="turnstile"]')) return;
-  const script = document.createElement("script");
-  script.src = TURNSTILE_SCRIPT_SRC;
-  script.async = true;
-  script.dataset.bookslot = "turnstile";
-  document.head.appendChild(script);
-}
+export type LoginTurnstileHandle = {
+  reset: () => void;
+};
 
-export function LoginTurnstile({
-  onToken,
-}: {
-  onToken: (token: string | undefined) => void;
-}) {
+export const LoginTurnstile = forwardRef<
+  LoginTurnstileHandle,
+  { onToken: (token: string | undefined) => void }
+>(function LoginTurnstile({ onToken }, ref) {
   const hostRef = useRef<HTMLDivElement>(null);
+  const widgetIdRef = useRef<TurnstileWidgetId | null>(null);
   const siteKey = getTurnstileSiteKey();
 
-  useEffect(() => {
-    if (!siteKey) return;
-    ensureTurnstileScript();
-    let cancelled = false;
-    let widgetId: string | undefined;
-    const timer = window.setInterval(() => {
-      if (cancelled || widgetId || !hostRef.current || !window.turnstile) return;
-      widgetId = window.turnstile.render(hostRef.current, {
-        sitekey: siteKey,
-        callback: (token) => onToken(token),
-        "expired-callback": () => onToken(undefined),
-      });
-    }, 100);
-    return () => {
-      cancelled = true;
-      window.clearInterval(timer);
-      if (widgetId) window.turnstile?.remove(widgetId);
-    };
+  const renderTurnstile = useCallback(() => {
+    if (!siteKey || !hostRef.current || widgetIdRef.current !== null || !window.turnstile) {
+      return;
+    }
+    widgetIdRef.current = window.turnstile.render(hostRef.current, {
+      sitekey: siteKey,
+      action: TURNSTILE_LOGIN_ACTION,
+      callback: (token) => onToken(token),
+      "expired-callback": () => onToken(undefined),
+      "error-callback": () => onToken(undefined),
+    });
   }, [onToken, siteKey]);
 
+  useImperativeHandle(ref, () => ({
+    reset() {
+      if (widgetIdRef.current !== null && window.turnstile) {
+        window.turnstile.reset(widgetIdRef.current);
+      }
+      onToken(undefined);
+    },
+  }));
+
+  useEffect(() => {
+    renderTurnstile();
+    return () => {
+      if (widgetIdRef.current !== null && window.turnstile) {
+        window.turnstile.remove(widgetIdRef.current);
+        widgetIdRef.current = null;
+      }
+    };
+  }, [renderTurnstile]);
+
   if (!siteKey) return null;
-  return <div ref={hostRef} className="flex justify-center" />;
-}
+
+  return (
+    <>
+      <div ref={hostRef} className="flex justify-center" />
+      <Script
+        src={TURNSTILE_SCRIPT_SRC}
+        strategy="afterInteractive"
+        onReady={renderTurnstile}
+      />
+    </>
+  );
+});

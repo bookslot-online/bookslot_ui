@@ -190,7 +190,9 @@ Spring у `prod` очікує змінні. Якщо Apple **не** потріб
 |--------|------------------|
 | `JWT_TTL_SECONDS` | `36000` (10 годин; дефолт у коді **36000**) |
 | `APP_CLIENT_IP_TRUST_CLOUDFLARE_HEADERS` | `true` (**уже** в ops після orange-cloud на `api`; не вимикай) |
-| `CAPTCHA_ENABLED` | `false` (Turnstile у коді; увімкни лише коли є site/secret ключі — не коміть їх) |
+| `CAPTCHA_ENABLED` | `true` після того як `CAPTCHA_SECRET` стоїть у Railway (секрет не коміть і не вставляй у чат) |
+| `CAPTCHA_SECRET` | секрет віджета Turnstile (Railway Variables, не git) |
+| `CAPTCHA_HOSTNAMES` | `bookslot.online,www.bookslot.online` (без localhost у проді) |
 | `BOOKSLOT_REGISTER_VERIFICATION_REQUIRED` | `true` |
 | `PHONE_SMS_PROVIDER` | `logging` (SMS не відправляє, лише лог) |
 
@@ -223,6 +225,7 @@ Spring у `prod` очікує змінні. Якщо Apple **не** потріб
 | `NEXT_PUBLIC_API_BASE_URL` | `https://api.твійдомен.online` **(HTTPS, без слеша в кінці)** |
 | `PLATFORM_ROOT_DOMAIN` | `твійдомен.online` (лише домен, **без** `https://`) |
 | `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | ключ Google Maps (адреса салону в онбордингу) |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | `0x4AAAAAAG5VZKueL_nlhK-p` (публічний site key існуючого віджета) |
 
 **НЕ виставляй у проді:**
 

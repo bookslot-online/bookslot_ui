@@ -2,7 +2,7 @@
 
 This is optional **edge hardening**. Application rate limits still apply (`AuthAbuseFilter` in `bookslot_server`: **PAID_SEND** 5/min, **PAID_AI** 3/min, plus hourly caps: email 5/hour mailbox + 8/hour IP, SMS 5/hour IP, Gemini 8/hour user + 20/hour IP). Those app-side buckets are independent of the Cloudflare table below.
 
-**Turnstile** is implemented in the app behind `app.captcha.enabled` (default **off** until site/secret keys exist). Owner **login/reset notice emails** are **not coded**.
+**Turnstile** is implemented in the app behind `app.captcha.enabled` (default **off** until Railway `CAPTCHA_SECRET` and Vercel `NEXT_PUBLIC_TURNSTILE_SITE_KEY` are set). Owner **login/reset notice emails** are **not coded**.
 
 **Do not paste Cloudflare Account IDs, API tokens, or Turnstile secrets into git.**
 
@@ -155,8 +155,10 @@ Do **not** apply login-style bans, JS challenges, Managed Challenge, or “I’m
 After **N** failed logins for the same identifier (`app.captcha.failed-attempts-before-challenge`, default 3), the login form can show **Cloudflare Turnstile**. Server: `siteverify` before accepting the password attempt.
 
 - Feature flag: `app.captcha.enabled` / `CAPTCHA_ENABLED` (default **off** until site/secret keys exist in env).
-- Do not commit Turnstile keys. Orange-cloud on `api` is independent of this flag (widget can load from Cloudflare’s script CDN either way).
-- Fail closed if `enabled=true` and verify fails or times out.
+- Existing widget site key (public): `NEXT_PUBLIC_TURNSTILE_SITE_KEY=0x4AAAAAAG5VZKueL_nlhK-p`. Do not create a replacement widget. Do not commit or paste the secret.
+- Railway: `CAPTCHA_ENABLED=true`, `CAPTCHA_SECRET` (from the dashboard **Show** / copy — into Railway only), `CAPTCHA_HOSTNAMES=bookslot.online,www.bookslot.online` (production must **not** include `localhost` or `127.0.0.1`).
+- Siteverify requires `success === true`, action `login`, and a hostname on that allowlist. Fail closed on timeout or mismatch.
+- Widget hostname list in Cloudflare may include localhost for local tests. The **production API allowlist** still must not.
 - Cloudflare WAF **must not** Managed-challenge `/api/auth/login` (app Turnstile is the login CAPTCHA path).
 
 ## P1 — login/reset emails (not coded)
