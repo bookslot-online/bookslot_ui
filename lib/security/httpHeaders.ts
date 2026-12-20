@@ -1,17 +1,4 @@
-import { createHash } from "node:crypto";
-import { EXTENSION_ATTR_STRIP_SCRIPT } from "../hydration/extensionAttrStripScript";
-import { THEME_BOOTSTRAP_SCRIPT } from "../theme/themeBootstrapScript";
-
 export type BookslotHeader = { key: string; value: string };
-
-function sha256Csp(source: string): string {
-  return `'sha256-${createHash("sha256").update(source, "utf8").digest("base64")}'`;
-}
-
-const SCRIPT_SRC_HASHES = [
-  sha256Csp(THEME_BOOTSTRAP_SCRIPT),
-  sha256Csp(EXTENSION_ATTR_STRIP_SCRIPT),
-].join(" ");
 
 const IMG_SRC =
   "img-src 'self' data: blob: https://bookslot.online https://*.bookslot.online https://*.r2.dev https://maps.googleapis.com https://maps.gstatic.com https://*.googleapis.com https://*.gstatic.com https://challenges.cloudflare.com";
@@ -19,10 +6,21 @@ const IMG_SRC =
 const MEDIA_SRC =
   "media-src 'self' blob: https://bookslot.online https://*.bookslot.online https://*.r2.dev";
 
-function contentSecurityPolicy(enforceHttps: boolean): string {
+function contentSecurityPolicy(options: { enforceHttps: boolean; isDev: boolean }): string {
+  const { enforceHttps, isDev } = options;
   const connectLocal = enforceHttps
     ? ""
     : " http://127.0.0.1:9999 http://localhost:9999";
+  const scriptSrc = [
+    "'self'",
+    "'unsafe-inline'",
+    isDev ? "'unsafe-eval'" : "",
+    "https://maps.googleapis.com",
+    "https://maps.gstatic.com",
+    "https://challenges.cloudflare.com",
+  ]
+    .filter(Boolean)
+    .join(" ");
   return [
     "default-src 'self'",
     "base-uri 'self'",
@@ -32,8 +30,8 @@ function contentSecurityPolicy(enforceHttps: boolean): string {
     IMG_SRC,
     MEDIA_SRC,
     "font-src 'self' https://fonts.gstatic.com data:",
-    "style-src 'self' https://fonts.googleapis.com",
-    `script-src 'self' ${SCRIPT_SRC_HASHES} https://maps.googleapis.com https://maps.gstatic.com https://challenges.cloudflare.com`,
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    `script-src ${scriptSrc}`,
     "frame-src 'self' https://challenges.cloudflare.com",
     `connect-src 'self' https://bookslot.online https://*.bookslot.online${connectLocal} https://maps.googleapis.com https://maps.gstatic.com`,
     "worker-src 'self'",
@@ -61,7 +59,7 @@ export function bookslotSecurityHeaders(options?: {
       value: "max-age=63072000; includeSubDomains; preload",
     });
   }
-  const csp = contentSecurityPolicy(enforceHttps);
+  const csp = contentSecurityPolicy({ enforceHttps, isDev: !enforceHttps });
   headers.push({
     key: "Content-Security-Policy",
     value: enforceHttps ? `${csp}; upgrade-insecure-requests` : csp,

@@ -1,17 +1,10 @@
-import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import nextConfig from "../../next.config";
-import { EXTENSION_ATTR_STRIP_SCRIPT } from "@/lib/hydration/extensionAttrStripScript";
-import { THEME_BOOTSTRAP_SCRIPT } from "@/lib/theme/themeBootstrapScript";
 import {
   BOOKSLOT_IMAGE_REMOTE_PATTERNS,
   BOOKSLOT_SECURITY_HEADERS,
   bookslotSecurityHeaders,
 } from "./httpHeaders";
-
-function sha256Csp(source: string): string {
-  return `'sha256-${createHash("sha256").update(source, "utf8").digest("base64")}'`;
-}
 
 function directive(csp: string, name: string): string {
   const match = csp.match(new RegExp(`${name} ([^;]+)`));
@@ -20,7 +13,7 @@ function directive(csp: string, name: string): string {
 }
 
 describe("httpHeaders", () => {
-  it("sends clickjacking, sniffing, HSTS, and CSP headers", () => {
+  it("sends clickjacking, sniffing, HSTS, and a CSP that allows Next inline hydration", () => {
     const map = Object.fromEntries(BOOKSLOT_SECURITY_HEADERS.map((h) => [h.key, h.value]));
     expect(map["X-Frame-Options"]).toBe("DENY");
     expect(map["X-Content-Type-Options"]).toBe("nosniff");
@@ -38,12 +31,11 @@ describe("httpHeaders", () => {
       /frame-src[^;]*https:\/\/challenges\.cloudflare\.com/,
     );
     const scriptSrc = directive(map["Content-Security-Policy"], "script-src");
+    expect(scriptSrc).toContain("'unsafe-inline'");
     expect(scriptSrc).not.toContain("'unsafe-eval'");
-    expect(scriptSrc).not.toContain("'unsafe-inline'");
-    expect(scriptSrc).toContain(sha256Csp(THEME_BOOTSTRAP_SCRIPT));
-    expect(scriptSrc).toContain(sha256Csp(EXTENSION_ATTR_STRIP_SCRIPT));
+    expect(scriptSrc).not.toMatch(/'sha256-/);
     const styleSrc = directive(map["Content-Security-Policy"], "style-src");
-    expect(styleSrc).not.toContain("'unsafe-inline'");
+    expect(styleSrc).toContain("'unsafe-inline'");
     expect(styleSrc).toContain("'self'");
     expect(styleSrc).toContain("https://fonts.googleapis.com");
     expect(map["Content-Security-Policy"]).toContain("upgrade-insecure-requests");
