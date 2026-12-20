@@ -17,6 +17,21 @@ describe("bookslotTranslations auth", () => {
     expect(bookslotTranslations("uk").auth.identifier.toLowerCase()).not.toMatch(/логін/);
     expect(bookslotTranslations("en").auth.forgotPassword.toLowerCase()).toMatch(/forgot/);
   });
+
+  it("gives de/fr/es/pt-BR/pl their own captchaRequired, not English", () => {
+    const en = bookslotTranslations("en").auth.captchaRequired;
+    const own = {
+      de: bookslotTranslations("de").auth.captchaRequired,
+      fr: bookslotTranslations("fr").auth.captchaRequired,
+      es: bookslotTranslations("es").auth.captchaRequired,
+      "pt-BR": bookslotTranslations("pt-BR").auth.captchaRequired,
+      pl: bookslotTranslations("pl").auth.captchaRequired,
+    };
+    for (const [locale, text] of Object.entries(own)) {
+      expect(text, locale).not.toBe(en);
+      expect(text.length, locale).toBeGreaterThan(8);
+    }
+  });
 });
 
 describe("bookslotTranslations account and security", () => {

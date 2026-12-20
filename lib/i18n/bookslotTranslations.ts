@@ -3033,6 +3033,7 @@ const de: BookslotTranslations = {
     identifier: "E-Mail oder Telefon",
     identifierPlaceholder: "E-Mail oder Telefon",
     identifierInvalid: "Geben Sie eine E-Mail oder Telefonnummer ein.",
+    captchaRequired: "Schließen Sie die Prüfung ab und versuchen Sie danach erneut, sich anzumelden.",
   },
   admin: adminDe,
   account: accountDe,
@@ -3046,6 +3047,7 @@ const fr: BookslotTranslations = {
     identifier: "E-mail ou téléphone",
     identifierPlaceholder: "E-mail ou téléphone",
     identifierInvalid: "Saisissez un e-mail ou un numéro de téléphone.",
+    captchaRequired: "Terminez la vérification, puis reconnectez-vous.",
   },
   admin: adminFr,
   account: accountFr,
@@ -3061,6 +3063,10 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
   fr,
   es: {
     ...en,
+    auth: {
+      ...en.auth,
+      captchaRequired: "Completa la verificación y vuelve a iniciar sesión.",
+    },
     account: accountEs,
     admin: {
       ...en.admin,
@@ -3090,6 +3096,10 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
   },
   "pt-BR": {
     ...en,
+    auth: {
+      ...en.auth,
+      captchaRequired: "Conclua a verificação e tente entrar de novo.",
+    },
     account: accountPtBr,
     admin: {
       ...en.admin,
@@ -3119,6 +3129,10 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
   },
   pl: {
     ...en,
+    auth: {
+      ...en.auth,
+      captchaRequired: "Dokończ weryfikację, a potem zaloguj się ponownie.",
+    },
     account: accountPl,
     admin: {
       ...en.admin,
