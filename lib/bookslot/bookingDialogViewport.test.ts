@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   KEYBOARD_CLOSE_PX,
@@ -93,6 +95,15 @@ describe("bookingDialogViewportFrame", () => {
       keyboardWasOpen: true,
     });
     expect(midClose.keyboardOpen).toBe(true);
+  });
+});
+
+describe("salon.css keyboard sheet alignment", () => {
+  it("top-aligns the booking sheet while the keyboard class is on", () => {
+    const css = readFileSync(resolve(__dirname, "../../app/salon/salon.css"), "utf8");
+    expect(css).toMatch(
+      /\.salon-dialog\[open\]\.salon-dialog--keyboard\s+\.booking-sheet\s*\{[^}]*align-self:\s*flex-start/,
+    );
   });
 });
 

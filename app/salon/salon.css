@@ -1953,6 +1953,10 @@ html.dark:has(.salon-page) body {
     padding-bottom: 0.4rem;
   }
 
+  .salon-dialog[open].salon-dialog--keyboard .booking-sheet {
+    align-self: flex-start;
+  }
+
   .salon-dialog[open].salon-dialog--keyboard .booking-sheet-header {
     padding-top: 0.7rem;
     padding-bottom: 0.3rem;
