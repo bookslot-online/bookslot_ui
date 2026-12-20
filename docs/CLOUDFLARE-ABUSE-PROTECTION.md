@@ -1,30 +1,59 @@
 # Cloudflare / nginx abuse protection (Bookslot)
 
-This is optional **edge hardening**. Application rate limits still apply (`AuthAbuseFilter` in `bookslot_server`). CAPTCHA and “login attempted” emails are **P1** (documented here, not implemented).
+This is optional **edge hardening**. Application rate limits still apply (`AuthAbuseFilter` in `bookslot_server`: **PAID_SEND** 5/min, **PAID_AI** 3/min, plus hourly caps: email 5/hour mailbox + 8/hour IP, SMS 5/hour IP, Gemini 8/hour user + 20/hour IP). CAPTCHA and “login attempted” emails are **P1** (documented here, not implemented).
 
 **Do not paste Cloudflare Account IDs, API tokens, or Turnstile secrets into git.**
 
-## Current production DNS (grey cloud)
+## Why grey cloud did not stop OTP mail
 
-Per [DEPLOY-POKROKOVO-UA.md](./DEPLOY-POKROKOVO-UA.md) step 5.3, Cloudflare is **DNS-only (grey cloud)** for Vercel apex/`www`/`*` and Railway `api`. TLS is issued by Vercel and Railway. Grey cloud **does not** give DDoS L3/L7, WAF, Bot Fight, or Turnstile at the edge.
+Production DNS for `api` (Railway) and Vercel `@` / `www` / `*` is **DNS-only (grey cloud)**. Grey cloud answers DNS only: traffic never hits Cloudflare’s proxy.
 
-Orange-cloud (proxied) is **required** for those Cloudflare features. Keep Vercel records grey unless you have a tested plan for wildcard TLS. Orange-cloud is mainly useful on **`api.bookslot.online`** (or your `api.` host).
+Grey cloud **does not** run:
 
-## Enable orange-cloud on the API (checklist)
+- Bot Fight Mode
+- WAF / rate-limiting rules
+- L7 DDoS / “I’m Under Attack”
+- Turnstile at the edge
 
-No Account ID is required in this repo. In the Cloudflare dashboard for the zone:
+That is why Resend OTP abuse (and similar paid sends) reached Railway and the app without Cloudflare blocking it. Orange-cloud (proxied) on **`api`** is required for those features.
 
-1. **DNS → Records** — set **Proxy status** to **Proxied (orange cloud)** for `api` (`api.bookslot.online` → Railway). Leave Vercel ` @ `, `www`, and `*` **DNS only** unless you have verified wildcard + TLS.
-2. **SSL/TLS** — Full (strict) once Railway presents a valid certificate for `api.…`. Orange-cloud without Full (strict) can cause certificate loops.
-3. **Security → Bots** — enable **Bot Fight Mode** (Free) or Super Bot Fight (paid).
-4. **Security → WAF** — rate-limit rules (custom rules or Rate limiting rules, plan-dependent) targeting:
-   - `/api/auth/*` (login, MFA, register, verification)
-   - `/api/v1/bookslot/public/*` (availability, booking, public reports)
-   - multipart / upload paths (portfolio, logo, hero, treatment photos)
-5. **Security → DDoS** — L3/L4 is on by default when proxied; enable L7 HTTP DDoS / “I’m Under Attack” only during incidents (it challenges browsers).
-6. Confirm Railway still sees the **visitor IP** (next section). If the app starts seeing Cloudflare anycast IPs, orange-cloud is on but `CF-Connecting-IP` is not reaching the JVM.
+Do **not** orange-cloud Vercel apex, `www`, or wildcard `*` (wildcard TLS on Vercel breaks).
 
-Suggested WAF starting points (tune after observing 429s): stricter on `POST /api/auth/login` than on `GET` availability; uploads lower than authenticated JSON writes.
+## Do this now
+
+Click path in [dash.cloudflare.com](https://dash.cloudflare.com) for the Bookslot zone. No Account ID belongs in this repo.
+
+1. **DNS → Records** — open the **`api`** record → **Proxy status** → **Proxied** (orange cloud). Leave `@`, `www`, and `*` **DNS only**.
+2. **SSL/TLS → Overview** — encryption mode **Full (strict)**. Railway must already present a valid certificate for `api.…`. Orange-cloud without Full (strict) can cause certificate loops.
+3. **Security → Bots** — **Bot Fight Mode** **On** (Free plan). Super Bot Fight is paid-only.
+4. **Security → WAF → Rate limiting rules** (or **Custom rules** if the plan has no rate limiting). Create one rule per row. **Action:** Block (or Managed Challenge). **Period:** 1 minute. **Characteristics:** IP.
+
+| Rule | Expression (Cloudflare) | Limit |
+|---|---|---|
+| otp-email | `(http.request.uri.path eq "/api/auth/email-verification/send")` | 5 / 1 min / IP |
+| otp-phone | `(http.request.uri.path eq "/api/auth/phone-verification/send")` | 5 / 1 min / IP |
+| password-reset | `(http.request.uri.path eq "/api/auth/password-reset/request")` | 5 / 1 min / IP |
+| mfa-send | `(http.request.uri.path in {"/api/v1/mfa/email/send" "/api/v1/mfa/sms/send"})` | 5 / 1 min / IP |
+| otp-mfa-resend | `(http.request.uri.path eq "/api/auth/mfa/resend")` | 5 / 1 min / IP |
+| gemini | `(http.request.uri.path contains "/translations/locale") or (http.request.uri.path contains "/translations/run")` | 3 / 1 min / IP |
+| auth-login | `(http.request.uri.path eq "/api/auth/login")` | 12 / 1 min / IP |
+
+These sit in front of the same paid paths the app already buckets (`PAID_SEND` / `PAID_AI`). App hourly limits (mailbox, IP, Gemini user) still apply behind the edge.
+
+5. **WAF exception** — skip the rules above when `http.request.uri.path eq "/api/v1/stripe/webhook"` (Skip / exception, or a Custom rule that bypasses rate limiting + Bot Fight for that path). Do **not** JS-challenge Stripe webhooks.
+6. **Railway + client IP** — after orange-cloud is live, confirm API requests carry **`CF-Connecting-IP`** (the visitor, not a Cloudflare anycast IP). **Only then** enable Cloudflare header trust on the JVM.
+
+   Property class: `ClientIpProperties` (`@ConfigurationProperties(prefix = "app.client-ip")`, field `trustCloudflareHeaders`, default **false**).
+
+   | Where | Key |
+   |---|---|
+   | YAML | `app.client-ip.trust-cloudflare-headers: true` |
+   | Spring env (Railway) | `APP_CLIENT_IP_TRUST_CLOUDFLARE_HEADERS=true` |
+
+   Do **not** set `CLIENT_IP_TRUST_CLOUDFLARE_HEADERS` — Spring does not bind that name. Leave the flag **false** while `api` is grey-cloud (clients can spoof `CF-Connecting-IP`).
+7. Do **not** orange-cloud Vercel `@`, `www`, or `*`.
+
+**Security → DDoS:** L3/L4 is on by default when proxied. Enable L7 HTTP DDoS / “I’m Under Attack” only during incidents (it challenges browsers). Never apply it to `/api/v1/stripe/webhook`.
 
 ## Client IP: nginx / Railway must not trust leftmost XFF
 
@@ -33,7 +62,7 @@ The API keys buckets by client IP (`DeviceUtilsImpl.getClientIpAddress`). **Defa
 1. **Rightmost** hop of `X-Forwarded-For` (not the leftmost client-supplied value)
 2. `request.getRemoteAddr()` if XFF is absent
 
-After Cloudflare **orange-cloud** (or nginx that **overwrites** those headers from the connecting peer), set `app.client-ip.trust-cloudflare-headers=true`. Trusted order is then:
+After Cloudflare **orange-cloud** (or nginx that **overwrites** those headers from the connecting peer), set `APP_CLIENT_IP_TRUST_CLOUDFLARE_HEADERS=true`. Trusted order is then:
 
 1. `CF-Connecting-IP`
 2. `True-Client-IP`
