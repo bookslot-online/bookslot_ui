@@ -5,7 +5,7 @@ import { currentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
 import { useAdminWorkspace } from "@/lib/bookslot/hooks/useAdminWorkspace";
 import { CurrencySelect } from "@/components/bookslot/CurrencySelect";
 import { DEFAULT_SERVICE_CURRENCY, normalizeCurrency } from "@/lib/bookslot/currency";
-import { Upload } from "lucide-react";
+import { ImageIcon, Palette, Phone, Share2, Upload, UserRound, Wallet } from "lucide-react";
 import { CircularLogoCropDialog } from "@/components/media/CircularLogoCropDialog";
 import { BookslotImage } from "@/components/public/BookslotImage";
 import { SortableMediaEditor } from "@/components/admin/SortableMediaEditor";
@@ -29,7 +29,16 @@ import { assertHeroMediaSize, assertLogoSourceFile, BOOKSLOT_LOGO_MAX_BYTES } fr
 import { isHeroVideo } from "@/lib/bookslot/assetUrl";
 import { SalonBrandThemeFieldset } from "@/components/theme/SalonBrandThemeFieldset";
 import { CheckboxField } from "@/components/ui/Checkbox";
-import { ChipScroll } from "@/components/ui/ChipScroll";
+import { SiteProfileSaveBar } from "@/components/admin/SiteProfileSaveBar";
+import { SiteProfileSectionNav } from "@/components/admin/SiteProfileSectionNav";
+import { UnsavedChangesDialog } from "@/components/admin/UnsavedChangesDialog";
+import { useUnsavedNavigationGuard } from "@/components/admin/useUnsavedNavigationGuard";
+import { navigateDocument } from "@/lib/admin/adminDocumentNav";
+import { studioProfileDraftSnapshot } from "@/lib/bookslot/studioProfileDraft";
+import {
+  pickSiteProfileSection,
+  SITE_PROFILE_SECTION_IDS,
+} from "@/lib/bookslot/siteProfileNav";
 import {
   pruneSalonBrandColors,
   publishWorkspaceAccent,
@@ -88,10 +97,10 @@ function SettingsSection({
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} className="glass-panel scroll-mt-32 space-y-4 rounded-2xl p-5 sm:p-6">
+    <section id={id} className="site-profile-section glass-panel space-y-5 rounded-[1.75rem] p-5 sm:p-7">
       <header className="space-y-1">
-        <h2 className="text-base font-semibold tracking-tight">{title}</h2>
-        {hint ? <p className="text-sm text-muted-foreground">{hint}</p> : null}
+        <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
+        {hint ? <p className="text-sm leading-relaxed text-muted-foreground">{hint}</p> : null}
       </header>
       {children}
     </section>
@@ -159,6 +168,7 @@ export default function AdminSiteSettingsPage() {
   const [policyOpen, setPolicyOpen] = useState(false);
   const [heldPatch, setHeldPatch] = useState<Partial<WorkspaceAdminDto> | null>(null);
   const [jobOpenNonce, setJobOpenNonce] = useState(0);
+  const [cleanDraft, setCleanDraft] = useState<string | null>(null);
 
   function revealTranslationJob(queued?: boolean) {
     if (queued) setJobOpenNonce((n) => n + 1);
@@ -204,23 +214,45 @@ export default function AdminSiteSettingsPage() {
     setHeroCopyX(normalizeHeroCopyPercent(w.heroCopyX, HERO_COPY_DEFAULT_X));
     setHeroCopyY(normalizeHeroCopyPercent(w.heroCopyY, HERO_COPY_DEFAULT_Y));
     setManualLocalesByField(w.manualLocalesByField ?? {});
+    setCleanDraft(
+      studioProfileDraftSnapshot({
+        title: pickLocalized(w.titlesByLocale, locale),
+        about: pickLocalized(w.aboutByLocale, locale),
+        tagline: pickLocalized(w.taglineByLocale, locale),
+        heroKicker: pickLocaleOverride(w.heroKickerByLocale, locale) ?? publicCopy.heroKicker,
+        heroHint: pickLocaleOverride(w.heroHintByLocale, locale) ?? publicCopy.flowHint,
+        heroKickerEnabled: w.heroKickerEnabled === true,
+        heroHintEnabled: w.heroHintEnabled !== false,
+        heroTextMode: normalizeHeroTextMode(w.heroTextMode),
+        heroTextSize: normalizeHeroTextSize(w.heroTextSize),
+        phone: w.phoneE164 ?? "",
+        addressLine: w.addressLine ?? "",
+        city: w.city ?? "",
+        mapsPlaceId: w.mapsPlaceId ?? "",
+        instagram: w.instagramHandle ?? "",
+        facebook: w.facebookHandle ?? "",
+        tiktok: w.tiktokHandle ?? "",
+        youtube: w.youtubeHandle ?? "",
+        pinterest: w.pinterestHandle ?? "",
+        telegram: w.telegramHandle ?? "",
+        xHandle: w.xHandle ?? "",
+        whatsapp: w.whatsappHandle ?? "",
+        currency: normalizeCurrency(w.defaultCurrency),
+        brandColors: workspaceBrandColors(w),
+      }),
+    );
   }, [workspaceQuery.data, locale, publicCopy.heroKicker, publicCopy.flowHint]);
 
   useEffect(() => {
-    const ids = ["site-profile", "site-hero", "site-contact", "site-socials", "site-look", "site-booking"];
-    const marker = 160;
+    const ids = SITE_PROFILE_SECTION_IDS;
+    const marker = 176;
     const update = () => {
       const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 8;
-      if (atBottom) {
-        setActiveSection(ids[ids.length - 1]);
-        return;
-      }
-      let current = ids[0];
-      for (const id of ids) {
+      const tops = ids.map((id) => {
         const node = document.getElementById(id);
-        if (node && node.getBoundingClientRect().top <= marker) current = id;
-      }
-      setActiveSection(current);
+        return node ? node.getBoundingClientRect().top : Number.POSITIVE_INFINITY;
+      });
+      setActiveSection(pickSiteProfileSection(ids, tops, marker, atBottom));
     };
     update();
     window.addEventListener("scroll", update, { passive: true });
@@ -423,8 +455,35 @@ export default function AdminSiteSettingsPage() {
     return false;
   }
 
-  async function save(e: React.FormEvent) {
-    e.preventDefault();
+  const draftSnapshot = studioProfileDraftSnapshot({
+    title,
+    about,
+    tagline,
+    heroKicker,
+    heroHint,
+    heroKickerEnabled,
+    heroHintEnabled,
+    heroTextMode,
+    heroTextSize,
+    phone,
+    addressLine,
+    city,
+    mapsPlaceId,
+    instagram,
+    facebook,
+    tiktok,
+    youtube,
+    pinterest,
+    telegram,
+    xHandle,
+    whatsapp,
+    currency,
+    brandColors,
+  });
+  const dirty = cleanDraft !== null && draftSnapshot !== cleanDraft;
+  const leaveGuard = useUnsavedNavigationGuard(dirty);
+
+  async function saveProfile(): Promise<boolean> {
     setError(null);
     setSaved(false);
     setCopyPending(true);
@@ -432,7 +491,9 @@ export default function AdminSiteSettingsPage() {
     try {
       const savedWs = await persist(patch);
       setSaved(true);
+      setCleanDraft(draftSnapshot);
       revealTranslationJob(savedWs.translationQueued);
+      return true;
     } catch (err) {
       if (err instanceof ApiRequestError && err.errorCode === "TRANSLATION_POLICY_REQUIRED") {
         setHeldPatch(patch);
@@ -440,9 +501,27 @@ export default function AdminSiteSettingsPage() {
       } else {
         translationError(err);
       }
+      return false;
     } finally {
       setCopyPending(false);
     }
+  }
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    await saveProfile();
+  }
+
+  async function saveAndLeave() {
+    const ok = await saveProfile();
+    if (!ok) return;
+    const href = leaveGuard.consumeHref();
+    if (href) navigateDocument(href);
+  }
+
+  function discardAndLeave() {
+    const href = leaveGuard.consumeHref();
+    if (href) navigateDocument(href);
   }
 
   async function retryWithPolicy(policy: RetranslatePolicy, remember: boolean) {
@@ -459,7 +538,10 @@ export default function AdminSiteSettingsPage() {
       setPolicyOpen(false);
       setHeldPatch(null);
       setSaved(true);
+      setCleanDraft(draftSnapshot);
       revealTranslationJob(savedWs.translationQueued);
+      const href = leaveGuard.consumeHref();
+      if (href) navigateDocument(href);
     } catch (err) {
       translationError(err);
     } finally {
@@ -472,53 +554,42 @@ export default function AdminSiteSettingsPage() {
     resolvedTheme ??
     (typeof document !== "undefined" && document.documentElement.classList.contains("dark") ? "dark" : "light");
 
+  const sectionNavItems = [
+    { id: "site-profile" as const, label: t.admin.siteSectionProfile, icon: <UserRound className="size-4" strokeWidth={1.75} /> },
+    { id: "site-hero" as const, label: t.admin.siteSectionHero, icon: <ImageIcon className="size-4" strokeWidth={1.75} /> },
+    { id: "site-contact" as const, label: t.admin.siteSectionContact, icon: <Phone className="size-4" strokeWidth={1.75} /> },
+    { id: "site-socials" as const, label: t.admin.siteSectionSocials, icon: <Share2 className="size-4" strokeWidth={1.75} /> },
+    { id: "site-look" as const, label: t.admin.siteSectionLook, icon: <Palette className="size-4" strokeWidth={1.75} /> },
+    { id: "site-booking" as const, label: t.admin.siteSectionBooking, icon: <Wallet className="size-4" strokeWidth={1.75} /> },
+  ];
+
   return (
-    <div className="mx-auto max-w-2xl space-y-4 pb-20">
-      <h1 className="text-2xl font-semibold">{heading}</h1>
-      <p className="text-sm text-muted-foreground">
-        {t.admin.subdomain}: <strong>{hostLabel || "…"}</strong>
-      </p>
-      {error && <p className="text-sm text-red-600">{error}</p>}
-      {saved && <p className="text-sm text-emerald-600">{t.admin.saved}</p>}
-      <div className="salon-brand-themed space-y-4" style={salonThemeStyle(brandColors)}>
-      <ChipScroll as="nav" aria-label={heading} className="sticky top-[4.125rem] z-20 -mx-1">
-        {(
-          [
-            ["site-profile", t.admin.siteSectionProfile],
-            ["site-hero", t.admin.siteSectionHero],
-            ["site-contact", t.admin.siteSectionContact],
-            ["site-socials", t.admin.siteSectionSocials],
-            ["site-look", t.admin.siteSectionLook],
-            ["site-booking", t.admin.siteSectionBooking],
-          ] as const
-        ).map(([id, label]) => (
-          <a
-            key={id}
-            href={`#${id}`}
-            aria-current={activeSection === id ? "true" : undefined}
-            onClick={() => setActiveSection(id)}
-            className={`shrink-0 rounded-full border px-3 py-1.5 text-sm ${
-              activeSection === id
-                ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-foreground)]"
-                : "border-[var(--surface-border)] hover:border-[var(--accent)]"
-            }`}
-          >
-            {label}
-          </a>
-        ))}
-      </ChipScroll>
+    <div className="site-profile-page mx-auto max-w-4xl space-y-5 pb-6">
+      <header className="space-y-2 px-0.5">
+        <h1 className="text-2xl font-semibold tracking-tight">{heading}</h1>
+        <p className="text-sm text-muted-foreground">
+          {t.admin.subdomain}: <span className="font-medium text-foreground">{hostLabel || "…"}</span>
+        </p>
+      </header>
+      <div className="salon-brand-themed space-y-5" style={salonThemeStyle(brandColors)}>
+      <SiteProfileSectionNav
+        items={sectionNavItems}
+        activeId={activeSection}
+        ariaLabel={heading}
+        onSelect={setActiveSection}
+      />
         <SettingsSection id="site-profile" title={t.admin.siteSectionProfile} hint={t.admin.siteSectionProfileHint}>
-        <div className="space-y-4">
+        <div className="space-y-5">
         <div className="space-y-2">
-          <p className="text-sm">{t.admin.logoImage}</p>
-          <p className="text-sm text-muted-foreground">{t.admin.logoHint}</p>
-          <div className="flex items-center gap-4">
+          <p className="text-sm font-medium">{t.admin.logoImage}</p>
+          <p className="text-sm leading-relaxed text-muted-foreground">{t.admin.logoHint}</p>
+          <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center">
             <span
-              className={`salon-logo-ring relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-full text-lg font-semibold text-[var(--accent-foreground)] ${logoPath ? "" : "salon-initial-mark bg-[var(--accent)]"}`}
+              className={`salon-logo-ring relative mx-auto grid size-16 shrink-0 place-items-center overflow-hidden rounded-full text-xl font-semibold text-[var(--accent-foreground)] sm:mx-0 ${logoPath ? "" : "salon-initial-mark bg-[var(--accent)]"}`}
             >
-              {logoPath ? <BookslotImage src={logoPath} alt="" sizes="56px" /> : salonMarkLetter(title)}
+              {logoPath ? <BookslotImage src={logoPath} alt="" sizes="64px" /> : salonMarkLetter(title)}
             </span>
-            <label className="flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl border border-dashed border-[var(--surface-border)] px-4 py-6 text-sm text-muted-foreground hover:border-[var(--accent)]">
+            <label className="flex min-h-24 min-w-0 w-full flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl border border-dashed border-[var(--surface-border)] px-4 py-6 text-sm text-muted-foreground transition-colors hover:border-[var(--accent)]">
               <Upload className="size-4" strokeWidth={1.75} aria-hidden />
               {uploadingLogo ? "…" : t.admin.choosePhoto}
               <input
@@ -608,7 +679,7 @@ export default function AdminSiteSettingsPage() {
           {t.admin.salonName}
           <input
             form="salon-profile-form"
-            className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
+            className="field-control mt-1"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             required
@@ -676,6 +747,7 @@ export default function AdminSiteSettingsPage() {
             try {
               const savedWs = await persist(patch);
               setSaved(true);
+              setCleanDraft(draftSnapshot);
               revealTranslationJob(savedWs.translationQueued);
             } catch (err) {
               if (err instanceof ApiRequestError && err.errorCode === "TRANSLATION_POLICY_REQUIRED") {
@@ -690,7 +762,7 @@ export default function AdminSiteSettingsPage() {
           }}
         />
         </SettingsSection>
-        <form id="salon-profile-form" onSubmit={(ev) => void save(ev)} className="space-y-4">
+        <form id="salon-profile-form" onSubmit={(ev) => void save(ev)} className="space-y-5">
         <SettingsSection id="site-hero" title={t.admin.siteSectionHero} hint={t.admin.siteSectionHeroHint}>
         <div className="salon-brand-themed" style={salonThemeStyle(brandColors)}>
           <p className="sr-only">{t.admin.heroLivePreview}</p>
@@ -755,10 +827,11 @@ export default function AdminSiteSettingsPage() {
             </div>
           ) : null}
         </div>
+        <div className="site-profile-subpanel">
         <fieldset className="space-y-2">
           <legend className="text-sm font-medium">{t.admin.heroCopyPosition}</legend>
-          <p className="text-sm text-muted-foreground">{t.admin.heroCopyPositionHint}</p>
-          <div className="grid w-28 grid-cols-3 gap-1" role="group" aria-label={t.admin.heroCopyPreset}>
+          <p className="text-sm leading-relaxed text-muted-foreground">{t.admin.heroCopyPositionHint}</p>
+          <div className="grid w-36 grid-cols-3 gap-1.5" role="group" aria-label={t.admin.heroCopyPreset}>
             {Object.entries(HERO_COPY_PRESETS).map(([key, point]) => {
               const selected = heroCopyX === point.x && heroCopyY === point.y;
               return (
@@ -772,7 +845,7 @@ export default function AdminSiteSettingsPage() {
                     setHeroCopyY(point.y);
                     scheduleHeroLayoutSave(point);
                   }}
-                  className={`h-8 rounded-md border ${
+                  className={`min-h-11 rounded-lg border transition-colors ${
                     selected
                       ? "border-[var(--accent)] bg-[var(--accent)]"
                       : "border-[var(--surface-border)] hover:border-[var(--accent)]"
@@ -799,7 +872,7 @@ export default function AdminSiteSettingsPage() {
                   key={mode}
                   type="button"
                   onClick={() => setHeroTextMode(mode)}
-                  className={`rounded-full border px-3 py-1.5 text-sm ${
+                  className={`min-h-11 rounded-full border px-4 text-sm transition-colors ${
                     selected
                       ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-foreground)]"
                       : "border-[var(--surface-border)] hover:border-[var(--accent)]"
@@ -810,17 +883,17 @@ export default function AdminSiteSettingsPage() {
               );
             })}
           </div>
-          <p className="text-xs text-muted-foreground">{t.admin.heroReadabilityHint}</p>
+          <p className="text-xs leading-relaxed text-muted-foreground">{t.admin.heroReadabilityHint}</p>
         </fieldset>
         <fieldset className="space-y-2">
           <legend className="text-sm font-medium">{t.admin.heroTextSize}</legend>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {HERO_TEXT_SIZES.map((size) => (
               <button
                 key={size}
                 type="button"
                 onClick={() => setHeroTextSize(size)}
-                className={`min-w-10 rounded-lg border px-3 py-1.5 text-sm uppercase ${
+                className={`min-h-11 min-w-11 rounded-lg border px-3 text-sm uppercase transition-colors ${
                   heroTextSize === size
                     ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-foreground)]"
                     : "border-[var(--surface-border)] hover:border-[var(--accent)]"
@@ -840,24 +913,24 @@ export default function AdminSiteSettingsPage() {
           {heroKickerEnabled ? (
             <>
               <input
-                className="w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2 text-sm"
+                className="field-control"
                 value={heroKicker}
                 placeholder={publicCopy.heroKicker}
                 onChange={(e) => setHeroKicker(e.target.value)}
                 onBlur={() => setHeroKicker((value) => value.trim())}
               />
-              <p className="text-xs text-muted-foreground">{t.admin.heroKickerHint}</p>
+              <p className="text-xs leading-relaxed text-muted-foreground">{t.admin.heroKickerHint}</p>
             </>
           ) : null}
         </fieldset>
         <label className="block text-sm">
           {t.admin.salonTagline}
           <input
-            className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
+            className="field-control mt-1"
             value={tagline}
             onChange={(e) => setTagline(e.target.value)}
           />
-          <p className="mt-1 text-xs text-muted-foreground">{t.admin.salonTaglineHint}</p>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{t.admin.salonTaglineHint}</p>
         </label>
         <fieldset className="space-y-2">
           <CheckboxField
@@ -868,16 +941,17 @@ export default function AdminSiteSettingsPage() {
           {heroHintEnabled ? (
             <>
               <textarea
-                className="min-h-[4.5rem] w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2 text-sm"
+                className="field-control min-h-[4.5rem]"
                 value={heroHint}
                 placeholder={publicCopy.flowHint}
                 onChange={(e) => setHeroHint(e.target.value)}
                 onBlur={() => setHeroHint((value) => value.trim())}
               />
-              <p className="text-xs text-muted-foreground">{t.admin.heroHintHint}</p>
+              <p className="text-xs leading-relaxed text-muted-foreground">{t.admin.heroHintHint}</p>
             </>
           ) : null}
         </fieldset>
+        </div>
         <SortableMediaEditor
           items={heroPaths.map((src) => ({ id: src, src, video: isHeroVideo(src) }))}
           pending={heroBusy}
@@ -929,7 +1003,7 @@ export default function AdminSiteSettingsPage() {
         <label className="block text-sm">
           {t.admin.phone}
           <input
-            className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
+            className="field-control mt-1"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder={t.admin.phonePlaceholder}
@@ -957,7 +1031,7 @@ export default function AdminSiteSettingsPage() {
         />
         </SettingsSection>
         <SettingsSection id="site-socials" title={t.admin.siteSectionSocials} hint={t.admin.socialsHint}>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-2">
           {(
             [
               [t.admin.instagram, instagram, setInstagram, t.admin.instagramPlaceholder],
@@ -973,7 +1047,7 @@ export default function AdminSiteSettingsPage() {
             <label key={label} className="block text-sm">
               {label}
               <input
-                className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
+                className="field-control mt-1"
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
                 placeholder={placeholder}
@@ -1008,42 +1082,59 @@ export default function AdminSiteSettingsPage() {
           <label className="block text-sm">
             {t.admin.currency}
             <CurrencySelect
-              className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
+              className="field-control field-control-select mt-1"
               value={currency}
               onChange={setCurrency}
             />
           </label>
         </SettingsSection>
-        <div className="flex flex-wrap items-center gap-2">
-          <button type="submit" disabled={copyPending} className="btn-primary disabled:opacity-50">
-            {copyPending ? t.account.saving : t.admin.saveProfile}
-          </button>
-          <TranslateAllControl
-            workspaceId={workspaceId}
-            openNonce={jobOpenNonce}
-            labels={{
-              translateAll: t.admin.translateAll,
-              inProgress: t.admin.translationInProgress,
-              failed: t.admin.translationFailed,
-              close: t.common.close,
-              starting: t.admin.translationJobStarting,
-              profile: t.admin.translationJobProfile,
-              service: t.admin.translationJobService,
-              count: t.admin.translationJobCount,
-              remaining: t.admin.translationJobRemaining,
-              done: t.admin.translationJobDone,
-              hint: t.admin.translationJobHint,
-              policyTitle: t.admin.translationPolicyTitle,
-              policyBody: t.admin.translationPolicyBody,
-              policyReplaceAuto: t.admin.translationPolicyReplaceAuto,
-              policyKeepManual: t.admin.translationPolicyKeepManual,
-              policyRemember: t.admin.translationPolicyRemember,
-              cancel: t.common.cancel,
-            }}
-          />
-        </div>
       </form>
+        <SiteProfileSaveBar
+          saved={saved}
+          error={error}
+          pending={copyPending}
+          savedLabel={t.admin.saved}
+          saveLabel={t.admin.saveProfile}
+          savingLabel={t.account.saving}
+          extra={
+            <TranslateAllControl
+              workspaceId={workspaceId}
+              openNonce={jobOpenNonce}
+              labels={{
+                translateAll: t.admin.translateAll,
+                inProgress: t.admin.translationInProgress,
+                failed: t.admin.translationFailed,
+                close: t.common.close,
+                starting: t.admin.translationJobStarting,
+                profile: t.admin.translationJobProfile,
+                service: t.admin.translationJobService,
+                count: t.admin.translationJobCount,
+                remaining: t.admin.translationJobRemaining,
+                done: t.admin.translationJobDone,
+                hint: t.admin.translationJobHint,
+                policyTitle: t.admin.translationPolicyTitle,
+                policyBody: t.admin.translationPolicyBody,
+                policyReplaceAuto: t.admin.translationPolicyReplaceAuto,
+                policyKeepManual: t.admin.translationPolicyKeepManual,
+                policyRemember: t.admin.translationPolicyRemember,
+                cancel: t.common.cancel,
+              }}
+            />
+          }
+        />
       </div>
+      <UnsavedChangesDialog
+        open={leaveGuard.open}
+        title={t.admin.unsavedChangesTitle}
+        body={t.admin.unsavedChangesBody}
+        saveLabel={t.admin.unsavedChangesSave}
+        discardLabel={t.admin.unsavedChangesDiscard}
+        closeLabel={t.common.close}
+        pending={copyPending}
+        onSave={() => void saveAndLeave()}
+        onDiscard={discardAndLeave}
+        onDismiss={leaveGuard.dismiss}
+      />
       <TranslationPolicyDialog
         open={policyOpen}
         title={t.admin.translationPolicyTitle}
