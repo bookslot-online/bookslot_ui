@@ -845,7 +845,9 @@ export function BookingSheet({
 
   return (
     <div
-      className={`booking-sheet glass-panel-strong mx-auto flex w-full min-h-0 max-w-[26.5rem] flex-col rounded-[1.5rem]${step === "contact" || step === "questions" ? " booking-sheet--contact" : ""}`}
+      className={`booking-sheet glass-panel-strong mx-auto flex w-full min-h-0 max-w-[26.5rem] flex-col rounded-[1.5rem]${
+        step === "contact" || step === "questions" ? " booking-sheet--contact" : ""
+      }${step === "duration" ? " booking-sheet--duration" : ""}`}
       data-step={step}
       onClick={(e) => e.stopPropagation()}
       role="document"

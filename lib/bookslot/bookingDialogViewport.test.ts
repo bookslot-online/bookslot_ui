@@ -2,11 +2,10 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  KEYBOARD_CLOSE_PX,
-  KEYBOARD_OPEN_PX,
   bookingDialogViewportFrame,
   keyboardInsetPx,
   shouldResetDocumentScroll,
+  shouldResetIosZoomAfterKeyboard,
 } from "./bookingDialogViewport";
 
 const rest = {
@@ -16,7 +15,7 @@ const rest = {
   visualOffsetLeft: 0,
   visualWidth: 390,
   visualHeight: 844,
-  keyboardWasOpen: false,
+  fieldFocused: false,
 };
 
 describe("keyboardInsetPx", () => {
@@ -35,66 +34,47 @@ describe("keyboardInsetPx", () => {
 });
 
 describe("bookingDialogViewportFrame", () => {
-  it("pins the overlay to rounded visual viewport geometry with keyboard closed", () => {
+  it("pins the overlay to the layout viewport, not the visual viewport", () => {
     const frame = bookingDialogViewportFrame({
       ...rest,
-      visualOffsetTop: 0.4,
+      visualOffsetTop: 12,
       visualWidth: 389.6,
-      visualHeight: 843.7,
+      visualHeight: 500,
+      fieldFocused: true,
     });
     expect(frame).toEqual({
       top: 0,
       left: 0,
       width: 390,
       height: 844,
-      keyboardOpen: false,
+      keyboardOpen: true,
     });
   });
 
-  it("opens keyboard mode once inset exceeds KEYBOARD_OPEN_PX", () => {
-    const closed = bookingDialogViewportFrame({
+  it("opens keyboard mode from field focus before the visual inset grows", () => {
+    const frame = bookingDialogViewportFrame({
       ...rest,
-      visualHeight: rest.layoutHeight - KEYBOARD_OPEN_PX,
-      keyboardWasOpen: false,
+      fieldFocused: true,
     });
-    expect(closed.keyboardOpen).toBe(false);
-
-    const open = bookingDialogViewportFrame({
-      ...rest,
-      visualHeight: rest.layoutHeight - KEYBOARD_OPEN_PX - 1,
-      keyboardWasOpen: false,
-    });
-    expect(open.keyboardOpen).toBe(true);
-    expect(open.height).toBe(rest.layoutHeight - KEYBOARD_OPEN_PX - 1);
+    expect(frame.keyboardOpen).toBe(true);
   });
 
-  it("keeps keyboard mode until inset drops to KEYBOARD_CLOSE_PX", () => {
-    const stillOpen = bookingDialogViewportFrame({
+  it("clears keyboard mode as soon as the field blurs, even if inset remains", () => {
+    const frame = bookingDialogViewportFrame({
       ...rest,
-      visualHeight: rest.layoutHeight - KEYBOARD_CLOSE_PX - 1,
-      keyboardWasOpen: true,
+      visualHeight: 500,
+      fieldFocused: false,
     });
-    expect(stillOpen.keyboardOpen).toBe(true);
-
-    const closed = bookingDialogViewportFrame({
-      ...rest,
-      visualHeight: rest.layoutHeight - KEYBOARD_CLOSE_PX,
-      keyboardWasOpen: true,
-    });
-    expect(closed.keyboardOpen).toBe(false);
+    expect(frame.keyboardOpen).toBe(false);
+    expect(frame.height).toBe(844);
+    expect(frame.top).toBe(0);
   });
+});
 
-  it("stays top-aligned (keyboardOpen) while the keyboard inset is still closing past the open threshold", () => {
-    const midClose = bookingDialogViewportFrame({
-      layoutWidth: 390,
-      layoutHeight: 844,
-      visualOffsetTop: 0,
-      visualOffsetLeft: 0,
-      visualWidth: 390,
-      visualHeight: 844 - 40,
-      keyboardWasOpen: true,
-    });
-    expect(midClose.keyboardOpen).toBe(true);
+describe("shouldResetIosZoomAfterKeyboard", () => {
+  it("skips the viewport-meta zoom dance while the booking dialog is open", () => {
+    expect(shouldResetIosZoomAfterKeyboard(true)).toBe(false);
+    expect(shouldResetIosZoomAfterKeyboard(false)).toBe(true);
   });
 });
 
@@ -104,6 +84,17 @@ describe("salon.css keyboard sheet alignment", () => {
     expect(css).toMatch(
       /\.salon-dialog\[open\]\.salon-dialog--keyboard\s+\.booking-sheet\s*\{[^}]*align-self:\s*flex-start/,
     );
+  });
+
+  it("does not size the phone overlay from visual-viewport CSS variables", () => {
+    const css = readFileSync(resolve(__dirname, "../../app/salon/salon.css"), "utf8");
+    const phoneBlock = css.slice(css.indexOf("@media (max-width: 767.98px)"));
+    const overlay = phoneBlock.slice(
+      phoneBlock.indexOf(".salon-dialog[open] {"),
+      phoneBlock.indexOf(".salon-dialog[open] .booking-sheet"),
+    );
+    expect(overlay).not.toMatch(/--vv-height/);
+    expect(overlay).not.toMatch(/--vv-top/);
   });
 });
 

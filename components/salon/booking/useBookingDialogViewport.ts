@@ -3,12 +3,18 @@
 import { useEffect, type RefObject } from "react";
 import {
   bookingDialogViewportFrame,
+  isBookingDialogTextField,
   shouldResetDocumentScroll,
 } from "@/lib/bookslot/bookingDialogViewport";
 
 const PHONE_MQ = "(max-width: 767.98px)";
 
-function applyVisualViewport(dialog: HTMLDialogElement) {
+function fieldFocusedIn(dialog: HTMLDialogElement): boolean {
+  const active = document.activeElement;
+  return Boolean(active && dialog.contains(active) && isBookingDialogTextField(active));
+}
+
+function applyLayoutViewport(dialog: HTMLDialogElement) {
   const vv = window.visualViewport;
   const frame = bookingDialogViewportFrame({
     layoutWidth: window.innerWidth,
@@ -17,16 +23,12 @@ function applyVisualViewport(dialog: HTMLDialogElement) {
     visualOffsetLeft: vv?.offsetLeft ?? 0,
     visualWidth: vv?.width ?? window.innerWidth,
     visualHeight: vv?.height ?? window.innerHeight,
-    keyboardWasOpen: dialog.classList.contains("salon-dialog--keyboard"),
+    fieldFocused: fieldFocusedIn(dialog),
   });
   const next = `${frame.top}|${frame.left}|${frame.width}|${frame.height}|${frame.keyboardOpen ? 1 : 0}`;
 
   if (dialog.dataset.vv !== next) {
     dialog.dataset.vv = next;
-    dialog.style.setProperty("--vv-top", `${frame.top}px`);
-    dialog.style.setProperty("--vv-left", `${frame.left}px`);
-    dialog.style.setProperty("--vv-width", `${frame.width}px`);
-    dialog.style.setProperty("--vv-height", `${frame.height}px`);
     dialog.classList.toggle("salon-dialog--keyboard", frame.keyboardOpen);
   }
 
@@ -35,15 +37,11 @@ function applyVisualViewport(dialog: HTMLDialogElement) {
   }
 }
 
-function clearVisualViewport(dialog: HTMLDialogElement) {
-  dialog.style.removeProperty("--vv-top");
-  dialog.style.removeProperty("--vv-left");
-  dialog.style.removeProperty("--vv-width");
-  dialog.style.removeProperty("--vv-height");
+function clearLayoutViewport(dialog: HTMLDialogElement) {
   dialog.classList.remove("salon-dialog--keyboard");
 }
 
-/** Phone-only: pin the booking dialog to the visual viewport so the keyboard cannot cover or bounce it. */
+/** Phone-only: keep the overlay on the layout viewport; keyboard class follows field focus. */
 export function useBookingDialogViewport(
   dialogRef: RefObject<HTMLDialogElement | null>,
   isOpen: boolean,
@@ -60,14 +58,17 @@ export function useBookingDialogViewport(
       if (frame) return;
       frame = window.requestAnimationFrame(() => {
         frame = 0;
-        applyVisualViewport(dialog);
+        applyLayoutViewport(dialog);
       });
     };
-    applyVisualViewport(dialog);
+    applyLayoutViewport(dialog);
 
-    const vv = window.visualViewport;
-    vv?.addEventListener("resize", sync);
-    vv?.addEventListener("scroll", sync);
+    const onFocusOut = () => {
+      window.setTimeout(sync, 0);
+    };
+
+    dialog.addEventListener("focusin", sync);
+    dialog.addEventListener("focusout", onFocusOut);
     window.addEventListener("resize", sync);
     window.addEventListener("orientationchange", sync);
 
@@ -77,13 +78,13 @@ export function useBookingDialogViewport(
 
     return () => {
       if (frame) window.cancelAnimationFrame(frame);
-      vv?.removeEventListener("resize", sync);
-      vv?.removeEventListener("scroll", sync);
+      dialog.removeEventListener("focusin", sync);
+      dialog.removeEventListener("focusout", onFocusOut);
       window.removeEventListener("resize", sync);
       window.removeEventListener("orientationchange", sync);
       html.style.overflow = previousOverflow;
       delete dialog.dataset.vv;
-      clearVisualViewport(dialog);
+      clearLayoutViewport(dialog);
     };
   }, [dialogRef, isOpen]);
 }

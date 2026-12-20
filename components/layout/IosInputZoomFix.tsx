@@ -1,11 +1,15 @@
 "use client";
 
 import { useEffect } from "react";
+import { shouldResetIosZoomAfterKeyboard } from "@/lib/bookslot/bookingDialogViewport";
 
 const FOCUSABLE =
   'input:not([type="checkbox"]):not([type="radio"]), textarea, select, [contenteditable="true"]';
 
 function resetIosZoomAfterKeyboard() {
+  const bookingDialogOpen = Boolean(document.querySelector("dialog.salon-dialog[open]"));
+  if (!shouldResetIosZoomAfterKeyboard(bookingDialogOpen)) return;
+
   const meta = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
   if (!meta) return;
 
