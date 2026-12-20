@@ -4,6 +4,7 @@ import {
   discardExpiredAuthSession,
   getBearerToken,
   isFullyAuthenticatedInToken,
+  setAuthCookie,
 } from "./authSession";
 
 function tokenWith(payload: Record<string, unknown>): string {
@@ -22,6 +23,20 @@ const expiredAuth = tokenWith({
   passwordCredentialsEnabled: true,
   profileSetupComplete: true,
   workspaceId: "ws_studio",
+});
+
+describe("setAuthCookie", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("sets Max-Age=7200 by default", () => {
+    const document = { cookie: "" };
+    vi.stubGlobal("document", document);
+    vi.stubGlobal("location", { protocol: "https:" });
+    setAuthCookie("tok");
+    expect(document.cookie).toContain("Max-Age=7200");
+  });
 });
 
 describe("isFullyAuthenticatedInToken", () => {

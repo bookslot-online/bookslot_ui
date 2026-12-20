@@ -19,6 +19,10 @@ That is why Resend OTP abuse (and similar paid sends) reached Railway and the ap
 
 Do **not** orange-cloud Vercel apex, `www`, or wildcard `*` (wildcard TLS on Vercel breaks).
 
+## JWT / XSS
+
+The access JWT still lives in **localStorage** (`auth_token`) and a non-httpOnly `at` cookie (Bearer + cross-subdomain + client-side JWT claims). XSS can still steal it. **TTL is 2 hours** (`JWT_TTL_SECONDS` / `app.jwt.access-ttl-seconds` default **7200**; UI cookie `Max-Age=7200`). An httpOnly cookie is deferred for that API shape. CSP is not tightened (`unsafe-inline` / `unsafe-eval` remain for Maps).
+
 ## Do this now
 
 Click path in [dash.cloudflare.com](https://dash.cloudflare.com) for the Bookslot zone. No Account ID belongs in this repo.
