@@ -150,7 +150,8 @@ export async function fetchJSON<T>(url: string, init?: RequestInit, skipAuthRedi
       !skipAuthRedirect &&
       typeof window !== "undefined" &&
       window.location?.pathname &&
-      !window.location.pathname.startsWith("/admin/account")
+      !window.location.pathname.startsWith("/admin/account") &&
+      !window.location.pathname.startsWith("/admin/platform")
     ) {
       window.location.replace("/admin/account");
     }

@@ -6,8 +6,14 @@ function configuredApiBase(): string | null {
   return configured ? configured.replace(/\/$/, "") : null;
 }
 
-/** Browser-facing URLs: empty means same-origin `/api` (Next rewrites to Spring). */
+/**
+ * Browser-facing URLs stay same-origin `/api` (Next rewrites to Spring).
+ * Cross-origin `NEXT_PUBLIC_API_BASE_URL` would drop the first-party `at` cookie.
+ */
 export function getApiBase(): string {
+  if (typeof window !== "undefined") {
+    return "";
+  }
   return configuredApiBase() ?? "";
 }
 

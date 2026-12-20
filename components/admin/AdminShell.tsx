@@ -190,11 +190,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         workspaceId,
         platformRoute,
         search: supportOpts.search,
+        pathname,
       })
     ) {
       navigateDocument("/admin/platform/sites", "replace");
     }
-  }, [mounted, user, workspaceId, platformAdmin, platformRoute, supportOpts.search]);
+  }, [mounted, user, workspaceId, platformAdmin, platformRoute, supportOpts.search, pathname]);
 
   useEffect(() => {
     if (!workspaceId) return;

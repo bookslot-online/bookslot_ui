@@ -33,6 +33,7 @@ describe("admin cross-page navigation uses the document", () => {
   it("support back uses navigateDocument", () => {
     const src = readFileSync(resolve(ROOT, "components/admin/AdminShell.tsx"), "utf8");
     expect(src).toMatch(/navigateDocument\("\/admin\/platform\/sites"/);
+    expect(src).toMatch(/pathname,/);
   });
 
   it("calendar filter does not use router.replace", () => {

@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { apiRewriteDestination } from "./lib/apiRewrite";
 import {
   BOOKSLOT_IMAGE_REMOTE_PATTERNS,
   bookslotSecurityHeaders,
@@ -39,7 +40,9 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/api/:path*",
-        destination: "http://127.0.0.1:9999/api/:path*",
+        destination: apiRewriteDestination(
+          process.env.API_PROXY_ORIGIN || process.env.NEXT_PUBLIC_API_BASE_URL,
+        ),
       },
     ];
   },

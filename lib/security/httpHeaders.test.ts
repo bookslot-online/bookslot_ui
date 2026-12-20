@@ -90,6 +90,13 @@ describe("httpHeaders", () => {
       bookslotSecurityHeaders({ enforceHttps: process.env.NODE_ENV === "production" }),
     );
 
+    const rewriteSets = nextConfig.rewrites ? await nextConfig.rewrites() : [];
+    const apiRewrite = Array.isArray(rewriteSets)
+      ? rewriteSets.find((set) => set.source === "/api/:path*")
+      : undefined;
+    expect(apiRewrite?.destination).toMatch(/\/api\/:path\*$/);
+    expect(apiRewrite?.destination).not.toContain("undefined");
+
     const swHeaders = headerSets.find((set) => set.source === "/bookslot-push-sw.js");
     expect(swHeaders?.headers).toEqual([
       { key: "Service-Worker-Allowed", value: "/" },

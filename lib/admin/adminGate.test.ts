@@ -46,7 +46,21 @@ describe("shouldRedirectPlatformAdminToSites", () => {
         workspaceId: "",
         platformRoute: false,
         search: "",
+        pathname: "/admin/calendar",
       }),
     ).toBe(true);
+  });
+
+  it("does not bounce Account or phone-setup back to the sites queue", () => {
+    const base = {
+      hydrated: true,
+      isPlatformAdmin: true,
+      workspaceId: "",
+      platformRoute: false,
+      search: "",
+    };
+    expect(shouldRedirectPlatformAdminToSites({ ...base, pathname: "/admin/account" })).toBe(false);
+    expect(shouldRedirectPlatformAdminToSites({ ...base, pathname: "/admin/account/mfa" })).toBe(false);
+    expect(shouldRedirectPlatformAdminToSites({ ...base, pathname: "/admin/phone-setup" })).toBe(false);
   });
 });
