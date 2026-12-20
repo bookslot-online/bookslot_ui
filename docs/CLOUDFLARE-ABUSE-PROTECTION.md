@@ -34,6 +34,7 @@ Click path in [dash.cloudflare.com](https://dash.cloudflare.com) for the Bookslo
 | otp-phone | `(http.request.uri.path eq "/api/auth/phone-verification/send")` | 5 / 1 min / IP |
 | password-reset | `(http.request.uri.path eq "/api/auth/password-reset/request")` | 5 / 1 min / IP |
 | mfa-send | `(http.request.uri.path in {"/api/v1/mfa/email/send" "/api/v1/mfa/sms/send"})` | 5 / 1 min / IP |
+| otp-mfa-resend | `(http.request.uri.path eq "/api/auth/mfa/resend")` | 5 / 1 min / IP |
 | gemini | `(http.request.uri.path contains "/translations/locale") or (http.request.uri.path contains "/translations/run")` | 3 / 1 min / IP |
 | auth-login | `(http.request.uri.path eq "/api/auth/login")` | 12 / 1 min / IP |
 
