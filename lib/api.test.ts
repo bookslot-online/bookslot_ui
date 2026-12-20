@@ -1,13 +1,13 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { clearAllAuthSessions } = vi.hoisted(() => ({
   clearAllAuthSessions: vi.fn(),
 }));
 
-vi.mock("@/lib/auth/authSession", () => ({
-  clearAllAuthSessions,
-  getBearerToken: () => "tok",
-}));
+vi.mock("@/lib/auth/authSession", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/auth/authSession")>();
+  return { ...actual, clearAllAuthSessions };
+});
 
 import { ApiRequestError, fetchJSON } from "./api";
 
@@ -36,6 +36,10 @@ describe("fetchJSON", () => {
       "fetch",
       vi.fn(async () => json401()),
     );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   it("treats 401 as an error without clearing the session when skipAuthRedirect is true", async () => {
@@ -107,5 +111,53 @@ describe("fetchJSON", () => {
       errorCode: "AUTH_LOGIN_LOCKED",
       retryAfterSeconds: 899,
     });
+  });
+
+  it("sends credentials and no Authorization header", async () => {
+    const fetchFn = vi.fn(async () =>
+      mockResponse({
+        status: 204,
+        ok: true,
+        text: async () => "",
+        headers: { get: () => null },
+      }),
+    );
+    vi.stubGlobal("fetch", fetchFn);
+    await fetchJSON("/api/v1/users/me");
+    expect(fetchFn.mock.calls[0]?.[1]).toMatchObject({ credentials: "include" });
+    const headers = fetchFn.mock.calls[0]?.[1]?.headers as Record<string, string>;
+    expect(headers.Authorization).toBeUndefined();
+  });
+
+  it("copies XSRF-TOKEN onto mutating requests as X-XSRF-TOKEN", async () => {
+    vi.stubGlobal("document", { cookie: "XSRF-TOKEN=plain-csrf; locale=uk" });
+    const fetchFn = vi.fn(async () =>
+      mockResponse({
+        status: 204,
+        ok: true,
+        text: async () => "",
+        headers: { get: () => null },
+      }),
+    );
+    vi.stubGlobal("fetch", fetchFn);
+    await fetchJSON("/api/v1/users/me", { method: "PUT", body: "{}" });
+    const headers = fetchFn.mock.calls[0]?.[1]?.headers as Record<string, string>;
+    expect(headers["X-XSRF-TOKEN"]).toBe("plain-csrf");
+  });
+
+  it("does not send X-XSRF-TOKEN on GET", async () => {
+    vi.stubGlobal("document", { cookie: "XSRF-TOKEN=plain-csrf" });
+    const fetchFn = vi.fn(async () =>
+      mockResponse({
+        status: 204,
+        ok: true,
+        text: async () => "",
+        headers: { get: () => null },
+      }),
+    );
+    vi.stubGlobal("fetch", fetchFn);
+    await fetchJSON("/api/v1/users/me");
+    const headers = fetchFn.mock.calls[0]?.[1]?.headers as Record<string, string>;
+    expect(headers["X-XSRF-TOKEN"]).toBeUndefined();
   });
 });

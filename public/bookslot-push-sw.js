@@ -159,7 +159,6 @@ self.addEventListener("message", (event) => {
     savePushContext({
       workspaceId: data.workspaceId || "",
       apiBase: data.apiBase || "",
-      token: data.token || "",
       vapidPublicKey: data.vapidPublicKey || "",
     }),
   );
@@ -195,7 +194,14 @@ self.addEventListener("pushsubscriptionchange", (event) => {
           },
         };
         const headers = { "Content-Type": "application/json" };
-        if (context.token) headers.Authorization = "Bearer " + context.token;
+        try {
+          if (self.cookieStore) {
+            const csrf = await self.cookieStore.get("XSRF-TOKEN");
+            if (csrf && csrf.value) headers["X-XSRF-TOKEN"] = csrf.value;
+          }
+        } catch {
+          /* Cookie Store API unavailable */
+        }
         await fetch((context.apiBase || "") + "/api/v1/bookslot/admin/push-subscriptions", {
           method: "POST",
           credentials: "include",

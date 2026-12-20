@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { currentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { currentAdminWorkspaceId, subscribeSessionUser } from "@/lib/auth/currentWorkspace";
 import { useAdminWorkspace } from "@/lib/bookslot/hooks/useAdminWorkspace";
 import { CurrencySelect } from "@/components/bookslot/CurrencySelect";
 import { DEFAULT_SERVICE_CURRENCY, normalizeCurrency } from "@/lib/bookslot/currency";
@@ -110,7 +110,7 @@ function SettingsSection({
 const SAVED_NOTICE_MS = 2400;
 
 export default function AdminSiteSettingsPage() {
-  const workspaceId = currentAdminWorkspaceId();
+  const workspaceId = useSyncExternalStore(subscribeSessionUser, currentAdminWorkspaceId, () => "");
   const { locale } = useAppLocale();
   const { resolvedTheme } = useTheme();
   const t = useBookslotTranslation();

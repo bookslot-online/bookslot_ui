@@ -8,8 +8,15 @@ import { adminNav } from "@/lib/i18n/adminNav";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 import { platformStrings } from "@/lib/i18n/platform-strings";
-import { peekStoredAuthToken } from "@/lib/auth/authSession";
-import { currentAdminWorkspaceId, hasPinnedSupportWorkspace, resolveCurrentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
+import {
+  currentAdminWorkspaceId,
+  hasPinnedSupportWorkspace,
+  readCurrentUser,
+  resolveCurrentAdminWorkspaceId,
+  subscribeSessionUser,
+  workspaceIdFromUser,
+} from "@/lib/auth/currentWorkspace";
+import { loadCurrentUser, persistAdminInterfaceLocale } from "@/lib/users/meApi";
 import {
   isPhoneSetupComplete,
   isPhoneSetupPath,
@@ -18,7 +25,7 @@ import {
 } from "@/lib/bookslot/phoneSetup";
 import { isStandaloneDisplay } from "@/lib/bookslot/webPush";
 import { ensureAdminPushSubscription } from "@/lib/bookslot/webPushClient";
-import { readHostLabelFromToken, readWorkspaceIdFromToken } from "@/lib/auth/jwtWorkspace";
+import { hostLabelFromWorkspaceId } from "@/lib/auth/jwtWorkspace";
 import { clearSupportWorkspaceId } from "@/lib/bookslot/platformSupportWorkspace";
 import { hostStorefrontAbsoluteUrl } from "@/lib/bookslot/demoSalonUrl";
 import { platformApexUrl } from "@/lib/bookslot/platformOrigin";
@@ -26,7 +33,6 @@ import { adminBillingQueryKey, ADMIN_QUERY_STALE_MS } from "@/lib/admin/adminQue
 import { fetchAdminBilling } from "@/lib/bookslot/billingApi";
 import { useAdminWorkspace } from "@/lib/bookslot/hooks/useAdminWorkspace";
 import { useQuery } from "@tanstack/react-query";
-import { persistAdminInterfaceLocale } from "@/lib/users/meApi";
 import { BillingBanner } from "@/components/admin/BillingBanner";
 import { PushEnableStrip } from "@/components/admin/PushEnableStrip";
 import { SupportStudioBanner } from "@/components/admin/SupportStudioBanner";
@@ -36,7 +42,7 @@ import { BrandMark } from "@/components/platform/PlatformHeader";
 import { shouldRedirectAdminToOnboarding, shouldRedirectPlatformAdminToSites } from "@/lib/admin/adminGate";
 import { mobileNavOpenAfterPathnameChange } from "@/lib/admin/adminChromeNav";
 import { navigateDocument } from "@/lib/admin/adminDocumentNav";
-import { hasPlatformAdminAccess } from "@/lib/auth/jwtRoles";
+import { hasPlatformAdminRoles } from "@/lib/auth/jwtRoles";
 import { PlatformShell } from "@/components/platform/PlatformShell";
 import { platformClaimStrings } from "@/lib/i18n/platform-claim-strings";
 import {
@@ -48,15 +54,6 @@ import {
   subscribeWorkspaceAccent,
   type SalonBrandColors,
 } from "@/lib/theme/salonAccent";
-
-function subscribeAuth(onStoreChange: () => void) {
-  window.addEventListener("auth:changed", onStoreChange);
-  window.addEventListener("storage", onStoreChange);
-  return () => {
-    window.removeEventListener("auth:changed", onStoreChange);
-    window.removeEventListener("storage", onStoreChange);
-  };
-}
 
 function ChromeLink({
   href,
@@ -124,15 +121,19 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const copy = platformStrings(locale);
   const navItems = adminNav(locale);
   const groups = [...new Set(navItems.map((i) => i.group))];
-  const token = useSyncExternalStore(subscribeAuth, peekStoredAuthToken, () => null);
+  const user = useSyncExternalStore(subscribeSessionUser, readCurrentUser, () => null);
 
   useEffect(() => {
-    if (!token) return;
+    void loadCurrentUser();
+  }, []);
+
+  useEffect(() => {
+    if (!user) return;
     void persistAdminInterfaceLocale(locale).catch(() => undefined);
-  }, [locale, token]);
+  }, [locale, user?.login]);
 
   const mounted = useHydrated();
-  const platformAdmin = hasPlatformAdminAccess(mounted ? token : null);
+  const platformAdmin = hasPlatformAdminRoles(mounted ? user?.roles : null);
   const routerSearch =
     mounted && typeof window !== "undefined" ? window.location.search.replace(/^\?/, "") : "";
   const supportOpts = {
@@ -141,7 +142,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     storage: typeof window === "undefined" || !mounted ? null : window.sessionStorage,
   };
   const workspaceId = resolveCurrentAdminWorkspaceId({
-    jwtWorkspaceId: readWorkspaceIdFromToken(mounted ? token : null) ?? "",
+    jwtWorkspaceId: mounted ? workspaceIdFromUser(user) : "",
     ...supportOpts,
   });
   const workspaceQuery = useAdminWorkspace(workspaceId);
@@ -150,7 +151,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const supportPinned = hasPinnedSupportWorkspace(supportOpts);
   const platformRoute = pathname.startsWith("/admin/platform");
   const claimCopy = platformClaimStrings(locale);
-  const hostLabel = workspace?.hostLabel ?? readHostLabelFromToken(mounted ? token : null);
+  const hostLabel =
+    workspace?.hostLabel ??
+    (typeof user?.parameters?.hostLabel === "string" ? user.parameters.hostLabel : null) ??
+    hostLabelFromWorkspaceId(mounted ? workspaceIdFromUser(user) : "");
   const workspacePublished = publishedOverride ?? Boolean(workspace?.published);
   const workspaceKnown = Boolean(workspace) || workspaceQuery.isFetched || !workspaceId;
   const brandColors = liveBrandColors ?? resolveCachedSalonBrandColors(workspace);
@@ -174,7 +178,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (
       !platformAdmin &&
-      shouldRedirectAdminToOnboarding(mounted, workspaceId, Boolean(token), platformAdmin)
+      shouldRedirectAdminToOnboarding(mounted, workspaceId, Boolean(user), platformAdmin)
     ) {
       navigateDocument("/onboarding", "replace");
       return;
@@ -190,7 +194,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     ) {
       navigateDocument("/admin/platform/sites", "replace");
     }
-  }, [mounted, token, workspaceId, platformAdmin, platformRoute, supportOpts.search]);
+  }, [mounted, user, workspaceId, platformAdmin, platformRoute, supportOpts.search]);
 
   useEffect(() => {
     if (!workspaceId) return;

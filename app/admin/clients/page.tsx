@@ -1,11 +1,11 @@
 "use client";
 
 import { Pencil, Trash2 } from "lucide-react";
-import { useCallback, useLayoutEffect, useState } from "react";
+import { useCallback, useLayoutEffect, useState, useSyncExternalStore } from "react";
 import { ClientLanguageSelect } from "@/components/admin/ClientLanguageSelect";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { ConsentCheckbox } from "@/components/legal/ConsentCheckbox";
-import { currentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
+import { currentAdminWorkspaceId, subscribeSessionUser } from "@/lib/auth/currentWorkspace";
 import { useAdminPatrons } from "@/lib/bookslot/hooks/useAdminPatrons";
 import {
   createPatron,
@@ -26,7 +26,7 @@ import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 const EMPTY_FIELDS = { givenName: "", familyName: "", phone: "", email: "", note: "" };
 
 export default function AdminClientsPage() {
-  const workspaceId = currentAdminWorkspaceId();
+  const workspaceId = useSyncExternalStore(subscribeSessionUser, currentAdminWorkspaceId, () => "");
   const t = useBookslotTranslation();
   const { locale } = useAppLocale();
   const dateLocale = intlLocale(locale);

@@ -30,10 +30,18 @@ export function hasAnyRole(roles: string[], needed: string[]): boolean {
 const SALON_ROLES = ["SALON_OWNER", "SALON_ADMIN", "STAFF", "ADMIN", "SUPERADMIN"];
 const PLATFORM_ROLES = ["ADMIN", "SUPERADMIN"];
 
+export function hasSalonAdminRoles(roles: string[] | null | undefined): boolean {
+  return hasAnyRole(roles ?? [], SALON_ROLES);
+}
+
+export function hasPlatformAdminRoles(roles: string[] | null | undefined): boolean {
+  return hasAnyRole(roles ?? [], PLATFORM_ROLES);
+}
+
 export function hasSalonAdminAccess(token: string | null | undefined): boolean {
-  return hasAnyRole(decodeJwtRoles(token), SALON_ROLES);
+  return hasSalonAdminRoles(decodeJwtRoles(token));
 }
 
 export function hasPlatformAdminAccess(token: string | null | undefined): boolean {
-  return hasAnyRole(decodeJwtRoles(token), PLATFORM_ROLES);
+  return hasPlatformAdminRoles(decodeJwtRoles(token));
 }

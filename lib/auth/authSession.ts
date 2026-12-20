@@ -3,54 +3,81 @@ import { isPasswordCredentialsEnabledInToken } from "@/lib/auth/passwordCredenti
 import { isProfileSetupCompleteInToken } from "@/lib/auth/profileCompletion";
 import { clearOnboardingUiStep } from "@/lib/bookslot/onboardingStep";
 
+/** Legacy localStorage key; JWT is no longer stored in JS. Cleared on logout. */
 export const AUTH_TOKEN_KEY = "auth_token";
+export const AUTH_COOKIE_NAME = "at";
+
+export function readNamedCookie(name: string, cookieSource?: string | null): string | null {
+  const raw = cookieSource ?? (typeof document !== "undefined" ? document.cookie : "");
+  if (!raw) return null;
+  for (const part of raw.split(";")) {
+    const trimmed = part.trim();
+    const eq = trimmed.indexOf("=");
+    if (eq <= 0) continue;
+    if (trimmed.slice(0, eq) !== name) continue;
+    const value = decodeURIComponent(trimmed.slice(eq + 1));
+    return value;
+  }
+  return null;
+}
+
+/** Middleware can read httpOnly `at`. JS `document.cookie` cannot. */
+export function hasAuthCookie(cookieSource?: string | null): boolean {
+  const value = readNamedCookie(AUTH_COOKIE_NAME, cookieSource);
+  return Boolean(value);
+}
+
+export function notifyAuthChanged(reason?: string) {
+  if (typeof window === "undefined" || typeof window.dispatchEvent !== "function") return;
+  window.dispatchEvent(
+    reason
+      ? new CustomEvent("auth:changed", { detail: { reason } })
+      : new CustomEvent("auth:changed"),
+  );
+}
 
 export function clearAuthCookie() {
-  if (typeof document === "undefined") return;
-  document.cookie = "at=; Path=/; Max-Age=0; SameSite=Lax";
+  /* httpOnly `at` is cleared by POST /api/auth/logout, not by document.cookie. */
 }
 
-export function setAuthCookie(token: string, maxAgeSeconds = 36000) {
-  if (typeof document === "undefined") return;
-  const secure = location.protocol === "https:" ? "; Secure" : "";
-  document.cookie = `at=${token}; Path=/; Max-Age=${maxAgeSeconds}; SameSite=Lax${secure}`;
+export function setAuthCookie(_token?: string, _maxAgeSeconds?: number) {
+  /* Server Set-Cookie Max-Age 36000; UI must not write `at`. */
 }
 
-export function setFullAuthSession(token: string) {
-  if (typeof window === "undefined") return;
-  localStorage.setItem(AUTH_TOKEN_KEY, token);
-  setAuthCookie(token);
-  window.dispatchEvent(new CustomEvent("auth:changed"));
+export function setFullAuthSession(_token?: string) {
+  notifyAuthChanged();
 }
 
 export function clearAllAuthSessions() {
   if (typeof window === "undefined") return;
-  localStorage.removeItem(AUTH_TOKEN_KEY);
-  clearAuthCookie();
+  try {
+    localStorage.removeItem(AUTH_TOKEN_KEY);
+  } catch {
+    /* private mode */
+  }
   clearOnboardingUiStep();
 }
 
 export function peekStoredAuthToken(): string | null {
-  if (typeof window === "undefined") return null;
-  return localStorage.getItem(AUTH_TOKEN_KEY);
+  return null;
 }
 
 export function getBearerToken(): string | null {
-  const token = peekStoredAuthToken();
-  if (!token || isJwtExpired(token, Date.now())) return null;
-  return token;
+  return null;
 }
 
 export function getFullAuthToken(): string | null {
-  return getBearerToken();
+  return null;
 }
 
 export function discardExpiredAuthSession(): boolean {
   if (typeof window === "undefined") return false;
-  const token = localStorage.getItem(AUTH_TOKEN_KEY);
-  if (!token || !isJwtExpired(token, Date.now())) return false;
-  clearAllAuthSessions();
-  return true;
+  try {
+    localStorage.removeItem(AUTH_TOKEN_KEY);
+  } catch {
+    /* private mode */
+  }
+  return false;
 }
 
 export function isFullyAuthenticatedInToken(token: string | null | undefined): boolean {
@@ -62,6 +89,6 @@ export function isFullyAuthenticatedInToken(token: string | null | undefined): b
   );
 }
 
-export function applyAuthSessionForToken(token: string) {
-  setFullAuthSession(token);
+export function applyAuthSessionForToken(_token?: string | null) {
+  setFullAuthSession();
 }

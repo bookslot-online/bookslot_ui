@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 import { UserPlus } from "lucide-react";
-import { ApiRequestError } from "@/lib/api";
+import { ApiRequestError, apiSessionInit } from "@/lib/api";
 import { authLockMessage, lockMessageFromUnknown, parseRetryAfterSeconds } from "@/lib/auth/authHttpError";
 import { useSubmitLock } from "@/lib/auth/useSubmitLock";
 import { applyAuthSessionForToken } from "@/lib/auth/authSession";
@@ -168,21 +168,23 @@ export function RegisterForm() {
   }, [email, lock.locked, lock.applyLockFromUnknown]);
 
   async function postRegister(tokens: AccountVerificationResult) {
-    const res = await fetch(`${API_BASE}/api/auth/register`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(
-        buildRegisterPayload({
-          email,
-          password,
-          firstName,
-          lastName: "",
-          ...registerPhoneFieldsFromVerification(tokens),
-          emailVerificationToken: tokens.emailVerificationToken,
-          ...(acceptedTerms ? { termsAcceptedAt: new Date().toISOString() } : {}),
-        }),
-      ),
-    });
+    const res = await fetch(
+      `${API_BASE}/api/auth/register`,
+      apiSessionInit({
+        method: "POST",
+        body: JSON.stringify(
+          buildRegisterPayload({
+            email,
+            password,
+            firstName,
+            lastName: "",
+            ...registerPhoneFieldsFromVerification(tokens),
+            emailVerificationToken: tokens.emailVerificationToken,
+            ...(acceptedTerms ? { termsAcceptedAt: new Date().toISOString() } : {}),
+          }),
+        ),
+      }),
+    );
     const data = (await res.json().catch(() => ({}))) as {
       accessToken?: string;
       locale?: string;
@@ -204,11 +206,10 @@ export function RegisterForm() {
         data.retryAfterSeconds ?? parseRetryAfterSeconds(undefined, res.headers.get("Retry-After")),
       );
     }
-    if (!data.accessToken) throw new Error("missing_token");
     clearOnboardingUiStep();
     clearOnboardingDraft();
-    applyAuthSessionForToken(data.accessToken);
-    persistAuthPickerLocale(readLocaleFromAuth(data, data.accessToken), setLocale, readLocaleCookie());
+    applyAuthSessionForToken();
+    persistAuthPickerLocale(readLocaleFromAuth(data, undefined), setLocale, readLocaleCookie());
     window.location.replace(safeNextPath(searchParams.get("next")));
   }
 

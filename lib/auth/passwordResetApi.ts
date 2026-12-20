@@ -1,4 +1,4 @@
-import { ApiRequestError } from "@/lib/api";
+import { ApiRequestError, apiSessionInit } from "@/lib/api";
 import { getApiBase } from "@/lib/apiBase";
 
 const API_BASE = getApiBase();
@@ -21,19 +21,23 @@ async function throwIfNotOk(res: Response): Promise<void> {
 }
 
 export async function requestPasswordReset(email: string): Promise<void> {
-  const res = await fetch(`${API_BASE}/api/auth/password-reset/request`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email: email.trim().toLowerCase() }),
-  });
+  const res = await fetch(
+    `${API_BASE}/api/auth/password-reset/request`,
+    apiSessionInit({
+      method: "POST",
+      body: JSON.stringify({ email: email.trim().toLowerCase() }),
+    }),
+  );
   await throwIfNotOk(res);
 }
 
 export async function confirmPasswordReset(token: string, password: string): Promise<void> {
-  const res = await fetch(`${API_BASE}/api/auth/password-reset/confirm`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ token, password }),
-  });
+  const res = await fetch(
+    `${API_BASE}/api/auth/password-reset/confirm`,
+    apiSessionInit({
+      method: "POST",
+      body: JSON.stringify({ token, password }),
+    }),
+  );
   await throwIfNotOk(res);
 }

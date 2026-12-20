@@ -56,6 +56,23 @@ describe("checkEmailAvailability", () => {
 });
 
 describe("sendEmailVerificationCode", () => {
+  it("uses cookie credentials and CSRF instead of Authorization", async () => {
+    const fetchFn = vi.fn(
+      async () =>
+        new Response(JSON.stringify({ challengeId: "c1", expiresAt: "", resendAvailableAt: "", resendCooldownSeconds: 1 }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }),
+    );
+    vi.stubGlobal("fetch", fetchFn);
+    vi.stubGlobal("document", { cookie: "XSRF-TOKEN=csrf-plain" });
+    await sendEmailVerificationCode("user@example.com", "CHANGE_EMAIL", "uk", "leftover-jwt");
+    expect(fetchFn.mock.calls[0]?.[1]).toMatchObject({ credentials: "include", method: "POST" });
+    const headers = fetchFn.mock.calls[0]?.[1]?.headers as Record<string, string>;
+    expect(headers.Authorization).toBeUndefined();
+    expect(headers["X-XSRF-TOKEN"]).toBe("csrf-plain");
+  });
+
   it("parses Retry-After when the body omits retryAfterSeconds", async () => {
     vi.stubGlobal(
       "fetch",

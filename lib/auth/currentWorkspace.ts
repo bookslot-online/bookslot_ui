@@ -1,10 +1,32 @@
-import { getBearerToken } from "@/lib/auth/authSession";
-import { hasPlatformAdminAccess } from "@/lib/auth/jwtRoles";
-import { readHostLabelFromToken, resolveAdminWorkspaceId } from "@/lib/auth/jwtWorkspace";
+import { hasPlatformAdminRoles } from "@/lib/auth/jwtRoles";
+import { hostLabelFromWorkspaceId } from "@/lib/auth/jwtWorkspace";
 import {
   resolveSupportWorkspaceId,
   type Kv,
 } from "@/lib/bookslot/platformSupportWorkspace";
+import type { SanitizedUser } from "@/lib/users/meApi";
+
+let currentUser: SanitizedUser | null = null;
+
+export function rememberCurrentUser(user: SanitizedUser | null): void {
+  currentUser = user;
+}
+
+export function readCurrentUser(): SanitizedUser | null {
+  return currentUser;
+}
+
+export function workspaceIdFromUserParameters(
+  parameters?: Record<string, unknown> | null,
+): string {
+  if (!parameters) return "";
+  const raw = parameters.workspaceId ?? parameters.bookslotWorkspaceId;
+  return typeof raw === "string" && raw.trim() ? raw.trim() : "";
+}
+
+export function workspaceIdFromUser(user: SanitizedUser | null | undefined): string {
+  return workspaceIdFromUserParameters(user?.parameters);
+}
 
 export function resolveCurrentAdminWorkspaceId(opts: {
   jwtWorkspaceId: string;
@@ -39,15 +61,28 @@ export function hasPinnedSupportWorkspace(opts: {
 }
 
 export function currentAdminWorkspaceId(): string {
-  const token = getBearerToken();
+  const user = readCurrentUser();
   return resolveCurrentAdminWorkspaceId({
-    jwtWorkspaceId: resolveAdminWorkspaceId(token),
-    isPlatformAdmin: hasPlatformAdminAccess(token),
+    jwtWorkspaceId: workspaceIdFromUser(user),
+    isPlatformAdmin: hasPlatformAdminRoles(user?.roles),
     search: typeof window !== "undefined" ? window.location.search : "",
     storage: typeof window !== "undefined" ? window.sessionStorage : null,
   });
 }
 
 export function currentHostLabel(): string | null {
-  return readHostLabelFromToken(getBearerToken());
+  const user = readCurrentUser();
+  const host = user?.parameters?.hostLabel;
+  if (typeof host === "string" && host.trim()) return host.trim();
+  return hostLabelFromWorkspaceId(workspaceIdFromUser(user));
+}
+
+export function subscribeSessionUser(onStoreChange: () => void): () => void {
+  if (typeof window === "undefined") return () => undefined;
+  window.addEventListener("auth:changed", onStoreChange);
+  window.addEventListener("storage", onStoreChange);
+  return () => {
+    window.removeEventListener("auth:changed", onStoreChange);
+    window.removeEventListener("storage", onStoreChange);
+  };
 }

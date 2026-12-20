@@ -1,10 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   AUTH_TOKEN_KEY,
+  applyAuthSessionForToken,
+  clearAllAuthSessions,
   discardExpiredAuthSession,
   getBearerToken,
+  hasAuthCookie,
   isFullyAuthenticatedInToken,
-  setAuthCookie,
+  peekStoredAuthToken,
 } from "./authSession";
 
 function tokenWith(payload: Record<string, unknown>): string {
@@ -25,24 +28,47 @@ const expiredAuth = tokenWith({
   workspaceId: "ws_studio",
 });
 
-describe("setAuthCookie", () => {
+function memoryStorage(initial: Record<string, string> = {}) {
+  const store = new Map<string, string>(Object.entries(initial));
+  return {
+    getItem: (key: string) => store.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      store.set(key, value);
+    },
+    removeItem: (key: string) => {
+      store.delete(key);
+    },
+    store,
+  };
+}
+
+describe("hasAuthCookie", () => {
+  it("detects the server session cookie on a request Cookie header", () => {
+    expect(hasAuthCookie("at=server-set; Path=/")).toBe(true);
+    expect(hasAuthCookie("locale=uk; theme=dark")).toBe(false);
+    expect(hasAuthCookie("")).toBe(false);
+  });
+});
+
+describe("applyAuthSessionForToken", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  it("sets Max-Age=36000 by default", () => {
-    const document = { cookie: "" };
+  it("does not write a JWT to localStorage or a JS-writable at cookie", () => {
+    const localStorage = memoryStorage();
+    const document = { cookie: "locale=uk" };
+    const dispatchEvent = vi.fn();
+    vi.stubGlobal("window", { localStorage, dispatchEvent });
+    vi.stubGlobal("localStorage", localStorage);
     vi.stubGlobal("document", document);
-    vi.stubGlobal("location", { protocol: "https:" });
-    setAuthCookie("tok");
-    expect(document.cookie).toContain("Max-Age=36000");
-  });
-});
 
-describe("isFullyAuthenticatedInToken", () => {
-  it("rejects an expired JWT even when profile claims are complete", () => {
-    expect(isFullyAuthenticatedInToken(expiredAuth)).toBe(false);
-    expect(isFullyAuthenticatedInToken(liveAuth)).toBe(true);
+    applyAuthSessionForToken(liveAuth);
+
+    expect(localStorage.getItem(AUTH_TOKEN_KEY)).toBeNull();
+    expect(document.cookie).not.toMatch(/(?:^|; )at=/);
+    expect(getBearerToken()).toBeNull();
+    expect(dispatchEvent).toHaveBeenCalled();
   });
 });
 
@@ -51,20 +77,36 @@ describe("getBearerToken", () => {
     vi.unstubAllGlobals();
   });
 
-  it("returns null for an expired token left in localStorage", () => {
-    const store = new Map<string, string>([[AUTH_TOKEN_KEY, expiredAuth]]);
-    vi.stubGlobal("window", {});
-    vi.stubGlobal("localStorage", {
-      getItem: (key: string) => store.get(key) ?? null,
-      setItem: (key: string, value: string) => {
-        store.set(key, value);
-      },
-      removeItem: (key: string) => {
-        store.delete(key);
-      },
-    });
+  it("never returns a JWT from leftover localStorage auth_token", () => {
+    const localStorage = memoryStorage({ [AUTH_TOKEN_KEY]: liveAuth });
+    vi.stubGlobal("window", { localStorage });
+    vi.stubGlobal("localStorage", localStorage);
     expect(getBearerToken()).toBeNull();
-    expect(store.get(AUTH_TOKEN_KEY)).toBe(expiredAuth);
+    expect(peekStoredAuthToken()).toBeNull();
+  });
+});
+
+describe("isFullyAuthenticatedInToken", () => {
+  it("still parses a JWT argument (tokens are no longer stored in JS)", () => {
+    expect(isFullyAuthenticatedInToken(expiredAuth)).toBe(false);
+    expect(isFullyAuthenticatedInToken(liveAuth)).toBe(true);
+  });
+});
+
+describe("clearAllAuthSessions", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("drops leftover auth_token without writing an at cookie", () => {
+    const localStorage = memoryStorage({ [AUTH_TOKEN_KEY]: liveAuth });
+    const document = { cookie: "locale=uk" };
+    vi.stubGlobal("window", { localStorage });
+    vi.stubGlobal("localStorage", localStorage);
+    vi.stubGlobal("document", document);
+    clearAllAuthSessions();
+    expect(localStorage.getItem(AUTH_TOKEN_KEY)).toBeNull();
+    expect(document.cookie).not.toMatch(/(?:^|; )at=/);
   });
 });
 
@@ -73,21 +115,12 @@ describe("discardExpiredAuthSession", () => {
     vi.unstubAllGlobals();
   });
 
-  it("clears storage when the stored JWT is expired", () => {
-    const store = new Map<string, string>([[AUTH_TOKEN_KEY, expiredAuth]]);
-    const localStorage = {
-      getItem: (key: string) => store.get(key) ?? null,
-      setItem: (key: string, value: string) => {
-        store.set(key, value);
-      },
-      removeItem: (key: string) => {
-        store.delete(key);
-      },
-    };
+  it("does not treat leftover localStorage JWT as a live session", () => {
+    const localStorage = memoryStorage({ [AUTH_TOKEN_KEY]: expiredAuth });
     vi.stubGlobal("window", { localStorage });
-    vi.stubGlobal("document", { cookie: "at=old" });
     vi.stubGlobal("localStorage", localStorage);
-    expect(discardExpiredAuthSession()).toBe(true);
-    expect(store.has(AUTH_TOKEN_KEY)).toBe(false);
+    vi.stubGlobal("document", { cookie: "" });
+    expect(discardExpiredAuthSession()).toBe(false);
+    expect(getBearerToken()).toBeNull();
   });
 });

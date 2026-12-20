@@ -3,13 +3,11 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, useEffect, useRef, useState } from "react";
-import {
-  applyAuthSessionForToken,
-  discardExpiredAuthSession,
-  getBearerToken,
-  peekStoredAuthToken,
-} from "@/lib/auth/authSession";
+import { applyAuthSessionForToken } from "@/lib/auth/authSession";
+import { workspaceIdFromUser } from "@/lib/auth/currentWorkspace";
+import { apiSessionInit } from "@/lib/api";
 import { readLocaleFromAuth } from "@/lib/auth/jwtWorkspace";
+import { loadCurrentUser } from "@/lib/users/meApi";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { persistAuthPickerLocale } from "@/lib/i18n/detectPreferredLocale";
 import { readLocaleCookie } from "@/lib/i18n/localeCookie";
@@ -110,17 +108,25 @@ export function LoginForm() {
   }, [router]);
 
   useEffect(() => {
-    discardExpiredAuthSession();
-    const token = getBearerToken();
-    if (token) {
-      window.location.replace(postLoginPath(token, searchParams.get("next")));
-    }
+    let cancelled = false;
+    void loadCurrentUser().then((user) => {
+      if (cancelled || !user) return;
+      window.location.replace(
+        postLoginPath(
+          { roles: user.roles, workspaceId: workspaceIdFromUser(user) },
+          searchParams.get("next"),
+        ),
+      );
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [searchParams]);
 
   useEffect(() => {
     const onAuthChanged = (event: Event) => {
       const reason = (event as CustomEvent<{ reason?: string }>).detail?.reason;
-      if (reason === "logout" || !peekStoredAuthToken()) {
+      if (reason === "logout") {
         wipeCredentials();
         setMfa(null);
         setPhase("idle");
@@ -173,11 +179,15 @@ export function LoginForm() {
     return fallback;
   }
 
-  async function finishLogin(accessToken: string, data?: unknown) {
+  async function finishLogin(data?: unknown) {
     void offerStorePasswordCredential(identifier, password);
-    applyAuthSessionForToken(accessToken);
-    persistAuthPickerLocale(readLocaleFromAuth(data, accessToken), setLocale, readLocaleCookie());
-    const next = postLoginPath(accessToken, searchParams.get("next"));
+    applyAuthSessionForToken();
+    const user = await loadCurrentUser();
+    persistAuthPickerLocale(readLocaleFromAuth(data, undefined), setLocale, readLocaleCookie());
+    const next = postLoginPath(
+      { roles: user?.roles, workspaceId: workspaceIdFromUser(user) },
+      searchParams.get("next"),
+    );
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const hold = authSubmitHoldMs(reduced);
     if (hold > 0) {
@@ -187,12 +197,14 @@ export function LoginForm() {
   }
 
   async function postAuth(path: string, body: unknown): Promise<{ res: Response; data: AuthJson }> {
-    const res = await fetch(`${API_BASE}${path}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(LOGIN_TIMEOUT_MS),
-    });
+    const res = await fetch(
+      `${API_BASE}${path}`,
+      apiSessionInit({
+        method: "POST",
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(LOGIN_TIMEOUT_MS),
+      }),
+    );
     const data = (await res.json().catch(() => ({}))) as AuthJson;
     return { res, data };
   }
@@ -271,13 +283,8 @@ export function LoginForm() {
         setPhase("idle");
         return;
       }
-      if (!data.accessToken) {
-        setPhase("error");
-        setError(t.auth.loginFailed);
-        return;
-      }
       setPhase("success");
-      await finishLogin(data.accessToken, data);
+      await finishLogin(data);
     } catch (err) {
       presentLoginFailure({ fetchFailed: isUnreachableLoginFailure(err) });
     } finally {
@@ -296,9 +303,8 @@ export function LoginForm() {
         code: mfaCode.trim(),
       });
       if (!res.ok) throw new Error(messageForFailedResponse(res, data, t.auth.mfaFailed));
-      if (!data.accessToken) throw new Error(t.auth.loginFailed);
       setPhase("success");
-      await finishLogin(data.accessToken, data);
+      await finishLogin(data);
     } catch (err) {
       const message = isUnreachableLoginFailure(err)
         ? t.auth.serverUnreachable

@@ -1,4 +1,8 @@
-import { clearAllAuthSessions, getBearerToken } from "@/lib/auth/authSession";
+import { clearAllAuthSessions, readNamedCookie } from "@/lib/auth/authSession";
+
+const CSRF_COOKIE = "XSRF-TOKEN";
+const CSRF_HEADER = "X-XSRF-TOKEN";
+const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 async function handleUnauthorized() {
   if (typeof window === "undefined") return;
@@ -46,19 +50,32 @@ function parseApiError(
   }
 }
 
-export async function fetchJSON<T>(url: string, init?: RequestInit, skipAuthRedirect?: boolean): Promise<T> {
-  const token = typeof window !== "undefined" ? getBearerToken() : null;
-  const isFormData = typeof FormData !== "undefined" && init?.body instanceof FormData;
+export function isMutatingHttpMethod(method?: string | null): boolean {
+  return MUTATING_METHODS.has((method || "GET").toUpperCase());
+}
 
-  const res = await fetch(url, {
+export function xsrfHeadersFromCookie(cookieSource?: string | null): Record<string, string> {
+  const token = readNamedCookie(CSRF_COOKIE, cookieSource);
+  return token ? { [CSRF_HEADER]: token } : {};
+}
+
+/** Same-origin cookie session: credentials include, CSRF on mutations, never Authorization from JS. */
+export function apiSessionInit(init?: RequestInit): RequestInit {
+  const isFormData = typeof FormData !== "undefined" && init?.body instanceof FormData;
+  const method = init?.method;
+  return {
     ...init,
+    credentials: "include",
     headers: {
       ...(isFormData ? {} : { "Content-Type": "application/json" }),
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(isMutatingHttpMethod(method) ? xsrfHeadersFromCookie() : {}),
       ...(init?.headers || {}),
     },
-    credentials: "include",
-  });
+  };
+}
+
+export async function fetchJSON<T>(url: string, init?: RequestInit, skipAuthRedirect?: boolean): Promise<T> {
+  const res = await fetch(url, apiSessionInit(init));
 
   if (res.status === 401 && !skipAuthRedirect) {
     void handleUnauthorized();

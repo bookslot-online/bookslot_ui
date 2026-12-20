@@ -24,11 +24,16 @@ import {
   Globe,
   type LucideIcon,
 } from "lucide-react";
-import { discardExpiredAuthSession, peekStoredAuthToken } from "@/lib/auth/authSession";
 import { leaveAuthenticatedSession } from "@/lib/auth/clientLogout";
 import { useHydrated } from "@/lib/hydration/useHydrated";
-import { hasPlatformAdminAccess } from "@/lib/auth/jwtRoles";
-import { readHostLabelFromToken, readWorkspaceIdFromToken } from "@/lib/auth/jwtWorkspace";
+import { hasPlatformAdminRoles } from "@/lib/auth/jwtRoles";
+import {
+  currentHostLabel,
+  readCurrentUser,
+  subscribeSessionUser,
+  workspaceIdFromUser,
+} from "@/lib/auth/currentWorkspace";
+import { loadCurrentUser } from "@/lib/users/meApi";
 import { hostStorefrontAbsoluteUrl } from "@/lib/bookslot/demoSalonUrl";
 import type { AppLocale } from "@/lib/i18n/locales";
 import {
@@ -44,14 +49,6 @@ import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { navigateDocument } from "@/lib/admin/adminDocumentNav";
 import { useTheme } from "@/lib/theme/AppThemeProvider";
 
-function subscribeAuth(onStoreChange: () => void) {
-  window.addEventListener("auth:changed", onStoreChange);
-  window.addEventListener("storage", onStoreChange);
-  return () => {
-    window.removeEventListener("auth:changed", onStoreChange);
-    window.removeEventListener("storage", onStoreChange);
-  };
-}
 
 function MenuLink({
   href,
@@ -168,7 +165,7 @@ export function AccountMenu({ showGuestAuth = true }: { showGuestAuth?: boolean 
   const [open, setOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
   const mounted = useHydrated();
-  const token = useSyncExternalStore(subscribeAuth, peekStoredAuthToken, () => null);
+  const user = useSyncExternalStore(subscribeSessionUser, readCurrentUser, () => null);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const langRef = useRef<HTMLDivElement | null>(null);
@@ -186,13 +183,12 @@ export function AccountMenu({ showGuestAuth = true }: { showGuestAuth?: boolean 
   });
 
   const currentLocale = pickerLocale(locale);
-  const loggedIn = mounted && Boolean(token);
-  const hasWorkspace = Boolean(readWorkspaceIdFromToken(token));
-  const platformAdmin = hasPlatformAdminAccess(token);
+  const loggedIn = mounted && Boolean(user);
+  const hasWorkspace = Boolean(workspaceIdFromUser(user));
+  const platformAdmin = hasPlatformAdminRoles(user?.roles);
 
   useEffect(() => {
-    if (!discardExpiredAuthSession()) return;
-    window.dispatchEvent(new CustomEvent("auth:changed", { detail: { reason: "expired" } }));
+    void loadCurrentUser();
   }, []);
 
   useEffect(() => {
@@ -200,7 +196,7 @@ export function AccountMenu({ showGuestAuth = true }: { showGuestAuth?: boolean 
     setLangOpen(false);
   }, [pathname, locale]);
 
-  const hostLabel = readHostLabelFromToken(token);
+  const hostLabel = currentHostLabel();
   const origin = useSyncExternalStore(
     () => () => {},
     () => window.location.origin,
@@ -278,9 +274,6 @@ export function AccountMenu({ showGuestAuth = true }: { showGuestAuth?: boolean 
         aria-label={loggedIn ? copy.menuAccount : copy.menuGuest}
         onClick={() => {
           setLangOpen(false);
-          if (discardExpiredAuthSession()) {
-            window.dispatchEvent(new CustomEvent("auth:changed", { detail: { reason: "expired" } }));
-          }
           setOpen((v) => !v);
         }}
       >

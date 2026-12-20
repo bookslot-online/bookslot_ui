@@ -2,7 +2,7 @@
 
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   BusyBlockDialog,
   type BusyBlockDraft,
@@ -22,7 +22,7 @@ import { createPatron } from "@/lib/bookslot/patronsAdminApi";
 import { mapCalendarSaveError } from "@/lib/bookslot/mapCalendarSaveError";
 import { uiStrings } from "@/lib/i18n/ui-strings";
 import type { ReservationPublicDto } from "@/lib/bookslot/types";
-import { currentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
+import { currentAdminWorkspaceId, subscribeSessionUser } from "@/lib/auth/currentWorkspace";
 import {
   type CalendarView,
   blockHeightPx,
@@ -61,7 +61,7 @@ const CHIP_NEW_SELECTED = `${CHIP_BASE} bg-[var(--accent)] text-[var(--accent-fo
 const CHIP_OTHER_SELECTED = `${CHIP_BASE} border border-[color-mix(in_srgb,var(--accent)_45%,var(--surface-border))] bg-[color-mix(in_srgb,var(--accent)_8%,transparent)] text-foreground`;
 
 export function AdminCalendar() {
-  const workspaceId = useMemo(() => currentAdminWorkspaceId(), []);
+  const workspaceId = useSyncExternalStore(subscribeSessionUser, currentAdminWorkspaceId, () => "");
   const { locale } = useAppLocale();
   const t = useBookslotTranslation();
   const calendarTitle = adminNav(locale).find((item) => item.href === "/admin/calendar")?.label ?? t.admin.calendar;

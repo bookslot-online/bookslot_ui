@@ -2,8 +2,8 @@
 
 import { CheckboxField } from "@/components/ui/Checkbox";
 import { TimeField } from "@/components/ui/TimeField";
-import { useState } from "react";
-import { currentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
+import { useState, useSyncExternalStore } from "react";
+import { currentAdminWorkspaceId, subscribeSessionUser } from "@/lib/auth/currentWorkspace";
 import { useAdminWorkspace } from "@/lib/bookslot/hooks/useAdminWorkspace";
 import { patchAdminWorkspace } from "@/lib/bookslot/workspaceAdminApi";
 import type { WeeklyHourBlock } from "@/lib/bookslot/types";
@@ -13,7 +13,7 @@ import { adminNav } from "@/lib/i18n/adminNav";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 
 export default function AdminOpeningHoursPage() {
-  const workspaceId = currentAdminWorkspaceId();
+  const workspaceId = useSyncExternalStore(subscribeSessionUser, currentAdminWorkspaceId, () => "");
   const { locale } = useAppLocale();
   const t = useBookslotTranslation();
   const title = adminNav(locale).find((item) => item.href === "/admin/opening-hours")?.label ?? t.admin.openingHours;

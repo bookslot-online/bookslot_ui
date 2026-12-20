@@ -1,4 +1,4 @@
-import { ApiRequestError } from "@/lib/api";
+import { ApiRequestError, apiSessionInit } from "@/lib/api";
 import { parseRetryAfterSeconds } from "@/lib/auth/authHttpError";
 import { getApiBase } from "@/lib/apiBase";
 
@@ -33,14 +33,6 @@ export class PhoneVerificationRequestError extends Error {
   }
 }
 
-function authHeaders(token?: string | null): HeadersInit {
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
-  if (token) {
-    headers.Authorization = `Bearer ${token}`;
-  }
-  return headers;
-}
-
 async function parseError(res: Response): Promise<PhoneVerificationRequestError> {
   const data = await res.json().catch(() => null);
   const message =
@@ -57,13 +49,15 @@ export async function sendPhoneVerificationCode(
   phone: string,
   purpose: PhoneVerificationPurpose,
   locale: string,
-  token?: string | null,
+  _token?: string | null,
 ): Promise<PhoneVerificationSendResponse> {
-  const res = await fetch(`${API_BASE}/api/auth/phone-verification/send`, {
-    method: "POST",
-    headers: authHeaders(token),
-    body: JSON.stringify({ phone, purpose, locale }),
-  });
+  const res = await fetch(
+    `${API_BASE}/api/auth/phone-verification/send`,
+    apiSessionInit({
+      method: "POST",
+      body: JSON.stringify({ phone, purpose, locale }),
+    }),
+  );
   if (!res.ok) {
     throw await parseError(res);
   }
@@ -75,11 +69,13 @@ export async function verifyPhoneVerificationCode(
   phone: string,
   code: string,
 ): Promise<PhoneVerificationVerifyResponse> {
-  const res = await fetch(`${API_BASE}/api/auth/phone-verification/verify`, {
-    method: "POST",
-    headers: authHeaders(),
-    body: JSON.stringify({ challengeId, phone, code }),
-  });
+  const res = await fetch(
+    `${API_BASE}/api/auth/phone-verification/verify`,
+    apiSessionInit({
+      method: "POST",
+      body: JSON.stringify({ challengeId, phone, code }),
+    }),
+  );
   if (!res.ok) {
     throw await parseError(res);
   }
@@ -121,9 +117,13 @@ export async function checkPhoneAvailability(phone: string, excludeLogin?: strin
   if (excludeLogin?.trim()) {
     params.set("excludeLogin", excludeLogin.trim());
   }
-  const res = await fetch(`${API_BASE}/api/auth/check-availability?${params.toString()}`, {
-    cache: "no-store",
-  });
+  const res = await fetch(
+    `${API_BASE}/api/auth/check-availability?${params.toString()}`,
+    apiSessionInit({
+      method: "GET",
+      cache: "no-store",
+    }),
+  );
   if (res.status === 429) {
     const data = (await res.json().catch(() => null)) as {
       errorCode?: unknown;

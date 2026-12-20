@@ -1,4 +1,4 @@
-import { ApiRequestError } from "@/lib/api";
+import { ApiRequestError, apiSessionInit } from "@/lib/api";
 import { parseRetryAfterSeconds } from "@/lib/auth/authHttpError";
 import { getApiBase } from "@/lib/apiBase";
 
@@ -33,14 +33,6 @@ export class EmailVerificationRequestError extends Error {
   }
 }
 
-function authHeaders(token?: string | null): HeadersInit {
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
-  if (token) {
-    headers.Authorization = `Bearer ${token}`;
-  }
-  return headers;
-}
-
 async function parseError(res: Response): Promise<EmailVerificationRequestError> {
   const data = await res.json().catch(() => null);
   const message =
@@ -57,13 +49,15 @@ export async function sendEmailVerificationCode(
   email: string,
   purpose: EmailVerificationPurpose,
   locale: string,
-  token?: string | null,
+  _token?: string | null,
 ): Promise<EmailVerificationSendResponse> {
-  const res = await fetch(`${API_BASE}/api/auth/email-verification/send`, {
-    method: "POST",
-    headers: authHeaders(token),
-    body: JSON.stringify({ email, purpose, locale }),
-  });
+  const res = await fetch(
+    `${API_BASE}/api/auth/email-verification/send`,
+    apiSessionInit({
+      method: "POST",
+      body: JSON.stringify({ email, purpose, locale }),
+    }),
+  );
   if (!res.ok) {
     throw await parseError(res);
   }
@@ -75,11 +69,13 @@ export async function verifyEmailVerificationCode(
   email: string,
   code: string,
 ): Promise<EmailVerificationVerifyResponse> {
-  const res = await fetch(`${API_BASE}/api/auth/email-verification/verify`, {
-    method: "POST",
-    headers: authHeaders(),
-    body: JSON.stringify({ challengeId, email, code }),
-  });
+  const res = await fetch(
+    `${API_BASE}/api/auth/email-verification/verify`,
+    apiSessionInit({
+      method: "POST",
+      body: JSON.stringify({ challengeId, email, code }),
+    }),
+  );
   if (!res.ok) {
     throw await parseError(res);
   }
@@ -106,10 +102,13 @@ export async function checkEmailAvailability(email: string, excludeLogin?: strin
   if (excludeLogin?.trim()) {
     params.set("excludeLogin", excludeLogin.trim());
   }
-  const res = await fetch(`${API_BASE}/api/auth/check-availability?${params.toString()}`, {
-    method: "GET",
-    cache: "no-store",
-  });
+  const res = await fetch(
+    `${API_BASE}/api/auth/check-availability?${params.toString()}`,
+    apiSessionInit({
+      method: "GET",
+      cache: "no-store",
+    }),
+  );
   if (!res.ok) {
     const data = (await res.json().catch(() => null)) as {
       errorCode?: unknown;

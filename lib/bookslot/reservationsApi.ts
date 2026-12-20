@@ -1,4 +1,4 @@
-import { ApiRequestError } from "@/lib/api";
+import { ApiRequestError, apiSessionInit } from "@/lib/api";
 import { parseRetryAfterSeconds } from "@/lib/auth/authHttpError";
 import { getApiBase } from "@/lib/apiBase";
 import type { ReservationPublicDto } from "./types";
@@ -20,11 +20,13 @@ export type CreateReservationBody = {
 };
 
 export async function requestReservation(body: CreateReservationBody): Promise<ReservationPublicDto> {
-  const res = await fetch(`${API_BASE}/api/v1/bookslot/public/reservations:request`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
+  const res = await fetch(
+    `${API_BASE}/api/v1/bookslot/public/reservations:request`,
+    apiSessionInit({
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  );
   if (!res.ok) {
     const text = await res.text().catch(() => "");
     let reason = text;

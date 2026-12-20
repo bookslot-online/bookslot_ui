@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
-import { currentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
+import { currentAdminWorkspaceId, subscribeSessionUser } from "@/lib/auth/currentWorkspace";
 import { phoneSetupGuideHref } from "@/lib/bookslot/phoneSetup";
 import { ensureAdminPushSubscription } from "@/lib/bookslot/webPushClient";
 import {
@@ -23,14 +23,6 @@ import type { BookslotAccountTranslations } from "@/lib/i18n/bookslotTranslation
 
 const ENABLED_DISMISS_MS = 1600;
 
-function subscribeAuthStore(onStoreChange: () => void) {
-  window.addEventListener("auth:changed", onStoreChange);
-  window.addEventListener("storage", onStoreChange);
-  return () => {
-    window.removeEventListener("auth:changed", onStoreChange);
-    window.removeEventListener("storage", onStoreChange);
-  };
-}
 
 function promptCopy(
   account: BookslotAccountTranslations,
@@ -83,13 +75,13 @@ export function PushEnableStrip() {
   const t = useBookslotTranslation();
   const { locale } = useAppLocale();
   const pathname = usePathname();
-  const workspaceId = useSyncExternalStore(subscribeAuthStore, currentAdminWorkspaceId, () => "");
+  const workspaceId = useSyncExternalStore(subscribeSessionUser, currentAdminWorkspaceId, () => "");
   const [phase, setPhase] = useState<"hidden" | "prompt" | "enabled">("hidden");
   const [pending, setPending] = useState(false);
   const [subscribeFailed, setSubscribeFailed] = useState(false);
   const [runtimeKind, setRuntimeKind] = useState<WebPushRuntimeKind>("supported");
   const permission = useSyncExternalStore(
-    subscribeAuthStore,
+    subscribeSessionUser,
     readNotificationPermission,
     () => "unsupported" as const,
   );

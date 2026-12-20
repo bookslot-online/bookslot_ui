@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
-import { getBearerToken } from "@/lib/auth/authSession";
 import { lockMessageFromUnknown } from "@/lib/auth/authHttpError";
 import {
   formatVerificationResendWait,
@@ -56,7 +55,6 @@ export function AccountContactVerify({
   const { locale } = useAppLocale();
   const t = useBookslotTranslation();
   const copy = onboardingStrings(locale);
-  const authToken = getBearerToken();
   const smsLocale = locale || "uk";
 
   const [value, setValue] = useState("");
@@ -111,7 +109,7 @@ export function AccountContactVerify({
     if (channel === "email") {
       setPending(true);
       try {
-        const data = await sendEmailVerificationCode(normalizedEmail, "CHANGE_EMAIL", smsLocale, authToken);
+        const data = await sendEmailVerificationCode(normalizedEmail, "CHANGE_EMAIL", smsLocale);
         setChallengeId(data.challengeId);
         setResendSecondsLeft(data.resendCooldownSeconds);
         setCode("");
@@ -134,7 +132,7 @@ export function AccountContactVerify({
 
     setPending(true);
     try {
-      const data = await sendPhoneVerificationCode(normalizedPhone, phonePurpose, smsLocale, authToken);
+      const data = await sendPhoneVerificationCode(normalizedPhone, phonePurpose, smsLocale);
       setChallengeId(data.challengeId);
       setResendSecondsLeft(data.resendCooldownSeconds);
       setCode("");
@@ -152,7 +150,7 @@ export function AccountContactVerify({
     } finally {
       setPending(false);
     }
-  }, [authToken, channel, copy, normalizedEmail, normalizedPhone, phonePurpose, sendBlocked, smsLocale, t.auth.temporarilyLocked]);
+  }, [channel, copy, normalizedEmail, normalizedPhone, phonePurpose, sendBlocked, smsLocale, t.auth.temporarilyLocked]);
 
   const verifyCode = useCallback(async () => {
     if (verifyInFlightRef.current || pending || !challengeId) return;

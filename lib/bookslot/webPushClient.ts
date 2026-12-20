@@ -1,4 +1,3 @@
-import { getBearerToken } from "@/lib/auth/authSession";
 import { getApiBase } from "@/lib/apiBase";
 import { fetchVapidPublicKey, savePushSubscription } from "@/lib/bookslot/webPushApi";
 import {
@@ -89,17 +88,10 @@ async function ensureAdminPushSubscriptionOnce(
       return false;
     }
     await savePushSubscription(body);
-    let token = "";
-    try {
-      token = getBearerToken() ?? "";
-    } catch {
-      token = "";
-    }
     registration.active?.postMessage({
       type: "bookslot:push-context",
       workspaceId,
       apiBase: getApiBase(),
-      token,
       vapidPublicKey: publicKey,
     });
     return true;

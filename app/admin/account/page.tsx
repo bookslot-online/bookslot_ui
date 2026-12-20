@@ -8,7 +8,8 @@ import { platformStrings } from "@/lib/i18n/platform-strings";
 import { phoneSetupStrings } from "@/lib/i18n/phone-setup-strings";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { phoneSetupGuideHref } from "@/lib/bookslot/phoneSetup";
-import { clearAllAuthSessions, clearAuthCookie } from "@/lib/auth/authSession";
+import { clearAllAuthSessions } from "@/lib/auth/authSession";
+import { rememberCurrentUser } from "@/lib/auth/currentWorkspace";
 import { afterDeleteAccountFailure } from "@/lib/users/deleteAccountDialogState";
 import { deleteMe } from "@/lib/users/deleteMeApi";
 
@@ -26,8 +27,8 @@ export default function AdminAccountPage() {
     setDeleteError(null);
     try {
       await deleteMe();
+      rememberCurrentUser(null);
       clearAllAuthSessions();
-      clearAuthCookie();
       window.location.replace("/");
     } catch (e: unknown) {
       const next = afterDeleteAccountFailure(

@@ -5,7 +5,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ConsentCheckbox } from "@/components/legal/ConsentCheckbox";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { ApiRequestError } from "@/lib/api";
-import { applyAuthSessionForToken, discardExpiredAuthSession, getBearerToken } from "@/lib/auth/authSession";
+import { applyAuthSessionForToken } from "@/lib/auth/authSession";
+import { loadCurrentUser } from "@/lib/users/meApi";
 import { acceptContentResponsibilityIso } from "@/lib/bookslot/acceptContentResponsibilityIso";
 import { storefrontUrlForLabel } from "@/lib/bookslot/claimUrls";
 import {
@@ -46,7 +47,7 @@ export function ClaimClient() {
       setView("claiming");
       try {
         const result = await claimWorkspace(token, contentResponsibilityAcceptedAt);
-        if (result.accessToken) applyAuthSessionForToken(result.accessToken);
+        applyAuthSessionForToken();
         setView("success");
         window.setTimeout(goAdmin, 800);
       } catch (err) {
@@ -74,7 +75,6 @@ export function ClaimClient() {
   useEffect(() => {
     let cancelled = false;
     async function inspect() {
-      discardExpiredAuthSession();
       if (!token) {
         setView("invalid");
         return;
@@ -86,7 +86,7 @@ export function ClaimClient() {
         if (dto.hostLabel) {
           setStorefrontHref(storefrontUrlForLabel(dto.hostLabel, window.location.origin));
         }
-        const hasSession = Boolean(getBearerToken());
+        const hasSession = Boolean(await loadCurrentUser());
         if (shouldAttemptClaim(dto.status, hasSession)) {
           await runClaim();
           return;

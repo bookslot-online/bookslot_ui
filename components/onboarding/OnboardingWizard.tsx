@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { navigateDocument } from "@/lib/admin/adminDocumentNav";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { ApiRequestError } from "@/lib/api";
-import { getBearerToken, applyAuthSessionForToken } from "@/lib/auth/authSession";
-import { readWorkspaceIdFromToken } from "@/lib/auth/jwtWorkspace";
+import { applyAuthSessionForToken } from "@/lib/auth/authSession";
+import { workspaceIdFromUser } from "@/lib/auth/currentWorkspace";
 import { defaultCurrencyForLocale, normalizeCurrency } from "@/lib/bookslot/currency";
 import {
   clearOnboardingDraft,
@@ -173,13 +173,15 @@ export function OnboardingWizard() {
 
   useEffect(() => {
     let cancelled = false;
-    const token = getBearerToken();
-    if (!token) {
+    async function boot() {
+    const me = await fetchCurrentUser().catch(() => null);
+    if (cancelled) return;
+    if (!me) {
       navigateDocument("/auth/register?next=/onboarding", "replace");
       return;
     }
     const stored = readOnboardingUiStep();
-    const workspaceId = readWorkspaceIdFromToken(token);
+    const workspaceId = workspaceIdFromUser(me) || null;
     const applyRestoredDraft = (
       w: WorkspaceAdminDto | null,
       drafts: OnboardingTreatmentDraft[] = [],
@@ -211,48 +213,46 @@ export function OnboardingWizard() {
       setStep(initialOnboardingStep(workspaceId, uiStep));
       setReady(true);
     };
-    const loadProfilePhone = fetchCurrentUser()
-      .then((user) => {
-        const fromProfile = user.phone?.trim() ?? "";
-        profilePhoneRef.current = fromProfile;
-        if (fromProfile && !cancelled) setPhone((current) => current || fromProfile);
-        const fromName = [user.firstName, user.lastName]
-          .map((part) => part?.trim() ?? "")
-          .filter((part) => part && part !== "—")
-          .join(" ")
-          .trim();
-        if (fromName && !cancelled) setDisplayName((current) => current || fromName);
-        const owner = (user.login || user.email || "").trim();
-        draftOwnerRef.current = owner;
-        if (!cancelled) setDraftOwner(owner);
-      })
-      .catch(() => undefined);
+    const user = me;
+    const fromProfile = user.phone?.trim() ?? "";
+    profilePhoneRef.current = fromProfile;
+    if (fromProfile && !cancelled) setPhone((current) => current || fromProfile);
+    const fromName = [user.firstName, user.lastName]
+      .map((part) => part?.trim() ?? "")
+      .filter((part) => part && part !== "—")
+      .join(" ")
+      .trim();
+    if (fromName && !cancelled) setDisplayName((current) => current || fromName);
+    const owner = (user.login || user.email || "").trim();
+    draftOwnerRef.current = owner;
+    if (!cancelled) setDraftOwner(owner);
     if (!workspaceId) {
-      void loadProfilePhone.then(() => finish(null));
-      return () => {
-        cancelled = true;
-      };
+      finish(null);
+      return;
     }
-    void Promise.all([fetchAdminWorkspace(workspaceId, true), loadProfilePhone])
-      .then(async ([w]) => {
-        if (shouldRedirectPublishedOnboarding(w)) {
-          if (!cancelled) navigateDocument("/admin/calendar", "replace");
-          return;
-        }
-        let drafts: OnboardingTreatmentDraft[] = [];
-        try {
-          drafts = draftsFromAdminTreatments(await fetchAdminTreatments(w.id));
-        } catch {
-          drafts = [];
-        }
-        if (w.published) {
-          if (!cancelled) showLivePanel(w);
-          finish(w, drafts, TOTAL_STEPS);
-          return;
-        }
-        finish(w, drafts);
-      })
-      .catch(() => finish(null));
+    try {
+      const w = await fetchAdminWorkspace(workspaceId, true);
+      if (shouldRedirectPublishedOnboarding(w)) {
+        if (!cancelled) navigateDocument("/admin/calendar", "replace");
+        return;
+      }
+      let drafts: OnboardingTreatmentDraft[] = [];
+      try {
+        drafts = draftsFromAdminTreatments(await fetchAdminTreatments(w.id));
+      } catch {
+        drafts = [];
+      }
+      if (w.published) {
+        if (!cancelled) showLivePanel(w);
+        finish(w, drafts, TOTAL_STEPS);
+        return;
+      }
+      finish(w, drafts);
+    } catch {
+      finish(null);
+    }
+    }
+    void boot();
     return () => {
       cancelled = true;
     };
@@ -355,13 +355,13 @@ export function OnboardingWizard() {
       setPending(true);
       try {
         const created = await createOnboardingWorkspace(sanitized, currency);
-        if (created.accessToken) applyAuthSessionForToken(created.accessToken);
+        applyAuthSessionForToken();
         const withHours = await persistDefaultWeeklyHours(created.workspace);
         applyWorkspace(withHours);
         go(2);
       } catch (err) {
         if (isWorkspaceAlreadyExistsError(err)) {
-          const id = readWorkspaceIdFromToken(getBearerToken());
+          const id = workspaceIdFromUser(await fetchCurrentUser().catch(() => null));
           if (id) {
             try {
               const existing = await persistDefaultWeeklyHours(await fetchAdminWorkspace(id, true));

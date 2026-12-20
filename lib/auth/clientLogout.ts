@@ -1,33 +1,26 @@
+import { apiSessionInit } from "@/lib/api";
 import { clearAdminEntityCache } from "@/lib/admin/adminEntityCache";
 import { getAdminQueryClient } from "@/lib/admin/adminQueryClient";
+import { rememberCurrentUser } from "@/lib/auth/currentWorkspace";
+import { clearAllAuthSessions, notifyAuthChanged } from "@/lib/auth/authSession";
+import { getApiBase } from "@/lib/apiBase";
 import { clearOnboardingDraft } from "@/lib/bookslot/onboardingDraft";
 import { SALON_BRAND_COLORS_STORAGE_KEY, SALON_BRAND_VARS_STORAGE_KEY } from "@/lib/theme/salonAccent";
-import { decodeJwtPayload } from "@/lib/auth/jwtPayload";
-import { clearAllAuthSessions, peekStoredAuthToken } from "@/lib/auth/authSession";
 
 export const CLIENT_LOGOUT_PATH = "/auth/login";
+export const AUTH_LOGOUT_PATH = "/api/auth/logout";
 
-export function readDeviceIdFromToken(token: string | null | undefined): string | null {
-  if (!token) return null;
-  const deviceId = decodeJwtPayload(token)?.deviceId;
-  return typeof deviceId === "string" && deviceId.trim() ? deviceId.trim() : null;
-}
-
-export function currentSessionLogoutPath(deviceId: string): string {
-  return `/api/v1/users/sessions/${encodeURIComponent(deviceId)}`;
-}
-
-function persistLogoutSessionRevoke(
-  token: string,
-  deviceId: string,
+function persistLogout(
   doFetch: typeof fetch,
 ): void {
-  void doFetch(currentSessionLogoutPath(deviceId), {
-    method: "DELETE",
-    headers: { Authorization: `Bearer ${token}` },
-    keepalive: true,
-    credentials: "include",
-  });
+  void doFetch(
+    `${getApiBase()}${AUTH_LOGOUT_PATH}`,
+    apiSessionInit({
+      method: "POST",
+      keepalive: true,
+      body: "{}",
+    }),
+  );
 }
 
 function clearPersistedSalonBrand(): void {
@@ -41,22 +34,27 @@ function clearPersistedSalonBrand(): void {
 }
 
 export function clearClientAuthState(): void {
+  rememberCurrentUser(null);
   clearAllAuthSessions();
   clearOnboardingDraft();
   clearAdminEntityCache();
   getAdminQueryClient()?.clear();
   clearPersistedSalonBrand();
+  notifyAuthChanged("logout");
 }
 
 export function leaveAuthenticatedSession(opts?: {
   fetch?: typeof fetch;
   replaceLocation?: (href: string) => void;
 }): void {
-  const token = peekStoredAuthToken();
-  const deviceId = readDeviceIdFromToken(token);
-  const doFetch = opts?.fetch ?? (typeof fetch === "function" ? fetch.bind(globalThis) : undefined);
-  if (token && deviceId && doFetch) {
-    persistLogoutSessionRevoke(token, deviceId, doFetch);
+  const doFetch =
+    opts && "fetch" in opts
+      ? opts.fetch
+      : typeof fetch === "function"
+        ? fetch.bind(globalThis)
+        : undefined;
+  if (doFetch) {
+    persistLogout(doFetch);
   }
   clearClientAuthState();
   const replace = opts?.replaceLocation ?? ((href) => window.location.replace(href));

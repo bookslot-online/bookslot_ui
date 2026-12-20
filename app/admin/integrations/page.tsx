@@ -1,7 +1,8 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { useWorkspacePrefs } from "@/lib/admin/useWorkspacePrefs";
-import { currentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
+import { currentAdminWorkspaceId, subscribeSessionUser } from "@/lib/auth/currentWorkspace";
 import { useAdminWorkspace } from "@/lib/bookslot/hooks/useAdminWorkspace";
 import { BookslotImage } from "@/components/public/BookslotImage";
 import { Checkbox } from "@/components/ui/Checkbox";
@@ -14,7 +15,7 @@ const INTEGRATION_LABELS: Record<string, string> = {
 };
 
 export default function IntegrationsPage() {
-  const workspaceId = currentAdminWorkspaceId();
+  const workspaceId = useSyncExternalStore(subscribeSessionUser, currentAdminWorkspaceId, () => "");
   const { prefs, patch, isLoading } = useWorkspacePrefs();
   const workspaceQuery = useAdminWorkspace(workspaceId);
   const integrations = prefs.integrations ?? { googleReserve: false, metaBooking: false };

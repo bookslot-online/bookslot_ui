@@ -1,10 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { peekAdminEntity } from "@/lib/admin/adminEntityCache";
 import { ADMIN_QUERY_STALE_MS, adminSettingsQueryKey } from "@/lib/admin/adminQueryKeys";
-import { currentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
+import { currentAdminWorkspaceId, subscribeSessionUser } from "@/lib/auth/currentWorkspace";
 import {
   fetchWorkspaceSettings,
   mockSendNotification,
@@ -14,7 +14,7 @@ import {
 import { loadWorkspacePrefs, type WorkspacePrefs } from "./workspacePrefs";
 
 export function useWorkspacePrefs() {
-  const workspaceId = useMemo(() => currentAdminWorkspaceId(), []);
+  const workspaceId = useSyncExternalStore(subscribeSessionUser, currentAdminWorkspaceId, () => "");
   const queryClient = useQueryClient();
   const migratedRef = useRef(false);
 

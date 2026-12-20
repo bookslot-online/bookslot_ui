@@ -3,11 +3,6 @@ import { AUTH_TOKEN_KEY } from "./authSession";
 import { ONBOARDING_DRAFT_KEY } from "@/lib/bookslot/onboardingDraft";
 import { leaveAuthenticatedSession } from "./clientLogout";
 
-function tokenWith(payload: Record<string, unknown>): string {
-  const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
-  return `eyJhbGciOiJub25lIn0.${body}.sig`;
-}
-
 function memoryStorage(initial: Record<string, string> = {}) {
   const store = new Map<string, string>(Object.entries(initial));
   return {
@@ -31,18 +26,14 @@ describe("leaveAuthenticatedSession", () => {
     vi.unstubAllGlobals();
   });
 
-  it("sends a keepalive session delete and replaces location before that request finishes", () => {
-    const token = tokenWith({
-      exp: Math.floor(Date.now() / 1000) + 3600,
-      deviceId: "dev/abc+1",
-    });
+  it("POSTs logout with CSRF and credentials, without Authorization", () => {
     const localStorage = memoryStorage({
-      [AUTH_TOKEN_KEY]: token,
+      [AUTH_TOKEN_KEY]: "leftover-jwt",
       [ONBOARDING_DRAFT_KEY]: "{}",
     });
     vi.stubGlobal("window", { localStorage });
     vi.stubGlobal("localStorage", localStorage);
-    vi.stubGlobal("document", { cookie: "at=old" });
+    vi.stubGlobal("document", { cookie: "XSRF-TOKEN=csrf-plain" });
 
     let finishFetch: ((value: Response) => void) | undefined;
     const fetchFn = vi.fn(
@@ -58,28 +49,28 @@ describe("leaveAuthenticatedSession", () => {
     expect(replaceLocation).toHaveBeenCalledTimes(1);
     expect(replaceLocation).toHaveBeenCalledWith("/auth/login");
     expect(fetchFn).toHaveBeenCalledTimes(1);
-    expect(fetchFn.mock.calls[0]?.[0]).toBe("/api/v1/users/sessions/dev%2Fabc%2B1");
+    expect(fetchFn.mock.calls[0]?.[0]).toBe("/api/auth/logout");
     expect(fetchFn.mock.calls[0]?.[1]).toMatchObject({
-      method: "DELETE",
+      method: "POST",
       keepalive: true,
       credentials: "include",
-      headers: { Authorization: `Bearer ${token}` },
     });
+    const headers = fetchFn.mock.calls[0]?.[1]?.headers as Record<string, string>;
+    expect(headers.Authorization).toBeUndefined();
+    expect(headers["X-XSRF-TOKEN"]).toBe("csrf-plain");
     expect(localStorage.getItem(AUTH_TOKEN_KEY)).toBeNull();
     expect(localStorage.getItem(ONBOARDING_DRAFT_KEY)).toBeNull();
     expect(finishFetch).toBeTypeOf("function");
   });
 
-  it("still leaves immediately when there is no device session to revoke", () => {
+  it("still leaves immediately when logout fetch is unavailable", () => {
     const localStorage = memoryStorage();
     vi.stubGlobal("window", { localStorage });
     vi.stubGlobal("localStorage", localStorage);
-    const fetchFn = vi.fn();
     const replaceLocation = vi.fn();
 
-    leaveAuthenticatedSession({ fetch: fetchFn, replaceLocation });
+    leaveAuthenticatedSession({ fetch: undefined, replaceLocation });
 
-    expect(fetchFn).not.toHaveBeenCalled();
     expect(replaceLocation).toHaveBeenCalledWith("/auth/login");
   });
 });

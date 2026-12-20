@@ -1,6 +1,14 @@
-import { describe, expect, it } from "vitest";
-import { hasPinnedSupportWorkspace, resolveCurrentAdminWorkspaceId } from "./currentWorkspace";
+import { afterEach, describe, expect, it } from "vitest";
+import {
+  currentAdminWorkspaceId,
+  currentHostLabel,
+  hasPinnedSupportWorkspace,
+  rememberCurrentUser,
+  resolveCurrentAdminWorkspaceId,
+  workspaceIdFromUserParameters,
+} from "./currentWorkspace";
 import { PLATFORM_SUPPORT_WS_KEY, type Kv } from "@/lib/bookslot/platformSupportWorkspace";
+import type { SanitizedUser } from "@/lib/users/meApi";
 
 function mem(): Kv {
   const store: Record<string, string> = {};
@@ -80,5 +88,35 @@ describe("resolveCurrentAdminWorkspaceId", () => {
         storage: mem(),
       }),
     ).toBe(true);
+  });
+});
+
+describe("workspaceIdFromUserParameters", () => {
+  it("reads workspaceId from /users/me parameters, not a JWT", () => {
+    expect(workspaceIdFromUserParameters({ workspaceId: "ws_studio", language: "uk" })).toBe("ws_studio");
+    expect(workspaceIdFromUserParameters({ bookslotWorkspaceId: "ws_alt" })).toBe("ws_alt");
+    expect(workspaceIdFromUserParameters({ language: "uk" })).toBe("");
+    expect(workspaceIdFromUserParameters(undefined)).toBe("");
+  });
+});
+
+describe("currentAdminWorkspaceId from /users/me", () => {
+  afterEach(() => {
+    rememberCurrentUser(null);
+  });
+
+  it("uses SanitizedUser roles and parameters.workspaceId", () => {
+    const user: SanitizedUser = {
+      login: "maria",
+      email: "maria@example.com",
+      firstName: "Maria",
+      lastName: "Nails",
+      active: true,
+      roles: ["SALON_OWNER"],
+      parameters: { workspaceId: "ws_studio" },
+    };
+    rememberCurrentUser(user);
+    expect(currentAdminWorkspaceId()).toBe("ws_studio");
+    expect(currentHostLabel()).toBe("studio");
   });
 });

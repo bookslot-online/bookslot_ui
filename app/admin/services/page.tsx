@@ -1,10 +1,10 @@
 "use client";
 
 import { Pencil, Trash2 } from "lucide-react";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ServiceResultPhotoFrame } from "@/components/media/ServiceResultPhotoFrame";
 import { ServiceResultPhotosEditor } from "@/components/admin/ServiceResultPhotosEditor";
-import { currentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
+import { currentAdminWorkspaceId, subscribeSessionUser } from "@/lib/auth/currentWorkspace";
 import { CurrencySelect } from "@/components/bookslot/CurrencySelect";
 import { DEFAULT_SERVICE_CURRENCY, overrideOrNull, resolveDisplayCurrency } from "@/lib/bookslot/currency";
 import { newBookingQuestion, sanitizeBookingQuestions } from "@/lib/bookslot/bookingQuestions";
@@ -125,7 +125,7 @@ function hourlyMinuteOption(minutes: number): "0" | "30" {
 }
 
 export default function AdminServicesPage() {
-  const workspaceId = currentAdminWorkspaceId();
+  const workspaceId = useSyncExternalStore(subscribeSessionUser, currentAdminWorkspaceId, () => "");
   const { locale } = useAppLocale();
   const t = useBookslotTranslation();
   const heading = adminNav(locale).find((item) => item.href === "/admin/services")?.label ?? t.admin.services;

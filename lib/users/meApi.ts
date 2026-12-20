@@ -1,5 +1,7 @@
 import { fetchJSON } from "@/lib/api";
 import { getApiBase } from "@/lib/apiBase";
+import { notifyAuthChanged } from "@/lib/auth/authSession";
+import { rememberCurrentUser } from "@/lib/auth/currentWorkspace";
 
 const API_BASE = getApiBase();
 
@@ -43,12 +45,25 @@ export function isAccountSaveEnabled(opts: {
 }
 
 export async function fetchCurrentUser(): Promise<SanitizedUser> {
-  return fetchJSON<SanitizedUser>(usersMeUrl(), undefined, true);
+  const user = await fetchJSON<SanitizedUser>(usersMeUrl(), undefined, true);
+  rememberCurrentUser(user);
+  notifyAuthChanged();
+  return user;
+}
+
+export async function loadCurrentUser(): Promise<SanitizedUser | null> {
+  try {
+    return await fetchCurrentUser();
+  } catch {
+    rememberCurrentUser(null);
+    notifyAuthChanged();
+    return null;
+  }
 }
 
 /** Server maps this as PUT `/api/v1/users/me`. */
 export async function updateCurrentUser(body: UserMeUpdateBody): Promise<SanitizedUser> {
-  return fetchJSON<SanitizedUser>(
+  const user = await fetchJSON<SanitizedUser>(
     usersMeUrl(),
     {
       method: "PUT",
@@ -56,6 +71,8 @@ export async function updateCurrentUser(body: UserMeUpdateBody): Promise<Sanitiz
     },
     true,
   );
+  rememberCurrentUser(user);
+  return user;
 }
 
 /** Admin UI language must live on the user record so booking push/email ignore the visitor locale. */
