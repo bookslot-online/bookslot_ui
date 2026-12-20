@@ -999,61 +999,65 @@ export default function AdminServicesPage() {
             </button>
           </div>
           {form.pricingMode === "HOURLY" ? (
-            <>
-              <div className="sm:col-span-2 grid grid-cols-2 gap-3">
-                <label className="text-sm sm:col-span-2">{t.admin.minDuration}</label>
-                <label className="text-sm">
-                  {t.admin.hours}
-                  <input
-                    className="field-control mt-1"
-                    value={form.minHours}
-                    onChange={(e) => setForm((f) => ({ ...f, minHours: e.target.value }))}
-                    inputMode="numeric"
-                    min={0}
-                    suppressHydrationWarning
-                  />
-                </label>
-                <label className="text-sm">
-                  {t.admin.minutes}
-                  <select
-                    className="field-control field-control-select mt-1"
-                    value={form.minMinutes}
-                    onChange={(e) => setForm((f) => ({ ...f, minMinutes: e.target.value }))}
-                    suppressHydrationWarning
-                  >
-                    <option value="0">0</option>
-                    <option value="30">30</option>
-                  </select>
-                </label>
+            <div className="space-y-3 sm:col-span-2">
+              <div>
+                <p className="text-sm">{t.admin.minDuration}</p>
+                <div className="mt-1 grid grid-cols-2 gap-3">
+                  <label className="text-sm">
+                    {t.admin.hours}
+                    <input
+                      className="field-control mt-1"
+                      value={form.minHours}
+                      onChange={(e) => setForm((f) => ({ ...f, minHours: e.target.value }))}
+                      inputMode="numeric"
+                      min={0}
+                      suppressHydrationWarning
+                    />
+                  </label>
+                  <label className="text-sm">
+                    {t.admin.minutes}
+                    <select
+                      className="field-control field-control-select mt-1"
+                      value={form.minMinutes}
+                      onChange={(e) => setForm((f) => ({ ...f, minMinutes: e.target.value }))}
+                      suppressHydrationWarning
+                    >
+                      <option value="0">0</option>
+                      <option value="30">30</option>
+                    </select>
+                  </label>
+                </div>
               </div>
-              <div className="sm:col-span-2 grid grid-cols-2 gap-3">
-                <label className="text-sm sm:col-span-2">{t.admin.maxDuration}</label>
-                <label className="text-sm">
-                  {t.admin.hours}
-                  <input
-                    className="field-control mt-1"
-                    value={form.maxHours}
-                    onChange={(e) => setForm((f) => ({ ...f, maxHours: e.target.value }))}
-                    inputMode="numeric"
-                    min={0}
-                    suppressHydrationWarning
-                  />
-                </label>
-                <label className="text-sm">
-                  {t.admin.minutes}
-                  <select
-                    className="field-control field-control-select mt-1"
-                    value={form.maxMinutes}
-                    onChange={(e) => setForm((f) => ({ ...f, maxMinutes: e.target.value }))}
-                    suppressHydrationWarning
-                  >
-                    <option value="0">0</option>
-                    <option value="30">30</option>
-                  </select>
-                </label>
+              <div>
+                <p className="text-sm">{t.admin.maxDuration}</p>
+                <div className="mt-1 grid grid-cols-2 gap-3">
+                  <label className="text-sm">
+                    {t.admin.hours}
+                    <input
+                      className="field-control mt-1"
+                      value={form.maxHours}
+                      onChange={(e) => setForm((f) => ({ ...f, maxHours: e.target.value }))}
+                      inputMode="numeric"
+                      min={0}
+                      suppressHydrationWarning
+                    />
+                  </label>
+                  <label className="text-sm">
+                    {t.admin.minutes}
+                    <select
+                      className="field-control field-control-select mt-1"
+                      value={form.maxMinutes}
+                      onChange={(e) => setForm((f) => ({ ...f, maxMinutes: e.target.value }))}
+                      suppressHydrationWarning
+                    >
+                      <option value="0">0</option>
+                      <option value="30">30</option>
+                    </select>
+                  </label>
+                </div>
               </div>
-              <p className="sm:col-span-2 text-xs text-muted-foreground">{t.admin.hourlyStepHint}</p>
-            </>
+              <p className="text-xs text-muted-foreground">{t.admin.hourlyStepHint}</p>
+            </div>
           ) : (
           <div className="grid grid-cols-2 gap-3">
             <label className="text-sm">
