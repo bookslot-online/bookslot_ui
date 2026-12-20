@@ -11,6 +11,11 @@ describe("shouldFetchHourlyAvailability", () => {
     expect(shouldFetchHourlyAvailability(true, null)).toBe(false);
   });
 
+  it("starts hourly bookings with no duration chosen", () => {
+    const initialHourlyDuration: number | null = null;
+    expect(shouldFetchHourlyAvailability(true, initialHourlyDuration)).toBe(false);
+  });
+
   it("is true for hourly once a duration is chosen", () => {
     expect(shouldFetchHourlyAvailability(true, 90)).toBe(true);
   });

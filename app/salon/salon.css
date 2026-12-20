@@ -2025,6 +2025,12 @@ html.dark:has(.salon-page) body {
     -webkit-overflow-scrolling: touch;
   }
 
+  .salon-dialog[open] .booking-sheet-body:has(.booking-duration-step) {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
   .salon-dialog[open] .booking-sheet-footer {
     position: relative;
     bottom: auto;
@@ -2349,6 +2355,69 @@ html.dark:has(.salon-page) body {
   color: var(--foreground);
 }
 
+.booking-duration-pick {
+  padding: 0.65rem 0.9rem;
+}
+
+.booking-duration-step {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.booking-duration-list-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.booking-duration-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  max-height: 100%;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 0.25rem;
+}
+
+.booking-duration-list.is-peeking {
+  animation: booking-duration-list-peek 0.7s ease-out 1;
+}
+
+.booking-duration-list-fade {
+  pointer-events: none;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2.25rem;
+  background: linear-gradient(to bottom, transparent, var(--surface-strong));
+}
+
+@keyframes booking-duration-list-peek {
+  0% {
+    transform: translateY(0);
+  }
+  35% {
+    transform: translateY(-12px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .booking-duration-list.is-peeking {
+    animation: none;
+  }
+}
+
 .booking-date-strip {
   display: flex;
   gap: 0.5rem;
@@ -2659,10 +2728,19 @@ html.dark:has(.salon-page) body {
 }
 
 .booking-sheet-body:has(.booking-time-step),
+.booking-sheet-body:has(.booking-duration-step),
 .booking-sheet-body:has(.booking-step-contact),
 .booking-sheet-body:has(.booking-step-questions) {
   padding-top: 0.75rem;
   padding-bottom: 0.85rem;
+}
+
+.booking-sheet-body:has(.booking-duration-step) {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .booking-step-contact,
