@@ -1,3 +1,5 @@
+import { resolvePublicServerApiOrigin } from "@/lib/bookslot/apiUpstream";
+
 /** Match `next.config.ts` rewrites (`127.0.0.1:9999`) to avoid localhost → ::1 connection issues. */
 const LOCAL_API = "http://127.0.0.1:9999";
 const DEFAULT_PLATFORM_ROOT = "bookslot.online";
@@ -47,28 +49,11 @@ export type ServerApiBaseInput = {
 
 /**
  * Origin for server-side Spring fetches.
- * Never use the orange-cloud API hostname from Node — go through the tenant
- * `/api` rewrite (visitor User-Agent) or a direct Railway origin.
+ * Never fetch orange-cloud `api.{root}` directly from Node — use platform apex
+ * `/api`, `API_PROXY_ORIGIN`, or local Spring.
  */
 export function resolveServerApiBase(input: ServerApiBaseInput): string {
-  const root = input.platformRootDomain;
-  const proxy = input.apiProxyOrigin?.trim();
-  if (proxy && !isOrangeCloudApiOrigin(proxy, root)) {
-    return stripTrailingSlash(proxy);
-  }
-
-  const hostHeader = input.requestHost?.split(",")[0]?.trim();
-  if (hostHeader && !isLoopbackRequestHost(hostHeader)) {
-    const proto = (input.requestProto?.split(",")[0]?.trim() || "https").replace(/:$/, "");
-    return `${proto}://${hostHeader}`;
-  }
-
-  const configured = input.publicApiBase?.trim();
-  if (configured && !isOrangeCloudApiOrigin(configured, root)) {
-    return stripTrailingSlash(configured);
-  }
-
-  return LOCAL_API;
+  return resolvePublicServerApiOrigin(input);
 }
 
 /**

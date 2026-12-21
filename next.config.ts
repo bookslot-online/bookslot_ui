@@ -1,5 +1,4 @@
 import type { NextConfig } from "next";
-import { apiRewriteDestination } from "./lib/apiRewrite";
 import {
   AUTH_PAGE_CACHE_HEADERS,
   BOOKSLOT_IMAGE_REMOTE_PATTERNS,
@@ -50,14 +49,7 @@ const nextConfig: NextConfig = {
     ];
   },
   async rewrites() {
-    return [
-      {
-        source: "/api/:path*",
-        destination: apiRewriteDestination(
-          process.env.API_PROXY_ORIGIN || process.env.NEXT_PUBLIC_API_BASE_URL,
-        ),
-      },
-    ];
+    return [];
   },
   images: {
     remotePatterns: BOOKSLOT_IMAGE_REMOTE_PATTERNS,
