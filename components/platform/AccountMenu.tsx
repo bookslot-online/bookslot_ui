@@ -28,11 +28,13 @@ import { leaveAuthenticatedSession } from "@/lib/auth/clientLogout";
 import { useHydrated } from "@/lib/hydration/useHydrated";
 import { hasPlatformAdminRoles } from "@/lib/auth/jwtRoles";
 import {
-  currentHostLabel,
   readCurrentUser,
+  resolveCurrentAdminWorkspaceId,
   subscribeSessionUser,
   workspaceIdFromUser,
 } from "@/lib/auth/currentWorkspace";
+import { resolveAdminStorefrontHostLabel } from "@/lib/admin/adminStorefrontHostLabel";
+import { useAdminWorkspace } from "@/lib/bookslot/hooks/useAdminWorkspace";
 import { loadCurrentUser } from "@/lib/users/meApi";
 import { hostStorefrontAbsoluteUrl } from "@/lib/bookslot/demoSalonUrl";
 import type { AppLocale } from "@/lib/i18n/locales";
@@ -116,7 +118,20 @@ export function AccountMenu({ showGuestAuth = true }: { showGuestAuth?: boolean 
     setLangOpen(false);
   }, [pathname, locale]);
 
-  const hostLabel = currentHostLabel();
+  const routerSearch =
+    mounted && typeof window !== "undefined" ? window.location.search.replace(/^\?/, "") : "";
+  const workspaceId = resolveCurrentAdminWorkspaceId({
+    jwtWorkspaceId: mounted ? workspaceIdFromUser(user) : "",
+    isPlatformAdmin: platformAdmin,
+    search: routerSearch ? `?${routerSearch}` : "",
+    storage: typeof window === "undefined" || !mounted ? null : window.sessionStorage,
+  });
+  const workspaceQuery = useAdminWorkspace(workspaceId);
+  const hostLabel = resolveAdminStorefrontHostLabel({
+    workspace: mounted ? workspaceQuery.data : null,
+    user: mounted ? user : null,
+    workspaceId: mounted ? workspaceId : null,
+  });
   const origin = useSyncExternalStore(
     () => () => {},
     () => window.location.origin,
