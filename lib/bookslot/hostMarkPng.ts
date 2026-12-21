@@ -14,6 +14,7 @@ import {
 import {
   imageContentType,
   parseSalonLetterIconVersion,
+  parseSalonLogoIconVersion,
   resolvePublicAssetFile,
   salonMarkLetter,
   salonTabTitle,
@@ -51,6 +52,15 @@ async function readLocalLogo(src: string): Promise<{ body: Uint8Array; type: str
   }
 }
 
+async function loadSalonLogo(src: string): Promise<{ body: Uint8Array; type: string } | null> {
+  const logo = src.trim();
+  if (!logo) return null;
+  if (logo.startsWith("/api/") || logo.startsWith("http://") || logo.startsWith("https://")) {
+    return readUploadedLogo(logo);
+  }
+  return readLocalLogo(logo);
+}
+
 export async function hostMarkPng(hostLabel: string | null, size: number) {
   const iconVersion = (await headers()).get(SALON_ICON_VERSION_HEADER);
   if (!hostLabel || shouldUsePlatformMark(hostLabel, iconVersion)) {
@@ -61,6 +71,14 @@ export async function hostMarkPng(hostLabel: string | null, size: number) {
   const requested = parseSalonLetterIconVersion(iconVersion);
   if (requested) {
     return salonLetterMarkPng(requested.letter, requested.accent, MARK_HEADERS, size);
+  }
+
+  const versionLogo = parseSalonLogoIconVersion(iconVersion);
+  if (versionLogo) {
+    const image = await loadSalonLogo(versionLogo);
+    if (image) {
+      return salonLogoMarkPng(imageBytesToDataUrl(image.body, image.type), MARK_HEADERS, size);
+    }
   }
 
   let workspace = null;
@@ -75,10 +93,7 @@ export async function hostMarkPng(hostLabel: string | null, size: number) {
 
   const logo = workspace.logoAssetPath?.trim();
   if (logo) {
-    const image =
-      logo.startsWith("/api/") || logo.startsWith("http://") || logo.startsWith("https://")
-        ? await readUploadedLogo(logo)
-        : await readLocalLogo(logo);
+    const image = await loadSalonLogo(logo);
     if (image) {
       return salonLogoMarkPng(imageBytesToDataUrl(image.body, image.type), MARK_HEADERS, size);
     }
