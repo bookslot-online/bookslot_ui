@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import { isAuthRedirectError } from "@/lib/api";
 import { navigateDocument } from "@/lib/admin/adminDocumentNav";
 import { ClientLanguageSelect } from "@/components/admin/ClientLanguageSelect";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
@@ -53,7 +54,10 @@ export default function AdminClientDetailPage() {
         setNote(p.note ?? "");
         setVisits(r);
       })
-      .catch((e: Error) => setError(e.message));
+      .catch((e: Error) => {
+        if (isAuthRedirectError(e)) return;
+        setError(e.message);
+      });
   }, [id]);
 
   async function saveNote(e: React.FormEvent) {
@@ -73,6 +77,7 @@ export default function AdminClientDetailPage() {
       setPatron(p);
       setSaved(true);
     } catch (err) {
+      if (isAuthRedirectError(err)) return;
       setError(err instanceof Error ? mapPatronAdminError(err.message, t.admin) : "save_failed");
     } finally {
       setPending(false);
@@ -86,6 +91,7 @@ export default function AdminClientDetailPage() {
       await deletePatron(id);
       navigateDocument("/admin/clients");
     } catch (err) {
+      if (isAuthRedirectError(err)) return;
       setError(err instanceof Error ? err.message : "delete_failed");
       setDeleteOpen(false);
     } finally {

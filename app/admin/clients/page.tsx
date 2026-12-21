@@ -5,6 +5,7 @@ import { useCallback, useLayoutEffect, useState, useSyncExternalStore } from "re
 import { ClientLanguageSelect } from "@/components/admin/ClientLanguageSelect";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { ConsentCheckbox } from "@/components/legal/ConsentCheckbox";
+import { isAuthRedirectError } from "@/lib/api";
 import { currentAdminWorkspaceId, subscribeSessionUser } from "@/lib/auth/currentWorkspace";
 import { useAdminPatrons } from "@/lib/bookslot/hooks/useAdminPatrons";
 import {
@@ -43,7 +44,10 @@ export default function AdminClientsPage() {
   const reload = useCallback(() => {
     return fetchPatrons(workspaceId)
       .then(setItems)
-      .catch((e: Error) => setError(e.message));
+      .catch((e: Error) => {
+        if (isAuthRedirectError(e)) return;
+        setError(e.message);
+      });
   }, [workspaceId]);
 
   useLayoutEffect(() => {
@@ -96,6 +100,7 @@ export default function AdminClientsPage() {
       resetEditor();
       await reload();
     } catch (err) {
+      if (isAuthRedirectError(err)) return;
       setError(err instanceof Error ? mapPatronAdminError(err.message, t.admin) : "save_failed");
     } finally {
       setPending(false);
@@ -112,6 +117,7 @@ export default function AdminClientsPage() {
       setDeleteId(null);
       await reload();
     } catch (err) {
+      if (isAuthRedirectError(err)) return;
       setError(err instanceof Error ? err.message : "delete_failed");
     } finally {
       setDeletePending(false);

@@ -9,7 +9,7 @@ vi.mock("@/lib/auth/authSession", async (importOriginal) => {
   return { ...actual, clearAllAuthSessions };
 });
 
-import { ApiRequestError, fetchJSON } from "./api";
+import { ApiRequestError, fetchJSON, isAuthRedirectError } from "./api";
 
 function mockResponse(init: {
   status: number;
@@ -45,6 +45,24 @@ describe("fetchJSON", () => {
   it("treats 401 as an error without clearing the session when skipAuthRedirect is true", async () => {
     await expect(fetchJSON("/api/v1/users/me", undefined, true)).rejects.toBeInstanceOf(ApiRequestError);
     expect(clearAllAuthSessions).not.toHaveBeenCalled();
+  });
+
+  it("redirects to /auth/login on 401 and does not throw Error('Unauthorized')", async () => {
+    const locationReplace = vi.fn();
+    vi.stubGlobal("window", {
+      location: { pathname: "/admin/calendar", replace: locationReplace },
+      dispatchEvent: vi.fn(),
+    });
+    await expect(fetchJSON("/api/v1/bookslot/admin/reservations")).rejects.toMatchObject({
+      name: "AuthRedirectError",
+    });
+    expect(locationReplace).toHaveBeenCalledWith("/auth/login");
+    expect(clearAllAuthSessions).toHaveBeenCalled();
+  });
+
+  it("isAuthRedirectError is true only for the redirect sentinel", async () => {
+    expect(isAuthRedirectError(new Error("Unauthorized"))).toBe(false);
+    expect(isAuthRedirectError(Object.assign(new Error("AUTH_REDIRECT"), { name: "AuthRedirectError" }))).toBe(true);
   });
 
   it("uses the API message field instead of raw JSON on error", async () => {

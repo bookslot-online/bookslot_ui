@@ -3,6 +3,7 @@
 import { CheckboxField } from "@/components/ui/Checkbox";
 import { TimeField } from "@/components/ui/TimeField";
 import { useState, useSyncExternalStore } from "react";
+import { isAuthRedirectError } from "@/lib/api";
 import { currentAdminWorkspaceId, subscribeSessionUser } from "@/lib/auth/currentWorkspace";
 import { useAdminWorkspace } from "@/lib/bookslot/hooks/useAdminWorkspace";
 import { patchAdminWorkspace } from "@/lib/bookslot/workspaceAdminApi";
@@ -54,6 +55,7 @@ export default function AdminOpeningHoursPage() {
       await patchAdminWorkspace(workspaceId, { weeklyHours: rows });
       setSaved(true);
     } catch (err) {
+      if (isAuthRedirectError(err)) return;
       setError(err instanceof Error ? err.message : "save_failed");
     } finally {
       setPending(false);

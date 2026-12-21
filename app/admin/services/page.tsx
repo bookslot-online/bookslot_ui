@@ -30,7 +30,7 @@ import { assertPortfolioUploadSize } from "@/lib/bookslot/uploadLimits";
 import { formatMinorUnits, pickLocalized } from "@/lib/bookslot/localized";
 import { aboutToDisplayHtml, isAboutEmpty } from "@/lib/bookslot/richText";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
-import { ApiRequestError } from "@/lib/api";
+import { ApiRequestError, isAuthRedirectError } from "@/lib/api";
 import {
   createTreatment,
   deleteTreatment,
@@ -178,7 +178,10 @@ export default function AdminServicesPage() {
         setItems(treatments);
         setGroupCatalog(w.serviceGroupNamesByLocale?.[locale] ?? []);
       })
-      .catch((e: Error) => setError(e.message));
+      .catch((e: Error) => {
+        if (isAuthRedirectError(e)) return;
+        setError(e.message);
+      });
   }, [workspaceId, locale]);
 
   useLayoutEffect(() => {
@@ -204,7 +207,10 @@ export default function AdminServicesPage() {
       .then((settings) => {
         setLeadWeeks(weeksFromBookingLeadDays(settings.bookingLeadDays));
       })
-      .catch((e: Error) => setError(e.message));
+      .catch((e: Error) => {
+        if (isAuthRedirectError(e)) return;
+        setError(e.message);
+      });
   }, [workspaceId]);
 
   async function saveCatalogLayout(
@@ -226,6 +232,7 @@ export default function AdminServicesPage() {
       setCatalogLayoutSaved(true);
       window.setTimeout(() => setCatalogLayoutSaved(false), 2000);
     } catch (e: unknown) {
+      if (isAuthRedirectError(e)) return;
       setError(e instanceof Error ? e.message : "save_failed");
     } finally {
       setCatalogLayoutPending(false);
@@ -256,6 +263,7 @@ export default function AdminServicesPage() {
         if (gen === leadSaveGen.current) setLeadWeeksSaved(false);
       }, 2000);
     } catch (e: unknown) {
+      if (isAuthRedirectError(e)) return;
       if (gen === leadSaveGen.current) {
         setError(e instanceof Error ? e.message : "save_failed");
       }
@@ -414,6 +422,7 @@ export default function AdminServicesPage() {
   }
 
   function translationError(err: unknown): boolean {
+    if (isAuthRedirectError(err)) return false;
     if (err instanceof ApiRequestError && err.errorCode === "TRANSLATION_POLICY_REQUIRED") {
       return true;
     }
@@ -487,6 +496,7 @@ export default function AdminServicesPage() {
         ),
       );
     } catch (err) {
+      if (isAuthRedirectError(err)) return;
       setError(err instanceof Error ? err.message : "save_failed");
     }
   }
@@ -674,6 +684,7 @@ export default function AdminServicesPage() {
       setDeleteId(null);
       await reload();
     } catch (err) {
+      if (isAuthRedirectError(err)) return;
       setError(err instanceof Error ? err.message : "delete_failed");
     } finally {
       setDeletePending(false);
@@ -939,6 +950,7 @@ export default function AdminServicesPage() {
             onChange={(category) => {
               setForm((f) => ({ ...f, category }));
               void ensureGroupRegistered(category).catch((err: unknown) => {
+                if (isAuthRedirectError(err)) return;
                 setError(err instanceof Error ? err.message : "save_failed");
               });
             }}

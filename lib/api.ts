@@ -40,6 +40,23 @@ async function handleUnauthorized() {
   window.location.replace("/auth/login");
 }
 
+export class AuthRedirectError extends Error {
+  constructor() {
+    super("AUTH_REDIRECT");
+    this.name = "AuthRedirectError";
+  }
+}
+
+export function isAuthRedirectError(err: unknown): boolean {
+  if (err instanceof AuthRedirectError) return true;
+  return (
+    !!err &&
+    typeof err === "object" &&
+    "name" in err &&
+    (err as { name?: string }).name === "AuthRedirectError"
+  );
+}
+
 export class ApiRequestError extends Error {
   readonly status: number;
   readonly errorCode?: string;
@@ -139,7 +156,7 @@ export async function fetchJSON<T>(url: string, init?: RequestInit, skipAuthRedi
 
   if (res.status === 401 && !skipAuthRedirect) {
     void handleUnauthorized();
-    throw new Error("Unauthorized");
+    throw new AuthRedirectError();
   }
 
   if (!res.ok) {

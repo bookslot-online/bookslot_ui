@@ -22,6 +22,7 @@ import { createPatron } from "@/lib/bookslot/patronsAdminApi";
 import { mapCalendarSaveError } from "@/lib/bookslot/mapCalendarSaveError";
 import { uiStrings } from "@/lib/i18n/ui-strings";
 import type { ReservationPublicDto } from "@/lib/bookslot/types";
+import { isAuthRedirectError } from "@/lib/api";
 import { currentAdminWorkspaceId, subscribeSessionUser } from "@/lib/auth/currentWorkspace";
 import {
   type CalendarView,
@@ -166,6 +167,7 @@ export function AdminCalendar() {
       await refetch();
       return true;
     } catch (e) {
+      if (isAuthRedirectError(e)) return false;
       setError(e instanceof Error ? e.message : "status_failed");
       return false;
     } finally {
@@ -182,6 +184,7 @@ export function AdminCalendar() {
       setSelectedEvent(null);
       await refetch();
     } catch (e) {
+      if (isAuthRedirectError(e)) return;
       setError(e instanceof Error ? e.message : "delete_failed");
     } finally {
       setDeletePending(false);
@@ -242,6 +245,7 @@ export function AdminCalendar() {
       setBusyOpen(false);
       await refetch();
     } catch (e) {
+      if (isAuthRedirectError(e)) return;
       setError(
         mapCalendarSaveError(
           e instanceof Error ? e.message : "save_failed",
