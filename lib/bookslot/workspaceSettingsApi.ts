@@ -7,6 +7,10 @@ import type { WorkspacePrefs } from "@/lib/admin/workspacePrefs";
 
 const API_BASE = getApiBase();
 
+export function shouldFetchWorkspaceSettings(workspaceId: string | null | undefined): boolean {
+  return Boolean(workspaceId && workspaceId.trim());
+}
+
 export type WorkspaceSettingsDto = WorkspacePrefs & {
   workspaceId?: string;
   channels?: Record<string, boolean>;

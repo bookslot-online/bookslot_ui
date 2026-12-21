@@ -48,7 +48,11 @@ import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 import { useAdminTreatments } from "@/lib/bookslot/hooks/useAdminTreatments";
 import { useAdminWorkspace } from "@/lib/bookslot/hooks/useAdminWorkspace";
 import { fetchAdminWorkspace, patchAdminWorkspace, type RetranslatePolicy } from "@/lib/bookslot/workspaceAdminApi";
-import { fetchWorkspaceSettings, patchWorkspaceSettings } from "@/lib/bookslot/workspaceSettingsApi";
+import {
+  fetchWorkspaceSettings,
+  patchWorkspaceSettings,
+  shouldFetchWorkspaceSettings,
+} from "@/lib/bookslot/workspaceSettingsApi";
 import {
   DEFAULT_BOOKING_LEAD_WEEKS,
   bookingLeadWeekUnit,
@@ -203,9 +207,11 @@ export default function AdminServicesPage() {
   }, [workspaceQuery.data, locale]);
 
   useEffect(() => {
+    if (!shouldFetchWorkspaceSettings(workspaceId)) return;
     void fetchWorkspaceSettings(workspaceId)
       .then((settings) => {
         setLeadWeeks(weeksFromBookingLeadDays(settings.bookingLeadDays));
+        setError(null);
       })
       .catch((e: Error) => {
         if (isAuthRedirectError(e)) return;
