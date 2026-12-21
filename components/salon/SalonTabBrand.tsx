@@ -29,8 +29,9 @@ export function SalonTabBrand({ title, iconVersion }: { title: string; iconVersi
     const { png, ico, apple } = salonTabIconLinks(iconVersion);
 
     const apply = () => {
-      upsertIcon("icon", png.href, png.type, png.sizes);
       upsertIcon("shortcut icon", ico.href, ico.type, ico.sizes);
+      upsertIcon("icon", ico.href, ico.type, ico.sizes);
+      upsertIcon("icon", png.href, png.type, png.sizes);
       upsertIcon("apple-touch-icon", apple.href, apple.type, apple.sizes);
     };
     apply();
