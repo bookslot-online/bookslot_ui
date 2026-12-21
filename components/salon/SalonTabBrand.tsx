@@ -1,43 +1,15 @@
 "use client";
 
 import { useEffect } from "react";
+import { applyTabIcons } from "@/lib/bookslot/applyTabIcons";
 import { salonTabIconLinks } from "@/lib/bookslot/salonTab";
-
-function upsertIcon(rel: string, href: string, type: string, sizes: string) {
-  const current = [...document.querySelectorAll<HTMLLinkElement>(`link[rel='${rel}']`)];
-  const keep = current.find((el) => el.getAttribute("href") === href && el.getAttribute("type") === type);
-  for (const el of current) {
-    if (el !== keep) el.remove();
-  }
-  if (keep) {
-    if (keep.getAttribute("sizes") !== sizes) keep.setAttribute("sizes", sizes);
-    return;
-  }
-  const link = document.createElement("link");
-  link.rel = rel;
-  link.type = type;
-  link.setAttribute("href", href);
-  link.setAttribute("sizes", sizes);
-  document.head.appendChild(link);
-}
 
 /** Keeps the browser tab title and letter-mark color in sync with the salon theme. */
 export function SalonTabBrand({ title, iconVersion }: { title: string; iconVersion: string }) {
   useEffect(() => {
     const name = title.trim();
     if (name) document.title = name;
-    const { png, ico, apple } = salonTabIconLinks(iconVersion);
-
-    const apply = () => {
-      upsertIcon("shortcut icon", ico.href, ico.type, ico.sizes);
-      upsertIcon("icon", ico.href, ico.type, ico.sizes);
-      upsertIcon("icon", png.href, png.type, png.sizes);
-      upsertIcon("apple-touch-icon", apple.href, apple.type, apple.sizes);
-    };
-    apply();
-    const observer = new MutationObserver(apply);
-    observer.observe(document.head, { childList: true, subtree: true });
-    return () => observer.disconnect();
+    applyTabIcons(salonTabIconLinks(iconVersion));
   }, [title, iconVersion]);
 
   return null;
