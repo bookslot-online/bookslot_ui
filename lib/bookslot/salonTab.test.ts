@@ -3,6 +3,7 @@ import {
   imageContentType,
   isPlatformIconVersion,
   parseSalonLetterIconVersion,
+  parseSalonLogoIconVersion,
   platformAppleIconHref,
   platformIcoHref,
   platformIconHref,
@@ -59,6 +60,17 @@ describe("salon mark", () => {
       letter: "І",
     });
     expect(parseSalonLetterIconVersion("/assets/demo/velvet-mark.svg:circle")).toBeNull();
+  });
+
+  it("reads uploaded logo paths from the tab icon version", () => {
+    expect(parseSalonLogoIconVersion("png2:/assets/demo/velvet-mark.svg:circle")).toBe(
+      "/assets/demo/velvet-mark.svg",
+    );
+    expect(parseSalonLogoIconVersion("bmp1:/api/v1/bookslot/public/logo-files/abc:circle")).toBe(
+      "/api/v1/bookslot/public/logo-files/abc",
+    );
+    expect(parseSalonLogoIconVersion("png2:#a33d4a:K:v7")).toBeNull();
+    expect(parseSalonLogoIconVersion("png2:platform")).toBeNull();
   });
 
   it("embeds the accent in a data URL so the tab can follow live theme changes", () => {

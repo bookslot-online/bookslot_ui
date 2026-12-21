@@ -33,9 +33,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
         />
-        <link rel="icon" href="/icon?v=png2" type="image/png" sizes="64x64" />
-        <link rel="shortcut icon" href="/favicon.ico?v=bmp1" type="image/x-icon" sizes="32x32" />
-        <link rel="apple-touch-icon" href="/apple-icon?v=png2" type="image/png" sizes="180x180" />
       </head>
       <body className="min-h-full flex flex-col antialiased" suppressHydrationWarning>
         <Script

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BOOKSLOT_PUSH_SW } from "./webPush";
 import { isLegalPath } from "@/lib/legal/legalPaths";
-import { salonHostBlockedPath, shouldRewriteSalonHostPath } from "./salonHostPaths";
+import { isSalonHostPublicAsset, salonHostBlockedPath, shouldRewriteSalonHostPath } from "./salonHostPaths";
 
 describe("salonHostBlockedPath", () => {
   it("allows admin on a salon host and still blocks auth and onboarding", () => {
@@ -14,6 +14,14 @@ describe("salonHostBlockedPath", () => {
 });
 
 describe("shouldRewriteSalonHostPath", () => {
+  it("keeps tab icon routes and CSP theme at the public root on a salon host", () => {
+    expect(isSalonHostPublicAsset("/csp-theme")).toBe(true);
+    expect(shouldRewriteSalonHostPath("/icon")).toBe(false);
+    expect(shouldRewriteSalonHostPath("/apple-icon")).toBe(false);
+    expect(shouldRewriteSalonHostPath("/favicon-mark")).toBe(false);
+    expect(shouldRewriteSalonHostPath("/favicon.ico")).toBe(false);
+  });
+
   it("keeps the web-push service worker at the public root on a salon host", () => {
     expect(shouldRewriteSalonHostPath(BOOKSLOT_PUSH_SW)).toBe(false);
     expect(shouldRewriteSalonHostPath("/bookslot-push-sw.js")).toBe(false);

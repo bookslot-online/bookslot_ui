@@ -105,6 +105,18 @@ export function parseSalonLetterIconVersion(
   return { accent: normalizeHex(`#${match[1]}`), letter: match[2] };
 }
 
+const LOGO_MARK_SUFFIX = ":circle";
+
+/** Uploaded logo path from `salonIconVersion` (`/api/...:circle` or `/assets/...:circle`). */
+export function parseSalonLogoIconVersion(raw: string | null | undefined): string | null {
+  const payload = salonIconVersionPayload(raw);
+  if (!payload || payload === PLATFORM_VERSION) return null;
+  if (LETTER_MARK_VERSION.test(payload)) return null;
+  if (!payload.endsWith(LOGO_MARK_SUFFIX)) return null;
+  const logo = payload.slice(0, -LOGO_MARK_SUFFIX.length).trim();
+  return logo || null;
+}
+
 export function salonLetterMarkDataHref(letter: string, accent: string): string {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(salonLetterMarkSvg(letter, accent))}`;
 }

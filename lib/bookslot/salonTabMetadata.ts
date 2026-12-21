@@ -1,0 +1,35 @@
+import type { Metadata } from "next";
+import { pickLocalized } from "@/lib/bookslot/localized";
+import { resolveSalonAccentHex, workspaceBrandColors } from "@/lib/theme/salonAccent";
+import type { WorkspacePublicDto } from "./types";
+import {
+  salonIconVersion,
+  salonMarkLetter,
+  salonTabIconLinks,
+  salonTabTitle,
+} from "./salonTab";
+
+/** Tab title, description, and icon links for salon-host SSR (no client JS required). */
+export function salonStorefrontMetadata(workspace: WorkspacePublicDto, locale: string): Metadata {
+  const title = salonTabTitle(workspace.titlesByLocale, locale, workspace.hostLabel);
+  const tagline = pickLocalized(workspace.taglineByLocale, locale).trim();
+  const tabAccent = resolveSalonAccentHex(workspaceBrandColors(workspace), "light");
+  const iconVersion = salonIconVersion(
+    workspace.logoAssetPath,
+    tabAccent,
+    salonMarkLetter(title),
+  );
+  const { png, ico, apple } = salonTabIconLinks(iconVersion);
+
+  return {
+    title,
+    description: tagline || title,
+    icons: {
+      icon: [
+        { url: png.href, type: png.type, sizes: png.sizes },
+        { url: ico.href, type: ico.type, sizes: ico.sizes },
+      ],
+      apple: [{ url: apple.href, type: apple.type, sizes: apple.sizes }],
+    },
+  };
+}
