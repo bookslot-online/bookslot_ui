@@ -516,15 +516,6 @@
     width: auto;
   }
 }
-.account-menu-panel .account-lang-list {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(100% + 0.35rem);
-  width: auto;
-  max-height: 12rem;
-  z-index: 3;
-}
 .accent-swatch { background: var(--accent); }
 .salon-accent-chip-fill { background: var(--swatch, var(--accent)); }
 .hero-copy-x-0 { left: 0%; --hx: 0%; }

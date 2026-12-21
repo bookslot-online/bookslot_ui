@@ -1,7 +1,7 @@
 import { isLegalPath } from "@/lib/legal/legalPaths";
 import { BOOKSLOT_PUSH_SW } from "./webPush";
 
-const PUBLIC_PREFIXES = ["/_next", "/favicon", "/assets", "/brand", "/.well-known", "/api"];
+const PUBLIC_PREFIXES = ["/_next", "/favicon", "/assets", "/brand", "/.well-known", "/api", "/csp-theme"];
 
 export function salonHostBlockedPath(pathname: string): boolean {
   return (
