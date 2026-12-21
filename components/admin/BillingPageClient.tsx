@@ -1,7 +1,8 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { currentAdminWorkspaceId, subscribeSessionUser } from "@/lib/auth/currentWorkspace";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import {
   billingCheckoutUrls,
@@ -38,6 +39,7 @@ export function BillingPageClient() {
   const dateLocale = intlLocale(locale);
   const searchParams = useSearchParams();
   const checkoutQuery = searchParams.get("checkout");
+  const workspaceId = useSyncExternalStore(subscribeSessionUser, currentAdminWorkspaceId, () => "");
 
   const [billing, setBilling] = useState<BookslotBillingDto | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -46,9 +48,14 @@ export function BillingPageClient() {
   const [managing, setManaging] = useState(false);
 
   useEffect(() => {
+    if (!workspaceId) {
+      setBilling(null);
+      setLoading(false);
+      return;
+    }
     let cancelled = false;
     setLoading(true);
-    void fetchAdminBilling()
+    void fetchAdminBilling(workspaceId)
       .then((dto) => {
         if (cancelled) return;
         setBilling(dto);
@@ -64,14 +71,15 @@ export function BillingPageClient() {
     return () => {
       cancelled = true;
     };
-  }, [copy.loadError]);
+  }, [copy.loadError, workspaceId]);
 
   async function payNow() {
+    if (!workspaceId) return;
     setPaying(true);
     setError(null);
     try {
       const { successUrl, cancelUrl } = billingCheckoutUrls(window.location.origin);
-      const checkout = await createBillingCheckout(successUrl, cancelUrl);
+      const checkout = await createBillingCheckout(successUrl, cancelUrl, workspaceId);
       window.location.assign(checkout.url);
     } catch (e: unknown) {
       setError(e instanceof Error && e.message ? e.message : copy.loadError);
@@ -80,10 +88,11 @@ export function BillingPageClient() {
   }
 
   async function manage() {
+    if (!workspaceId) return;
     setManaging(true);
     setError(null);
     try {
-      const portal = await createBillingPortal(billingPortalReturnUrl(window.location.origin));
+      const portal = await createBillingPortal(billingPortalReturnUrl(window.location.origin), workspaceId);
       window.location.assign(portal.url);
     } catch (e: unknown) {
       setError(e instanceof Error && e.message ? e.message : copy.loadError);

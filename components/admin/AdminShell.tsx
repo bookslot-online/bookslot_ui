@@ -169,7 +169,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const brandColors = liveBrandColors ?? resolveCachedSalonBrandColors(workspace);
   const billingQuery = useQuery({
     queryKey: adminBillingQueryKey(workspaceId),
-    queryFn: fetchAdminBilling,
+    queryFn: () => fetchAdminBilling(workspaceId),
     enabled: Boolean(workspaceId),
     staleTime: ADMIN_QUERY_STALE_MS,
   });
