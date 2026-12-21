@@ -197,10 +197,10 @@ export function AccountMenu({ showGuestAuth = true }: { showGuestAuth?: boolean 
               />
               <div
                 ref={panelRef}
-                className="account-menu-panel glass-panel-strong z-[1] max-h-[min(85dvh,calc(100vh-2rem))] overflow-x-hidden overflow-y-auto overscroll-contain rounded-2xl shadow-xl"
+                className="account-menu-panel glass-panel-strong z-[1] flex max-h-[min(85dvh,calc(100vh-2rem))] flex-col overflow-visible rounded-2xl shadow-xl"
                 role="menu"
               >
-          <div className="border-b border-[var(--surface-border)] px-4 py-3">
+          <div className="relative z-20 overflow-visible border-b border-[var(--surface-border)] px-4 py-3">
             <p className="text-sm font-semibold">{loggedIn ? copy.menuAccount : copy.menuGuest}</p>
             <div className="mt-3 flex items-center gap-2">
               <div className="relative min-w-0 flex-1" ref={langRef}>
@@ -229,6 +229,33 @@ export function AccountMenu({ showGuestAuth = true }: { showGuestAuth?: boolean 
                     aria-hidden
                   />
                 </button>
+                {langOpen ? (
+                  <ul
+                    ref={langListRef}
+                    className="account-lang-list max-h-64"
+                    role="listbox"
+                    aria-label={copy.language}
+                  >
+                    {platformPickerOptions().map((opt) => {
+                      const active = opt.id === currentLocale;
+                      return (
+                        <li key={opt.id} role="option" aria-selected={active}>
+                          <button
+                            type="button"
+                            className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-medium text-foreground outline-none"
+                            onClick={() => chooseLocale(opt.id)}
+                          >
+                            <LocaleFlag flag={opt.flag} muted={opt.mutedFlag} />
+                            <span className="min-w-0 flex-1 truncate">{opt.name}</span>
+                            {active ? (
+                              <Check className="size-3.5 shrink-0 text-[var(--accent)]" strokeWidth={2.25} aria-hidden />
+                            ) : null}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : null}
               </div>
               <div className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-[var(--surface-border)] bg-[color-mix(in_srgb,var(--background)_35%,transparent)] p-1">
                 {themeOptions.map((opt) => {
@@ -259,7 +286,7 @@ export function AccountMenu({ showGuestAuth = true }: { showGuestAuth?: boolean 
             </div>
           </div>
           {loggedIn || showGuestAuth ? (
-          <div className="py-1">
+          <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain py-1">
             {loggedIn ? (
               <>
                 {hasWorkspace ? (
@@ -354,33 +381,6 @@ export function AccountMenu({ showGuestAuth = true }: { showGuestAuth?: boolean 
           </div>
           ) : null}
               </div>
-              {langOpen ? (
-                <ul
-                  ref={langListRef}
-                  className="account-lang-list"
-                  role="listbox"
-                  aria-label={copy.language}
-                >
-                  {platformPickerOptions().map((opt) => {
-                    const active = opt.id === currentLocale;
-                    return (
-                      <li key={opt.id} role="option" aria-selected={active}>
-                        <button
-                          type="button"
-                          className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-medium text-foreground outline-none"
-                          onClick={() => chooseLocale(opt.id)}
-                        >
-                          <LocaleFlag flag={opt.flag} muted={opt.mutedFlag} />
-                          <span className="min-w-0 flex-1 truncate">{opt.name}</span>
-                          {active ? (
-                            <Check className="size-3.5 shrink-0 text-[var(--accent)]" strokeWidth={2.25} aria-hidden />
-                          ) : null}
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              ) : null}
             </div>,
             document.body,
           )

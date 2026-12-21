@@ -21,6 +21,10 @@ describe("shouldRewriteSalonHostPath", () => {
     expect(shouldRewriteSalonHostPath("/brand/bookslot-mark.png")).toBe(false);
   });
 
+  it("keeps the brand theme stylesheet at the public root so salon accent is not HTML", () => {
+    expect(shouldRewriteSalonHostPath("/csp-theme")).toBe(false);
+  });
+
   it("still rewrites the salon home path", () => {
     expect(shouldRewriteSalonHostPath("/")).toBe(true);
   });

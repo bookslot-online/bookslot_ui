@@ -141,8 +141,11 @@ body {
 }
 
 .account-lang-list {
-  position: fixed;
-  z-index: 2;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 0.35rem);
+  z-index: 30;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
