@@ -28,4 +28,11 @@ describe("resolveServerPublicAssetUrl", () => {
       resolveServerPublicAssetUrl("/api/v1/bookslot/public/logo-files/katka.png"),
     ).resolves.toBe("https://katka-nails-cz.bookslot.online/api/v1/bookslot/public/logo-files/katka.png");
   });
+
+  it("sends a browser-like User-Agent when the incoming request has none", async () => {
+    const { serverPublicRequestHeaders } = await import("./serverPublicRequest");
+    const { BOOKSLOT_SERVER_FETCH_USER_AGENT } = await import("./serverFetchUserAgent");
+    const headers = await serverPublicRequestHeaders();
+    expect(headers["User-Agent"]).toBe(BOOKSLOT_SERVER_FETCH_USER_AGENT);
+  });
 });

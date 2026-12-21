@@ -1,7 +1,18 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { apiRewriteDestination } from "./apiRewrite";
 
 describe("apiRewriteDestination", () => {
+  afterEach(() => {
+    delete process.env.API_PROXY_ORIGIN;
+  });
+
+  it("prefers API_PROXY_ORIGIN over the orange-cloud API host", () => {
+    process.env.API_PROXY_ORIGIN = "https://bookslot-api.up.railway.app";
+    expect(apiRewriteDestination("https://api.bookslot.online")).toBe(
+      "https://bookslot-api.up.railway.app/api/:path*",
+    );
+  });
+
   it("proxies production /api to the public Spring origin", () => {
     expect(apiRewriteDestination("https://api.bookslot.online")).toBe(
       "https://api.bookslot.online/api/:path*",
