@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { resolveServerApiBase } from "@/lib/apiBase";
+import { BOOKSLOT_SERVER_FETCH_USER_AGENT } from "@/lib/bookslot/serverFetchUserAgent";
 
 /** Same-origin `/api` on tenant hosts; never the orange-cloud API host from Node. */
 export async function serverPublicApiOrigin(): Promise<string> {
@@ -35,12 +36,12 @@ export async function resolveServerPublicAssetUrl(src: string): Promise<string |
 }
 
 export async function serverPublicRequestHeaders(accept = "application/json"): Promise<Record<string, string>> {
-  const headersInit: Record<string, string> = { Accept: accept };
+  let userAgent = BOOKSLOT_SERVER_FETCH_USER_AGENT;
   try {
-    const ua = (await headers()).get("user-agent");
-    if (ua) headersInit["User-Agent"] = ua;
+    const incoming = (await headers()).get("user-agent")?.trim();
+    if (incoming) userAgent = incoming;
   } catch {
     // outside a request (build)
   }
-  return headersInit;
+  return { Accept: accept, "User-Agent": userAgent };
 }
