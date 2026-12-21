@@ -25,7 +25,7 @@ import {
 } from "@/lib/bookslot/phoneSetup";
 import { isStandaloneDisplay } from "@/lib/bookslot/webPush";
 import { ensureAdminPushSubscription } from "@/lib/bookslot/webPushClient";
-import { hostLabelFromWorkspaceId } from "@/lib/auth/jwtWorkspace";
+import { resolveAdminStorefrontHostLabel } from "@/lib/admin/adminStorefrontHostLabel";
 import { clearSupportWorkspaceId } from "@/lib/bookslot/platformSupportWorkspace";
 import { hostStorefrontAbsoluteUrl } from "@/lib/bookslot/demoSalonUrl";
 import { platformApexUrl } from "@/lib/bookslot/platformOrigin";
@@ -160,10 +160,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const supportPinned = hasPinnedSupportWorkspace(supportOpts);
   const platformRoute = pathname.startsWith("/admin/platform");
   const claimCopy = platformClaimStrings(locale);
-  const hostLabel =
-    workspace?.hostLabel ??
-    (typeof user?.parameters?.hostLabel === "string" ? user.parameters.hostLabel : null) ??
-    hostLabelFromWorkspaceId(mounted ? workspaceIdFromUser(user) : "");
+  const hostLabel = resolveAdminStorefrontHostLabel({
+    workspace: mounted ? workspace : null,
+    user: mounted ? user : null,
+    workspaceId: mounted ? workspaceId : null,
+  });
   const workspacePublished = publishedOverride ?? Boolean(workspace?.published);
   const workspaceKnown = Boolean(workspace) || workspaceQuery.isFetched || !workspaceId;
   const brandColors = liveBrandColors ?? resolveCachedSalonBrandColors(workspace);

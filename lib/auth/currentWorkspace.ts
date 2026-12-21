@@ -1,5 +1,5 @@
 import { hasPlatformAdminRoles } from "@/lib/auth/jwtRoles";
-import { hostLabelFromWorkspaceId } from "@/lib/auth/jwtWorkspace";
+import { reconcileHostLabel } from "@/lib/bookslot/reconcileHostLabel";
 import {
   resolveSupportWorkspaceId,
   type Kv,
@@ -72,9 +72,10 @@ export function currentAdminWorkspaceId(): string {
 
 export function currentHostLabel(): string | null {
   const user = readCurrentUser();
-  const host = user?.parameters?.hostLabel;
-  if (typeof host === "string" && host.trim()) return host.trim();
-  return hostLabelFromWorkspaceId(workspaceIdFromUser(user));
+  const workspaceId = workspaceIdFromUser(user);
+  const parameterHost =
+    typeof user?.parameters?.hostLabel === "string" ? user.parameters.hostLabel : null;
+  return reconcileHostLabel(workspaceId, parameterHost);
 }
 
 export function subscribeSessionUser(onStoreChange: () => void): () => void {

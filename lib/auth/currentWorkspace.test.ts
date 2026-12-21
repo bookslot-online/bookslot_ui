@@ -119,4 +119,17 @@ describe("currentAdminWorkspaceId from /users/me", () => {
     expect(currentAdminWorkspaceId()).toBe("ws_studio");
     expect(currentHostLabel()).toBe("studio");
   });
+
+  it("ignores a stale parameters.hostLabel when workspaceId suffix differs", () => {
+    rememberCurrentUser({
+      login: "katka",
+      email: "katka@example.com",
+      firstName: "Katka",
+      lastName: "N",
+      active: true,
+      roles: ["SALON_OWNER"],
+      parameters: { workspaceId: "ws_katka-nails-cz", hostLabel: "katka-nails-ui" },
+    });
+    expect(currentHostLabel()).toBe("katka-nails-cz");
+  });
 });

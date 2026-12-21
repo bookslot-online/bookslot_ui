@@ -24,11 +24,11 @@ describe("fetchWorkspaceByHost", () => {
     vi.resetModules();
   });
 
-  it("loads the workspace through the tenant /api rewrite instead of the Cloudflare API host", async () => {
+  it("loads the workspace through platform apex /api instead of orange-cloud API host", async () => {
     const fetchFn = vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input);
       expect(url).toBe(
-        "https://velvetnails.bookslot.online/api/v1/bookslot/public/workspaces/by-host/velvetnails",
+        "https://www.bookslot.online/api/v1/bookslot/public/workspaces/by-host/velvetnails",
       );
       expect(url).not.toContain("api.bookslot.online");
       return new Response(JSON.stringify({ id: "ws_demo", hostLabel: "velvetnails" }), {

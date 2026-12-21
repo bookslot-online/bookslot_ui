@@ -92,11 +92,7 @@ describe("httpHeaders", () => {
     );
 
     const rewriteSets = nextConfig.rewrites ? await nextConfig.rewrites() : [];
-    const apiRewrite = Array.isArray(rewriteSets)
-      ? rewriteSets.find((set) => set.source === "/api/:path*")
-      : undefined;
-    expect(apiRewrite?.destination).toMatch(/\/api\/:path\*$/);
-    expect(apiRewrite?.destination).not.toContain("undefined");
+    expect(rewriteSets).toEqual([]);
 
     const adminCache = headerSets.find((set) => set.source === "/admin/:path*");
     expect(adminCache?.headers).toEqual(AUTH_PAGE_CACHE_HEADERS);

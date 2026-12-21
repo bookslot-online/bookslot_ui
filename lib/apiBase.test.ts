@@ -28,13 +28,13 @@ describe("resolveServerApiBase", () => {
     platformRootDomain: "bookslot.online",
   };
 
-  it("does not fetch the orange-cloud API host from the Next server", () => {
+  it("uses platform apex /api instead of orange-cloud API or tenant host on production", () => {
     expect(
       resolveServerApiBase({
         ...tenant,
         publicApiBase: "https://api.bookslot.online",
       }),
-    ).toBe("https://katka-nails-cz.bookslot.online");
+    ).toBe("https://www.bookslot.online");
   });
 
   it("uses API_PROXY_ORIGIN when it is not the Cloudflare API hostname", () => {
@@ -54,16 +54,16 @@ describe("resolveServerApiBase", () => {
         apiProxyOrigin: "https://api.bookslot.online/",
         publicApiBase: "https://api.bookslot.online",
       }),
-    ).toBe("https://katka-nails-cz.bookslot.online");
+    ).toBe("https://www.bookslot.online");
   });
 
-  it("falls back to local Spring when there is no request host", () => {
+  it("falls back to platform apex when orange-cloud API and there is no request host", () => {
     expect(
       resolveServerApiBase({
         publicApiBase: "https://api.bookslot.online",
         platformRootDomain: "bookslot.online",
       }),
-    ).toBe("http://127.0.0.1:9999");
+    ).toBe("https://www.bookslot.online");
   });
 
   it("uses local Spring for *.localhost instead of fetching the tenant hostname", () => {

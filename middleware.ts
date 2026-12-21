@@ -19,6 +19,13 @@ function withAuthPageCache(res: NextResponse): NextResponse {
   return res;
 }
 
+function withSalonDynamicCache(res: NextResponse): NextResponse {
+  res.headers.set("Cache-Control", "private, no-cache, no-store, must-revalidate");
+  res.headers.set("CDN-Cache-Control", "no-store");
+  res.headers.set("Vercel-CDN-Cache-Control", "no-store");
+  return res;
+}
+
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const host = req.headers.get("host") ?? "";
@@ -92,7 +99,9 @@ export function middleware(req: NextRequest) {
   if (label && shouldRewriteSalonHostPath(pathname)) {
     const url = req.nextUrl.clone();
     url.pathname = `/salon${pathname === "/" ? "" : pathname}`;
-    return NextResponse.rewrite(url, { request: { headers: requestHeaders } });
+    return withSalonDynamicCache(
+      NextResponse.rewrite(url, { request: { headers: requestHeaders } }),
+    );
   }
 
   return NextResponse.next({ request: { headers: requestHeaders } });
