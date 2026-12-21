@@ -13,7 +13,6 @@ import { salonHeroLeadVideoProps } from "@/lib/bookslot/salonHeroLead";
 import { SALON_SECTION_ORDER } from "@/lib/bookslot/storefrontSections";
 
 export const instant = false;
-export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   await connection();
