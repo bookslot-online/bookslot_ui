@@ -51,6 +51,8 @@ export default async function SalonPage() {
   if (!workspace) notFound();
 
   const storefront = await fetchStorefront(workspace.id);
+  if (!storefront) notFound();
+
   const lead = salonHeroLeadVideoProps(storefront.workspace);
   return (
     <StorefrontView
