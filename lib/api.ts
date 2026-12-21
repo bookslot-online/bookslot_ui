@@ -145,17 +145,6 @@ export async function fetchJSON<T>(url: string, init?: RequestInit, skipAuthRedi
   if (!res.ok) {
     const text = await res.text().catch(() => `HTTP ${res.status}`);
     const parsed = parseApiError(text, res.status, res.headers.get("Retry-After"));
-    if (
-      res.status === 403 &&
-      parsed.errorCode === "MFA_REQUIRED" &&
-      !skipAuthRedirect &&
-      typeof window !== "undefined" &&
-      window.location?.pathname &&
-      !window.location.pathname.startsWith("/admin/account") &&
-      !window.location.pathname.startsWith("/admin/platform")
-    ) {
-      window.location.replace("/admin/account");
-    }
     throw new ApiRequestError(parsed.message, res.status, parsed.errorCode, parsed.retryAfterSeconds);
   }
 

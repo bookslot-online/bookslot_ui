@@ -13,13 +13,10 @@ import {
 } from "./mfaApi";
 
 describe("shouldShowEnableTotp", () => {
-  it("hides enable TOTP until status loaded successfully", () => {
+  it("hides enable TOTP while MFA enrollment is disabled", () => {
     expect(shouldShowEnableTotp(undefined)).toBe(false);
     expect(shouldShowEnableTotp(null)).toBe(false);
-  });
-
-  it("shows enable TOTP only when status is loaded and MFA is off", () => {
-    expect(shouldShowEnableTotp({ enabled: false })).toBe(true);
+    expect(shouldShowEnableTotp({ enabled: false })).toBe(false);
     expect(shouldShowEnableTotp({ enabled: true, method: "TOTP" })).toBe(false);
   });
 });

@@ -14,8 +14,8 @@ export type MfaStatus = {
 
 export type TotpSetup = { secret: string; otpauthUrl: string };
 
-export function shouldShowEnableTotp(status: MfaStatus | undefined | null): boolean {
-  return Boolean(status && !status.enabled);
+export function shouldShowEnableTotp(_status: MfaStatus | undefined | null): boolean {
+  return false;
 }
 
 export async function fetchMfaStatus(): Promise<MfaStatus> {

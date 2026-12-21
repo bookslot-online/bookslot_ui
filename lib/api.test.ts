@@ -230,7 +230,7 @@ describe("fetchJSON", () => {
     }
   });
 
-  it("redirects to account settings on 403 MFA_REQUIRED", async () => {
+  it("does not redirect to account settings on 403 MFA_REQUIRED", async () => {
     vi.stubGlobal("document", { cookie: "XSRF-TOKEN=plain-csrf" });
     const locationReplace = vi.fn();
     vi.stubGlobal("window", {
@@ -258,7 +258,7 @@ describe("fetchJSON", () => {
       status: 403,
       errorCode: "MFA_REQUIRED",
     });
-    expect(locationReplace).toHaveBeenCalledWith("/admin/account");
+    expect(locationReplace).not.toHaveBeenCalled();
   });
 
   it("does not bounce platform sites to Account on 403 MFA_REQUIRED", async () => {

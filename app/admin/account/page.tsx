@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { AccountUserInfoForm } from "@/components/admin/AccountUserInfoForm";
-import { MfaSecurityPanel } from "@/components/admin/MfaSecurityPanel";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 import { platformStrings } from "@/lib/i18n/platform-strings";
@@ -46,7 +45,6 @@ export default function AdminAccountPage() {
       <h1 className="text-2xl font-semibold">{menu.menuAccount}</h1>
       <p className="sr-only">{t.account.userInformation}</p>
       <AccountUserInfoForm />
-      <MfaSecurityPanel />
       <section className="glass-panel space-y-3 rounded-2xl p-6">
         <h2 className="text-xl font-semibold">{guide.accountCardTitle}</h2>
         <p className="text-sm text-muted-foreground">{guide.accountCardBody}</p>
