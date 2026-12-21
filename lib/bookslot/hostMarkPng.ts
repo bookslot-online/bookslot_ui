@@ -2,8 +2,11 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { cookies, headers } from "next/headers";
 import { readLocaleFromToken } from "@/lib/auth/jwtWorkspace";
-import { resolveBookslotServerSrc } from "@/lib/bookslot/assetUrl";
 import { fetchWorkspaceByHost } from "@/lib/bookslot/publicApi";
+import {
+  resolveServerPublicAssetUrl,
+  serverPublicRequestHeaders,
+} from "@/lib/bookslot/serverPublicRequest";
 import { pngToIco } from "@/lib/bookslot/pngToIco";
 import {
   ICO_ICON_SIZE,
@@ -32,9 +35,12 @@ const MARK_HEADERS = {
 } as const;
 
 async function readUploadedLogo(src: string): Promise<{ body: Uint8Array; type: string } | null> {
-  const url = resolveBookslotServerSrc(src);
-  if (!url.startsWith("http://") && !url.startsWith("https://")) return null;
-  const res = await fetch(url, { cache: "no-store" });
+  const url = await resolveServerPublicAssetUrl(src);
+  if (!url) return null;
+  const res = await fetch(url, {
+    cache: "no-store",
+    headers: await serverPublicRequestHeaders("image/*,*/*"),
+  });
   if (!res.ok) return null;
   const type = res.headers.get("content-type")?.split(";")[0]?.trim() || imageContentType(url);
   if (!type.startsWith("image/")) return null;

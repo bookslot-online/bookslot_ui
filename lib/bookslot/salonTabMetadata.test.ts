@@ -28,6 +28,10 @@ describe("salonStorefrontMetadata", () => {
       true,
     );
     expect(hrefs.some((h) => h?.includes("/favicon.ico?"))).toBe(true);
+    expect(hrefs[0]).toContain("/favicon.ico?");
+    const shortcuts = meta.icons?.shortcut;
+    const shortcutList = Array.isArray(shortcuts) ? shortcuts : shortcuts ? [shortcuts] : [];
+    expect(shortcutList.map((i) => (typeof i === "string" ? i : i.url)).join(" ")).toContain("/favicon.ico?");
   });
 
   it("falls back to a letter-mark version when there is no logo", () => {

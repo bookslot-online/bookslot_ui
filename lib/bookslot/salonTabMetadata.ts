@@ -26,9 +26,10 @@ export function salonStorefrontMetadata(workspace: WorkspacePublicDto, locale: s
     description: tagline || title,
     icons: {
       icon: [
-        { url: png.href, type: png.type, sizes: png.sizes },
         { url: ico.href, type: ico.type, sizes: ico.sizes },
+        { url: png.href, type: png.type, sizes: png.sizes },
       ],
+      shortcut: [{ url: ico.href, type: ico.type, sizes: ico.sizes }],
       apple: [{ url: apple.href, type: apple.type, sizes: apple.sizes }],
     },
   };
