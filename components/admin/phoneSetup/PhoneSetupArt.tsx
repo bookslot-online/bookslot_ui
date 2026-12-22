@@ -89,7 +89,17 @@ function AddToHomeArt() {
       <div className="rounded-t-2xl bg-zinc-800 px-3 py-3">
         <div className="mx-auto mb-3 h-1 w-8 rounded-full bg-zinc-600" />
         <div className="flex items-center gap-2 rounded-xl bg-zinc-700/80 px-2 py-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-zinc-600 text-sm leading-none">+</div>
+          <div className="grid h-7 w-7 place-items-center rounded-md bg-zinc-600">
+            <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden>
+              <path
+                d="M6 1.5v9M1.5 6h9"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.4"
+                strokeLinecap="round"
+              />
+            </svg>
+          </div>
           <div className="h-2 flex-1 rounded-full bg-zinc-400" />
         </div>
       </div>
