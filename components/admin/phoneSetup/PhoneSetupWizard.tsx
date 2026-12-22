@@ -237,7 +237,15 @@ export function PhoneSetupWizard() {
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{copy.desktopHint}</p>
           ) : null}
 
-          <div className={screenshotArt ? "mt-6" : "phone-setup-art mt-6 py-7"}>
+          <div
+            className={
+              screenshotArt
+                ? "mt-6"
+                : screen.art === "icon"
+                  ? "phone-setup-art phone-setup-art-done mt-6"
+                  : "phone-setup-art mt-6 py-7"
+            }
+          >
             <PhoneSetupArt
               id={screen.art}
               locale={locale}
