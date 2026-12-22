@@ -1,5 +1,8 @@
 import type { ReactElement, ReactNode } from "react";
 import type { PhoneSetupArtId } from "@/lib/bookslot/phoneSetupCopy";
+import type { AppLocale } from "@/lib/i18n/locales";
+import { iosSafariArtCopy } from "@/lib/i18n/phone-setup-ios-art";
+import { IosSafariInstallMock, type IosSafariScene } from "./IosSafariInstallMock";
 
 function Frame({ children }: { children: ReactNode }) {
   return (
@@ -199,12 +202,11 @@ function PhonesArt() {
   );
 }
 
-const IOS_SRC: Partial<Record<PhoneSetupArtId, string>> = {
-  "ios-share": "/phone-setup/ios-1-share.png",
-  "ios-see-more": "/phone-setup/ios-2-see-more.png",
-  "ios-home-screen": "/phone-setup/ios-3-home-screen.png",
-  "ios-add": "/phone-setup/ios-4-add.png",
-};
+const IOS_SCENES: IosSafariScene[] = ["ios-share", "ios-see-more", "ios-home-screen", "ios-add"];
+
+function isIosSafariScene(id: PhoneSetupArtId): id is IosSafariScene {
+  return IOS_SCENES.includes(id as IosSafariScene);
+}
 
 const ART: Partial<Record<PhoneSetupArtId, () => ReactElement>> = {
   phones: PhonesArt,
@@ -219,10 +221,12 @@ const ART: Partial<Record<PhoneSetupArtId, () => ReactElement>> = {
 
 export function PhoneSetupArt({
   id,
+  locale = "en",
   doneNotifyTitle,
   doneNotifyDetail,
 }: {
   id: PhoneSetupArtId;
+  locale?: AppLocale;
   doneNotifyTitle?: string;
   doneNotifyDetail?: string;
 }) {
@@ -234,9 +238,8 @@ export function PhoneSetupArt({
       />
     );
   }
-  const src = IOS_SRC[id];
-  if (src) {
-    return <img src={src} alt="" className="mx-auto w-full max-w-[320px] rounded-[28px] shadow-lg" />;
+  if (isIosSafariScene(id)) {
+    return <IosSafariInstallMock key={`${locale}-${id}`} scene={id} copy={iosSafariArtCopy(locale)} />;
   }
   const Art = ART[id];
   if (!Art) return null;

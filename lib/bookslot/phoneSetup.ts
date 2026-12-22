@@ -155,6 +155,10 @@ export function phoneSetupExitPath(search: string | null | undefined): string {
   return phoneSetupFromAccount(search) ? "/admin/account" : "/admin/calendar";
 }
 
+export function phoneSetupDonePath(): string {
+  return "/admin/calendar";
+}
+
 export function shouldAutoOpenPhoneSetup(state: {
   pathname: string;
   skipped: boolean;

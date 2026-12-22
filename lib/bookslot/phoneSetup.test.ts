@@ -6,6 +6,7 @@ import {
   isPhoneSetupComplete,
   isPhoneSetupPath,
   phoneSetupAllowKind,
+  phoneSetupDonePath,
   phoneSetupExitPath,
   phoneSetupFromAccount,
   phoneSetupGuideHref,
@@ -152,6 +153,7 @@ describe("paths", () => {
     expect(phoneSetupFromAccount("")).toBe(false);
     expect(phoneSetupExitPath("from=account")).toBe("/admin/account");
     expect(phoneSetupExitPath("")).toBe("/admin/calendar");
+    expect(phoneSetupDonePath()).toBe("/admin/calendar");
   });
 });
 

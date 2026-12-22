@@ -11,6 +11,7 @@ import {
   initialPhoneSetupView,
   isPhoneSetupComplete,
   phoneSetupAllowKind,
+  phoneSetupDonePath,
   phoneSetupExitPath,
   phoneSetupInstallSteps,
   phoneSetupSurface,
@@ -141,6 +142,11 @@ export function PhoneSetupWizard() {
     navigateDocument(phoneSetupExitPath(search.toString()), "replace");
   }
 
+  function openCalendar() {
+    writePhoneSetupSkipped(window.localStorage, true);
+    navigateDocument(phoneSetupDonePath(), "replace");
+  }
+
   function pick(platform: PhoneSetupPlatform) {
     setPlatformOverride(platform);
     setStepIndex(null);
@@ -234,6 +240,7 @@ export function PhoneSetupWizard() {
           <div className={screenshotArt ? "mt-6" : "phone-setup-art mt-6 py-7"}>
             <PhoneSetupArt
               id={screen.art}
+              locale={locale}
               doneNotifyTitle={copy.doneArtNotifyTitle}
               doneNotifyDetail={copy.doneArtNotifyDetail}
             />
@@ -293,7 +300,7 @@ export function PhoneSetupWizard() {
           ) : null}
 
           {view.kind === "done" ? (
-            <button type="button" className="btn-primary focus-ring mt-8 min-h-11 w-full" onClick={exit}>
+            <button type="button" className="btn-primary focus-ring mt-8 min-h-11 w-full" onClick={openCalendar}>
               {copy.doneCta}
               <ArrowRight className="size-4" aria-hidden />
             </button>

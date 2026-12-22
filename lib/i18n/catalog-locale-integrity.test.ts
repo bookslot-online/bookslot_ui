@@ -5,6 +5,7 @@ import { bookslotTranslations } from "./bookslotTranslations";
 import { legalStrings } from "./legal-strings";
 import { APP_LOCALES, type AppLocale } from "./locales";
 import { onboardingStrings } from "./onboarding-strings";
+import { iosSafariArtCopy } from "./phone-setup-ios-art";
 import { phoneSetupStrings } from "./phone-setup-strings";
 import { platformClaimStrings } from "./platform-claim-strings";
 import { professionLabels } from "./platform-professions";
@@ -18,6 +19,7 @@ const catalogs: Record<string, (locale: AppLocale) => unknown> = {
   platformClaimStrings,
   onboardingStrings,
   phoneSetupStrings,
+  iosSafariArtCopy,
   platformStrings,
   billingStrings,
   uiStrings,
