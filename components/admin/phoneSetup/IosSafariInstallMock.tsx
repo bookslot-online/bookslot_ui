@@ -73,6 +73,14 @@ function IconPlusSquare() {
   );
 }
 
+function IconChevronDown() {
+  return (
+    <svg viewBox="0 0 24 24" className="ios-safari-glyph ios-safari-chevron-down" aria-hidden>
+      <path d="M7 9.5l5 5 5-5" />
+    </svg>
+  );
+}
+
 function IconBookmark() {
   return (
     <svg viewBox="0 0 24 24" className="ios-safari-glyph" aria-hidden>
@@ -233,7 +241,13 @@ function ActionTile({
   const glyph = <span className="ios-safari-action-icon">{icon}</span>;
   return (
     <div className="ios-safari-action">
-      {highlight ? <Tap radius="14px">{glyph}</Tap> : glyph}
+      {highlight ? (
+        <Tap radius="12px" className="ios-safari-action-tap">
+          {glyph}
+        </Tap>
+      ) : (
+        glyph
+      )}
       <span>{label}</span>
     </div>
   );
@@ -290,7 +304,11 @@ function ShareSheet({
         <ActionTile icon={<IconBookmark />} label={copy.addBookmarkFolder} />
         <ActionTile icon={<IconGlasses />} label={copy.addToReadingList} />
         <ActionTile
-          icon={<span className={`ios-safari-more-arrow ${expanded ? "is-up" : ""}`}>⌄</span>}
+          icon={
+            <span className={`ios-safari-more-arrow ${expanded ? "is-up" : ""}`}>
+              <IconChevronDown />
+            </span>
+          }
           label={expanded ? copy.showLess : copy.seeMore}
           highlight={highlightSeeMore}
         />

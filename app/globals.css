@@ -2036,13 +2036,29 @@ html.light input[type="number"]::-webkit-outer-spin-button {
   height: 18px;
 }
 
+.ios-safari-action-tap {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+}
+
+.ios-safari-action-tap .ios-safari-tap-ring {
+  inset: -4px;
+  border-width: 1.5px;
+}
+
 .ios-safari-more-arrow {
   display: grid;
-  place-items: center;
   width: 18px;
   height: 18px;
-  font-size: 20px;
-  line-height: 1;
+  place-items: center;
+}
+
+.ios-safari-more-arrow .ios-safari-chevron-down {
+  width: 16px;
+  height: 16px;
+  display: block;
 }
 
 .ios-safari-more-arrow.is-up {
