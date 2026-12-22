@@ -109,20 +109,47 @@ function ConfirmArt() {
   );
 }
 
-function IconArt() {
+const HOME_ICON_COUNT = 8;
+const BOOKSLOT_HOME_INDEX = 1;
+const BOOKSLOT_MARK_SRC = "/brand/bookslot-mark.png";
+
+function DoneLoopArt({ notifyTitle, notifyDetail }: { notifyTitle: string; notifyDetail: string }) {
   return (
-    <Frame>
-      <rect x="48" y="28" width="40" height="40" rx="10" opacity="0.35" />
-      <rect x="100" y="28" width="40" height="40" rx="10" />
-      <rect x="152" y="28" width="40" height="40" rx="10" opacity="0.35" />
-      <rect x="48" y="80" width="40" height="40" rx="10" opacity="0.35" />
-      <rect x="100" y="80" width="40" height="40" rx="10" opacity="0.35" />
-      <rect x="152" y="80" width="40" height="40" rx="10" opacity="0.35" />
-      <circle cx="120" cy="48" r="8" fill="currentColor" stroke="none" />
-      <path d="M112 56h16" />
-      <circle cx="120" cy="48" r="22" opacity="0.45" />
-      <Finger x={132} y={44} />
-    </Frame>
+    <div className="phone-setup-done" aria-hidden>
+      <div className="phone-setup-done-aura" />
+      <div className="phone-setup-done-phone">
+        <div className="phone-setup-done-island" />
+        <div className="phone-setup-done-home">
+          <div className="phone-setup-done-grid">
+            {Array.from({ length: HOME_ICON_COUNT }, (_, index) =>
+              index === BOOKSLOT_HOME_INDEX ? (
+                <div key="bookslot" className="phone-setup-done-slot">
+                  <span className="phone-setup-done-mark-wrap">
+                    <img src={BOOKSLOT_MARK_SRC} alt="" className="phone-setup-done-mark" />
+                  </span>
+                  <span className="phone-setup-done-caption">Bookslot</span>
+                </div>
+              ) : (
+                <div key={index} className="phone-setup-done-slot">
+                  <span className="phone-setup-done-dummy" />
+                  <span className="phone-setup-done-caption-bar" />
+                </div>
+              ),
+            )}
+          </div>
+        </div>
+        <div className="phone-setup-done-lock">
+          <p className="phone-setup-done-clock">09:41</p>
+          <div className="phone-setup-done-banner">
+            <img src={BOOKSLOT_MARK_SRC} alt="" className="phone-setup-done-banner-icon" />
+            <div className="phone-setup-done-banner-copy">
+              <p className="phone-setup-done-banner-title">{notifyTitle}</p>
+              <p className="phone-setup-done-banner-detail">{notifyDetail}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -185,13 +212,28 @@ const ART: Partial<Record<PhoneSetupArtId, () => ReactElement>> = {
   menu: MenuArt,
   "add-to-home": AddToHomeArt,
   confirm: ConfirmArt,
-  icon: IconArt,
   allow: AllowArt,
   safari: SafariArt,
   chrome: ChromeArt,
 };
 
-export function PhoneSetupArt({ id }: { id: PhoneSetupArtId }) {
+export function PhoneSetupArt({
+  id,
+  doneNotifyTitle,
+  doneNotifyDetail,
+}: {
+  id: PhoneSetupArtId;
+  doneNotifyTitle?: string;
+  doneNotifyDetail?: string;
+}) {
+  if (id === "icon") {
+    return (
+      <DoneLoopArt
+        notifyTitle={doneNotifyTitle ?? "New booking"}
+        notifyDetail={doneNotifyDetail ?? "14:30"}
+      />
+    );
+  }
   const src = IOS_SRC[id];
   if (src) {
     return <img src={src} alt="" className="mx-auto w-full max-w-[320px] rounded-[28px] shadow-lg" />;

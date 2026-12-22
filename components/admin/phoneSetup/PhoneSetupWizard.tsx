@@ -232,7 +232,11 @@ export function PhoneSetupWizard() {
           ) : null}
 
           <div className={screenshotArt ? "mt-6" : "phone-setup-art mt-6 py-7"}>
-            <PhoneSetupArt id={screen.art} />
+            <PhoneSetupArt
+              id={screen.art}
+              doneNotifyTitle={copy.doneArtNotifyTitle}
+              doneNotifyDetail={copy.doneArtNotifyDetail}
+            />
           </div>
 
           {view.kind === "pick" ? (

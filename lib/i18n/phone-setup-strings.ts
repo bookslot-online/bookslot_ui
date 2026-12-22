@@ -50,6 +50,8 @@ export type PhoneSetupCopy = {
   stepAndroidConfirmBody: string;
   doneTitle: string;
   doneBody: string;
+  doneArtNotifyTitle: string;
+  doneArtNotifyDetail: string;
   accountCardTitle: string;
   accountCardBody: string;
   accountCardCta: string;
@@ -106,6 +108,8 @@ const en: PhoneSetupCopy = {
   stepAndroidConfirmBody: "Tap Add or Install. Bookslot now sits on your Home screen like any other app. Then open the Bookslot icon, sign in, and allow notifications.",
   doneTitle: "You are done",
   doneBody: "New bookings will appear on the lock screen. Open Bookslot from the Home Screen icon every time.",
+  doneArtNotifyTitle: "New booking",
+  doneArtNotifyDetail: "14:30",
   accountCardTitle: "Put Bookslot on your phone",
   accountCardBody: "Step by step: Home Screen icon, then lock-screen alerts. iPhone and Android.",
   accountCardCta: "Show steps",
@@ -162,6 +166,8 @@ const uk: PhoneSetupCopy = {
   stepAndroidConfirmBody: "Натисни «Додати» або «Установити». Bookslot з’явиться на головному екрані, як інші програми. Далі відкрий іконку Bookslot, увійди в кабінет і дозволь сповіщення.",
   doneTitle: "Готово",
   doneBody: "Нові записи з’являтимуться на екрані блокування. Завжди відкривай Bookslot зі значка на екрані «Початковий екран».",
+  doneArtNotifyTitle: "Новий запис",
+  doneArtNotifyDetail: "14:30",
   accountCardTitle: "Постав Bookslot на телефон",
   accountCardBody: "Крок за кроком: значок на екрані «Початковий екран», потім сповіщення. iPhone і Android.",
   accountCardCta: "Показати кроки",
@@ -218,6 +224,8 @@ const ru: PhoneSetupCopy = {
   stepAndroidConfirmBody: "Нажми «Добавить» или «Установить». Bookslot появится на главном экране, как другие приложения. Дальше открой иконку Bookslot, войди в кабинет и разреши уведомления.",
   doneTitle: "Готово",
   doneBody: "Новые записи будут появляться на экране блокировки. Всегда открывай Bookslot с иконки на экране «Домой».",
+  doneArtNotifyTitle: "Новая запись",
+  doneArtNotifyDetail: "14:30",
   accountCardTitle: "Поставь Bookslot на телефон",
   accountCardBody: "Шаг за шагом: иконка на экране «Домой», потом уведомления. iPhone и Android.",
   accountCardCta: "Показать шаги",
@@ -274,6 +282,8 @@ const de: PhoneSetupCopy = {
   stepAndroidConfirmBody: "Tippe auf Hinzufügen oder Installieren. Bookslot liegt jetzt auf dem Startbildschirm wie jede andere App. Dann das Bookslot-Icon öffnen, anmelden und Mitteilungen erlauben.",
   doneTitle: "Fertig",
   doneBody: "Neue Buchungen erscheinen auf dem Sperrbildschirm. Öffne Bookslot jedes Mal über das Icon auf dem Home-Bildschirm.",
+  doneArtNotifyTitle: "Neue Buchung",
+  doneArtNotifyDetail: "14:30",
   accountCardTitle: "Lege Bookslot aufs Handy",
   accountCardBody: "Schritt für Schritt: Icon auf dem Home-Bildschirm, dann Meldungen auf dem Sperrbildschirm. iPhone und Android.",
   accountCardCta: "Schritte zeigen",
@@ -330,6 +340,8 @@ const fr: PhoneSetupCopy = {
   stepAndroidConfirmBody: "Appuie sur Ajouter ou Installer. Bookslot est maintenant sur l’écran d’accueil comme les autres apps. Puis ouvre l’icône Bookslot, connecte-toi et autorise les notifications.",
   doneTitle: "C’est bon",
   doneBody: "Les nouvelles réservations apparaîtront sur l’écran verrouillé. Ouvre Bookslot depuis l’icône de l’écran d’accueil à chaque fois.",
+  doneArtNotifyTitle: "Nouvelle réservation",
+  doneArtNotifyDetail: "14:30",
   accountCardTitle: "Mets Bookslot sur ton téléphone",
   accountCardBody: "Étape par étape : icône sur l’écran d’accueil, puis alertes sur l’écran verrouillé. iPhone et Android.",
   accountCardCta: "Voir les étapes",
@@ -386,6 +398,8 @@ const es: PhoneSetupCopy = {
   stepAndroidConfirmBody: "Pulsa Añadir o Instalar. Bookslot queda en la pantalla de inicio como cualquier otra app. Luego abre el icono de Bookslot, entra y permite las notificaciones.",
   doneTitle: "Ya está",
   doneBody: "Las reservas nuevas aparecerán en la pantalla de bloqueo. Abre Bookslot desde el símbolo de la pantalla de inicio cada vez.",
+  doneArtNotifyTitle: "Nueva reserva",
+  doneArtNotifyDetail: "14:30",
   accountCardTitle: "Pon Bookslot en tu teléfono",
   accountCardBody: "Paso a paso: símbolo en la pantalla de inicio, luego avisos en la pantalla de bloqueo. iPhone y Android.",
   accountCardCta: "Ver pasos",
@@ -442,6 +456,8 @@ const ptBR: PhoneSetupCopy = {
   stepAndroidConfirmBody: "Toque em Adicionar ou Instalar. O Bookslot fica na tela inicial como qualquer outro app. Depois abra o ícone do Bookslot, entre na conta e permita as notificações.",
   doneTitle: "Pronto",
   doneBody: "As reservas novas vão aparecer na tela de bloqueio. Abra o Bookslot pelo ícone da tela inicial sempre.",
+  doneArtNotifyTitle: "Nova reserva",
+  doneArtNotifyDetail: "14:30",
   accountCardTitle: "Coloque o Bookslot no celular",
   accountCardBody: "Passo a passo: ícone na tela inicial, depois avisos na tela de bloqueio. iPhone e Android.",
   accountCardCta: "Mostrar passos",
@@ -498,6 +514,8 @@ const cs: PhoneSetupCopy = {
   stepAndroidConfirmBody: "Klepni na Přidat nebo Nainstalovat. Bookslot teď leží na ploše jako každá jiná aplikace. Pak otevři ikonu Bookslot, přihlas se a povol oznámení.",
   doneTitle: "Hotovo",
   doneBody: "Nové rezervace se objeví na zamykací obrazovce. Bookslot otevírej vždycky z ikony na ploše.",
+  doneArtNotifyTitle: "Nová rezervace",
+  doneArtNotifyDetail: "14:30",
   accountCardTitle: "Dej Bookslot do telefonu",
   accountCardBody: "Krok za krokem: ikona na ploše, potom upozornění na zamykací obrazovce. iPhone a Android.",
   accountCardCta: "Ukázat kroky",
@@ -554,6 +572,8 @@ const pl: PhoneSetupCopy = {
   stepAndroidConfirmBody: "Stuknij Dodaj albo Zainstaluj. Bookslot leży teraz na ekranie głównym jak każda inna aplikacja. Potem otwórz ikonę Bookslot, zaloguj się i zezwól na powiadomienia.",
   doneTitle: "Gotowe",
   doneBody: "Nowe rezerwacje pojawią się na ekranie blokady. Bookslot otwieraj zawsze z ikony na ekranie początkowym.",
+  doneArtNotifyTitle: "Nowa rezerwacja",
+  doneArtNotifyDetail: "14:30",
   accountCardTitle: "Dodaj Bookslot do telefonu",
   accountCardBody: "Krok po kroku: ikona na ekranie początkowym, potem alerty na ekranie blokady. iPhone i Android.",
   accountCardCta: "Pokaż kroki",

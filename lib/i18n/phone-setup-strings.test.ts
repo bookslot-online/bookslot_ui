@@ -52,6 +52,8 @@ const KEYS: (keyof PhoneSetupCopy)[] = [
   "stepAndroidConfirmBody",
   "doneTitle",
   "doneBody",
+  "doneArtNotifyTitle",
+  "doneArtNotifyDetail",
   "accountCardTitle",
   "accountCardBody",
   "accountCardCta",
