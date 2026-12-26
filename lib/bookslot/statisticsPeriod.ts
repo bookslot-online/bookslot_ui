@@ -28,6 +28,9 @@ function zonedParts(date: Date, timeZone: string): { y: number; m: number; d: nu
 }
 
 export function zonedMidnightUtc(timeZone: string, y: number, m: number, d: number): Date {
+  if (!Number.isFinite(y) || !Number.isFinite(m) || !Number.isFinite(d)) {
+    return new Date(0);
+  }
   const utcGuess = Date.UTC(y, m - 1, d, 0, 0, 0);
   const asIf = zonedParts(new Date(utcGuess), timeZone);
   const wanted = Date.UTC(y, m - 1, d);
@@ -61,9 +64,21 @@ function quarterStartMonth(month: number): number {
   return Math.floor((month - 1) / 3) * 3 + 1;
 }
 
-function parseYmd(value: string): { y: number; m: number; d: number } {
-  const [y, m, d] = value.split("-").map(Number);
+const YMD = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+function parseYmd(value: string): { y: number; m: number; d: number } | null {
+  const match = YMD.exec(value);
+  if (!match) return null;
+  const y = Number(match[1]);
+  const m = Number(match[2]);
+  const d = Number(match[3]);
+  if (!Number.isFinite(y) || !Number.isFinite(m) || !Number.isFinite(d)) return null;
   return { y, m, d };
+}
+
+function illegalInstantRange(fromDate: string, toDate: string): StatisticsInstantRange {
+  const epoch = new Date(0);
+  return { from: epoch, to: epoch, fromDate, toDate };
 }
 
 function inclusiveRange(
@@ -93,8 +108,13 @@ export function resolveStatisticsPeriod(
   const { y, m } = zonedParts(now, timeZone);
 
   if (preset === "custom") {
-    const from = parseYmd(custom?.fromDate ?? "");
-    const to = parseYmd(custom?.toDate ?? "");
+    const fromDate = custom?.fromDate ?? "";
+    const toDate = custom?.toDate ?? "";
+    const from = parseYmd(fromDate);
+    const to = parseYmd(toDate);
+    if (!from || !to) {
+      return illegalInstantRange(fromDate, toDate);
+    }
     return inclusiveRange(timeZone, from.y, from.m, from.d, to.y, to.m, to.d);
   }
 

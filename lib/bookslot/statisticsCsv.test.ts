@@ -1,10 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi, afterEach } from "vitest";
 import {
   clampTaxPercent,
   csvEscape,
   estimatedTaxMinor,
   taxSummaryCsv,
   toCsv,
+  triggerCsvDownload,
   visitLedgerCsv,
 } from "./statisticsCsv";
 
@@ -94,5 +95,42 @@ describe("builders", () => {
     const filtered = rows.filter((r) => r.treatmentId === "t1");
     expect(visitLedgerCsv(filtered)).toContain("t1");
     expect(visitLedgerCsv(filtered)).not.toContain("t2");
+  });
+});
+
+describe("triggerCsvDownload", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("appends, clicks, removes, then revokes the object URL", () => {
+    const click = vi.fn();
+    const remove = vi.fn();
+    const anchor = { href: "", download: "", click, remove };
+    const createElement = vi.fn(() => anchor);
+    const appendChild = vi.fn();
+    const createObjectURL = vi.fn(() => "blob:csv");
+    const revokeObjectURL = vi.fn();
+
+    vi.stubGlobal("document", {
+      createElement,
+      body: { appendChild },
+    });
+    vi.stubGlobal("URL", { createObjectURL, revokeObjectURL });
+    vi.stubGlobal(
+      "Blob",
+      class {
+        constructor(public parts: unknown[], public options?: unknown) {}
+      },
+    );
+
+    triggerCsvDownload("bookslot-visits.csv", "a,b");
+
+    expect(appendChild).toHaveBeenCalledWith(anchor);
+    expect(click).toHaveBeenCalledOnce();
+    expect(remove).toHaveBeenCalledOnce();
+    expect(revokeObjectURL).toHaveBeenCalledWith("blob:csv");
+    expect(anchor.download).toBe("bookslot-visits.csv");
+    expect(anchor.href).toBe("blob:csv");
   });
 });

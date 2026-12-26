@@ -28,6 +28,14 @@ describe("resolveStatisticsPeriod", () => {
     expect(r.fromDate).toBe("2026-07-01");
     expect(r.toDate).toBe("2026-09-30");
   });
+
+  it("custom with empty fromDate/toDate does not throw; isStatisticsRangeLegal false", () => {
+    expect(() =>
+      resolveStatisticsPeriod("custom", tz, now, { fromDate: "", toDate: "" }),
+    ).not.toThrow();
+    const r = resolveStatisticsPeriod("custom", tz, now, { fromDate: "", toDate: "" });
+    expect(isStatisticsRangeLegal(r.from, r.to)).toBe(false);
+  });
 });
 
 describe("isStatisticsRangeLegal", () => {

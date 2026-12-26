@@ -16,7 +16,13 @@ import {
   type StatisticsRevenueByCurrencyDto,
   type StatisticsStatusFilter,
 } from "@/lib/bookslot/statisticsApi";
-import { clampTaxPercent, estimatedTaxMinor, taxSummaryCsv, visitLedgerCsv } from "@/lib/bookslot/statisticsCsv";
+import {
+  clampTaxPercent,
+  estimatedTaxMinor,
+  taxSummaryCsv,
+  triggerCsvDownload,
+  visitLedgerCsv,
+} from "@/lib/bookslot/statisticsCsv";
 import {
   isStatisticsRangeLegal,
   resolveStatisticsPeriod,
@@ -113,7 +119,7 @@ export function AdminStatistics() {
     try {
       const rows = await fetchStatisticsExport(workspaceId, fromIso, toIso, status);
       const sliced = serviceId ? rows.filter((row) => row.treatmentId === serviceId) : rows;
-      downloadCsv(`bookslot-visits-${range.fromDate}-${range.toDate}.csv`, visitLedgerCsv(sliced));
+      triggerCsvDownload(`bookslot-visits-${range.fromDate}-${range.toDate}.csv`, visitLedgerCsv(sliced));
     } catch (error) {
       if (!isAuthRedirectError(error)) {
         setExportError(t.admin.statisticsError);
@@ -125,7 +131,7 @@ export function AdminStatistics() {
 
   function onExportTax() {
     if (!summary) return;
-    downloadCsv(
+    triggerCsvDownload(
       `bookslot-tax-${range.fromDate}-${range.toDate}.csv`,
       taxSummaryCsv({
         fromDate: range.fromDate,
@@ -218,6 +224,7 @@ export function AdminStatistics() {
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
           <KpiCard label={t.admin.visitsKpi} value={String(kpis.visitCount)} />
           <KpiCard label={t.admin.confirmedCount} value={String(kpis.confirmedCount)} />
+          <KpiCard label={t.admin.statusPending} value={String(kpis.pendingCount)} />
           <KpiCard
             label={t.admin.revenueConfirmed}
             value={formatMoneyRows(kpis.revenueByCurrency, (row) => row.confirmedRevenueMinor, moneyLocale)}
@@ -316,16 +323,6 @@ export function AdminStatistics() {
       ) : null}
     </div>
   );
-}
-
-function downloadCsv(filename: string, contents: string) {
-  const blob = new Blob([contents], { type: "text/csv;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
 }
 
 function uniqueServices(rows: StatisticsByServiceDto[]): StatisticsByServiceDto[] {
