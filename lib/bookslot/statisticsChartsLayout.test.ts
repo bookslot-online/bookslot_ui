@@ -11,6 +11,9 @@ describe("StatisticsCharts layout", () => {
     expect(src).toMatch(/statusPieSlices/);
     expect(src).toMatch(/isStatusPieEmpty/);
     expect(src).toMatch(/noReservations/);
+    expect(src).toMatch(/timeSeriesChartPoints/);
+    expect(src).toMatch(/cursor=\{false\}/);
+    expect(src).not.toMatch(/dataKey=["']confirmedCount["']/);
     expect(src).not.toMatch(/weekdayChartTitle[\s\S]{0,200}md:col-span-2/);
   });
 });

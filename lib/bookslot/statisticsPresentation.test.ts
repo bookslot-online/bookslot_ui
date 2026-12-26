@@ -2,11 +2,14 @@ import { describe, expect, it } from "vitest";
 import { bookslotTranslations } from "@/lib/i18n/bookslotTranslations";
 import {
   isStatusPieEmpty,
+  isTimeSeriesEmpty,
   serviceFilterOptions,
   STATISTICS_HERO_KPI_IDS,
   STATISTICS_SECONDARY_KPI_IDS,
   statusFilterOptions,
   statusPieSlices,
+  timeSeriesChartPoints,
+  weekdayChartPoints,
 } from "./statisticsPresentation";
 
 const en = bookslotTranslations("en").admin;
@@ -83,6 +86,60 @@ describe("statusPieSlices", () => {
     );
     expect(isStatusPieEmpty(slices)).toBe(false);
     expect(slices.find((s) => s.name === en.statusConfirmed)?.value).toBe(2);
+  });
+});
+
+describe("weekdayChartPoints", () => {
+  it("uses count not a raw API field name", () => {
+    const points = weekdayChartPoints([1, 0, 2, 0, 0, 0, 0], ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]);
+    expect(points[0]).toMatchObject({ label: "Mon", count: 1 });
+    expect(points[2]?.count).toBe(2);
+    expect(isTimeSeriesEmpty(points)).toBe(false);
+    expect(isTimeSeriesEmpty(weekdayChartPoints([0, 0, 0, 0, 0, 0, 0], ["Mon"]))).toBe(true);
+  });
+});
+
+describe("timeSeriesChartPoints", () => {
+  const summary = {
+    from: "2026-12-01T00:00:00Z",
+    to: "2027-01-01T00:00:00Z",
+    timezone: "UTC",
+    byDay: [
+      { date: "2026-12-02", confirmedCount: 2, confirmedRevenueMinor: 90000 },
+      { date: "2026-12-04", confirmedCount: 1, confirmedRevenueMinor: 40000 },
+    ],
+  };
+
+  it("returns no points when the period has no confirmed days", () => {
+    expect(timeSeriesChartPoints({ ...summary, byDay: [] }, "en")).toEqual([]);
+  });
+
+  it("pads every day in a month and keeps zero days", () => {
+    const points = timeSeriesChartPoints(summary, "en");
+    expect(points).toHaveLength(31);
+    expect(points[0]?.key).toBe("2026-12-01");
+    expect(points[0]?.count).toBe(0);
+    expect(points[1]).toMatchObject({ key: "2026-12-02", count: 2, revenueMinor: 90000 });
+    expect(points.some((point) => point.label === "confirmedCount")).toBe(false);
+  });
+
+  it("rolls a long range up by month", () => {
+    const points = timeSeriesChartPoints(
+      {
+        from: "2026-01-01T00:00:00Z",
+        to: "2027-01-01T00:00:00Z",
+        timezone: "UTC",
+        byDay: [
+          { date: "2026-01-02", confirmedCount: 1, confirmedRevenueMinor: 10 },
+          { date: "2026-03-10", confirmedCount: 3, confirmedRevenueMinor: 30 },
+        ],
+      },
+      "en",
+    );
+    expect(points).toHaveLength(12);
+    expect(points[0]).toMatchObject({ key: "2026-01", count: 1, revenueMinor: 10 });
+    expect(points[2]).toMatchObject({ key: "2026-03", count: 3, revenueMinor: 30 });
+    expect(points[1]?.count).toBe(0);
   });
 });
 

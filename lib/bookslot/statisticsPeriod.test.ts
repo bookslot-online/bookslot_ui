@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  eachInclusiveYmd,
   formatStatisticsRangeLabel,
   isStatisticsRangeLegal,
   resolveStatisticsGrain,
@@ -86,6 +87,19 @@ describe("formatStatisticsRangeLabel", () => {
     expect(
       formatStatisticsRangeLabel("year", { fromDate: "2026-01-01", toDate: "2026-12-31" }, "en"),
     ).toBe("2026");
+  });
+});
+
+describe("eachInclusiveYmd", () => {
+  it("lists local dates from inclusive from to exclusive to", () => {
+    const days = eachInclusiveYmd(
+      new Date("2026-12-01T00:00:00Z"),
+      new Date("2027-01-01T00:00:00Z"),
+      "UTC",
+    );
+    expect(days[0]).toBe("2026-12-01");
+    expect(days.at(-1)).toBe("2026-12-31");
+    expect(days).toHaveLength(31);
   });
 });
 

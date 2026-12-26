@@ -211,6 +211,27 @@ export function formatStatisticsRangeLabel(
   return `${startMonth} – ${endMonth}`;
 }
 
+export function eachInclusiveYmd(from: Date, to: Date, timeZone: string): string[] {
+  if (!(to.getTime() > from.getTime())) return [];
+  const start = zonedParts(from, timeZone);
+  const end = zonedParts(to, timeZone);
+  const endKey = formatYmd(end.y, end.m, end.d);
+  const days: string[] = [];
+  let y = start.y;
+  let m = start.m;
+  let d = start.d;
+  for (let i = 0; i < 370; i += 1) {
+    const key = formatYmd(y, m, d);
+    if (key === endKey) break;
+    days.push(key);
+    const next = addDays(y, m, d, 1);
+    y = next.y;
+    m = next.m;
+    d = next.d;
+  }
+  return days;
+}
+
 export function isStatisticsRangeLegal(from: Date, to: Date): boolean {
   const ms = to.getTime() - from.getTime();
   return ms > 0 && ms <= MAX_RANGE_MS;

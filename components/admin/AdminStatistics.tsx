@@ -183,7 +183,9 @@ export function AdminStatistics() {
 
       {kpis && ready ? <StatisticsKpiBoard hero={hero} secondary={secondary} /> : null}
 
-      {summary && ready ? <StatisticsCharts summary={summary} admin={t.admin} /> : null}
+      {summary && ready ? (
+        <StatisticsCharts summary={summary} admin={t.admin} moneyLocale={moneyLocale} />
+      ) : null}
 
       {summary && ready ? (
         <div className="grid min-w-0 gap-4 lg:grid-cols-2">
