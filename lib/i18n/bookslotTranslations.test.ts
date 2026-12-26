@@ -238,6 +238,54 @@ describe("bookslotTranslations booking lead days", () => {
   });
 });
 
+describe("bookslotTranslations integrations", () => {
+  const KEYS = [
+    "integrationsTitle",
+    "integrationsGoogleTitle",
+    "integrationsGoogleConnect",
+    "integrationsGoogleConnected",
+    "integrationsGoogleDisconnect",
+    "integrationsCaldavTitle",
+    "integrationsCaldavServer",
+    "integrationsCaldavUsername",
+    "integrationsCaldavGenerate",
+    "integrationsCaldavRotate",
+    "integrationsCaldavPasswordOnce",
+    "integrationsCaldavIosHint",
+    "integrationsGoogleError",
+    "integrationsCopy",
+    "integrationsBookingUrl",
+  ] as const;
+
+  it("exposes English, Ukrainian, and Czech calendar integration copy", () => {
+    const en = bookslotTranslations("en").admin;
+    expect(en.integrationsTitle).toBe("Integrations");
+    expect(en.integrationsGoogleConnect).toBe("Connect Google Calendar");
+    expect(en.integrationsGoogleConnect).not.toMatch(/Načítám/);
+    expect(en.integrationsGoogleConnect).not.toMatch(/Integrace/);
+    expect(en.integrationsTitle).not.toBe("Integrace");
+    expect(en.integrationsGoogleConnected).toBe("Connected as {email}");
+    expect(bookslotTranslations("uk").admin.integrationsTitle).toBe("Інтеграції");
+    expect(bookslotTranslations("cs").admin.integrationsTitle).toBe("Integrace");
+  });
+
+  it("gives every locale unique Integrations copy", () => {
+    const titles = APP_LOCALES.map((locale) => bookslotTranslations(locale).admin.integrationsTitle);
+    expect(new Set(titles).size).toBe(APP_LOCALES.length);
+    for (const locale of APP_LOCALES) {
+      const admin = bookslotTranslations(locale).admin;
+      for (const key of KEYS) {
+        expect(admin[key]?.trim().length, `${locale}.admin.${key}`).toBeGreaterThan(0);
+      }
+      if (locale !== "en") {
+        expect(admin.integrationsGoogleConnect, locale).not.toBe(
+          bookslotTranslations("en").admin.integrationsGoogleConnect,
+        );
+      }
+    }
+  });
+});
+
 describe("bookslotTranslations hero copy position", () => {
   it("exposes copy-position admin copy in every locale catalog", () => {
     for (const locale of APP_LOCALES) {

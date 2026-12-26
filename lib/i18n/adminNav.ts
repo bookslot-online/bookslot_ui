@@ -10,6 +10,7 @@ const cs: AdminNavItem[] = [
   { group: "Nastavení", href: "/admin/settings/site", label: "Profil studia" },
   { group: "Nastavení", href: "/admin/account", label: "Účet" },
   { group: "Nastavení", href: "/admin/billing", label: "Fakturace" },
+  { group: "Nastavení", href: "/admin/integrations", label: "Integrace" },
   { group: "CRM", href: "/admin/clients", label: "Klienti" },
 ];
 
@@ -21,6 +22,7 @@ const en: AdminNavItem[] = [
   { group: "Settings", href: "/admin/settings/site", label: "Studio profile" },
   { group: "Settings", href: "/admin/account", label: "Account" },
   { group: "Settings", href: "/admin/billing", label: "Billing" },
+  { group: "Settings", href: "/admin/integrations", label: "Integrations" },
   { group: "CRM", href: "/admin/clients", label: "Clients" },
 ];
 
@@ -32,6 +34,7 @@ const uk: AdminNavItem[] = [
   { group: "Налаштування", href: "/admin/settings/site", label: "Профіль студії" },
   { group: "Налаштування", href: "/admin/account", label: "Акаунт" },
   { group: "Налаштування", href: "/admin/billing", label: "Оплата" },
+  { group: "Налаштування", href: "/admin/integrations", label: "Інтеграції" },
   { group: "CRM", href: "/admin/clients", label: "Клієнти" },
 ];
 
@@ -43,6 +46,7 @@ const ru: AdminNavItem[] = [
   { group: "Настройки", href: "/admin/settings/site", label: "Профиль студии" },
   { group: "Настройки", href: "/admin/account", label: "Аккаунт" },
   { group: "Настройки", href: "/admin/billing", label: "Оплата" },
+  { group: "Настройки", href: "/admin/integrations", label: "Интеграции" },
   { group: "CRM", href: "/admin/clients", label: "Клиенты" },
 ];
 
@@ -54,6 +58,7 @@ const de: AdminNavItem[] = [
   { group: "Einstellungen", href: "/admin/settings/site", label: "Studio-Profil" },
   { group: "Einstellungen", href: "/admin/account", label: "Konto" },
   { group: "Einstellungen", href: "/admin/billing", label: "Abrechnung" },
+  { group: "Einstellungen", href: "/admin/integrations", label: "Integrationen" },
   { group: "CRM", href: "/admin/clients", label: "Kunden" },
 ];
 
@@ -65,6 +70,7 @@ const fr: AdminNavItem[] = [
   { group: "Paramètres", href: "/admin/settings/site", label: "Profil du studio" },
   { group: "Paramètres", href: "/admin/account", label: "Compte" },
   { group: "Paramètres", href: "/admin/billing", label: "Facturation" },
+  { group: "Paramètres", href: "/admin/integrations", label: "Intégrations" },
   { group: "CRM", href: "/admin/clients", label: "Clients" },
 ];
 
@@ -76,6 +82,7 @@ const es: AdminNavItem[] = [
   { group: "Ajustes", href: "/admin/settings/site", label: "Perfil del estudio" },
   { group: "Ajustes", href: "/admin/account", label: "Cuenta" },
   { group: "Ajustes", href: "/admin/billing", label: "Facturación" },
+  { group: "Ajustes", href: "/admin/integrations", label: "Integraciones" },
   { group: "CRM", href: "/admin/clients", label: "Clientes" },
 ];
 
@@ -87,6 +94,7 @@ const ptBR: AdminNavItem[] = [
   { group: "Configurações", href: "/admin/settings/site", label: "Perfil do estúdio" },
   { group: "Configurações", href: "/admin/account", label: "Conta" },
   { group: "Configurações", href: "/admin/billing", label: "Cobrança" },
+  { group: "Configurações", href: "/admin/integrations", label: "Integrações" },
   { group: "CRM", href: "/admin/clients", label: "Clientes" },
 ];
 
@@ -98,6 +106,7 @@ const pl: AdminNavItem[] = [
   { group: "Ustawienia", href: "/admin/settings/site", label: "Profil studia" },
   { group: "Ustawienia", href: "/admin/account", label: "Konto" },
   { group: "Ustawienia", href: "/admin/billing", label: "Płatności" },
+  { group: "Ustawienia", href: "/admin/integrations", label: "Integracje" },
   { group: "CRM", href: "/admin/clients", label: "Klienci" },
 ];
 

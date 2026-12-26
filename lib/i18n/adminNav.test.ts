@@ -10,6 +10,7 @@ const MVP_HREFS = [
   "/admin/settings/site",
   "/admin/account",
   "/admin/billing",
+  "/admin/integrations",
   "/admin/clients",
 ] as const;
 
@@ -87,6 +88,24 @@ describe("adminNav", () => {
     expect(hrefs.indexOf("/admin/settings/site")).toBe(hrefs.indexOf("/admin/account") - 1);
     expect(adminNav("uk").find((item) => item.href === "/admin/settings/site")?.label).toBe("Профіль студії");
     expect(adminNav("uk").find((item) => item.href === "/admin/settings/site")?.label).not.toMatch(/салон/i);
+  });
+
+  it("places Integrations immediately after Billing in the same group", () => {
+    const items = adminNav("en");
+    const hrefs = items.map((item) => item.href);
+    expect(hrefs.indexOf("/admin/integrations")).toBe(hrefs.indexOf("/admin/billing") + 1);
+    const billing = items.find((item) => item.href === "/admin/billing");
+    const integrations = items.find((item) => item.href === "/admin/integrations");
+    expect(integrations?.group).toBe(billing?.group);
+    expect(integrations?.label).toBe("Integrations");
+    expect(adminNav("uk").find((item) => item.href === "/admin/integrations")?.label).toBe("Інтеграції");
+    expect(adminNav("cs").find((item) => item.href === "/admin/integrations")?.label).toBe("Integrace");
+    expect(adminNav("ru").find((item) => item.href === "/admin/integrations")?.label).toBe("Интеграции");
+    expect(adminNav("de").find((item) => item.href === "/admin/integrations")?.label).toBe("Integrationen");
+    expect(adminNav("fr").find((item) => item.href === "/admin/integrations")?.label).toBe("Intégrations");
+    expect(adminNav("es").find((item) => item.href === "/admin/integrations")?.label).toBe("Integraciones");
+    expect(adminNav("pt-BR").find((item) => item.href === "/admin/integrations")?.label).toBe("Integrações");
+    expect(adminNav("pl").find((item) => item.href === "/admin/integrations")?.label).toBe("Integracje");
   });
 
   it("places Billing immediately after Account in the same group", () => {

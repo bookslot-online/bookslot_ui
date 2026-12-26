@@ -353,6 +353,21 @@ export type BookslotAdminTranslations = {
   bookingQuestionRequired: string;
   bookingQuestionPrompt: string;
   bookingAnswers: string;
+  integrationsTitle: string;
+  integrationsGoogleTitle: string;
+  integrationsGoogleConnect: string;
+  integrationsGoogleConnected: string;
+  integrationsGoogleDisconnect: string;
+  integrationsCaldavTitle: string;
+  integrationsCaldavServer: string;
+  integrationsCaldavUsername: string;
+  integrationsCaldavGenerate: string;
+  integrationsCaldavRotate: string;
+  integrationsCaldavPasswordOnce: string;
+  integrationsCaldavIosHint: string;
+  integrationsGoogleError: string;
+  integrationsCopy: string;
+  integrationsBookingUrl: string;
 };
 
 export type BookslotAccountTranslations = {
@@ -833,6 +848,22 @@ const adminCs: BookslotAdminTranslations = {
   bookingQuestionRequired: "Povinné",
   bookingQuestionPrompt: "Otázka",
   bookingAnswers: "Odpovědi",
+  integrationsTitle: "Integrace",
+  integrationsGoogleTitle: "Google Kalendář",
+  integrationsGoogleConnect: "Připojit Google Kalendář",
+  integrationsGoogleConnected: "Připojeno jako {email}",
+  integrationsGoogleDisconnect: "Odpojit",
+  integrationsCaldavTitle: "iPhone a další kalendáře (CalDAV)",
+  integrationsCaldavServer: "Server",
+  integrationsCaldavUsername: "Uživatelské jméno",
+  integrationsCaldavGenerate: "Vygenerovat heslo",
+  integrationsCaldavRotate: "Obnovit heslo",
+  integrationsCaldavPasswordOnce: "Heslo si teď zkopírujte. Znovu se nezobrazí.",
+  integrationsCaldavIosHint:
+    "Na iPhonu: Nastavení → Kalendář → Účty → Přidat účet → Jiné → Přidat účet CalDAV. Použijte server, uživatelské jméno a heslo výše.",
+  integrationsGoogleError: "Google Kalendář se nepodařilo připojit. Zkuste to znovu.",
+  integrationsCopy: "Kopírovat",
+  integrationsBookingUrl: "URL pro rezervaci",
 };
 
 const adminEn: BookslotAdminTranslations = {
@@ -1195,6 +1226,22 @@ const adminEn: BookslotAdminTranslations = {
   bookingQuestionRequired: "Required",
   bookingQuestionPrompt: "Question",
   bookingAnswers: "Answers",
+  integrationsTitle: "Integrations",
+  integrationsGoogleTitle: "Google Calendar",
+  integrationsGoogleConnect: "Connect Google Calendar",
+  integrationsGoogleConnected: "Connected as {email}",
+  integrationsGoogleDisconnect: "Disconnect",
+  integrationsCaldavTitle: "iPhone and other calendars (CalDAV)",
+  integrationsCaldavServer: "Server",
+  integrationsCaldavUsername: "Username",
+  integrationsCaldavGenerate: "Generate password",
+  integrationsCaldavRotate: "Rotate password",
+  integrationsCaldavPasswordOnce: "Copy this password now. It will not be shown again.",
+  integrationsCaldavIosHint:
+    "On iPhone: Settings → Calendar → Accounts → Add Account → Other → Add CalDAV Account. Use the server, username, and password above.",
+  integrationsGoogleError: "Google Calendar could not connect. Try again.",
+  integrationsCopy: "Copy",
+  integrationsBookingUrl: "Booking URL",
 };
 
 const adminUk: BookslotAdminTranslations = {
@@ -1557,6 +1604,22 @@ const adminUk: BookslotAdminTranslations = {
   bookingQuestionRequired: "Обов’язкове",
   bookingQuestionPrompt: "Питання",
   bookingAnswers: "Відповіді",
+  integrationsTitle: "Інтеграції",
+  integrationsGoogleTitle: "Google Календар",
+  integrationsGoogleConnect: "Підключити Google Календар",
+  integrationsGoogleConnected: "Підключено як {email}",
+  integrationsGoogleDisconnect: "Відключити",
+  integrationsCaldavTitle: "iPhone та інші календарі (CalDAV)",
+  integrationsCaldavServer: "Сервер",
+  integrationsCaldavUsername: "Ім’я користувача",
+  integrationsCaldavGenerate: "Згенерувати пароль",
+  integrationsCaldavRotate: "Оновити пароль",
+  integrationsCaldavPasswordOnce: "Скопіюйте цей пароль зараз. Його більше не буде показано.",
+  integrationsCaldavIosHint:
+    "На iPhone: Налаштування → Календар → Облікові записи → Додати обліковий запис → Інше → Обліковий запис CalDAV. Використайте сервер, ім’я користувача та пароль вище.",
+  integrationsGoogleError: "Не вдалося підключити Google Календар. Спробуйте ще раз.",
+  integrationsCopy: "Копіювати",
+  integrationsBookingUrl: "URL для бронювання",
 };
 
 const adminRu: BookslotAdminTranslations = {
@@ -1919,6 +1982,22 @@ const adminRu: BookslotAdminTranslations = {
   bookingQuestionRequired: "Обязательный",
   bookingQuestionPrompt: "Вопрос",
   bookingAnswers: "Ответы",
+  integrationsTitle: "Интеграции",
+  integrationsGoogleTitle: "Google Календарь",
+  integrationsGoogleConnect: "Подключить Google Календарь",
+  integrationsGoogleConnected: "Подключено как {email}",
+  integrationsGoogleDisconnect: "Отключить",
+  integrationsCaldavTitle: "iPhone и другие календари (CalDAV)",
+  integrationsCaldavServer: "Сервер",
+  integrationsCaldavUsername: "Имя пользователя",
+  integrationsCaldavGenerate: "Создать пароль",
+  integrationsCaldavRotate: "Сменить пароль",
+  integrationsCaldavPasswordOnce: "Скопируйте этот пароль сейчас. Он больше не будет показан.",
+  integrationsCaldavIosHint:
+    "На iPhone: Настройки → Календарь → Учётные записи → Добавить учётную запись → Другое → Учётная запись CalDAV. Используйте сервер, имя пользователя и пароль выше.",
+  integrationsGoogleError: "Не удалось подключить Google Календарь. Попробуйте ещё раз.",
+  integrationsCopy: "Копировать",
+  integrationsBookingUrl: "URL для бронирования",
 };
 
 const adminDe: BookslotAdminTranslations = {
@@ -2281,6 +2360,22 @@ const adminDe: BookslotAdminTranslations = {
   bookingQuestionRequired: "Pflicht",
   bookingQuestionPrompt: "Frage",
   bookingAnswers: "Antworten",
+  integrationsTitle: "Integrationen",
+  integrationsGoogleTitle: "Google Kalender",
+  integrationsGoogleConnect: "Google Kalender verbinden",
+  integrationsGoogleConnected: "Verbunden als {email}",
+  integrationsGoogleDisconnect: "Trennen",
+  integrationsCaldavTitle: "iPhone und andere Kalender (CalDAV)",
+  integrationsCaldavServer: "Server",
+  integrationsCaldavUsername: "Benutzername",
+  integrationsCaldavGenerate: "Passwort erzeugen",
+  integrationsCaldavRotate: "Passwort erneuern",
+  integrationsCaldavPasswordOnce: "Kopieren Sie dieses Passwort jetzt. Es wird nicht erneut angezeigt.",
+  integrationsCaldavIosHint:
+    "Am iPhone: Einstellungen → Kalender → Accounts → Account hinzufügen → Andere → CalDAV-Account hinzufügen. Verwenden Sie Server, Benutzername und Passwort oben.",
+  integrationsGoogleError: "Google Kalender konnte nicht verbunden werden. Bitte erneut versuchen.",
+  integrationsCopy: "Kopieren",
+  integrationsBookingUrl: "Buchungs-URL",
 };
 
 const adminFr: BookslotAdminTranslations = {
@@ -2643,6 +2738,22 @@ const adminFr: BookslotAdminTranslations = {
   bookingQuestionRequired: "Obligatoire",
   bookingQuestionPrompt: "Question",
   bookingAnswers: "Réponses",
+  integrationsTitle: "Intégrations",
+  integrationsGoogleTitle: "Google Agenda",
+  integrationsGoogleConnect: "Connecter Google Agenda",
+  integrationsGoogleConnected: "Connecté en tant que {email}",
+  integrationsGoogleDisconnect: "Déconnecter",
+  integrationsCaldavTitle: "iPhone et autres calendriers (CalDAV)",
+  integrationsCaldavServer: "Serveur",
+  integrationsCaldavUsername: "Nom d’utilisateur",
+  integrationsCaldavGenerate: "Générer un mot de passe",
+  integrationsCaldavRotate: "Régénérer le mot de passe",
+  integrationsCaldavPasswordOnce: "Copiez ce mot de passe maintenant. Il ne sera plus affiché.",
+  integrationsCaldavIosHint:
+    "Sur iPhone : Réglages → Calendrier → Comptes → Ajouter un compte → Autre → Ajouter un compte CalDAV. Utilisez le serveur, le nom d’utilisateur et le mot de passe ci-dessus.",
+  integrationsGoogleError: "Impossible de connecter Google Agenda. Réessayez.",
+  integrationsCopy: "Copier",
+  integrationsBookingUrl: "URL de réservation",
 };
 
 const accountEn: BookslotAccountTranslations = {
@@ -3325,6 +3436,22 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
       bookingQuestionRequired: "Obligatorio",
       bookingQuestionPrompt: "Pregunta",
       bookingAnswers: "Respuestas",
+      integrationsTitle: "Integraciones",
+      integrationsGoogleTitle: "Google Calendar",
+      integrationsGoogleConnect: "Conectar Google Calendar",
+      integrationsGoogleConnected: "Conectado como {email}",
+      integrationsGoogleDisconnect: "Desconectar",
+      integrationsCaldavTitle: "iPhone y otros calendarios (CalDAV)",
+      integrationsCaldavServer: "Servidor",
+      integrationsCaldavUsername: "Nombre de usuario",
+      integrationsCaldavGenerate: "Generar contraseña",
+      integrationsCaldavRotate: "Rotar contraseña",
+      integrationsCaldavPasswordOnce: "Copia esta contraseña ahora. No se volverá a mostrar.",
+      integrationsCaldavIosHint:
+        "En iPhone: Ajustes → Calendario → Cuentas → Añadir cuenta → Otra → Añadir cuenta CalDAV. Usa el servidor, el nombre de usuario y la contraseña de arriba.",
+      integrationsGoogleError: "No se pudo conectar Google Calendar. Inténtalo de nuevo.",
+      integrationsCopy: "Copiar",
+      integrationsBookingUrl: "URL de reserva",
       pricingModeFixed: "Precio fijo",
       pricingModeHourly: "Tarifa por hora",
       pricePerHour: "Precio por hora",
@@ -3390,6 +3517,22 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
       bookingQuestionRequired: "Obrigatório",
       bookingQuestionPrompt: "Pergunta",
       bookingAnswers: "Respostas",
+      integrationsTitle: "Integrações",
+      integrationsGoogleTitle: "Google Agenda",
+      integrationsGoogleConnect: "Conectar o Google Agenda",
+      integrationsGoogleConnected: "Conectado como {email}",
+      integrationsGoogleDisconnect: "Desconectar",
+      integrationsCaldavTitle: "iPhone e outros calendários (CalDAV)",
+      integrationsCaldavServer: "Servidor",
+      integrationsCaldavUsername: "Nome de usuário",
+      integrationsCaldavGenerate: "Gerar senha",
+      integrationsCaldavRotate: "Rotacionar senha",
+      integrationsCaldavPasswordOnce: "Copie esta senha agora. Ela não será mostrada de novo.",
+      integrationsCaldavIosHint:
+        "No iPhone: Ajustes → Calendário → Contas → Adicionar conta → Outra → Adicionar conta CalDAV. Use o servidor, o nome de usuário e a senha acima.",
+      integrationsGoogleError: "Não foi possível conectar o Google Agenda. Tente de novo.",
+      integrationsCopy: "Copiar",
+      integrationsBookingUrl: "URL de agendamento",
       pricingModeFixed: "Preço fixo",
       pricingModeHourly: "Valor por hora",
       pricePerHour: "Preço por hora",
@@ -3455,6 +3598,22 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
       bookingQuestionRequired: "Wymagane",
       bookingQuestionPrompt: "Pytanie",
       bookingAnswers: "Odpowiedzi",
+      integrationsTitle: "Integracje",
+      integrationsGoogleTitle: "Kalendarz Google",
+      integrationsGoogleConnect: "Połącz Kalendarz Google",
+      integrationsGoogleConnected: "Połączono jako {email}",
+      integrationsGoogleDisconnect: "Odłącz",
+      integrationsCaldavTitle: "iPhone i inne kalendarze (CalDAV)",
+      integrationsCaldavServer: "Serwer",
+      integrationsCaldavUsername: "Nazwa użytkownika",
+      integrationsCaldavGenerate: "Wygeneruj hasło",
+      integrationsCaldavRotate: "Zmień hasło",
+      integrationsCaldavPasswordOnce: "Skopiuj to hasło teraz. Nie zostanie pokazane ponownie.",
+      integrationsCaldavIosHint:
+        "Na iPhonie: Ustawienia → Kalendarz → Konta → Dodaj konto → Inne → Dodaj konto CalDAV. Użyj serwera, nazwy użytkownika i hasła powyżej.",
+      integrationsGoogleError: "Nie udało się połączyć Kalendarza Google. Spróbuj ponownie.",
+      integrationsCopy: "Kopiuj",
+      integrationsBookingUrl: "URL rezerwacji",
       pricingModeFixed: "Cena stała",
       pricingModeHourly: "Stawka godzinowa",
       pricePerHour: "Cena za godzinę",
