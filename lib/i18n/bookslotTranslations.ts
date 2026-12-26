@@ -5,6 +5,8 @@ export type BookslotAdminTranslations = {
   week: string;
   day: string;
   month: string;
+  quarter: string;
+  year: string;
   list: string;
   today: string;
   previous: string;
@@ -476,6 +478,8 @@ const adminCs: BookslotAdminTranslations = {
   week: "Týden",
   day: "Den",
   month: "Měsíc",
+  quarter: "Kvartál",
+  year: "Rok",
   list: "Seznam",
   today: "Dnes",
   previous: "Zpět",
@@ -836,6 +840,8 @@ const adminEn: BookslotAdminTranslations = {
   week: "Week",
   day: "Day",
   month: "Month",
+  quarter: "Quarter",
+  year: "Year",
   list: "List",
   today: "Today",
   previous: "Back",
@@ -1196,6 +1202,8 @@ const adminUk: BookslotAdminTranslations = {
   week: "Тиждень",
   day: "День",
   month: "Місяць",
+  quarter: "Квартал",
+  year: "Рік",
   list: "Список",
   today: "Сьогодні",
   previous: "Назад",
@@ -1556,6 +1564,8 @@ const adminRu: BookslotAdminTranslations = {
   week: "Неделя",
   day: "День",
   month: "Месяц",
+  quarter: "Квартал",
+  year: "Год",
   list: "Список",
   today: "Сегодня",
   previous: "Назад",
@@ -1916,6 +1926,8 @@ const adminDe: BookslotAdminTranslations = {
   week: "Woche",
   day: "Tag",
   month: "Monat",
+  quarter: "Quartal",
+  year: "Jahr",
   list: "Liste",
   today: "Heute",
   previous: "Zurück",
@@ -2276,6 +2288,8 @@ const adminFr: BookslotAdminTranslations = {
   week: "Semaine",
   day: "Jour",
   month: "Mois",
+  quarter: "Trimestre",
+  year: "Année",
   list: "Liste",
   today: "Aujourd’hui",
   previous: "Retour",
@@ -3323,6 +3337,8 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
       bookingLeadWeeksDecrease: "Una semana menos",
       bookingLeadWeeksIncrease: "Una semana más",
       bookingLeadWeeksUntil: "Último día en el calendario: {date}",
+      quarter: "Trimestre",
+      year: "Año",
       lastMonth: "Mes pasado",
       thisQuarter: "Este trimestre",
       lastQuarter: "Trimestre pasado",
@@ -3386,6 +3402,8 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
       bookingLeadWeeksDecrease: "Uma semana a menos",
       bookingLeadWeeksIncrease: "Uma semana a mais",
       bookingLeadWeeksUntil: "Último dia no calendário: {date}",
+      quarter: "Trimestre",
+      year: "Ano",
       lastMonth: "Mês passado",
       thisQuarter: "Este trimestre",
       lastQuarter: "Trimestre passado",
@@ -3449,6 +3467,8 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
       bookingLeadWeeksDecrease: "O tydzień mniej",
       bookingLeadWeeksIncrease: "O tydzień więcej",
       bookingLeadWeeksUntil: "Ostatni dzień w kalendarzu — {date}",
+      quarter: "Kwartał",
+      year: "Rok",
       lastMonth: "Poprzedni miesiąc",
       thisQuarter: "Ten kwartał",
       lastQuarter: "Poprzedni kwartał",

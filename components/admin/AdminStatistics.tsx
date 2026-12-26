@@ -27,9 +27,11 @@ import {
   visitLedgerCsv,
 } from "@/lib/bookslot/statisticsCsv";
 import {
+  formatStatisticsRangeLabel,
   isStatisticsRangeLegal,
+  resolveStatisticsGrain,
   resolveStatisticsPeriod,
-  type StatisticsPeriodPreset,
+  type StatisticsPeriodGrain,
 } from "@/lib/bookslot/statisticsPeriod";
 import {
   STATISTICS_HERO_KPI_IDS,
@@ -51,7 +53,8 @@ export function AdminStatistics() {
   const { data: workspace } = useAdminWorkspace(workspaceId);
   const timeZone = workspace?.ianaTimeZone || "UTC";
 
-  const [preset, setPreset] = useState<StatisticsPeriodPreset>("this_month");
+  const [grain, setGrain] = useState<StatisticsPeriodGrain>("month");
+  const [offset, setOffset] = useState(0);
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
   const [status, setStatus] = useState<StatisticsStatusFilter>("ALL");
@@ -73,12 +76,21 @@ export function AdminStatistics() {
 
   const range = useMemo(
     () =>
-      resolveStatisticsPeriod(preset, timeZone, new Date(), {
+      resolveStatisticsGrain(grain, offset, timeZone, new Date(), {
         fromDate: customFrom,
         toDate: customTo,
       }),
-    [preset, timeZone, customFrom, customTo],
+    [grain, offset, timeZone, customFrom, customTo],
   );
+  const currentPeriodLabel =
+    grain === "quarter" ? t.admin.thisQuarter : grain === "year" ? t.admin.thisYear : t.admin.thisMonth;
+  const rangeLabel =
+    grain === "custom" ? "" : formatStatisticsRangeLabel(grain, range, moneyLocale);
+
+  function onGrain(next: StatisticsPeriodGrain) {
+    setGrain(next);
+    setOffset(0);
+  }
   const rangeLegal = isStatisticsRangeLegal(range.from, range.to);
   const fromIso = rangeLegal ? range.from.toISOString() : "";
   const toIso = rangeLegal ? range.to.toISOString() : "";
@@ -142,12 +154,16 @@ export function AdminStatistics() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
-      <h1 className="section-title hidden md:block">{title}</h1>
-
+    <div className="admin-statistics mx-auto min-w-0 max-w-5xl space-y-4">
       <StatisticsFilterBar
-        preset={preset}
-        onPreset={setPreset}
+        title={title}
+        grain={grain}
+        onGrain={onGrain}
+        offset={offset}
+        onOffset={setOffset}
+        isCurrentPeriod={grain !== "custom" && offset === 0}
+        currentPeriodLabel={currentPeriodLabel}
+        rangeLabel={rangeLabel}
         customFrom={customFrom}
         customTo={customTo}
         onCustomFrom={setCustomFrom}
@@ -170,7 +186,7 @@ export function AdminStatistics() {
       {summary && ready ? <StatisticsCharts summary={summary} admin={t.admin} /> : null}
 
       {summary && ready ? (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid min-w-0 gap-4 lg:grid-cols-2">
           <div className={showServiceTable ? undefined : "lg:col-span-2"}>
             <StatisticsTaxPanel
               taxDraft={taxDraft}
@@ -187,7 +203,7 @@ export function AdminStatistics() {
             />
           </div>
           {showServiceTable ? (
-            <section className="glass-panel rounded-2xl overflow-x-auto p-5">
+            <section className="glass-panel min-w-0 overflow-x-auto rounded-2xl p-4 sm:p-5">
               <h2 className="section-title text-base">{t.admin.byServiceTitle}</h2>
               <table className="mt-3 w-full text-sm">
                 <thead>

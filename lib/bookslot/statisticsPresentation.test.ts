@@ -101,6 +101,9 @@ describe("tax percent copy", () => {
       expect(admin.taxPercentLabel.includes("%"), locale).toBe(false);
       expect(admin.taxPercentSuffix).toBe("%");
     }
+    expect(bookslotTranslations("en").admin.quarter).toBe("Quarter");
+    expect(bookslotTranslations("en").admin.year).toBe("Year");
+    expect(bookslotTranslations("uk").admin.quarter).toBe("Квартал");
     expect(bookslotTranslations("en").admin.taxPercentLabel).toBe("Tax rate");
     expect(bookslotTranslations("uk").admin.taxPercentLabel).toBe("Ставка податку");
     expect(bookslotTranslations("cs").admin.taxPercentLabel).toBe("Sazba daně");

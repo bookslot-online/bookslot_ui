@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { isStatisticsRangeLegal, resolveStatisticsPeriod } from "./statisticsPeriod";
+import {
+  formatStatisticsRangeLabel,
+  isStatisticsRangeLegal,
+  resolveStatisticsGrain,
+  resolveStatisticsPeriod,
+} from "./statisticsPeriod";
 
 describe("resolveStatisticsPeriod", () => {
   const tz = "Europe/Kyiv";
@@ -35,6 +40,52 @@ describe("resolveStatisticsPeriod", () => {
     ).not.toThrow();
     const r = resolveStatisticsPeriod("custom", tz, now, { fromDate: "", toDate: "" });
     expect(isStatisticsRangeLegal(r.from, r.to)).toBe(false);
+  });
+});
+
+describe("resolveStatisticsGrain", () => {
+  const tz = "UTC";
+  const now = new Date("2026-12-26T12:00:00Z");
+
+  it("month offset 0 and -1 match this_month and last_month", () => {
+    const current = resolveStatisticsGrain("month", 0, tz, now);
+    const previous = resolveStatisticsGrain("month", -1, tz, now);
+    expect(current).toEqual(resolveStatisticsPeriod("this_month", tz, now));
+    expect(previous).toEqual(resolveStatisticsPeriod("last_month", tz, now));
+  });
+
+  it("steps two months back from December 2026", () => {
+    const r = resolveStatisticsGrain("month", -2, tz, now);
+    expect(r.fromDate).toBe("2026-10-01");
+    expect(r.toDate).toBe("2026-10-31");
+  });
+
+  it("quarter offset 0 and -1 match this_quarter and last_quarter", () => {
+    expect(resolveStatisticsGrain("quarter", 0, tz, now)).toEqual(
+      resolveStatisticsPeriod("this_quarter", tz, now),
+    );
+    expect(resolveStatisticsGrain("quarter", -1, tz, now)).toEqual(
+      resolveStatisticsPeriod("last_quarter", tz, now),
+    );
+  });
+
+  it("year offset 0 and -1 match this_year and last_year", () => {
+    expect(resolveStatisticsGrain("year", 0, tz, now)).toEqual(resolveStatisticsPeriod("this_year", tz, now));
+    expect(resolveStatisticsGrain("year", -1, tz, now)).toEqual(resolveStatisticsPeriod("last_year", tz, now));
+  });
+});
+
+describe("formatStatisticsRangeLabel", () => {
+  it("names month, quarter span, and year in the locale", () => {
+    expect(
+      formatStatisticsRangeLabel("month", { fromDate: "2026-12-01", toDate: "2026-12-31" }, "en"),
+    ).toBe("December 2026");
+    expect(
+      formatStatisticsRangeLabel("quarter", { fromDate: "2026-10-01", toDate: "2026-12-31" }, "en"),
+    ).toBe("Oct – Dec 2026");
+    expect(
+      formatStatisticsRangeLabel("year", { fromDate: "2026-01-01", toDate: "2026-12-31" }, "en"),
+    ).toBe("2026");
   });
 });
 

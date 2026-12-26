@@ -33,13 +33,13 @@ export function StatisticsTaxPanel({
   const taxPercent = clampTaxPercent(taxDraft);
 
   return (
-    <section className="glass-panel rounded-2xl p-5 space-y-4">
+    <section className="glass-panel min-w-0 rounded-2xl p-4 space-y-4 sm:p-5">
       <h2 className="text-base font-semibold tracking-tight">{admin.taxPeriodTitle}</h2>
-      <div className="flex items-center gap-3">
+      <div className="flex min-w-0 flex-wrap items-center gap-3">
         <label htmlFor="statistics-tax-percent" className="shrink-0 text-sm text-foreground/70">
           {admin.taxPercentLabel}
         </label>
-        <div className="relative w-28">
+        <div className="relative w-28 max-w-full">
           <input
             id="statistics-tax-percent"
             type="text"
@@ -70,16 +70,21 @@ export function StatisticsTaxPanel({
         )}
       </div>
       <p className="text-sm text-foreground/60">{admin.taxDisclaimer}</p>
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         <button
           type="button"
-          className="btn-secondary"
+          className="btn-secondary min-h-11 w-full sm:w-auto"
           disabled={exporting || !canExportVisits}
           onClick={onExportVisits}
         >
           {admin.exportVisits}
         </button>
-        <button type="button" className="btn-secondary" disabled={!canExportTax} onClick={onExportTax}>
+        <button
+          type="button"
+          className="btn-secondary min-h-11 w-full sm:w-auto"
+          disabled={!canExportTax}
+          onClick={onExportTax}
+        >
           {admin.exportTax}
         </button>
       </div>

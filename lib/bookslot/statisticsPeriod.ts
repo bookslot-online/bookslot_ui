@@ -7,6 +7,8 @@ export type StatisticsPeriodPreset =
   | "last_year"
   | "custom";
 
+export type StatisticsPeriodGrain = "month" | "quarter" | "year" | "custom";
+
 export type StatisticsInstantRange = {
   from: Date;
   to: Date;
@@ -155,6 +157,58 @@ export function resolveStatisticsPeriod(
   }
 
   return inclusiveRange(timeZone, y - 1, 1, 1, y - 1, 12, 31);
+}
+
+export function resolveStatisticsGrain(
+  grain: StatisticsPeriodGrain,
+  offset: number,
+  timeZone: string,
+  now: Date,
+  custom?: { fromDate: string; toDate: string },
+): StatisticsInstantRange {
+  if (grain === "custom") {
+    return resolveStatisticsPeriod("custom", timeZone, now, custom);
+  }
+  const { y, m } = zonedParts(now, timeZone);
+  if (grain === "month") {
+    const start = addMonths(y, m, offset);
+    return inclusiveRange(
+      timeZone,
+      start.y,
+      start.m,
+      1,
+      start.y,
+      start.m,
+      lastDayOfMonth(start.y, start.m),
+    );
+  }
+  if (grain === "quarter") {
+    const start = addMonths(y, quarterStartMonth(m), offset * 3);
+    const end = addMonths(start.y, start.m, 3);
+    const last = addDays(end.y, end.m, 1, -1);
+    return inclusiveRange(timeZone, start.y, start.m, 1, last.y, last.m, last.d);
+  }
+  const year = y + offset;
+  return inclusiveRange(timeZone, year, 1, 1, year, 12, 31);
+}
+
+export function formatStatisticsRangeLabel(
+  grain: Exclude<StatisticsPeriodGrain, "custom">,
+  range: Pick<StatisticsInstantRange, "fromDate" | "toDate">,
+  locale: string,
+): string {
+  const from = parseYmd(range.fromDate);
+  const to = parseYmd(range.toDate);
+  if (!from || !to) return "";
+  const fromDate = new Date(Date.UTC(from.y, from.m - 1, from.d));
+  const toDate = new Date(Date.UTC(to.y, to.m - 1, to.d));
+  if (grain === "year") return String(from.y);
+  if (grain === "month") {
+    return fromDate.toLocaleDateString(locale, { month: "long", year: "numeric", timeZone: "UTC" });
+  }
+  const startMonth = fromDate.toLocaleDateString(locale, { month: "short", timeZone: "UTC" });
+  const endMonth = toDate.toLocaleDateString(locale, { month: "short", year: "numeric", timeZone: "UTC" });
+  return `${startMonth} – ${endMonth}`;
 }
 
 export function isStatisticsRangeLegal(from: Date, to: Date): boolean {

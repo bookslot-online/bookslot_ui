@@ -36,8 +36,8 @@ export function StatisticsCharts({
   }));
 
   return (
-    <div className="grid gap-4 md:grid-cols-2">
-      <section className="glass-panel rounded-2xl p-5">
+    <div className="grid min-w-0 gap-4 md:grid-cols-2">
+      <section className="glass-panel min-w-0 rounded-2xl p-4 sm:p-5">
         <h2 className="section-title text-base">{admin.reservationStatuses}</h2>
         {pieEmpty ? (
           <p className="text-sm text-foreground/60">{admin.noReservations}</p>
@@ -57,7 +57,7 @@ export function StatisticsCharts({
         )}
       </section>
 
-      <section className="glass-panel rounded-2xl p-5">
+      <section className="glass-panel min-w-0 rounded-2xl p-4 sm:p-5">
         <h2 className="section-title text-base">{admin.weekdayChartTitle}</h2>
         <div className="h-60">
           <ResponsiveContainer width="100%" height={CHART_HEIGHT}>
@@ -72,7 +72,7 @@ export function StatisticsCharts({
         </div>
       </section>
 
-      <section className="glass-panel rounded-2xl p-5 md:col-span-2">
+      <section className="glass-panel min-w-0 rounded-2xl p-4 sm:p-5 md:col-span-2">
         <h2 className="section-title text-base">{admin.dailyChartTitle}</h2>
         {showMixedNote ? <p className="mt-1 text-sm text-foreground/60">{admin.mixedCurrencyNote}</p> : null}
         <div className="h-60">

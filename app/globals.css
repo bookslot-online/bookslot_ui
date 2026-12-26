@@ -2837,27 +2837,38 @@ html.light input[type="number"]::-webkit-outer-spin-button {
   min-width: 0;
 }
 
-.admin-cal .control-pill {
+.admin-cal .control-pill,
+.admin-statistics .control-pill {
   width: 100%;
 }
 
-.admin-cal .control-pill button {
+.admin-cal .control-pill button,
+.admin-statistics .control-pill button {
   flex: 1 1 0;
   min-height: 2.75rem;
   padding-inline: 0.45rem;
   font-size: 0.875rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 @media (min-width: 640px) {
-  .admin-cal .control-pill {
+  .admin-cal .control-pill,
+  .admin-statistics .control-pill {
     width: auto;
   }
 
-  .admin-cal .control-pill button {
+  .admin-cal .control-pill button,
+  .admin-statistics .control-pill button {
     flex: 0 0 auto;
     padding-inline: 0.85rem;
     font-size: 0.8125rem;
   }
+}
+
+.admin-statistics {
+  min-width: 0;
 }
 
 .chip-scroll {
