@@ -12,6 +12,7 @@ export type WorkspacePrefs = {
   pointsPerVisit?: number;
   channels?: Record<string, boolean>;
   integrations?: Record<string, boolean>;
+  taxPercent?: number;
 };
 
 function key(workspaceId: string) {
