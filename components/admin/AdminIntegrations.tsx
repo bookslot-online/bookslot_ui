@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import { BookslotImage } from "@/components/public/BookslotImage";
+import { BookingQr } from "@/components/admin/BookingQr";
 import { isAuthRedirectError } from "@/lib/api";
 import { currentAdminWorkspaceId, subscribeSessionUser } from "@/lib/auth/currentWorkspace";
 import {
@@ -172,12 +172,8 @@ export function AdminIntegrations() {
             {bookingUrl}
           </a>
         </p>
-        <div className="relative h-[200px] w-[200px] overflow-hidden rounded-xl border border-[var(--surface-border)]">
-          <BookslotImage
-            src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(bookingUrl)}`}
-            alt={t.admin.integrationsBookingUrl}
-            sizes="200px"
-          />
+        <div className="h-[200px] w-[200px] overflow-hidden rounded-xl border border-[var(--surface-border)] bg-white p-2">
+          <BookingQr url={bookingUrl} alt={t.admin.integrationsBookingUrl} />
         </div>
       </section>
     </div>
