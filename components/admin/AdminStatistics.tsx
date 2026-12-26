@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { StatisticsCharts } from "@/components/admin/statistics/StatisticsCharts";
 import { StatisticsFilterBar } from "@/components/admin/statistics/StatisticsFilterBar";
+import { StatisticsKpiBoard } from "@/components/admin/statistics/StatisticsKpiBoard";
 import { StatisticsTaxPanel } from "@/components/admin/statistics/StatisticsTaxPanel";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { loadWorkspacePrefs, saveWorkspacePrefs } from "@/lib/admin/workspacePrefs";
@@ -14,6 +15,7 @@ import { formatMinorUnits } from "@/lib/bookslot/localized";
 import {
   fetchStatisticsExport,
   overlayKpis,
+  type OverlayKpis,
   type StatisticsByServiceDto,
   type StatisticsRevenueByCurrencyDto,
   type StatisticsStatusFilter,
@@ -29,8 +31,14 @@ import {
   resolveStatisticsPeriod,
   type StatisticsPeriodPreset,
 } from "@/lib/bookslot/statisticsPeriod";
+import {
+  STATISTICS_HERO_KPI_IDS,
+  STATISTICS_SECONDARY_KPI_IDS,
+  type StatisticsHeroKpiId,
+  type StatisticsSecondaryKpiId,
+} from "@/lib/bookslot/statisticsPresentation";
 import { adminNav } from "@/lib/i18n/adminNav";
-import { intlLocale } from "@/lib/i18n/bookslotTranslations";
+import { intlLocale, type BookslotAdminTranslations } from "@/lib/i18n/bookslotTranslations";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 
 export function AdminStatistics() {
@@ -85,6 +93,8 @@ export function AdminStatistics() {
 
   const empty =
     Boolean(summary) && status === "ALL" && summary?.visitCount === 0 && !query.isLoading && !errorMessage;
+  const ready = Boolean(summary) && !query.isLoading && !errorMessage;
+  const showServiceTable = Boolean(summary && summary.visitCount > 0);
 
   function persistTaxPercent() {
     if (!workspaceId) return;
@@ -98,7 +108,8 @@ export function AdminStatistics() {
     summary?.revenueByCurrency.some((row) => row.confirmedRevenueMinor > 0),
   );
   const tableRows = serviceTableRows(summary?.byService ?? [], serviceId);
-  const showChartsAndTable = Boolean(summary && summary.visitCount > 0 && !query.isLoading && !errorMessage);
+  const hero = kpis ? heroKpiTiles(kpis, t.admin, moneyLocale) : [];
+  const secondary = kpis ? secondaryKpiTiles(kpis, t.admin) : [];
 
   async function onExportVisits() {
     if (!workspaceId || !fromIso || !toIso) return;
@@ -131,7 +142,7 @@ export function AdminStatistics() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-4">
+    <div className="mx-auto max-w-5xl space-y-6">
       <h1 className="section-title hidden md:block">{title}</h1>
 
       <StatisticsFilterBar
@@ -154,86 +165,104 @@ export function AdminStatistics() {
       {exportError ? <p className="text-sm text-red-600">{exportError}</p> : null}
       {empty ? <p className="text-sm text-foreground/60">{t.admin.noReservations}</p> : null}
 
-      {kpis && !query.isLoading && !errorMessage ? (
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
-          <KpiCard label={t.admin.visitsKpi} value={String(kpis.visitCount)} />
-          <KpiCard label={t.admin.confirmedCount} value={String(kpis.confirmedCount)} />
-          <KpiCard label={t.admin.statusPending} value={String(kpis.pendingCount)} />
-          <KpiCard
-            label={t.admin.revenueConfirmed}
-            value={formatMoneyRows(kpis.revenueByCurrency, (row) => row.confirmedRevenueMinor, moneyLocale)}
-          />
-          <KpiCard
-            label={t.admin.averageTicket}
-            value={formatMoneyRows(kpis.revenueByCurrency, (row) => row.averageTicketMinor, moneyLocale)}
-          />
-          <KpiCard label={t.admin.noShowPct} value={`${kpis.noShowPercent}%`} />
-          <KpiCard label={t.admin.cancellationPct} value={`${kpis.cancellationPercent}%`} />
-          <KpiCard label={t.admin.newPatrons} value={String(kpis.newPatronCount)} />
-          <KpiCard label={t.admin.returningPatrons} value={String(kpis.returningPatronCount)} />
-          <KpiCard label={t.admin.bookedMinutes} value={String(kpis.bookedMinutesConfirmed)} />
+      {kpis && ready ? <StatisticsKpiBoard hero={hero} secondary={secondary} /> : null}
+
+      {summary && ready ? <StatisticsCharts summary={summary} admin={t.admin} /> : null}
+
+      {summary && ready ? (
+        <div className="grid gap-4 lg:grid-cols-2">
+          <div className={showServiceTable ? undefined : "lg:col-span-2"}>
+            <StatisticsTaxPanel
+              taxDraft={taxDraft}
+              onTaxDraft={setTaxDraft}
+              onTaxBlur={persistTaxPercent}
+              revenueByCurrency={summary.revenueByCurrency}
+              moneyLocale={moneyLocale}
+              admin={t.admin}
+              exporting={exporting}
+              canExportVisits={!query.isLoading && Boolean(kpis?.visitCount)}
+              canExportTax={hasConfirmedRevenue}
+              onExportVisits={onExportVisits}
+              onExportTax={onExportTax}
+            />
+          </div>
+          {showServiceTable ? (
+            <section className="glass-panel rounded-2xl overflow-x-auto p-5">
+              <h2 className="section-title text-base">{t.admin.byServiceTitle}</h2>
+              <table className="mt-3 w-full text-sm">
+                <thead>
+                  <tr className="text-left text-foreground/60">
+                    <th className="pb-2 pr-4 font-medium">{t.admin.byServiceTitle}</th>
+                    <th className="pb-2 pr-4 font-medium">{t.admin.confirmedCount}</th>
+                    <th className="pb-2 font-medium">{t.admin.revenueConfirmed}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {tableRows.map((row) => (
+                    <tr key={`${row.treatmentId}-${row.currency}`} className="border-t border-[var(--surface-border)]">
+                      <td className="py-2 pr-4">{row.title}</td>
+                      <td className="py-2 pr-4 tabular-nums">{row.confirmedCount}</td>
+                      <td className="py-2 tabular-nums">
+                        {formatMinorUnits(row.confirmedRevenueMinor, row.currency, moneyLocale)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+          ) : null}
         </div>
-      ) : null}
-
-      {summary && !query.isLoading && !errorMessage ? (
-        <StatisticsTaxPanel
-          taxDraft={taxDraft}
-          onTaxDraft={setTaxDraft}
-          onTaxBlur={persistTaxPercent}
-          revenueByCurrency={summary.revenueByCurrency}
-          moneyLocale={moneyLocale}
-          admin={t.admin}
-          exporting={exporting}
-          canExportVisits={!query.isLoading && Boolean(kpis?.visitCount)}
-          canExportTax={hasConfirmedRevenue}
-          onExportVisits={onExportVisits}
-          onExportTax={onExportTax}
-        />
-      ) : null}
-
-      {showChartsAndTable && summary ? <StatisticsCharts summary={summary} admin={t.admin} /> : null}
-
-      {showChartsAndTable ? (
-        <section className="glass-panel rounded-2xl overflow-x-auto p-5">
-          <h2 className="section-title text-base">{t.admin.byServiceTitle}</h2>
-          <table className="mt-3 w-full text-sm">
-            <thead>
-              <tr className="text-left text-foreground/60">
-                <th className="pb-2 pr-4 font-medium">{t.admin.byServiceTitle}</th>
-                <th className="pb-2 pr-4 font-medium">{t.admin.confirmedCount}</th>
-                <th className="pb-2 font-medium">{t.admin.revenueConfirmed}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {tableRows.map((row) => (
-                <tr key={`${row.treatmentId}-${row.currency}`} className="border-t border-[var(--surface-border)]">
-                  <td className="py-2 pr-4">{row.title}</td>
-                  <td className="py-2 pr-4 tabular-nums">{row.confirmedCount}</td>
-                  <td className="py-2 tabular-nums">
-                    {formatMinorUnits(row.confirmedRevenueMinor, row.currency, moneyLocale)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
       ) : null}
     </div>
   );
+}
+
+function heroKpiTiles(
+  kpis: OverlayKpis,
+  admin: BookslotAdminTranslations,
+  moneyLocale: string,
+): { id: string; label: string; value: string }[] {
+  const labels: Record<StatisticsHeroKpiId, string> = {
+    visits: admin.visitsKpi,
+    revenue: admin.revenueConfirmed,
+    averageTicket: admin.averageTicket,
+    noShow: admin.noShowPct,
+  };
+  const values: Record<StatisticsHeroKpiId, string> = {
+    visits: String(kpis.visitCount),
+    revenue: formatMoneyRows(kpis.revenueByCurrency, (row) => row.confirmedRevenueMinor, moneyLocale),
+    averageTicket: formatMoneyRows(kpis.revenueByCurrency, (row) => row.averageTicketMinor, moneyLocale),
+    noShow: `${kpis.noShowPercent}%`,
+  };
+  return STATISTICS_HERO_KPI_IDS.map((id) => ({ id, label: labels[id], value: values[id] }));
+}
+
+function secondaryKpiTiles(
+  kpis: OverlayKpis,
+  admin: BookslotAdminTranslations,
+): { id: string; label: string; value: string }[] {
+  const labels: Record<StatisticsSecondaryKpiId, string> = {
+    confirmed: admin.confirmedCount,
+    pending: admin.statusPending,
+    cancellation: admin.cancellationPct,
+    newPatrons: admin.newPatrons,
+    returningPatrons: admin.returningPatrons,
+    bookedMinutes: admin.bookedMinutes,
+  };
+  const values: Record<StatisticsSecondaryKpiId, string> = {
+    confirmed: String(kpis.confirmedCount),
+    pending: String(kpis.pendingCount),
+    cancellation: `${kpis.cancellationPercent}%`,
+    newPatrons: String(kpis.newPatronCount),
+    returningPatrons: String(kpis.returningPatronCount),
+    bookedMinutes: String(kpis.bookedMinutesConfirmed),
+  };
+  return STATISTICS_SECONDARY_KPI_IDS.map((id) => ({ id, label: labels[id], value: values[id] }));
 }
 
 function serviceTableRows(rows: StatisticsByServiceDto[], serviceId: string): StatisticsByServiceDto[] {
   if (!serviceId) return rows;
   return rows.filter((row) => row.treatmentId === serviceId);
-}
-
-function KpiCard({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="glass-panel rounded-2xl p-5">
-      <p className="text-sm text-foreground/60">{label}</p>
-      <p className="mt-1 text-lg font-semibold tabular-nums">{value}</p>
-    </div>
-  );
 }
 
 function formatMoneyRows(
