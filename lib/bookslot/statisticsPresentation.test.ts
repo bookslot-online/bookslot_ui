@@ -86,6 +86,13 @@ describe("statusPieSlices", () => {
   });
 });
 
+describe("tax field contract", () => {
+  it("documents a text field with a spaced suffix, not a native spinner", () => {
+    expect(bookslotTranslations("en").admin.taxPercentLabel.endsWith("%")).toBe(false);
+    expect(bookslotTranslations("en").admin.taxPercentSuffix).toBe("%");
+  });
+});
+
 describe("tax percent copy", () => {
   it("keeps % out of the label and in the suffix for every locale", () => {
     const locales = ["uk", "en", "cs", "ru", "de", "fr", "es", "pt-BR", "pl"] as const;

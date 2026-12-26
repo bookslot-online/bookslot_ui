@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { StatisticsCharts } from "@/components/admin/statistics/StatisticsCharts";
+import { StatisticsFilterBar } from "@/components/admin/statistics/StatisticsFilterBar";
+import { StatisticsTaxPanel } from "@/components/admin/statistics/StatisticsTaxPanel";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { loadWorkspacePrefs, saveWorkspacePrefs } from "@/lib/admin/workspacePrefs";
 import { isAuthRedirectError } from "@/lib/api";
@@ -18,7 +20,6 @@ import {
 } from "@/lib/bookslot/statisticsApi";
 import {
   clampTaxPercent,
-  estimatedTaxMinor,
   taxSummaryCsv,
   triggerCsvDownload,
   visitLedgerCsv,
@@ -31,19 +32,6 @@ import {
 import { adminNav } from "@/lib/i18n/adminNav";
 import { intlLocale } from "@/lib/i18n/bookslotTranslations";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
-
-const PERIOD_PRESETS: { id: StatisticsPeriodPreset; labelKey: keyof ReturnType<typeof useBookslotTranslation>["admin"] }[] =
-  [
-    { id: "this_month", labelKey: "thisMonth" },
-    { id: "last_month", labelKey: "lastMonth" },
-    { id: "this_quarter", labelKey: "thisQuarter" },
-    { id: "last_quarter", labelKey: "lastQuarter" },
-    { id: "this_year", labelKey: "thisYear" },
-    { id: "last_year", labelKey: "lastYear" },
-    { id: "custom", labelKey: "customPeriod" },
-  ];
-
-const STATUS_OPTIONS: StatisticsStatusFilter[] = ["ALL", "CONFIRMED", "PENDING", "CANCELLED", "NO_SHOW"];
 
 export function AdminStatistics() {
   const workspaceId = useSyncExternalStore(subscribeSessionUser, currentAdminWorkspaceId, () => "");
@@ -146,74 +134,20 @@ export function AdminStatistics() {
     <div className="mx-auto max-w-5xl space-y-4">
       <h1 className="section-title hidden md:block">{title}</h1>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-        <div className="control-pill">
-          {PERIOD_PRESETS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              data-active={preset === item.id ? "true" : "false"}
-              className="focus-ring"
-              onClick={() => setPreset(item.id)}
-            >
-              {t.admin[item.labelKey]}
-            </button>
-          ))}
-        </div>
-        {preset === "custom" ? (
-          <div className="flex flex-wrap items-center gap-2">
-            <label className="text-sm text-foreground/70">
-              {t.admin.periodFrom}
-              <input
-                type="date"
-                className="field-control mt-1"
-                value={customFrom}
-                onChange={(e) => setCustomFrom(e.target.value)}
-              />
-            </label>
-            <label className="text-sm text-foreground/70">
-              {t.admin.periodTo}
-              <input
-                type="date"
-                className="field-control mt-1"
-                value={customTo}
-                onChange={(e) => setCustomTo(e.target.value)}
-              />
-            </label>
-          </div>
-        ) : null}
-        <label className="text-sm text-foreground/70">
-          {t.admin.status}
-          <select
-            className="field-control mt-1"
-            value={status}
-            onChange={(e) => setStatus(e.target.value as StatisticsStatusFilter)}
-          >
-            {STATUS_OPTIONS.map((value) => (
-              <option key={value} value={value}>
-                {statusLabel(value, t.admin)}
-              </option>
-            ))}
-          </select>
-        </label>
-        {summary ? (
-          <label className="text-sm text-foreground/70">
-            {t.admin.byServiceTitle}
-            <select
-              className="field-control mt-1"
-              value={serviceId}
-              onChange={(e) => setServiceId(e.target.value)}
-            >
-              <option value="">{t.admin.allServices}</option>
-              {uniqueServices(summary.byService).map((row) => (
-                <option key={row.treatmentId} value={row.treatmentId}>
-                  {row.title}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : null}
-      </div>
+      <StatisticsFilterBar
+        preset={preset}
+        onPreset={setPreset}
+        customFrom={customFrom}
+        customTo={customTo}
+        onCustomFrom={setCustomFrom}
+        onCustomTo={setCustomTo}
+        status={status}
+        onStatus={setStatus}
+        serviceId={serviceId}
+        onServiceId={setServiceId}
+        serviceRows={summary?.byService ?? []}
+        admin={t.admin}
+      />
 
       {query.isLoading ? <p className="text-sm text-foreground/60">{t.common.loading}</p> : null}
       {errorMessage ? <p className="text-sm text-red-600">{errorMessage}</p> : null}
@@ -242,35 +176,19 @@ export function AdminStatistics() {
       ) : null}
 
       {summary && !query.isLoading && !errorMessage ? (
-        <section className="glass-panel rounded-2xl p-5 space-y-3">
-          <h2 className="text-base font-semibold tracking-tight">{t.admin.taxPeriodTitle}</h2>
-          <label className="block text-sm text-foreground/70">
-            {t.admin.taxPercentLabel}
-            <input
-              type="number"
-              className="field-control mt-1 max-w-32"
-              min={0}
-              max={100}
-              step={0.1}
-              value={taxDraft}
-              onChange={(e) => setTaxDraft(e.target.value)}
-              onBlur={persistTaxPercent}
-            />
-          </label>
-          <div className="space-y-1 text-sm">
-            {summary.revenueByCurrency.length === 0 ? (
-              <p>{t.admin.estimatedTaxLabel}: {formatMinorUnits(0, undefined, moneyLocale)}</p>
-            ) : (
-              summary.revenueByCurrency.map((row) => (
-                <p key={row.currency}>
-                  {t.admin.estimatedTaxLabel} ({row.currency}):{" "}
-                  {formatMinorUnits(estimatedTaxMinor(row.confirmedRevenueMinor, taxPercent), row.currency, moneyLocale)}
-                </p>
-              ))
-            )}
-          </div>
-          <p className="text-sm text-foreground/60">{t.admin.taxDisclaimer}</p>
-        </section>
+        <StatisticsTaxPanel
+          taxDraft={taxDraft}
+          onTaxDraft={setTaxDraft}
+          onTaxBlur={persistTaxPercent}
+          revenueByCurrency={summary.revenueByCurrency}
+          moneyLocale={moneyLocale}
+          admin={t.admin}
+          exporting={exporting}
+          canExportVisits={!query.isLoading && Boolean(kpis?.visitCount)}
+          canExportTax={hasConfirmedRevenue}
+          onExportVisits={onExportVisits}
+          onExportTax={onExportTax}
+        />
       ) : null}
 
       {showChartsAndTable && summary ? <StatisticsCharts summary={summary} admin={t.admin} /> : null}
@@ -300,38 +218,8 @@ export function AdminStatistics() {
           </table>
         </section>
       ) : null}
-
-      {summary && !query.isLoading && !errorMessage ? (
-        <div className="flex flex-wrap gap-3">
-          <button
-            type="button"
-            className="btn-primary"
-            disabled={exporting || query.isLoading || !kpis?.visitCount}
-            onClick={onExportVisits}
-          >
-            {t.admin.exportVisits}
-          </button>
-          <button
-            type="button"
-            className="btn-primary"
-            disabled={!hasConfirmedRevenue}
-            onClick={onExportTax}
-          >
-            {t.admin.exportTax}
-          </button>
-        </div>
-      ) : null}
     </div>
   );
-}
-
-function uniqueServices(rows: StatisticsByServiceDto[]): StatisticsByServiceDto[] {
-  const seen = new Set<string>();
-  return rows.filter((row) => {
-    if (seen.has(row.treatmentId)) return false;
-    seen.add(row.treatmentId);
-    return true;
-  });
 }
 
 function serviceTableRows(rows: StatisticsByServiceDto[], serviceId: string): StatisticsByServiceDto[] {
@@ -355,17 +243,6 @@ function formatMoneyRows(
 ): string {
   if (rows.length === 0) return "0";
   return rows.map((row) => formatMinorUnits(pick(row), row.currency, locale)).join(" · ");
-}
-
-function statusLabel(
-  status: StatisticsStatusFilter,
-  admin: ReturnType<typeof useBookslotTranslation>["admin"],
-): string {
-  if (status === "ALL") return admin.statusAllVisits;
-  if (status === "CONFIRMED") return admin.statusConfirmed;
-  if (status === "PENDING") return admin.statusPending;
-  if (status === "CANCELLED") return admin.statusCancelled;
-  return admin.statusNoShow;
 }
 
 function mapStatisticsError(

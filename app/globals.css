@@ -3407,3 +3407,12 @@ html.light input[type="number"]::-webkit-outer-spin-button {
     animation: none;
   }
 }
+
+.field-control-no-spin::-webkit-outer-spin-button,
+.field-control-no-spin::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
+}
+.field-control-no-spin {
+  appearance: textfield;
+}
