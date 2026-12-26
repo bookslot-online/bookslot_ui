@@ -1,18 +1,6 @@
-export type StatisticsExportRowDto = {
-  id: string;
-  startsAt: string;
-  localDate: string;
-  localTime: string;
-  status: string;
-  guestGivenName: string;
-  guestFamilyName: string;
-  guestPhone: string;
-  treatmentTitle: string;
-  treatmentId: string;
-  durationMinutes: number;
-  priceMinorUnits: number;
-  currency: string;
-};
+import type { StatisticsExportRowDto } from "./statisticsApi";
+
+export type { StatisticsExportRowDto };
 
 const VISIT_LEDGER_HEADERS = [
   "id",

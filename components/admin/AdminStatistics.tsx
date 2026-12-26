@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { StatisticsCharts } from "@/components/admin/statistics/StatisticsCharts";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { loadWorkspacePrefs, saveWorkspacePrefs } from "@/lib/admin/workspacePrefs";
 import { isAuthRedirectError } from "@/lib/api";
@@ -9,11 +10,13 @@ import { useAdminStatistics } from "@/lib/bookslot/hooks/useAdminStatistics";
 import { useAdminWorkspace } from "@/lib/bookslot/hooks/useAdminWorkspace";
 import { formatMinorUnits } from "@/lib/bookslot/localized";
 import {
+  fetchStatisticsExport,
   overlayKpis,
+  type StatisticsByServiceDto,
   type StatisticsRevenueByCurrencyDto,
   type StatisticsStatusFilter,
 } from "@/lib/bookslot/statisticsApi";
-import { clampTaxPercent, estimatedTaxMinor } from "@/lib/bookslot/statisticsCsv";
+import { clampTaxPercent, estimatedTaxMinor, taxSummaryCsv, visitLedgerCsv } from "@/lib/bookslot/statisticsCsv";
 import {
   isStatisticsRangeLegal,
   resolveStatisticsPeriod,
@@ -52,6 +55,8 @@ export function AdminStatistics() {
   const [status, setStatus] = useState<StatisticsStatusFilter>("ALL");
   const [serviceId, setServiceId] = useState("");
   const [taxDraft, setTaxDraft] = useState("0");
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
 
   useEffect(() => {
     const month = resolveStatisticsPeriod("this_month", timeZone, new Date());
@@ -95,6 +100,41 @@ export function AdminStatistics() {
   }
 
   const taxPercent = clampTaxPercent(taxDraft);
+  const hasConfirmedRevenue = Boolean(
+    summary?.revenueByCurrency.some((row) => row.confirmedRevenueMinor > 0),
+  );
+  const tableRows = serviceTableRows(summary?.byService ?? [], serviceId);
+  const showChartsAndTable = Boolean(summary && summary.visitCount > 0 && !query.isLoading && !errorMessage);
+
+  async function onExportVisits() {
+    if (!workspaceId || !fromIso || !toIso) return;
+    setExporting(true);
+    setExportError(null);
+    try {
+      const rows = await fetchStatisticsExport(workspaceId, fromIso, toIso, status);
+      const sliced = serviceId ? rows.filter((row) => row.treatmentId === serviceId) : rows;
+      downloadCsv(`bookslot-visits-${range.fromDate}-${range.toDate}.csv`, visitLedgerCsv(sliced));
+    } catch (error) {
+      if (!isAuthRedirectError(error)) {
+        setExportError(t.admin.statisticsError);
+      }
+    } finally {
+      setExporting(false);
+    }
+  }
+
+  function onExportTax() {
+    if (!summary) return;
+    downloadCsv(
+      `bookslot-tax-${range.fromDate}-${range.toDate}.csv`,
+      taxSummaryCsv({
+        fromDate: range.fromDate,
+        toDate: range.toDate,
+        taxPercent,
+        revenueByCurrency: summary.revenueByCurrency,
+      }),
+    );
+  }
 
   return (
     <div className="mx-auto max-w-5xl space-y-4">
@@ -150,7 +190,7 @@ export function AdminStatistics() {
             ))}
           </select>
         </label>
-        {summary?.byService.length ? (
+        {summary ? (
           <label className="text-sm text-foreground/70">
             {t.admin.byServiceTitle}
             <select
@@ -159,8 +199,8 @@ export function AdminStatistics() {
               onChange={(e) => setServiceId(e.target.value)}
             >
               <option value="">{t.admin.allServices}</option>
-              {summary.byService.map((row) => (
-                <option key={`${row.treatmentId}-${row.currency}`} value={row.treatmentId}>
+              {uniqueServices(summary.byService).map((row) => (
+                <option key={row.treatmentId} value={row.treatmentId}>
                   {row.title}
                 </option>
               ))}
@@ -171,6 +211,7 @@ export function AdminStatistics() {
 
       {query.isLoading ? <p className="text-sm text-foreground/60">{t.common.loading}</p> : null}
       {errorMessage ? <p className="text-sm text-red-600">{errorMessage}</p> : null}
+      {exportError ? <p className="text-sm text-red-600">{exportError}</p> : null}
       {empty ? <p className="text-sm text-foreground/60">{t.admin.noReservations}</p> : null}
 
       {kpis && !query.isLoading && !errorMessage ? (
@@ -187,6 +228,9 @@ export function AdminStatistics() {
           />
           <KpiCard label={t.admin.noShowPct} value={`${kpis.noShowPercent}%`} />
           <KpiCard label={t.admin.cancellationPct} value={`${kpis.cancellationPercent}%`} />
+          <KpiCard label={t.admin.newPatrons} value={String(kpis.newPatronCount)} />
+          <KpiCard label={t.admin.returningPatrons} value={String(kpis.returningPatronCount)} />
+          <KpiCard label={t.admin.bookedMinutes} value={String(kpis.bookedMinutesConfirmed)} />
         </div>
       ) : null}
 
@@ -221,8 +265,81 @@ export function AdminStatistics() {
           <p className="text-sm text-foreground/60">{t.admin.taxDisclaimer}</p>
         </section>
       ) : null}
+
+      {showChartsAndTable && summary ? <StatisticsCharts summary={summary} admin={t.admin} /> : null}
+
+      {showChartsAndTable ? (
+        <section className="glass-panel rounded-2xl overflow-x-auto p-5">
+          <h2 className="section-title text-base">{t.admin.byServiceTitle}</h2>
+          <table className="mt-3 w-full text-sm">
+            <thead>
+              <tr className="text-left text-foreground/60">
+                <th className="pb-2 pr-4 font-medium">{t.admin.byServiceTitle}</th>
+                <th className="pb-2 pr-4 font-medium">{t.admin.confirmedCount}</th>
+                <th className="pb-2 font-medium">{t.admin.revenueConfirmed}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {tableRows.map((row) => (
+                <tr key={`${row.treatmentId}-${row.currency}`} className="border-t border-[var(--surface-border)]">
+                  <td className="py-2 pr-4">{row.title}</td>
+                  <td className="py-2 pr-4 tabular-nums">{row.confirmedCount}</td>
+                  <td className="py-2 tabular-nums">
+                    {formatMinorUnits(row.confirmedRevenueMinor, row.currency, moneyLocale)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      ) : null}
+
+      {summary && !query.isLoading && !errorMessage ? (
+        <div className="flex flex-wrap gap-3">
+          <button
+            type="button"
+            className="btn-primary"
+            disabled={exporting || query.isLoading || !kpis?.visitCount}
+            onClick={onExportVisits}
+          >
+            {t.admin.exportVisits}
+          </button>
+          <button
+            type="button"
+            className="btn-primary"
+            disabled={!hasConfirmedRevenue}
+            onClick={onExportTax}
+          >
+            {t.admin.exportTax}
+          </button>
+        </div>
+      ) : null}
     </div>
   );
+}
+
+function downloadCsv(filename: string, contents: string) {
+  const blob = new Blob([contents], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function uniqueServices(rows: StatisticsByServiceDto[]): StatisticsByServiceDto[] {
+  const seen = new Set<string>();
+  return rows.filter((row) => {
+    if (seen.has(row.treatmentId)) return false;
+    seen.add(row.treatmentId);
+    return true;
+  });
+}
+
+function serviceTableRows(rows: StatisticsByServiceDto[], serviceId: string): StatisticsByServiceDto[] {
+  if (!serviceId) return rows;
+  return rows.filter((row) => row.treatmentId === serviceId);
 }
 
 function KpiCard({ label, value }: { label: string; value: string }) {

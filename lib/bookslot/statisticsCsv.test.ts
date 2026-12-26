@@ -57,4 +57,42 @@ describe("builders", () => {
     expect(tax).toContain("periodFrom,periodTo,confirmedCount,revenueMinor,currency,taxPercent,estimatedTaxMinor");
     expect(tax).toContain("500");
   });
+
+  it("visitLedgerCsv can be prefiltered by treatmentId", () => {
+    const rows = [
+      {
+        id: "1",
+        startsAt: "2026-12-02T10:00:00Z",
+        localDate: "2026-12-02",
+        localTime: "12:00",
+        status: "CONFIRMED",
+        guestGivenName: "Olena",
+        guestFamilyName: "Koval",
+        guestPhone: "+380",
+        treatmentTitle: "Cut",
+        treatmentId: "t1",
+        durationMinutes: 60,
+        priceMinorUnits: 45000,
+        currency: "UAH",
+      },
+      {
+        id: "2",
+        startsAt: "2026-12-03T10:00:00Z",
+        localDate: "2026-12-03",
+        localTime: "13:00",
+        status: "CONFIRMED",
+        guestGivenName: "Ivan",
+        guestFamilyName: "Petrenko",
+        guestPhone: "+381",
+        treatmentTitle: "Color",
+        treatmentId: "t2",
+        durationMinutes: 90,
+        priceMinorUnits: 80000,
+        currency: "UAH",
+      },
+    ];
+    const filtered = rows.filter((r) => r.treatmentId === "t1");
+    expect(visitLedgerCsv(filtered)).toContain("t1");
+    expect(visitLedgerCsv(filtered)).not.toContain("t2");
+  });
 });
