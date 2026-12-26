@@ -4,6 +4,7 @@ import type { AppLocale } from "./locales";
 
 const MVP_HREFS = [
   "/admin/calendar",
+  "/admin/statistics",
   "/admin/services",
   "/admin/opening-hours",
   "/admin/settings/site",
@@ -96,5 +97,21 @@ describe("adminNav", () => {
     const billing = items.find((item) => item.href === "/admin/billing");
     expect(billing?.group).toBe(account?.group);
     expect(billing?.label).toBe("Billing");
+  });
+
+  it("places Statistics immediately after Calendar in the same group", () => {
+    const items = adminNav("en");
+    const hrefs = items.map((item) => item.href);
+    expect(hrefs.indexOf("/admin/statistics")).toBe(hrefs.indexOf("/admin/calendar") + 1);
+    expect(items.find((item) => item.href === "/admin/statistics")?.group).toBe("Bookings");
+    expect(items.find((item) => item.href === "/admin/statistics")?.label).toBe("Statistics");
+    expect(adminNav("uk").find((item) => item.href === "/admin/statistics")?.label).toBe("Статистика");
+    expect(adminNav("cs").find((item) => item.href === "/admin/statistics")?.label).toBe("Statistiky");
+    expect(adminNav("de").find((item) => item.href === "/admin/statistics")?.label).toBe("Statistik");
+    expect(adminNav("fr").find((item) => item.href === "/admin/statistics")?.label).toBe("Statistiques");
+    expect(adminNav("es").find((item) => item.href === "/admin/statistics")?.label).toBe("Estadísticas");
+    expect(adminNav("pt-BR").find((item) => item.href === "/admin/statistics")?.label).toBe("Estatísticas");
+    expect(adminNav("pl").find((item) => item.href === "/admin/statistics")?.label).toBe("Statystyki");
+    expect(adminNav("ru").find((item) => item.href === "/admin/statistics")?.label).toBe("Статистика");
   });
 });
