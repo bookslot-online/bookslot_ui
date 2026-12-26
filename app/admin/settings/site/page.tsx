@@ -31,6 +31,8 @@ import { isHeroVideo } from "@/lib/bookslot/assetUrl";
 import { SalonBrandThemeFieldset } from "@/components/theme/SalonBrandThemeFieldset";
 import { CheckboxField } from "@/components/ui/Checkbox";
 import { SiteProfileSaveBar } from "@/components/admin/SiteProfileSaveBar";
+import { StudioBookingShare } from "@/components/admin/StudioBookingShare";
+import { bookingSiteUrl } from "@/lib/bookslot/bookingSiteUrl";
 import { SiteProfileSectionNav } from "@/components/admin/SiteProfileSectionNav";
 import { UnsavedChangesDialog } from "@/components/admin/UnsavedChangesDialog";
 import { useUnsavedNavigationGuard } from "@/components/admin/useUnsavedNavigationGuard";
@@ -1109,14 +1111,24 @@ export default function AdminSiteSettingsPage() {
         </fieldset>
         </SettingsSection>
         <SettingsSection id="site-booking" title={t.admin.siteSectionBooking} hint={t.admin.currencyHint}>
-          <label className="block text-sm">
-            {t.admin.currency}
-            <CurrencySelect
-              className="field-control field-control-select mt-1"
-              value={currency}
-              onChange={setCurrency}
-            />
-          </label>
+          <div className="space-y-5">
+            <label className="block text-sm">
+              {t.admin.currency}
+              <CurrencySelect
+                className="field-control field-control-select mt-1"
+                value={currency}
+                onChange={setCurrency}
+              />
+            </label>
+            {hostLabel ? (
+              <StudioBookingShare
+                url={bookingSiteUrl(hostLabel)}
+                title={t.admin.integrationsBookingUrl}
+                hint={t.admin.studioBookingQrHint}
+                copyLabel={t.admin.integrationsCopy}
+              />
+            ) : null}
+          </div>
         </SettingsSection>
       </form>
         <SiteProfileSaveBar

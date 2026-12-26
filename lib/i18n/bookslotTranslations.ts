@@ -368,6 +368,7 @@ export type BookslotAdminTranslations = {
   integrationsGoogleError: string;
   integrationsCopy: string;
   integrationsBookingUrl: string;
+  studioBookingQrHint: string;
 };
 
 export type BookslotAccountTranslations = {
@@ -864,6 +865,7 @@ const adminCs: BookslotAdminTranslations = {
   integrationsGoogleError: "Google Kalendář se nepodařilo připojit. Zkuste to znovu.",
   integrationsCopy: "Kopírovat",
   integrationsBookingUrl: "URL pro rezervaci",
+  studioBookingQrHint: "Hosté naskenují kód a otevřou váš rezervační web.",
 };
 
 const adminEn: BookslotAdminTranslations = {
@@ -1242,6 +1244,7 @@ const adminEn: BookslotAdminTranslations = {
   integrationsGoogleError: "Google Calendar could not connect. Try again.",
   integrationsCopy: "Copy",
   integrationsBookingUrl: "Booking URL",
+  studioBookingQrHint: "Guests scan this to open your public booking site.",
 };
 
 const adminUk: BookslotAdminTranslations = {
@@ -1620,6 +1623,7 @@ const adminUk: BookslotAdminTranslations = {
   integrationsGoogleError: "Не вдалося підключити Google Календар. Спробуйте ще раз.",
   integrationsCopy: "Копіювати",
   integrationsBookingUrl: "URL для бронювання",
+  studioBookingQrHint: "Клієнти сканують код, щоб відкрити ваш сайт бронювання.",
 };
 
 const adminRu: BookslotAdminTranslations = {
@@ -1998,6 +2002,7 @@ const adminRu: BookslotAdminTranslations = {
   integrationsGoogleError: "Не удалось подключить Google Календарь. Попробуйте ещё раз.",
   integrationsCopy: "Копировать",
   integrationsBookingUrl: "URL для бронирования",
+  studioBookingQrHint: "Клиенты сканируют код, чтобы открыть сайт записи.",
 };
 
 const adminDe: BookslotAdminTranslations = {
@@ -2376,6 +2381,7 @@ const adminDe: BookslotAdminTranslations = {
   integrationsGoogleError: "Google Kalender konnte nicht verbunden werden. Bitte erneut versuchen.",
   integrationsCopy: "Kopieren",
   integrationsBookingUrl: "Buchungs-URL",
+  studioBookingQrHint: "Gäste scannen den Code und öffnen Ihre Buchungsseite.",
 };
 
 const adminFr: BookslotAdminTranslations = {
@@ -2754,6 +2760,7 @@ const adminFr: BookslotAdminTranslations = {
   integrationsGoogleError: "Impossible de connecter Google Agenda. Réessayez.",
   integrationsCopy: "Copier",
   integrationsBookingUrl: "URL de réservation",
+  studioBookingQrHint: "Les clients scannent le code pour ouvrir votre site de réservation.",
 };
 
 const accountEn: BookslotAccountTranslations = {
@@ -3452,6 +3459,7 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
       integrationsGoogleError: "No se pudo conectar Google Calendar. Inténtalo de nuevo.",
       integrationsCopy: "Copiar",
       integrationsBookingUrl: "URL de reserva",
+      studioBookingQrHint: "Los clientes escanean el código para abrir tu sitio de reservas.",
       pricingModeFixed: "Precio fijo",
       pricingModeHourly: "Tarifa por hora",
       pricePerHour: "Precio por hora",
@@ -3533,6 +3541,7 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
       integrationsGoogleError: "Não foi possível conectar o Google Agenda. Tente de novo.",
       integrationsCopy: "Copiar",
       integrationsBookingUrl: "URL de agendamento",
+      studioBookingQrHint: "Os clientes escaneiam o código para abrir seu site de reservas.",
       pricingModeFixed: "Preço fixo",
       pricingModeHourly: "Valor por hora",
       pricePerHour: "Preço por hora",
@@ -3614,6 +3623,7 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
       integrationsGoogleError: "Nie udało się połączyć Kalendarza Google. Spróbuj ponownie.",
       integrationsCopy: "Kopiuj",
       integrationsBookingUrl: "URL rezerwacji",
+      studioBookingQrHint: "Goście skanują kod, aby otworzyć Twoją stronę rezerwacji.",
       pricingModeFixed: "Cena stała",
       pricingModeHourly: "Stawka godzinowa",
       pricePerHour: "Cena za godzinę",
