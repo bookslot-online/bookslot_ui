@@ -96,6 +96,7 @@ describe("weekdayChartPoints", () => {
     expect(points[2]?.count).toBe(2);
     expect(isTimeSeriesEmpty(points)).toBe(false);
     expect(isTimeSeriesEmpty(weekdayChartPoints([0, 0, 0, 0, 0, 0, 0], ["Mon"]))).toBe(true);
+    expect(weekdayChartPoints(Array(7).fill(1), en.weekdaysShort)).toHaveLength(7);
   });
 });
 

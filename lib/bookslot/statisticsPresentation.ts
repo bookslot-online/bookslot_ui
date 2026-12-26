@@ -90,7 +90,7 @@ export function isTimeSeriesEmpty(points: Array<{ count: number }>): boolean {
   return points.length === 0 || points.every((point) => point.count === 0);
 }
 
-export function weekdayChartPoints(byWeekday: number[], labels: string[]): StatisticsChartPoint[] {
+export function weekdayChartPoints(byWeekday: number[], labels: readonly string[]): StatisticsChartPoint[] {
   return labels.map((label, index) => ({
     key: String(index),
     label,
