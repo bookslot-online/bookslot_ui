@@ -26,8 +26,10 @@ export type WorkspaceAdminDto = {
   heroHintByLocale?: Record<string, string>;
   heroKickerEnabled?: boolean;
   heroHintEnabled?: boolean;
+  heroTaglineEnabled?: boolean;
   aboutByLocale: Record<string, string>;
   city?: string;
+  cityByLocale?: Record<string, string>;
   addressLine?: string;
   mapsPlaceId?: string;
   phoneE164?: string;

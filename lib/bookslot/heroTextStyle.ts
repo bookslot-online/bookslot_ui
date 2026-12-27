@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { pickLocaleOverride, pickOwnerText } from "@/lib/bookslot/localized";
 import { accentForeground, normalizeHex } from "@/lib/theme/salonAccent";
 
 export const HERO_TEXT_MODES = ["nothing", "glass", "clear", "plaque"] as const;
@@ -35,15 +36,40 @@ export function normalizeHeroTextSize(value?: string | null): HeroTextSize {
   return isHeroTextSize(value) ? value : "m";
 }
 
-/** Checkbox off hides the line; empty owner copy stays blank (fallback unused). */
+/** Checkbox off hides the line; empty owner copy stays blank; missing override uses fallback. */
 export function resolveOptionalHeroLine(
   enabled: boolean | undefined | null,
   override: string | undefined,
   fallback: string,
 ): string {
   if (enabled === false) return "";
-  const text = (override ?? "").trim();
-  return text;
+  if (override === undefined) return fallback.trim();
+  return override.trim();
+}
+
+export function resolveOptionalLocalizedHeroLine(
+  enabled: boolean | undefined | null,
+  map: Record<string, string> | undefined,
+  locale: string,
+  fallback: string,
+): string {
+  return resolveOptionalHeroLine(enabled, pickLocaleOverride(map, locale), fallback);
+}
+
+export function resolveVisitorHeroTitle(map: Record<string, string> | undefined, locale: string): string {
+  const override = pickLocaleOverride(map, locale);
+  if (override !== undefined) return override;
+  return pickOwnerText(map).trim();
+}
+
+export function resolveVisitorHeroCity(
+  map: Record<string, string> | undefined,
+  legacyCity: string | undefined,
+  locale: string,
+): string {
+  const override = pickLocaleOverride(map, locale);
+  if (override !== undefined) return override;
+  return (legacyCity ?? "").trim();
 }
 
 export function defaultHeroTextColor(_mode: HeroTextMode = "glass"): string {

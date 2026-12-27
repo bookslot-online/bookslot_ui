@@ -6,6 +6,9 @@ import {
   normalizeHeroTextMode,
   normalizeHeroTextSize,
   resolveOptionalHeroLine,
+  resolveOptionalLocalizedHeroLine,
+  resolveVisitorHeroCity,
+  resolveVisitorHeroTitle,
 } from "./heroTextStyle";
 
 describe("heroTextStyle", () => {
@@ -42,5 +45,22 @@ describe("heroTextStyle", () => {
     expect(resolveOptionalHeroLine(undefined, "", "Fallback")).toBe("");
     expect(resolveOptionalHeroLine(false, "Premium studio", "Fallback")).toBe("");
     expect(resolveOptionalHeroLine(true, "Custom", "Fallback")).toBe("Custom");
+  });
+
+  it("does not show another locale's owner hint", () => {
+    const map = { cs: "Vyberte službu, čas a potvrďte – trvá to zhruba minutu." };
+    expect(resolveOptionalLocalizedHeroLine(true, map, "uk", "Оберіть послугу")).toBe("Оберіть послугу");
+    expect(resolveOptionalLocalizedHeroLine(true, map, "cs", "Fallback")).toBe(map.cs);
+    expect(resolveOptionalLocalizedHeroLine(true, {}, "uk", "Оберіть послугу")).toBe("Оберіть послугу");
+    expect(resolveOptionalLocalizedHeroLine(true, { uk: "" }, "uk", "Оберіть послугу")).toBe("");
+    expect(resolveOptionalLocalizedHeroLine(false, map, "uk", "Оберіть послугу")).toBe("");
+  });
+
+  it("resolves title and city without borrowing", () => {
+    expect(resolveVisitorHeroTitle({ cs: "Kadeřnictví Praha" }, "uk")).toBe("Kadeřnictví Praha");
+    expect(resolveVisitorHeroTitle({ uk: "Перукарня Прага", cs: "Kadeřnictví Praha" }, "uk")).toBe("Перукарня Прага");
+    expect(resolveVisitorHeroCity({ cs: "Hlavní město Praha" }, "Praha", "uk")).toBe("Praha");
+    expect(resolveVisitorHeroCity({ uk: "Прага", cs: "Hlavní město Praha" }, "Praha", "uk")).toBe("Прага");
+    expect(resolveVisitorHeroCity({ uk: "" }, "Praha", "uk")).toBe("");
   });
 });
