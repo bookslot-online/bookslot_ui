@@ -167,6 +167,7 @@ export type OnboardingCopy = {
   socialsHint: string;
   socialsRequired: string;
   instagram: string;
+  threads: string;
   facebook: string;
   tiktok: string;
   youtube: string;
@@ -175,6 +176,7 @@ export type OnboardingCopy = {
   x: string;
   whatsapp: string;
   instagramPlaceholder: string;
+  threadsPlaceholder: string;
   facebookPlaceholder: string;
   tiktokPlaceholder: string;
   youtubePlaceholder: string;
@@ -377,6 +379,7 @@ const en: OnboardingCopy = {
   socialsHint: "Optional. Whatever you fill in appears on the contact card.",
   socialsRequired: "Add your Instagram handle.",
   instagram: "Instagram",
+  threads: "Threads",
   facebook: "Facebook",
   tiktok: "TikTok",
   youtube: "YouTube",
@@ -385,6 +388,7 @@ const en: OnboardingCopy = {
   x: "X",
   whatsapp: "WhatsApp",
   instagramPlaceholder: "handle without @",
+  threadsPlaceholder: "handle without @",
   facebookPlaceholder: "page name or full link",
   tiktokPlaceholder: "handle without @",
   youtubePlaceholder: "handle without @",
@@ -594,6 +598,7 @@ const uk: OnboardingCopy = {
   socialsHint: "Необов’язково. Заповнені мережі з’являться в контактах на сайті.",
   socialsRequired: "Вкажіть нік Instagram.",
   instagram: "Instagram",
+  threads: "Threads",
   facebook: "Facebook",
   tiktok: "TikTok",
   youtube: "YouTube",
@@ -602,6 +607,7 @@ const uk: OnboardingCopy = {
   x: "X",
   whatsapp: "WhatsApp",
   instagramPlaceholder: "нік без @",
+  threadsPlaceholder: "нік без @",
   facebookPlaceholder: "назва сторінки або повне посилання",
   tiktokPlaceholder: "нік без @",
   youtubePlaceholder: "нік без @",
@@ -811,6 +817,7 @@ const ru: OnboardingCopy = {
   socialsHint: "Необязательно. Заполненные сети появятся в контактах на сайте.",
   socialsRequired: "Укажите ник Instagram.",
   instagram: "Instagram",
+  threads: "Threads",
   facebook: "Facebook",
   tiktok: "TikTok",
   youtube: "YouTube",
@@ -819,6 +826,7 @@ const ru: OnboardingCopy = {
   x: "X",
   whatsapp: "WhatsApp",
   instagramPlaceholder: "ник без @",
+  threadsPlaceholder: "ник без @",
   facebookPlaceholder: "название страницы или полная ссылка",
   tiktokPlaceholder: "ник без @",
   youtubePlaceholder: "ник без @",
@@ -1050,6 +1058,7 @@ const cs: OnboardingCopy = {
   socialsHint: "Nepovinné. Vyplněné sítě se objeví v kontaktech na webu.",
   socialsRequired: "Zadejte Instagram.",
   instagram: "Instagram",
+  threads: "Threads",
   facebook: "Facebook",
   tiktok: "TikTok",
   youtube: "YouTube",
@@ -1058,6 +1067,7 @@ const cs: OnboardingCopy = {
   x: "X",
   whatsapp: "WhatsApp",
   instagramPlaceholder: "přezdívka bez @",
+  threadsPlaceholder: "přezdívka bez @",
   facebookPlaceholder: "název stránky nebo celý odkaz",
   tiktokPlaceholder: "přezdívka bez @",
   youtubePlaceholder: "přezdívka bez @",
@@ -1285,6 +1295,7 @@ const pl: OnboardingCopy = {
   socialsHint: "Opcjonalnie. Wypełnione sieci pojawią się w kontaktach na stronie.",
   socialsRequired: "Podaj Instagram.",
   instagram: "Instagram",
+  threads: "Threads",
   facebook: "Facebook",
   tiktok: "TikTok",
   youtube: "YouTube",
@@ -1293,6 +1304,7 @@ const pl: OnboardingCopy = {
   x: "X",
   whatsapp: "WhatsApp",
   instagramPlaceholder: "nick bez @",
+  threadsPlaceholder: "nick bez @",
   facebookPlaceholder: "nazwa strony albo pełny link",
   tiktokPlaceholder: "nick bez @",
   youtubePlaceholder: "nick bez @",

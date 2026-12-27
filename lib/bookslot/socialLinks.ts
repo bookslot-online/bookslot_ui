@@ -33,6 +33,10 @@ export function instagramUrl(handle: string | null | undefined): string | null {
   return profileUrl(handle, (id) => `https://www.instagram.com/${id}`);
 }
 
+export function threadsUrl(handle: string | null | undefined): string | null {
+  return profileUrl(handle, (id) => `https://www.threads.net/@${id}`);
+}
+
 export function facebookUrl(handle: string | null | undefined): string | null {
   return profileUrl(handle, (id) => `https://www.facebook.com/${id}`);
 }
@@ -64,6 +68,7 @@ export function whatsappUrl(phone: string | null | undefined): string | null {
 
 export type SalonSocialId =
   | "instagram"
+  | "threads"
   | "facebook"
   | "tiktok"
   | "youtube"
@@ -81,6 +86,7 @@ export type SalonSocialLink = {
 
 export type SalonSocialHandles = {
   instagram?: string | null;
+  threads?: string | null;
   facebook?: string | null;
   tiktok?: string | null;
   youtube?: string | null;
@@ -103,6 +109,7 @@ export function salonSocialLinks(handles: SalonSocialHandles): SalonSocialLink[]
     value: string | null;
   }> = [
     { id: "instagram", label: "Instagram", href: instagramUrl(handles.instagram), value: atHandle(handles.instagram) },
+    { id: "threads", label: "Threads", href: threadsUrl(handles.threads), value: atHandle(handles.threads) },
     { id: "facebook", label: "Facebook", href: facebookUrl(handles.facebook), value: normalizeSocialHandle(handles.facebook) || null },
     { id: "tiktok", label: "TikTok", href: tiktokUrl(handles.tiktok), value: atHandle(handles.tiktok) },
     { id: "youtube", label: "YouTube", href: youtubeUrl(handles.youtube), value: atHandle(handles.youtube) },

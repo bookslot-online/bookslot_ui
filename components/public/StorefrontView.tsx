@@ -153,6 +153,7 @@ export function StorefrontView({
             city={workspace.city}
             mapsPlaceId={workspace.mapsPlaceId}
             instagram={workspace.instagramHandle}
+            threads={workspace.threadsHandle}
             facebook={workspace.facebookHandle}
             tiktok={workspace.tiktokHandle}
             youtube={workspace.youtubeHandle}
@@ -173,6 +174,7 @@ export function StorefrontView({
               </p>
               <SalonSocialLinks
                 instagram={workspace.instagramHandle}
+                threads={workspace.threadsHandle}
                 facebook={workspace.facebookHandle}
                 tiktok={workspace.tiktokHandle}
                 youtube={workspace.youtubeHandle}

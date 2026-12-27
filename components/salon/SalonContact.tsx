@@ -17,6 +17,7 @@ export function SalonContact({
   city,
   mapsPlaceId,
   instagram,
+  threads,
   facebook,
   tiktok,
   youtube,
@@ -32,6 +33,7 @@ export function SalonContact({
   city?: string | null;
   mapsPlaceId?: string | null;
   instagram?: string | null;
+  threads?: string | null;
   facebook?: string | null;
   tiktok?: string | null;
   youtube?: string | null;
@@ -45,7 +47,7 @@ export function SalonContact({
   const t = useBookslotTranslation();
   const blocks = hours ? normalizeWeeklyHours(hours) : [];
   const address = formatSalonAddress(addressLine, city);
-  const socials = salonSocialLinks({ instagram, facebook, tiktok, youtube, pinterest, telegram, x, whatsapp });
+  const socials = salonSocialLinks({ instagram, threads, facebook, tiktok, youtube, pinterest, telegram, x, whatsapp });
 
   return (
     <section id="contact" className="salon-section salon-section-last" aria-labelledby="contact-heading">

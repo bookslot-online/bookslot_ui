@@ -13,6 +13,7 @@ export type StudioProfileDraft = {
   city: string;
   mapsPlaceId: string;
   instagram: string;
+  threads: string;
   facebook: string;
   tiktok: string;
   youtube: string;

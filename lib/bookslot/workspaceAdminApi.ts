@@ -32,6 +32,7 @@ export type WorkspaceAdminDto = {
   mapsPlaceId?: string;
   phoneE164?: string;
   instagramHandle?: string;
+  threadsHandle?: string;
   facebookHandle?: string;
   tiktokHandle?: string;
   youtubeHandle?: string;
