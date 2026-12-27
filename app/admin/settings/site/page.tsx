@@ -737,6 +737,16 @@ export default function AdminSiteSettingsPage() {
             required
           />
         </label>
+        <label className="block text-sm">
+          {t.admin.city}
+          <input
+            form="salon-profile-form"
+            className="field-control mt-1"
+            value={city}
+            onChange={(e) => setCity(e.target.value)}
+            placeholder={t.admin.cityPlaceholder}
+          />
+        </label>
         <div className="block text-sm">
           {t.admin.about}
           <RichTextEditor
