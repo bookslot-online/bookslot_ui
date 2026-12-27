@@ -252,6 +252,7 @@ describe("bookslotTranslations integrations", () => {
     "integrationsCaldavRotate",
     "integrationsCaldavPasswordOnce",
     "integrationsCaldavIosHint",
+    "integrationsTwoWayHint",
     "integrationsGoogleError",
     "integrationsCopy",
     "integrationsBookingUrl",
@@ -265,13 +266,25 @@ describe("bookslotTranslations integrations", () => {
     expect(en.integrationsGoogleConnect).not.toMatch(/Integrace/);
     expect(en.integrationsTitle).not.toBe("Integrace");
     expect(en.integrationsGoogleConnected).toBe("Connected as {email}");
+    expect(en.integrationsTwoWayHint).toBe(
+      "Events you create in the Bookslot calendar become Busy in Bookslot and block online booking. Client visits stay read-only on your phone — changing them there will not change Bookslot.",
+    );
+    expect(en.integrationsTwoWayHint).toContain("Busy");
+    expect(en.integrationsTwoWayHint).toMatch(/read-only on your phone/i);
     expect(bookslotTranslations("uk").admin.integrationsTitle).toBe("Інтеграції");
     expect(bookslotTranslations("cs").admin.integrationsTitle).toBe("Integrace");
+    const ukHint = bookslotTranslations("uk").admin.integrationsTwoWayHint;
+    expect(ukHint).toContain("Busy");
+    expect(ukHint).toMatch(/телефон/);
+    expect(ukHint).toMatch(/читанн|не змін/i);
+    expect(ukHint).not.toBe(en.integrationsTwoWayHint);
   });
 
   it("gives every locale unique Integrations copy", () => {
     const titles = APP_LOCALES.map((locale) => bookslotTranslations(locale).admin.integrationsTitle);
     expect(new Set(titles).size).toBe(APP_LOCALES.length);
+    const hints = APP_LOCALES.map((locale) => bookslotTranslations(locale).admin.integrationsTwoWayHint);
+    expect(new Set(hints).size).toBe(APP_LOCALES.length);
     for (const locale of APP_LOCALES) {
       const admin = bookslotTranslations(locale).admin;
       for (const key of KEYS) {
@@ -280,6 +293,9 @@ describe("bookslotTranslations integrations", () => {
       if (locale !== "en") {
         expect(admin.integrationsGoogleConnect, locale).not.toBe(
           bookslotTranslations("en").admin.integrationsGoogleConnect,
+        );
+        expect(admin.integrationsTwoWayHint, locale).not.toBe(
+          bookslotTranslations("en").admin.integrationsTwoWayHint,
         );
       }
     }
