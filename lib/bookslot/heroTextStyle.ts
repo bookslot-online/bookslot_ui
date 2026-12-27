@@ -47,13 +47,17 @@ export function resolveOptionalHeroLine(
   return override.trim();
 }
 
+/** Checkbox off hides; blank translation slots use the built-in line for this locale. */
 export function resolveOptionalLocalizedHeroLine(
   enabled: boolean | undefined | null,
   map: Record<string, string> | undefined,
   locale: string,
   fallback: string,
 ): string {
-  return resolveOptionalHeroLine(enabled, pickLocaleOverride(map, locale), fallback);
+  if (enabled === false) return "";
+  const override = pickLocaleOverride(map, locale);
+  if (override) return override;
+  return fallback.trim();
 }
 
 export function resolveVisitorHeroTitle(map: Record<string, string> | undefined, locale: string): string {

@@ -42,4 +42,13 @@ describe("storefrontHeroCopy", () => {
     expect(copy.heroKicker).toBe("Преміум-студія");
     expect(copy.flowHint).toBe("Оберіть послугу, час і підтвердіть.");
   });
+
+  it("shows the built-in hint when this locale's override is a blank translation slot", () => {
+    const copy = storefrontHeroCopy(
+      { ...workspace, heroHintByLocale: { uk: "", cs: workspace.heroHintByLocale.cs } },
+      "uk",
+      { flowHint: "Оберіть послугу, час і підтвердіть — хвилина часу.", heroKicker: "Преміум-студія" },
+    );
+    expect(copy.flowHint).toBe("Оберіть послугу, час і підтвердіть — хвилина часу.");
+  });
 });

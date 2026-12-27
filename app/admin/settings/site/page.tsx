@@ -214,7 +214,7 @@ export default function AdminSiteSettingsPage() {
     setTitle(pickLocaleOverride(w.titlesByLocale, locale) ?? pickOwnerText(w.titlesByLocale));
     setTagline(pickLocaleOverride(w.taglineByLocale, locale) ?? "");
     setHeroKicker(pickLocaleOverride(w.heroKickerByLocale, locale) ?? publicCopy.heroKicker);
-    setHeroHint(pickLocaleOverride(w.heroHintByLocale, locale) ?? publicCopy.flowHint);
+    setHeroHint(pickLocaleOverride(w.heroHintByLocale, locale) || publicCopy.flowHint);
     setHeroKickerEnabled(w.heroKickerEnabled === true);
     setHeroHintEnabled(w.heroHintEnabled !== false);
     setHeroTaglineEnabled(w.heroTaglineEnabled !== false);
@@ -248,7 +248,7 @@ export default function AdminSiteSettingsPage() {
         about: pickLocalized(w.aboutByLocale, locale),
         tagline: pickLocaleOverride(w.taglineByLocale, locale) ?? "",
         heroKicker: pickLocaleOverride(w.heroKickerByLocale, locale) ?? publicCopy.heroKicker,
-        heroHint: pickLocaleOverride(w.heroHintByLocale, locale) ?? publicCopy.flowHint,
+        heroHint: pickLocaleOverride(w.heroHintByLocale, locale) || publicCopy.flowHint,
         heroKickerEnabled: w.heroKickerEnabled === true,
         heroHintEnabled: w.heroHintEnabled !== false,
         heroTaglineEnabled: w.heroTaglineEnabled !== false,
@@ -299,7 +299,7 @@ export default function AdminSiteSettingsPage() {
     setTitle(pickLocaleOverride(w.titlesByLocale, locale) ?? pickOwnerText(w.titlesByLocale));
     setTagline(pickLocaleOverride(w.taglineByLocale, locale) ?? "");
     setHeroKicker(pickLocaleOverride(w.heroKickerByLocale, locale) ?? publicCopy.heroKicker);
-    setHeroHint(pickLocaleOverride(w.heroHintByLocale, locale) ?? publicCopy.flowHint);
+    setHeroHint(pickLocaleOverride(w.heroHintByLocale, locale) || publicCopy.flowHint);
     setHeroKickerEnabled(w.heroKickerEnabled === true);
     setHeroHintEnabled(w.heroHintEnabled !== false);
     setHeroTaglineEnabled(w.heroTaglineEnabled !== false);
@@ -850,7 +850,7 @@ export default function AdminSiteSettingsPage() {
                 copy={{
                   ...publicCopy,
                   heroKicker: resolveOptionalHeroLine(heroKickerEnabled, heroKicker, publicCopy.heroKicker),
-                  flowHint: resolveOptionalHeroLine(heroHintEnabled, heroHint, publicCopy.flowHint),
+                  flowHint: resolveOptionalHeroLine(heroHintEnabled, heroHint.trim() || undefined, publicCopy.flowHint),
                 }}
                 textMode={heroTextMode}
                 textSize={heroTextSize}

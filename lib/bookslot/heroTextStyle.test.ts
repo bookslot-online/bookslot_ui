@@ -52,7 +52,7 @@ describe("heroTextStyle", () => {
     expect(resolveOptionalLocalizedHeroLine(true, map, "uk", "Оберіть послугу")).toBe("Оберіть послугу");
     expect(resolveOptionalLocalizedHeroLine(true, map, "cs", "Fallback")).toBe(map.cs);
     expect(resolveOptionalLocalizedHeroLine(true, {}, "uk", "Оберіть послугу")).toBe("Оберіть послугу");
-    expect(resolveOptionalLocalizedHeroLine(true, { uk: "" }, "uk", "Оберіть послугу")).toBe("");
+    expect(resolveOptionalLocalizedHeroLine(true, { uk: "" }, "uk", "Оберіть послугу")).toBe("Оберіть послугу");
     expect(resolveOptionalLocalizedHeroLine(false, map, "uk", "Оберіть послугу")).toBe("");
   });
 
