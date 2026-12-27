@@ -1,5 +1,5 @@
 import path from "node:path";
-import { pickLocalized } from "@/lib/bookslot/localized";
+import { resolveVisitorHeroTitle } from "@/lib/bookslot/heroTextStyle";
 import { accentForeground, normalizeHex } from "@/lib/theme/salonAccent";
 
 const IMAGE_TYPES: Record<string, string> = {
@@ -18,7 +18,7 @@ export function salonTabTitle(
   locale: string,
   hostLabel: string,
 ): string {
-  const name = pickLocalized(titlesByLocale, locale).trim();
+  const name = resolveVisitorHeroTitle(titlesByLocale, locale).trim();
   return name || hostLabel;
 }
 

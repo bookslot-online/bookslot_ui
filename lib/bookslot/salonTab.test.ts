@@ -24,6 +24,10 @@ describe("salon tab title", () => {
     expect(salonTabTitle({ uk: "Оксана", en: "Oksana" }, "en", "oksana")).toBe("Oksana");
     expect(salonTabTitle({ uk: "  " }, "uk", "velvetnails")).toBe("velvetnails");
   });
+
+  it("uses owner salon name when the visitor locale has no title", () => {
+    expect(salonTabTitle({ cs: "Kadeřnictví Praha" }, "uk", "praha")).toBe("Kadeřnictví Praha");
+  });
 });
 
 describe("salon mark", () => {

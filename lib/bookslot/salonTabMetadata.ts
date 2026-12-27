@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { pickLocalized } from "@/lib/bookslot/localized";
+import { resolveOptionalLocalizedHeroLine } from "@/lib/bookslot/heroTextStyle";
 import { resolveSalonAccentHex, workspaceBrandColors } from "@/lib/theme/salonAccent";
 import type { WorkspacePublicDto } from "./types";
 import {
@@ -12,7 +12,12 @@ import {
 /** Tab title, description, and icon links for salon-host SSR (no client JS required). */
 export function salonStorefrontMetadata(workspace: WorkspacePublicDto, locale: string): Metadata {
   const title = salonTabTitle(workspace.titlesByLocale, locale, workspace.hostLabel);
-  const tagline = pickLocalized(workspace.taglineByLocale, locale).trim();
+  const tagline = resolveOptionalLocalizedHeroLine(
+    workspace.heroTaglineEnabled !== false,
+    workspace.taglineByLocale,
+    locale,
+    "",
+  );
   const tabAccent = resolveSalonAccentHex(workspaceBrandColors(workspace), "light");
   const iconVersion = salonIconVersion(
     workspace.logoAssetPath,

@@ -41,4 +41,28 @@ describe("salonStorefrontMetadata", () => {
     const hrefs = iconList.map((i) => (typeof i === "string" ? i : i.url)).join(" ");
     expect(hrefs).toContain(encodeURIComponent("#9a3d4d:K:v7"));
   });
+
+  it("does not put another locale's slogan in the document description", () => {
+    const meta = salonStorefrontMetadata(
+      workspace({
+        titlesByLocale: { cs: "Kadeřnictví Praha" },
+        taglineByLocale: { cs: "Klíd" },
+      }),
+      "uk",
+    );
+    expect(meta.title).toBe("Kadeřnictví Praha");
+    expect(meta.description).toBe("Kadeřnictví Praha");
+  });
+
+  it("hides the slogan in metadata when the hero tagline is disabled", () => {
+    const meta = salonStorefrontMetadata(
+      workspace({
+        titlesByLocale: { uk: "Katka Nails" },
+        taglineByLocale: { uk: "Pro nails" },
+        heroTaglineEnabled: false,
+      }),
+      "uk",
+    );
+    expect(meta.description).toBe("Katka Nails");
+  });
 });
