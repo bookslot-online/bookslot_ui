@@ -15,6 +15,7 @@ import {
   shouldAttachTranslationJobDialog,
   writeTranslationJobDismissed,
 } from "@/lib/bookslot/translationJobUi";
+import { ownerTranslationErrorCopy } from "@/lib/bookslot/ownerTranslationErrorCopy";
 
 export function TranslateAllControl({
   workspaceId,
@@ -29,6 +30,7 @@ export function TranslateAllControl({
     translateAll: string;
     inProgress: string;
     failed: string;
+    timedOut: string;
     close: string;
     starting: string;
     profile: string;
@@ -178,6 +180,12 @@ export function TranslateAllControl({
         : null;
   const countLabel = labels.count.replace("{done}", String(done)).replace("{total}", String(total));
   const remainingLabel = labels.remaining.replace("{count}", String(remaining));
+  const failureDetail = failed
+    ? ownerTranslationErrorCopy(error ?? job?.message, {
+        failed: labels.failed,
+        timedOut: labels.timedOut,
+      })
+    : null;
 
   return (
     <>
@@ -253,10 +261,9 @@ export function TranslateAllControl({
                 {failed ? null : finished ? "100%" : remainingLabel}
               </span>
             </div>
-            {failed && job?.message && !error ? (
-              <p className="text-sm text-red-600">{job.message}</p>
+            {failureDetail && failureDetail !== labels.failed ? (
+              <p className="text-sm text-red-600">{failureDetail}</p>
             ) : null}
-            {error ? <p className="text-sm text-red-600">{error}</p> : null}
             {running || (!job && !error) ? (
               <p className="text-xs text-muted-foreground">{labels.hint}</p>
             ) : null}

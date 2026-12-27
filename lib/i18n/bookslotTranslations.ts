@@ -276,6 +276,7 @@ export type BookslotAdminTranslations = {
   translateAll: string;
   translationInProgress: string;
   translationFailed: string;
+  translationTimedOut: string;
   translationJobStarting: string;
   translationJobProfile: string;
   translationJobService: string;
@@ -770,6 +771,7 @@ const adminCs: BookslotAdminTranslations = {
   translateAll: "Přeložit vše",
   translationInProgress: "Překládáme…",
   translationFailed: "Překlad se nezdařil.",
+  translationTimedOut: "Překlad trval příliš dlouho. Zkuste to znovu.",
   translationJobStarting: "Připravujeme překlad…",
   translationJobProfile: "Profil salonu",
   translationJobService: "Služba",
@@ -1151,6 +1153,7 @@ const adminEn: BookslotAdminTranslations = {
   translateAll: "Translate all",
   translationInProgress: "Translating…",
   translationFailed: "Translation failed.",
+  translationTimedOut: "Translation took too long. Try again.",
   translationJobStarting: "Preparing translation…",
   translationJobProfile: "Salon profile",
   translationJobService: "Service",
@@ -1532,6 +1535,7 @@ const adminUk: BookslotAdminTranslations = {
   translateAll: "Перекласти все",
   translationInProgress: "Перекладаємо…",
   translationFailed: "Не вдалося перекласти.",
+  translationTimedOut: "Переклад зайняв занадто багато часу. Спробуйте ще раз.",
   translationJobStarting: "Готуємо переклад…",
   translationJobProfile: "Профіль салону",
   translationJobService: "Послуга",
@@ -1913,6 +1917,7 @@ const adminRu: BookslotAdminTranslations = {
   translateAll: "Перевести всё",
   translationInProgress: "Переводим…",
   translationFailed: "Не удалось перевести.",
+  translationTimedOut: "Перевод занял слишком много времени. Попробуйте ещё раз.",
   translationJobStarting: "Готовим перевод…",
   translationJobProfile: "Профиль салона",
   translationJobService: "Услуга",
@@ -2294,6 +2299,7 @@ const adminDe: BookslotAdminTranslations = {
   translateAll: "Alles übersetzen",
   translationInProgress: "Übersetzung läuft…",
   translationFailed: "Übersetzung fehlgeschlagen.",
+  translationTimedOut: "Die Übersetzung hat zu lange gedauert. Bitte erneut versuchen.",
   translationJobStarting: "Übersetzung wird vorbereitet…",
   translationJobProfile: "Salonprofil",
   translationJobService: "Leistung",
@@ -2675,6 +2681,7 @@ const adminFr: BookslotAdminTranslations = {
   translateAll: "Tout traduire",
   translationInProgress: "Traduction en cours…",
   translationFailed: "La traduction a échoué.",
+  translationTimedOut: "La traduction a pris trop de temps. Réessayez.",
   translationJobStarting: "Préparation de la traduction…",
   translationJobProfile: "Profil du salon",
   translationJobService: "Prestation",

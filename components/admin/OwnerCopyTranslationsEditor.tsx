@@ -7,6 +7,7 @@ import { translateOwnerCopyLocale, type RetranslatePolicy } from "@/lib/bookslot
 import { APP_LOCALES, LOCALE_LABELS, type AppLocale } from "@/lib/i18n/locales";
 import { TranslationPolicyDialog } from "@/components/admin/TranslationPolicyDialog";
 import { useHydrated } from "@/lib/hydration/useHydrated";
+import { ownerTranslationErrorCopy } from "@/lib/bookslot/ownerTranslationErrorCopy";
 
 export type CopyFieldConfig = {
   field: string;
@@ -58,6 +59,7 @@ export function CopyTranslationsEditor({
     translateLocale: string;
     translateLocaleEmpty: string;
     translationFailed: string;
+    translationTimedOut: string;
     translationPolicyTitle: string;
     translationPolicyBody: string;
     translationPolicyReplaceAuto: string;
@@ -167,7 +169,12 @@ export function CopyTranslationsEditor({
         setHeldLocale(targetLocale);
         setPolicyOpen(true);
       } else {
-        setLocaleError(err instanceof Error ? err.message : labels.translationFailed);
+        setLocaleError(
+          ownerTranslationErrorCopy(err instanceof Error ? err.message : null, {
+            failed: labels.translationFailed,
+            timedOut: labels.translationTimedOut,
+          }),
+        );
       }
     } finally {
       setLocalePending(null);
@@ -304,6 +311,7 @@ export function OwnerCopyTranslationsEditor({
     translateLocale: string;
     translateLocaleEmpty: string;
     translationFailed: string;
+    translationTimedOut: string;
     translationPolicyTitle: string;
     translationPolicyBody: string;
     translationPolicyReplaceAuto: string;
@@ -349,6 +357,7 @@ export function OwnerCopyTranslationsEditor({
         translateLocale: labels.translateLocale,
         translateLocaleEmpty: labels.translateLocaleEmpty,
         translationFailed: labels.translationFailed,
+        translationTimedOut: labels.translationTimedOut,
         translationPolicyTitle: labels.translationPolicyTitle,
         translationPolicyBody: labels.translationPolicyBody,
         translationPolicyReplaceAuto: labels.translationPolicyReplaceAuto,

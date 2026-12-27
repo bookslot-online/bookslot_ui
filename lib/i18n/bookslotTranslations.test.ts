@@ -103,6 +103,8 @@ describe("bookslotTranslations owner copy translation", () => {
       expect(admin.unsavedChangesDiscard.length).toBeGreaterThan(0);
       expect(admin.translationInProgress.length).toBeGreaterThan(0);
       expect(admin.translationFailed.length).toBeGreaterThan(0);
+      expect(admin.translationTimedOut.length).toBeGreaterThan(0);
+      expect(admin.translationTimedOut).not.toMatch(/NANOSECONDS|TRANSLATION_FAILED/i);
     }
   });
 });
