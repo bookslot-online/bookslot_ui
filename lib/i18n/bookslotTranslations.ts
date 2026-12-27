@@ -368,6 +368,7 @@ export type BookslotAdminTranslations = {
   integrationsCaldavRotate: string;
   integrationsCaldavPasswordOnce: string;
   integrationsCaldavIosHint: string;
+  integrationsTwoWayHint: string;
   integrationsGoogleError: string;
   integrationsCopy: string;
   integrationsBookingUrl: string;
@@ -868,6 +869,8 @@ const adminCs: BookslotAdminTranslations = {
   integrationsCaldavPasswordOnce: "Heslo si teď zkopírujte. Znovu se nezobrazí.",
   integrationsCaldavIosHint:
     "Na iPhonu: Nastavení → Kalendář → Účty → Přidat účet → Jiné → Přidat účet CalDAV. Použijte server, uživatelské jméno a heslo výše.",
+  integrationsTwoWayHint:
+    "Události, které vytvoříte v kalendáři Bookslot, se v Bookslotu stanou Busy a zablokují online rezervace. Návštěvy klientů zůstanou na telefonu jen ke čtení — jejich změna tam Bookslot nezmění.",
   integrationsGoogleError: "Google Kalendář se nepodařilo připojit. Zkuste to znovu.",
   integrationsCopy: "Kopírovat",
   integrationsBookingUrl: "URL pro rezervaci",
@@ -1250,6 +1253,8 @@ const adminEn: BookslotAdminTranslations = {
   integrationsCaldavPasswordOnce: "Copy this password now. It will not be shown again.",
   integrationsCaldavIosHint:
     "On iPhone: Settings → Calendar → Accounts → Add Account → Other → Add CalDAV Account. Use the server, username, and password above.",
+  integrationsTwoWayHint:
+    "Events you create in the Bookslot calendar become Busy in Bookslot and block online booking. Client visits stay read-only on your phone — changing them there will not change Bookslot.",
   integrationsGoogleError: "Google Calendar could not connect. Try again.",
   integrationsCopy: "Copy",
   integrationsBookingUrl: "Booking URL",
@@ -1632,6 +1637,8 @@ const adminUk: BookslotAdminTranslations = {
   integrationsCaldavPasswordOnce: "Скопіюйте цей пароль зараз. Його більше не буде показано.",
   integrationsCaldavIosHint:
     "На iPhone: Налаштування → Календар → Облікові записи → Додати обліковий запис → Інше → Обліковий запис CalDAV. Використайте сервер, ім’я користувача та пароль вище.",
+  integrationsTwoWayHint:
+    "Події, які ви створюєте в календарі Bookslot, стають Busy у Bookslot і блокують онлайн-бронювання. Візити клієнтів на телефоні лише для читання — зміни там не змінять Bookslot.",
   integrationsGoogleError: "Не вдалося підключити Google Календар. Спробуйте ще раз.",
   integrationsCopy: "Копіювати",
   integrationsBookingUrl: "URL для бронювання",
@@ -2014,6 +2021,8 @@ const adminRu: BookslotAdminTranslations = {
   integrationsCaldavPasswordOnce: "Скопируйте этот пароль сейчас. Он больше не будет показан.",
   integrationsCaldavIosHint:
     "На iPhone: Настройки → Календарь → Учётные записи → Добавить учётную запись → Другое → Учётная запись CalDAV. Используйте сервер, имя пользователя и пароль выше.",
+  integrationsTwoWayHint:
+    "События, которые вы создаёте в календаре Bookslot, становятся Busy в Bookslot и блокируют онлайн-бронирование. Визиты клиентов на телефоне только для чтения — изменения там не изменят Bookslot.",
   integrationsGoogleError: "Не удалось подключить Google Календарь. Попробуйте ещё раз.",
   integrationsCopy: "Копировать",
   integrationsBookingUrl: "URL для бронирования",
@@ -2396,6 +2405,8 @@ const adminDe: BookslotAdminTranslations = {
   integrationsCaldavPasswordOnce: "Kopieren Sie dieses Passwort jetzt. Es wird nicht erneut angezeigt.",
   integrationsCaldavIosHint:
     "Am iPhone: Einstellungen → Kalender → Accounts → Account hinzufügen → Andere → CalDAV-Account hinzufügen. Verwenden Sie Server, Benutzername und Passwort oben.",
+  integrationsTwoWayHint:
+    "Termine, die Sie im Bookslot-Kalender anlegen, werden in Bookslot zu Busy und sperren die Online-Buchung. Kundenbesuche bleiben auf dem Telefon schreibgeschützt — Änderungen dort ändern Bookslot nicht.",
   integrationsGoogleError: "Google Kalender konnte nicht verbunden werden. Bitte erneut versuchen.",
   integrationsCopy: "Kopieren",
   integrationsBookingUrl: "Buchungs-URL",
@@ -2778,6 +2789,8 @@ const adminFr: BookslotAdminTranslations = {
   integrationsCaldavPasswordOnce: "Copiez ce mot de passe maintenant. Il ne sera plus affiché.",
   integrationsCaldavIosHint:
     "Sur iPhone : Réglages → Calendrier → Comptes → Ajouter un compte → Autre → Ajouter un compte CalDAV. Utilisez le serveur, le nom d’utilisateur et le mot de passe ci-dessus.",
+  integrationsTwoWayHint:
+    "Les événements que vous créez dans le calendrier Bookslot deviennent Busy dans Bookslot et bloquent la réservation en ligne. Les visites clients restent en lecture seule sur votre téléphone — les modifier là-bas ne changera pas Bookslot.",
   integrationsGoogleError: "Impossible de connecter Google Agenda. Réessayez.",
   integrationsCopy: "Copier",
   integrationsBookingUrl: "URL de réservation",
@@ -3477,6 +3490,8 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
       integrationsCaldavPasswordOnce: "Copia esta contraseña ahora. No se volverá a mostrar.",
       integrationsCaldavIosHint:
         "En iPhone: Ajustes → Calendario → Cuentas → Añadir cuenta → Otra → Añadir cuenta CalDAV. Usa el servidor, el nombre de usuario y la contraseña de arriba.",
+      integrationsTwoWayHint:
+        "Los eventos que creas en el calendario de Bookslot pasan a Busy en Bookslot y bloquean las reservas en línea. Las visitas de clientes permanecen de solo lectura en el teléfono: cambiarlas allí no cambiará Bookslot.",
       integrationsGoogleError: "No se pudo conectar Google Calendar. Inténtalo de nuevo.",
       integrationsCopy: "Copiar",
       integrationsBookingUrl: "URL de reserva",
@@ -3559,6 +3574,8 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
       integrationsCaldavPasswordOnce: "Copie esta senha agora. Ela não será mostrada de novo.",
       integrationsCaldavIosHint:
         "No iPhone: Ajustes → Calendário → Contas → Adicionar conta → Outra → Adicionar conta CalDAV. Use o servidor, o nome de usuário e a senha acima.",
+      integrationsTwoWayHint:
+        "Os eventos que você cria no calendário do Bookslot ficam Busy no Bookslot e bloqueiam o agendamento online. As visitas de clientes ficam somente leitura no celular — alterá-las ali não muda o Bookslot.",
       integrationsGoogleError: "Não foi possível conectar o Google Agenda. Tente de novo.",
       integrationsCopy: "Copiar",
       integrationsBookingUrl: "URL de agendamento",
@@ -3641,6 +3658,8 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
       integrationsCaldavPasswordOnce: "Skopiuj to hasło teraz. Nie zostanie pokazane ponownie.",
       integrationsCaldavIosHint:
         "Na iPhonie: Ustawienia → Kalendarz → Konta → Dodaj konto → Inne → Dodaj konto CalDAV. Użyj serwera, nazwy użytkownika i hasła powyżej.",
+      integrationsTwoWayHint:
+        "Wydarzenia, które tworzysz w kalendarzu Bookslot, stają się Busy w Bookslot i blokują rezerwacje online. Wizyty klientów na telefonie pozostają tylko do odczytu — zmiana ich tam nie zmieni Bookslot.",
       integrationsGoogleError: "Nie udało się połączyć Kalendarza Google. Spróbuj ponownie.",
       integrationsCopy: "Kopiuj",
       integrationsBookingUrl: "URL rezerwacji",

@@ -146,6 +146,7 @@ export function AdminIntegrations() {
             {t.admin.integrationsGoogleConnect}
           </button>
         )}
+        <p className="text-sm leading-relaxed text-muted-foreground">{t.admin.integrationsTwoWayHint}</p>
       </section>
 
       <section className="glass-panel space-y-3 rounded-2xl p-4 sm:p-5">
@@ -175,6 +176,7 @@ export function AdminIntegrations() {
           {caldavConfigured ? t.admin.integrationsCaldavRotate : t.admin.integrationsCaldavGenerate}
         </button>
         <p className="text-sm leading-relaxed text-muted-foreground">{t.admin.integrationsCaldavIosHint}</p>
+        <p className="text-sm leading-relaxed text-muted-foreground">{t.admin.integrationsTwoWayHint}</p>
       </section>
     </div>
   );
