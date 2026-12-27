@@ -10,9 +10,9 @@ import {
 } from "@/lib/theme/salonAccent";
 import { useTheme } from "@/lib/theme/AppThemeProvider";
 import type { StorefrontPublicDto, TreatmentPublicDto, WorkspacePublicDto } from "@/lib/bookslot/types";
-import { pickLocaleOverride, pickLocalized } from "@/lib/bookslot/localized";
+import { pickLocalized } from "@/lib/bookslot/localized";
 import { isAboutEmpty } from "@/lib/bookslot/richText";
-import { resolveOptionalHeroLine } from "@/lib/bookslot/heroTextStyle";
+import { storefrontHeroCopy } from "@/lib/bookslot/storefrontHeroCopy";
 import { uiStrings } from "@/lib/i18n/ui-strings";
 import { platformClaimStrings } from "@/lib/i18n/platform-claim-strings";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
@@ -85,19 +85,19 @@ export function StorefrontView({
     publishSalonBrandThemeVars(brandColors, root);
     return () => clearSalonBrandThemeVars(root);
   }, [brandColors]);
-  const title = pickLocalized(workspace.titlesByLocale, locale);
+  const heroLines = storefrontHeroCopy(workspace, locale, baseCopy);
+  const title = heroLines.title;
+  const tagline = heroLines.tagline;
+  const city = heroLines.city;
   const footer = salonFooterCopy(title, locale);
   const legal = legalStrings(locale);
   const tabTitle = title.trim() || workspace.hostLabel;
   const iconVersion = salonIconVersion(workspace.logoAssetPath, tabAccent, salonMarkLetter(tabTitle));
-  const tagline = pickLocalized(workspace.taglineByLocale, locale);
   const about = pickLocalized(workspace.aboutByLocale, locale);
-  const heroKicker = pickLocaleOverride(workspace.heroKickerByLocale, locale);
-  const heroHint = pickLocaleOverride(workspace.heroHintByLocale, locale);
   const copy = {
     ...baseCopy,
-    heroKicker: resolveOptionalHeroLine(workspace.heroKickerEnabled, heroKicker, ""),
-    flowHint: resolveOptionalHeroLine(workspace.heroHintEnabled, heroHint, ""),
+    heroKicker: heroLines.heroKicker,
+    flowHint: heroLines.flowHint,
   };
   const bookingsEnabled = workspace.bookingsEnabled !== false;
   const unclaimed = workspace.claimStatus === "UNCLAIMED";
@@ -127,7 +127,7 @@ export function StorefrontView({
           <SalonHero
             title={title}
             tagline={tagline || undefined}
-            city={workspace.city}
+            city={city || undefined}
             heroSrc={workspace.heroAssetPath}
             heroSources={workspace.heroAssetPaths}
             slideLayouts={workspace.heroSlideLayouts}
@@ -150,7 +150,7 @@ export function StorefrontView({
             hours={workspace.weeklyHours}
             phone={workspace.phoneE164}
             addressLine={workspace.addressLine}
-            city={workspace.city}
+            city={city || undefined}
             mapsPlaceId={workspace.mapsPlaceId}
             instagram={workspace.instagramHandle}
             threads={workspace.threadsHandle}
