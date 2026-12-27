@@ -18,9 +18,11 @@ export type CopyFieldConfig = {
 
 export type LocaleCopyMaps = Record<string, Record<string, string>>;
 
-type SiteCopyField = "tagline" | "heroKicker" | "heroHint" | "about";
+type SiteCopyField = "salonTitle" | "city" | "tagline" | "heroKicker" | "heroHint" | "about";
 
 export type OwnerCopyMaps = {
+  titlesByLocale: Record<string, string>;
+  cityByLocale: Record<string, string>;
   taglineByLocale: Record<string, string>;
   heroKickerByLocale: Record<string, string>;
   heroHintByLocale: Record<string, string>;
@@ -308,6 +310,8 @@ export function OwnerCopyTranslationsEditor({
     translationPolicyKeepManual: string;
     translationPolicyRemember: string;
     cancel: string;
+    salonName: string;
+    city: string;
     tagline: string;
     heroKicker: string;
     heroHint: string;
@@ -317,6 +321,8 @@ export function OwnerCopyTranslationsEditor({
   onSave: (payload: OwnerCopySavePayload) => Promise<void>;
 }) {
   const fields: CopyFieldConfig[] = [
+    { field: "salonTitle", mapKey: "titlesByLocale", label: labels.salonName, translateRole: "salon name" },
+    { field: "city", mapKey: "cityByLocale", label: labels.city, translateRole: "city" },
     { field: "tagline", mapKey: "taglineByLocale", label: labels.tagline, translateRole: "tagline" },
     { field: "heroKicker", mapKey: "heroKickerByLocale", label: labels.heroKicker, translateRole: "hero kicker" },
     { field: "heroHint", mapKey: "heroHintByLocale", label: labels.heroHint, translateRole: "hero hint" },
@@ -353,6 +359,8 @@ export function OwnerCopyTranslationsEditor({
       pending={pending}
       onSave={async ({ maps: next, sourceLocale: src, manualLocalesByField }) => {
         await onSave({
+          titlesByLocale: next.titlesByLocale ?? {},
+          cityByLocale: next.cityByLocale ?? {},
           taglineByLocale: next.taglineByLocale ?? {},
           heroKickerByLocale: next.heroKickerByLocale ?? {},
           heroHintByLocale: next.heroHintByLocale ?? {},

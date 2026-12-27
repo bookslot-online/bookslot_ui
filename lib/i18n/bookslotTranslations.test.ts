@@ -80,6 +80,11 @@ describe("bookslotTranslations hero optional copy", () => {
     expect(bookslotTranslations("uk").admin.heroKickerHint).toMatch(/преміум/iu);
     expect(bookslotTranslations("uk").admin.heroKickerHint).not.toMatch(/сховати/u);
   });
+
+  it("treats slogan like kicker and hint without empty-to-hide leftover", () => {
+    expect(bookslotTranslations("en").admin.salonTaglineHint.toLowerCase()).not.toMatch(/empty/);
+    expect(bookslotTranslations("cs").admin.salonTagline).toMatch(/Slogan/i);
+  });
 });
 
 describe("bookslotTranslations owner copy translation", () => {

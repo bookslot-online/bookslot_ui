@@ -9,6 +9,7 @@ const base: StudioProfileDraft = {
   heroHint: "",
   heroKickerEnabled: false,
   heroHintEnabled: true,
+  heroTaglineEnabled: true,
   heroTextMode: "glass",
   heroTextSize: "m",
   phone: "",
@@ -35,6 +36,12 @@ describe("studioProfileDraftSnapshot", () => {
 
   it("changes when a saved field changes", () => {
     expect(studioProfileDraftSnapshot({ ...base, title: "Other" })).not.toBe(
+      studioProfileDraftSnapshot(base),
+    );
+  });
+
+  it("changes when slogan visibility changes", () => {
+    expect(studioProfileDraftSnapshot({ ...base, heroTaglineEnabled: false })).not.toBe(
       studioProfileDraftSnapshot(base),
     );
   });

@@ -6,6 +6,7 @@ export type StudioProfileDraft = {
   heroHint: string;
   heroKickerEnabled: boolean;
   heroHintEnabled: boolean;
+  heroTaglineEnabled: boolean;
   heroTextMode: string;
   heroTextSize: string;
   phone: string;

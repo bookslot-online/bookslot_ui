@@ -50,7 +50,7 @@ import {
   type SalonBrandColors,
 } from "@/lib/theme/salonAccent";
 import { useTheme } from "@/lib/theme/AppThemeProvider";
-import { broadcastOwnerText, pickLocaleOverride, pickLocalized } from "@/lib/bookslot/localized";
+import { pickLocaleOverride, pickLocalized, pickOwnerText } from "@/lib/bookslot/localized";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { adminNav } from "@/lib/i18n/adminNav";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
@@ -129,8 +129,10 @@ export default function AdminSiteSettingsPage() {
   const [heroHint, setHeroHint] = useState("");
   const [heroKickerEnabled, setHeroKickerEnabled] = useState(false);
   const [heroHintEnabled, setHeroHintEnabled] = useState(true);
+  const [heroTaglineEnabled, setHeroTaglineEnabled] = useState(true);
   const [about, setAbout] = useState("");
   const [titlesByLocale, setTitlesByLocale] = useState<Record<string, string>>({});
+  const [cityByLocale, setCityByLocale] = useState<Record<string, string>>({});
   const [taglineByLocale, setTaglineByLocale] = useState<Record<string, string>>({});
   const [heroKickerByLocale, setHeroKickerByLocale] = useState<Record<string, string>>({});
   const [heroHintByLocale, setHeroHintByLocale] = useState<Record<string, string>>({});
@@ -204,20 +206,22 @@ export default function AdminSiteSettingsPage() {
     setHostLabel(w.hostLabel);
     setCurrency(normalizeCurrency(w.defaultCurrency));
     setTitlesByLocale(w.titlesByLocale ?? {});
+    setCityByLocale(w.cityByLocale ?? {});
     setTaglineByLocale(w.taglineByLocale ?? {});
     setHeroKickerByLocale(w.heroKickerByLocale ?? {});
     setHeroHintByLocale(w.heroHintByLocale ?? {});
     setAboutByLocale(w.aboutByLocale ?? {});
-    setTitle(pickLocalized(w.titlesByLocale, locale));
+    setTitle(pickLocaleOverride(w.titlesByLocale, locale) ?? pickOwnerText(w.titlesByLocale));
     setTagline(pickLocalized(w.taglineByLocale, locale));
     setHeroKicker(pickLocaleOverride(w.heroKickerByLocale, locale) ?? publicCopy.heroKicker);
     setHeroHint(pickLocaleOverride(w.heroHintByLocale, locale) ?? publicCopy.flowHint);
     setHeroKickerEnabled(w.heroKickerEnabled === true);
     setHeroHintEnabled(w.heroHintEnabled !== false);
+    setHeroTaglineEnabled(w.heroTaglineEnabled !== false);
     setAbout(pickLocalized(w.aboutByLocale, locale));
     setPhone(w.phoneE164 ?? "");
     setAddressLine(w.addressLine ?? "");
-    setCity(w.city ?? "");
+    setCity(pickLocaleOverride(w.cityByLocale, locale) ?? w.city ?? "");
     setMapsPlaceId(w.mapsPlaceId ?? "");
     setInstagram(w.instagramHandle ?? "");
     setThreads(w.threadsHandle ?? "");
@@ -240,18 +244,19 @@ export default function AdminSiteSettingsPage() {
     setManualLocalesByField(w.manualLocalesByField ?? {});
     setCleanDraft(
       studioProfileDraftSnapshot({
-        title: pickLocalized(w.titlesByLocale, locale),
+        title: pickLocaleOverride(w.titlesByLocale, locale) ?? pickOwnerText(w.titlesByLocale),
         about: pickLocalized(w.aboutByLocale, locale),
         tagline: pickLocalized(w.taglineByLocale, locale),
         heroKicker: pickLocaleOverride(w.heroKickerByLocale, locale) ?? publicCopy.heroKicker,
         heroHint: pickLocaleOverride(w.heroHintByLocale, locale) ?? publicCopy.flowHint,
         heroKickerEnabled: w.heroKickerEnabled === true,
         heroHintEnabled: w.heroHintEnabled !== false,
+        heroTaglineEnabled: w.heroTaglineEnabled !== false,
         heroTextMode: normalizeHeroTextMode(w.heroTextMode),
         heroTextSize: normalizeHeroTextSize(w.heroTextSize),
         phone: w.phoneE164 ?? "",
         addressLine: w.addressLine ?? "",
-        city: w.city ?? "",
+        city: pickLocaleOverride(w.cityByLocale, locale) ?? w.city ?? "",
         mapsPlaceId: w.mapsPlaceId ?? "",
         instagram: w.instagramHandle ?? "",
         threads: w.threadsHandle ?? "",
@@ -286,17 +291,20 @@ export default function AdminSiteSettingsPage() {
 
   function applyWorkspace(w: WorkspaceAdminDto) {
     setTitlesByLocale(w.titlesByLocale ?? {});
+    setCityByLocale(w.cityByLocale ?? {});
     setTaglineByLocale(w.taglineByLocale ?? {});
     setHeroKickerByLocale(w.heroKickerByLocale ?? {});
     setHeroHintByLocale(w.heroHintByLocale ?? {});
     setAboutByLocale(w.aboutByLocale ?? {});
-    setTitle(pickLocalized(w.titlesByLocale, locale));
+    setTitle(pickLocaleOverride(w.titlesByLocale, locale) ?? pickOwnerText(w.titlesByLocale));
     setTagline(pickLocalized(w.taglineByLocale, locale));
     setHeroKicker(pickLocaleOverride(w.heroKickerByLocale, locale) ?? publicCopy.heroKicker);
     setHeroHint(pickLocaleOverride(w.heroHintByLocale, locale) ?? publicCopy.flowHint);
     setHeroKickerEnabled(w.heroKickerEnabled === true);
     setHeroHintEnabled(w.heroHintEnabled !== false);
+    setHeroTaglineEnabled(w.heroTaglineEnabled !== false);
     setAbout(pickLocalized(w.aboutByLocale, locale));
+    setCity(pickLocaleOverride(w.cityByLocale, locale) ?? w.city ?? "");
     setManualLocalesByField(w.manualLocalesByField ?? {});
     if (typeof w.heroCopyX === "number") {
       setHeroCopyX(normalizeHeroCopyPercent(w.heroCopyX, HERO_COPY_DEFAULT_X));
@@ -310,19 +318,24 @@ export default function AdminSiteSettingsPage() {
   }
 
   function siteCopyPatch(maps?: {
+    titlesByLocale: Record<string, string>;
+    cityByLocale: Record<string, string>;
     taglineByLocale: Record<string, string>;
     heroKickerByLocale: Record<string, string>;
     heroHintByLocale: Record<string, string>;
     aboutByLocale: Record<string, string>;
   }): Partial<WorkspaceAdminDto> {
     const name = title.trim();
+    const titles = maps?.titlesByLocale ?? titlesByLocale;
+    const cities = maps?.cityByLocale ?? cityByLocale;
     const taglines = maps?.taglineByLocale ?? taglineByLocale;
     const kickers = maps?.heroKickerByLocale ?? heroKickerByLocale;
     const hints = maps?.heroHintByLocale ?? heroHintByLocale;
     const abouts = maps?.aboutByLocale ?? aboutByLocale;
     return {
       sourceLocale: locale,
-      titlesByLocale: broadcastOwnerText(name),
+      titlesByLocale: { ...titles, [locale]: name },
+      cityByLocale: { ...cities, [locale]: city.trim() },
       taglineByLocale: { ...taglines, [locale]: tagline.trim() },
       heroKickerByLocale: { ...kickers, [locale]: heroKicker.trim() },
       heroHintByLocale: { ...hints, [locale]: heroHint.trim() },
@@ -465,6 +478,7 @@ export default function AdminSiteSettingsPage() {
       heroSlideLayouts: patch.heroSlideLayouts ?? heroSlideLayouts,
       heroKickerEnabled,
       heroHintEnabled,
+      heroTaglineEnabled,
       defaultCurrency: currency,
     });
     setBrandColors(workspaceBrandColors(savedWs));
@@ -493,6 +507,7 @@ export default function AdminSiteSettingsPage() {
     heroHint,
     heroKickerEnabled,
     heroHintEnabled,
+    heroTaglineEnabled,
     heroTextMode,
     heroTextSize,
     phone,
@@ -743,12 +758,16 @@ export default function AdminSiteSettingsPage() {
           sourceLocale={locale}
           workspaceId={workspaceId}
           sourceValuesByField={{
+            salonTitle: title,
+            city,
             tagline,
             heroKicker,
             heroHint,
             about,
           }}
           maps={{
+            titlesByLocale,
+            cityByLocale,
             taglineByLocale,
             heroKickerByLocale,
             heroHintByLocale,
@@ -768,6 +787,8 @@ export default function AdminSiteSettingsPage() {
             translationPolicyKeepManual: t.admin.translationPolicyKeepManual,
             translationPolicyRemember: t.admin.translationPolicyRemember,
             cancel: t.admin.cancel,
+            salonName: t.admin.salonName,
+            city: t.admin.city,
             tagline: t.admin.salonTagline,
             heroKicker: t.admin.heroKicker,
             heroHint: t.admin.heroHint,
@@ -822,7 +843,7 @@ export default function AdminSiteSettingsPage() {
                 layoutEditable
                 copyPositionLabel={t.admin.heroCopyPosition}
                 title={title.trim() || t.admin.salonName}
-                tagline={tagline.trim() || undefined}
+                tagline={resolveOptionalHeroLine(heroTaglineEnabled, tagline, "") || undefined}
                 city={city.trim() || undefined}
                 heroSources={heroPaths}
                 slideLayouts={heroSlideLayouts}
@@ -961,15 +982,24 @@ export default function AdminSiteSettingsPage() {
             </>
           ) : null}
         </fieldset>
-        <label className="block text-sm">
-          {t.admin.salonTagline}
-          <input
-            className="field-control mt-1"
-            value={tagline}
-            onChange={(e) => setTagline(e.target.value)}
+        <fieldset className="space-y-2">
+          <CheckboxField
+            checked={heroTaglineEnabled}
+            onChange={(e) => setHeroTaglineEnabled(e.target.checked)}
+            label={t.admin.salonTagline}
           />
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{t.admin.salonTaglineHint}</p>
-        </label>
+          {heroTaglineEnabled ? (
+            <>
+              <input
+                className="field-control"
+                value={tagline}
+                onChange={(e) => setTagline(e.target.value)}
+                onBlur={() => setTagline((value) => value.trim())}
+              />
+              <p className="text-xs leading-relaxed text-muted-foreground">{t.admin.salonTaglineHint}</p>
+            </>
+          ) : null}
+        </fieldset>
         <fieldset className="space-y-2">
           <CheckboxField
             checked={heroHintEnabled}
