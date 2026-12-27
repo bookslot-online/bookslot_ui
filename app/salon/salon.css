@@ -773,10 +773,6 @@ html.dark:has(.salon-page) body {
     min-height: 38rem;
   }
 
-  .salon-hero-cinematic:not([data-preview="true"]) .salon-hero-hint {
-    display: none;
-  }
-
   .salon-hero-cinematic:not([data-preview="true"]) .salon-hero-nav {
     display: none;
   }
