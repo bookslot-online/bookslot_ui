@@ -21,6 +21,12 @@ describe("pickLocaleOverride", () => {
     expect(pickLocaleOverride({ uk: "" }, "uk")).toBe("");
     expect(pickLocaleOverride({ uk: "   " }, "uk")).toBe("");
   });
+
+  it("admin slogan load stays empty instead of borrowing another language", () => {
+    const map = { cs: "Czech slogan" };
+    expect(pickLocaleOverride(map, "uk") ?? "").toBe("");
+    expect(pickLocalized(map, "uk")).toBe("Czech slogan");
+  });
 });
 
 describe("mergeLocaleMap", () => {

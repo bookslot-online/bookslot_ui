@@ -212,7 +212,7 @@ export default function AdminSiteSettingsPage() {
     setHeroHintByLocale(w.heroHintByLocale ?? {});
     setAboutByLocale(w.aboutByLocale ?? {});
     setTitle(pickLocaleOverride(w.titlesByLocale, locale) ?? pickOwnerText(w.titlesByLocale));
-    setTagline(pickLocalized(w.taglineByLocale, locale));
+    setTagline(pickLocaleOverride(w.taglineByLocale, locale) ?? "");
     setHeroKicker(pickLocaleOverride(w.heroKickerByLocale, locale) ?? publicCopy.heroKicker);
     setHeroHint(pickLocaleOverride(w.heroHintByLocale, locale) ?? publicCopy.flowHint);
     setHeroKickerEnabled(w.heroKickerEnabled === true);
@@ -246,7 +246,7 @@ export default function AdminSiteSettingsPage() {
       studioProfileDraftSnapshot({
         title: pickLocaleOverride(w.titlesByLocale, locale) ?? pickOwnerText(w.titlesByLocale),
         about: pickLocalized(w.aboutByLocale, locale),
-        tagline: pickLocalized(w.taglineByLocale, locale),
+        tagline: pickLocaleOverride(w.taglineByLocale, locale) ?? "",
         heroKicker: pickLocaleOverride(w.heroKickerByLocale, locale) ?? publicCopy.heroKicker,
         heroHint: pickLocaleOverride(w.heroHintByLocale, locale) ?? publicCopy.flowHint,
         heroKickerEnabled: w.heroKickerEnabled === true,
@@ -297,7 +297,7 @@ export default function AdminSiteSettingsPage() {
     setHeroHintByLocale(w.heroHintByLocale ?? {});
     setAboutByLocale(w.aboutByLocale ?? {});
     setTitle(pickLocaleOverride(w.titlesByLocale, locale) ?? pickOwnerText(w.titlesByLocale));
-    setTagline(pickLocalized(w.taglineByLocale, locale));
+    setTagline(pickLocaleOverride(w.taglineByLocale, locale) ?? "");
     setHeroKicker(pickLocaleOverride(w.heroKickerByLocale, locale) ?? publicCopy.heroKicker);
     setHeroHint(pickLocaleOverride(w.heroHintByLocale, locale) ?? publicCopy.flowHint);
     setHeroKickerEnabled(w.heroKickerEnabled === true);
