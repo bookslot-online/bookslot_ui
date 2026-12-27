@@ -370,7 +370,7 @@ button.time-field[data-open="true"] {
 .time-picker-popover {
   --time-picker-item: 2.25rem;
   position: fixed;
-  z-index: 80;
+  z-index: 600;
   width: 11.5rem;
   padding: 0.55rem 0.45rem;
   border-radius: 1.25rem;

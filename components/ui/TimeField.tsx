@@ -32,15 +32,10 @@ export function TimeField({
   const parsed = parseClockTime(typeof value === "string" ? value : "");
   const display = parsed ? formatClockTime(parsed.hour, parsed.minute) : "--:--";
   const [open, setOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState({ top: 0, left: 0 });
   const listId = useId();
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   useLayoutEffect(() => {
     if (!open) return;
@@ -102,7 +97,7 @@ export function TimeField({
       >
         {display}
       </button>
-      {open && mounted
+      {open && typeof document !== "undefined"
         ? createPortal(
             <div
               ref={popoverRef}
