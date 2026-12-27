@@ -717,12 +717,13 @@ export default function AdminSiteSettingsPage() {
             required
           />
         </label>
-        <label className="block text-sm">
+        <div className="block text-sm">
           {t.admin.about}
           <RichTextEditor
             value={about}
             onChange={setAbout}
             hint={t.admin.aboutHint}
+            ariaLabel={t.admin.about}
             labels={{
               bold: t.admin.formatBold,
               italic: t.admin.formatItalic,
@@ -731,7 +732,7 @@ export default function AdminSiteSettingsPage() {
               numbers: t.admin.formatNumbers,
             }}
           />
-        </label>
+        </div>
         </div>
         <OwnerCopyTranslationsEditor
           sourceLocale={locale}

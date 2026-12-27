@@ -934,12 +934,13 @@ export default function AdminServicesPage() {
               suppressHydrationWarning
             />
           </label>
-          <label className="text-sm sm:col-span-2">
+          <div className="text-sm sm:col-span-2">
             {t.admin.serviceDescription}
             <div className="mt-1">
               <RichTextEditor
                 value={form.description}
                 onChange={(description) => setForm((f) => ({ ...f, description }))}
+                ariaLabel={t.admin.serviceDescription}
                 labels={{
                   bold: t.admin.formatBold,
                   italic: t.admin.formatItalic,
@@ -949,7 +950,7 @@ export default function AdminServicesPage() {
                 }}
               />
             </div>
-          </label>
+          </div>
           <ServiceCategoryPicker
             value={form.category}
             options={categoryOptions}

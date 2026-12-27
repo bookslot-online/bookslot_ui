@@ -44,10 +44,10 @@ export function StepBrand({
           onChange={(ev) => onTagline(ev.target.value)}
         />
       </label>
-      <label className="block text-sm font-medium">
+      <div className="block text-sm font-medium">
         {copy.about}
-        <RichTextEditor value={about} onChange={onAbout} hint={copy.aboutHint} />
-      </label>
+        <RichTextEditor value={about} onChange={onAbout} hint={copy.aboutHint} ariaLabel={copy.about} />
+      </div>
       <details className="glass-panel overflow-hidden rounded-2xl p-4 md:p-5">
         <summary className="section-label cursor-pointer !m-0">{copy.aboutExampleLabel}</summary>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{copy.aboutGuide}</p>

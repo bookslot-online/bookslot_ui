@@ -8,6 +8,7 @@ type Props = {
   value: string;
   onChange: (html: string) => void;
   hint?: string;
+  ariaLabel?: string;
   labels?: {
     bold: string;
     italic: string;
@@ -29,7 +30,7 @@ function runCommand(command: string) {
   document.execCommand(command, false);
 }
 
-export function RichTextEditor({ value, onChange, hint, labels = DEFAULT_LABELS }: Props) {
+export function RichTextEditor({ value, onChange, hint, ariaLabel, labels = DEFAULT_LABELS }: Props) {
   const surfaceRef = useRef<HTMLDivElement>(null);
   const lastHtml = useRef("");
 
@@ -72,6 +73,7 @@ export function RichTextEditor({ value, onChange, hint, labels = DEFAULT_LABELS 
         className="rich-text-surface"
         contentEditable
         role="textbox"
+        aria-label={ariaLabel}
         aria-multiline="true"
         data-placeholder={hint ?? ""}
         onInput={(event) => emit((event.currentTarget as HTMLDivElement).innerHTML)}
