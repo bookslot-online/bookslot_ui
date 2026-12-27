@@ -173,6 +173,8 @@ export type BookslotAdminTranslations = {
   addressOpenMaps: string;
   instagram: string;
   instagramPlaceholder: string;
+  threads: string;
+  threadsPlaceholder: string;
   facebook: string;
   facebookPlaceholder: string;
   tiktok: string;
@@ -661,6 +663,8 @@ const adminCs: BookslotAdminTranslations = {
   addressOpenMaps: "Otevřít v Google Maps",
   instagram: "Instagram",
   instagramPlaceholder: "handle bez @",
+  threads: "Threads",
+  threadsPlaceholder: "handle bez @",
   facebook: "Facebook",
   facebookPlaceholder: "název stránky nebo odkaz",
   tiktok: "TikTok",
@@ -1040,6 +1044,8 @@ const adminEn: BookslotAdminTranslations = {
   addressOpenMaps: "Open in Google Maps",
   instagram: "Instagram",
   instagramPlaceholder: "handle without @",
+  threads: "Threads",
+  threadsPlaceholder: "handle without @",
   facebook: "Facebook",
   facebookPlaceholder: "page name or full link",
   tiktok: "TikTok",
@@ -1419,6 +1425,8 @@ const adminUk: BookslotAdminTranslations = {
   addressOpenMaps: "Відкрити в Google Maps",
   instagram: "Instagram",
   instagramPlaceholder: "нік без @",
+  threads: "Threads",
+  threadsPlaceholder: "нік без @",
   facebook: "Facebook",
   facebookPlaceholder: "назва сторінки або повне посилання",
   tiktok: "TikTok",
@@ -1798,6 +1806,8 @@ const adminRu: BookslotAdminTranslations = {
   addressOpenMaps: "Открыть в Google Maps",
   instagram: "Instagram",
   instagramPlaceholder: "ник без @",
+  threads: "Threads",
+  threadsPlaceholder: "ник без @",
   facebook: "Facebook",
   facebookPlaceholder: "название страницы или полная ссылка",
   tiktok: "TikTok",
@@ -2177,6 +2187,8 @@ const adminDe: BookslotAdminTranslations = {
   addressOpenMaps: "In Google Maps öffnen",
   instagram: "Instagram",
   instagramPlaceholder: "Handle ohne @",
+  threads: "Threads",
+  threadsPlaceholder: "Handle ohne @",
   facebook: "Facebook",
   facebookPlaceholder: "Seitenname oder Link",
   tiktok: "TikTok",
@@ -2556,6 +2568,8 @@ const adminFr: BookslotAdminTranslations = {
   addressOpenMaps: "Ouvrir dans Google Maps",
   instagram: "Instagram",
   instagramPlaceholder: "identifiant sans @",
+  threads: "Threads",
+  threadsPlaceholder: "identifiant sans @",
   facebook: "Facebook",
   facebookPlaceholder: "nom de la page ou lien",
   tiktok: "TikTok",

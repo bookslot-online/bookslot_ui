@@ -12,6 +12,7 @@ export function StepContact({
   city,
   mapsPlaceId,
   instagram,
+  threads,
   facebook,
   tiktok,
   youtube,
@@ -22,6 +23,7 @@ export function StepContact({
   onPhone,
   onAddress,
   onInstagram,
+  onThreads,
   onFacebook,
   onTiktok,
   onYoutube,
@@ -36,6 +38,7 @@ export function StepContact({
   city: string;
   mapsPlaceId: string;
   instagram: string;
+  threads: string;
   facebook: string;
   tiktok: string;
   youtube: string;
@@ -46,6 +49,7 @@ export function StepContact({
   onPhone: (value: string) => void;
   onAddress: (next: { addressLine: string; city: string; mapsPlaceId: string }) => void;
   onInstagram: (value: string) => void;
+  onThreads: (value: string) => void;
   onFacebook: (value: string) => void;
   onTiktok: (value: string) => void;
   onYoutube: (value: string) => void;
@@ -102,6 +106,7 @@ export function StepContact({
         {(
           [
             [copy.instagram, instagram, onInstagram, copy.instagramPlaceholder],
+            [copy.threads, threads, onThreads, copy.threadsPlaceholder],
             [copy.facebook, facebook, onFacebook, copy.facebookPlaceholder],
             [copy.tiktok, tiktok, onTiktok, copy.tiktokPlaceholder],
             [copy.youtube, youtube, onYoutube, copy.youtubePlaceholder],

@@ -13,6 +13,13 @@ export function SalonSocialIcon({ id, size = 16 }: { id: SalonSocialId; size?: n
   switch (id) {
     case "instagram":
       return <Instagram size={size} strokeWidth={1.75} aria-hidden />;
+    case "threads":
+      return (
+        <Glyph
+          size={size}
+          path="M16.5 3.2c2.4 1.3 3.8 3.6 4.2 6.7l-2 .5c-.3-2.4-1.3-4-3-4.9-1.5-.8-3.4-.8-5.1 0-2.3 1.2-3.6 3.6-3.6 6.5s1.3 5.3 3.6 6.5c1.7.8 3.6.8 5.1 0 1.7-.9 2.7-2.5 3-4.9l2 .5c-.4 3.1-1.8 5.4-4.2 6.7-2.2 1.2-4.8 1.2-7.1 0C6.4 19.2 4.5 15.8 4.5 12s1.9-7.2 5-8.8c2.2-1.2 4.8-1.2 7 0Z"
+        />
+      );
     case "facebook":
       return <Facebook size={size} strokeWidth={1.75} aria-hidden />;
     case "youtube":

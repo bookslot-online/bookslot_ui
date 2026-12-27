@@ -16,6 +16,7 @@ const base: StudioProfileDraft = {
   city: "",
   mapsPlaceId: "",
   instagram: "",
+  threads: "",
   facebook: "",
   tiktok: "",
   youtube: "",

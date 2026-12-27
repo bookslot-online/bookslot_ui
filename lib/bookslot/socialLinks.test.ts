@@ -5,6 +5,7 @@ import {
   normalizeSocialHandle,
   optionalInstagramHandle,
   salonSocialLinks,
+  threadsUrl,
   tiktokUrl,
   whatsappUrl,
   youtubeUrl,
@@ -24,6 +25,9 @@ describe("socialLinks", () => {
 
   it("builds profile URLs", () => {
     expect(instagramUrl("@oksana")).toBe("https://www.instagram.com/oksana");
+    expect(threadsUrl("oksana")).toBe("https://www.threads.net/@oksana");
+    expect(threadsUrl("@oksana")).toBe("https://www.threads.net/@oksana");
+    expect(threadsUrl("https://www.threads.net/@oksana")).toBe("https://www.threads.net/@oksana");
     expect(tiktokUrl("oksana")).toBe("https://www.tiktok.com/@oksana");
     expect(facebookUrl("https://facebook.com/oksana")).toBe("https://facebook.com/oksana");
     expect(facebookUrl("oksana")).toBe("https://www.facebook.com/oksana");
@@ -40,6 +44,7 @@ describe("socialLinks", () => {
 
     const links = salonSocialLinks({
       instagram: "velvetnails",
+      threads: "velvetnails",
       facebook: "velvetnails",
       tiktok: "velvetnails",
       youtube: "velvetnails",
@@ -50,6 +55,7 @@ describe("socialLinks", () => {
     });
     expect(links.map((item) => item.id)).toEqual([
       "instagram",
+      "threads",
       "facebook",
       "tiktok",
       "youtube",

@@ -140,6 +140,7 @@ export default function AdminSiteSettingsPage() {
   const [city, setCity] = useState("");
   const [mapsPlaceId, setMapsPlaceId] = useState("");
   const [instagram, setInstagram] = useState("");
+  const [threads, setThreads] = useState("");
   const [facebook, setFacebook] = useState("");
   const [tiktok, setTiktok] = useState("");
   const [youtube, setYoutube] = useState("");
@@ -219,6 +220,7 @@ export default function AdminSiteSettingsPage() {
     setCity(w.city ?? "");
     setMapsPlaceId(w.mapsPlaceId ?? "");
     setInstagram(w.instagramHandle ?? "");
+    setThreads(w.threadsHandle ?? "");
     setFacebook(w.facebookHandle ?? "");
     setTiktok(w.tiktokHandle ?? "");
     setYoutube(w.youtubeHandle ?? "");
@@ -252,6 +254,7 @@ export default function AdminSiteSettingsPage() {
         city: w.city ?? "",
         mapsPlaceId: w.mapsPlaceId ?? "",
         instagram: w.instagramHandle ?? "",
+        threads: w.threadsHandle ?? "",
         facebook: w.facebookHandle ?? "",
         tiktok: w.tiktokHandle ?? "",
         youtube: w.youtubeHandle ?? "",
@@ -442,6 +445,7 @@ export default function AdminSiteSettingsPage() {
       city: city.trim(),
       mapsPlaceId: mapsPlaceId.trim(),
       instagramHandle: instagram.replace(/^@/, "").trim(),
+      threadsHandle: threads.replace(/^@/, "").trim(),
       facebookHandle: facebook.replace(/^@/, "").trim(),
       tiktokHandle: tiktok.replace(/^@/, "").trim(),
       youtubeHandle: youtube.replace(/^@/, "").trim(),
@@ -496,6 +500,7 @@ export default function AdminSiteSettingsPage() {
     city,
     mapsPlaceId,
     instagram,
+    threads,
     facebook,
     tiktok,
     youtube,
@@ -1068,6 +1073,7 @@ export default function AdminSiteSettingsPage() {
           {(
             [
               [t.admin.instagram, instagram, setInstagram, t.admin.instagramPlaceholder],
+              [t.admin.threads, threads, setThreads, t.admin.threadsPlaceholder],
               [t.admin.facebook, facebook, setFacebook, t.admin.facebookPlaceholder],
               [t.admin.tiktok, tiktok, setTiktok, t.admin.tiktokPlaceholder],
               [t.admin.youtube, youtube, setYoutube, t.admin.youtubePlaceholder],
