@@ -250,7 +250,7 @@ export function TranslateAllControl({
             <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
               <span className="font-medium tabular-nums">{total > 0 ? countLabel : "—"}</span>
               <span className="text-muted-foreground tabular-nums">
-                {failed ? error || job?.message || labels.failed : finished ? "100%" : remainingLabel}
+                {failed ? null : finished ? "100%" : remainingLabel}
               </span>
             </div>
             {failed && job?.message && !error ? (

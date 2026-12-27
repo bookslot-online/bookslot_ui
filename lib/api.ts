@@ -70,12 +70,22 @@ export class ApiRequestError extends Error {
   }
 }
 
+function looksLikeHtmlErrorBody(text: string): boolean {
+  const trimmed = text.trimStart();
+  if (!trimmed) return false;
+  return (
+    trimmed.startsWith("<!") ||
+    trimmed.startsWith("<html") ||
+    trimmed.startsWith("<HTML")
+  );
+}
+
 function parseApiError(
   text: string,
   status: number,
   retryAfterHeader?: string | null,
 ): { message: string; errorCode?: string; retryAfterSeconds?: number } {
-  const fallback = text || `HTTP ${status}`;
+  const fallback = looksLikeHtmlErrorBody(text) ? `HTTP ${status}` : text || `HTTP ${status}`;
   try {
     const parsed = JSON.parse(fallback) as {
       message?: unknown;

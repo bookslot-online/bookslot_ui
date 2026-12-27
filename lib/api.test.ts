@@ -84,6 +84,25 @@ describe("fetchJSON", () => {
     });
   });
 
+  it("does not surface Cloudflare challenge HTML as the API error message", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        mockResponse({
+          status: 403,
+          ok: false,
+          text: async () =>
+            `<!DOCTYPE html><html lang="en-US"><head><title>Just a moment...</title></head><body>Enable JavaScript and cookies to continue</body></html>`,
+          headers: { get: () => "text/html; charset=UTF-8" },
+        }),
+      ),
+    );
+    await expect(fetchJSON("/api/v1/bookslot/admin/workspaces/ws/translations/run")).rejects.toMatchObject({
+      status: 403,
+      message: "HTTP 403",
+    });
+  });
+
   it("parses errorCode from JSON error bodies", async () => {
     vi.stubGlobal(
       "fetch",
