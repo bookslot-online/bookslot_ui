@@ -71,6 +71,7 @@ export type UiCopy = {
   themeAccent: string;
   themeResetBrand: string;
   ariaClose: string;
+  ariaServiceCopyMore: string;
   ariaLanguage: string;
   ariaSections: string;
   ariaThemeMenu: string;
@@ -162,6 +163,7 @@ const en: UiCopy = {
   themeAccent: "Accent color",
   themeResetBrand: "Studio brand color",
   ariaClose: "Close",
+  ariaServiceCopyMore: "More of this description below — scroll to read",
   ariaLanguage: "Language",
   ariaSections: "Sections",
   ariaThemeMenu: "Theme and accent color",
@@ -253,6 +255,7 @@ const cs: UiCopy = {
   themeAccent: "Akcent barvy",
   themeResetBrand: "Barva studia",
   ariaClose: "Zavřít",
+  ariaServiceCopyMore: "Níže je ještě text — posuňte, abyste ho viděli",
   ariaLanguage: "Jazyk",
   ariaSections: "Sekce",
   ariaThemeMenu: "Vzhled a barva akcentu",
@@ -344,6 +347,7 @@ const uk: UiCopy = {
   themeAccent: "Колір акценту",
   themeResetBrand: "Фірмовий колір студії",
   ariaClose: "Закрити",
+  ariaServiceCopyMore: "Нижче є ще текст — прокрутіть, щоб прочитати",
   ariaLanguage: "Мова",
   ariaSections: "Розділи",
   ariaThemeMenu: "Тема та колір акценту",
@@ -435,6 +439,7 @@ const ru: UiCopy = {
   themeAccent: "Цвет акцента",
   themeResetBrand: "Фирменный цвет студии",
   ariaClose: "Закрыть",
+  ariaServiceCopyMore: "Ниже есть ещё текст — прокрутите, чтобы прочитать",
   ariaLanguage: "Язык",
   ariaSections: "Разделы",
   ariaThemeMenu: "Тема и цвет акцента",
@@ -503,6 +508,7 @@ const de: UiCopy = {
   errSubscriptionRequired: "Dieses Studio nimmt derzeit keine neuen Buchungen an.",
   bookingsPaused: "Online-Buchung ist pausiert.",
   doneDismiss: "Fertig",
+  ariaServiceCopyMore: "Weiter unten gibt es mehr Text — zum Lesen scrollen",
   bookingTapTime: "Uhrzeit antippen",
   bookingTimeMorning: "Vormittag",
   bookingTimeAfternoon: "Nachmittag",
@@ -563,6 +569,7 @@ const fr: UiCopy = {
   errSubscriptionRequired: "Ce studio n’accepte pas de nouvelles réservations.",
   bookingsPaused: "La réservation en ligne est en pause.",
   doneDismiss: "Terminé",
+  ariaServiceCopyMore: "La suite du texte est plus bas — faites défiler",
   bookingTapTime: "Appuyez sur un créneau",
   bookingTimeMorning: "Matin",
   bookingTimeAfternoon: "Après-midi",
@@ -623,6 +630,7 @@ const es: UiCopy = {
   errSubscriptionRequired: "Este estudio no acepta nuevas reservas.",
   bookingsPaused: "La reserva en línea está pausada.",
   doneDismiss: "Listo",
+  ariaServiceCopyMore: "Hay más texto abajo — desplace para leer",
   bookingTapTime: "Toque un horario",
   bookingTimeMorning: "Mañana",
   bookingTimeAfternoon: "Tarde",
@@ -679,6 +687,7 @@ const pl: UiCopy = {
   errSubscriptionRequired: "To studio nie przyjmuje teraz nowych rezerwacji.",
   bookingsPaused: "Rezerwacja online jest wstrzymana.",
   doneDismiss: "Gotowe",
+  ariaServiceCopyMore: "Poniżej jest więcej tekstu — przewiń, aby przeczytać",
   bookingTapTime: "Wybierz godzinę",
   bookingTimeMorning: "Rano",
   bookingTimeAfternoon: "Po południu",
@@ -709,6 +718,7 @@ const ptBR: UiCopy = {
   bookingQuestionsRequired: "Obrigatório",
   bookingQuestionsOptional: "Opcional",
   errBookingAnswerRequired: "Responda às perguntas obrigatórias.",
+  ariaServiceCopyMore: "Há mais texto abaixo — role para ler",
 };
 
 const byLocale: Record<AppLocale, UiCopy> = {

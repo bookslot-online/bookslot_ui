@@ -3,6 +3,7 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { ServiceCatalogFilter } from "@/components/salon/ServiceCatalogFilter";
+import { ServiceCopyScroll } from "@/components/salon/ServiceCopyScroll";
 import { ServicePhotoCarousel } from "@/components/salon/ServicePhotoCarousel";
 import type { TreatmentPublicDto } from "@/lib/bookslot/types";
 import { resolveDisplayCurrency } from "@/lib/bookslot/currency";
@@ -114,11 +115,11 @@ function EditorialCard({
       <div className="salon-service-split-panel p-6 md:p-10">
         <h3 className="salon-service-split-title text-2xl font-semibold tracking-tight md:text-[1.75rem]">{name}</h3>
         {description ? (
-          <span className="salon-service-split-copy-scroll">
+          <ServiceCopyScroll moreLabel={copy.ariaServiceCopyMore}>
             <ServiceCopy text={description} className="text-base leading-relaxed" />
-          </span>
+          </ServiceCopyScroll>
         ) : (
-          <span className="salon-service-split-copy-scroll salon-service-split-copy-scroll--empty" aria-hidden />
+          <ServiceCopyScroll empty moreLabel={copy.ariaServiceCopyMore} />
         )}
         <div className="salon-service-split-foot">
           <div className="flex flex-wrap items-center gap-2">
@@ -301,16 +302,20 @@ export function SalonServices({
                                     <div className="salon-service-split-panel salon-service-row-detail-body">
                                       <h3 className="salon-service-split-title salon-service-row-detail-title">{name}</h3>
                                       {description ? (
-                                        <span className="salon-service-split-copy-scroll salon-service-row-detail-copy">
+                                        <ServiceCopyScroll
+                                          className="salon-service-row-detail-copy"
+                                          moreLabel={copy.ariaServiceCopyMore}
+                                        >
                                           <ServiceCopy
                                             text={description}
                                             className="text-sm leading-relaxed md:text-base"
                                           />
-                                        </span>
+                                        </ServiceCopyScroll>
                                       ) : (
-                                        <span
-                                          className="salon-service-split-copy-scroll salon-service-split-copy-scroll--empty salon-service-row-detail-copy"
-                                          aria-hidden
+                                        <ServiceCopyScroll
+                                          empty
+                                          className="salon-service-row-detail-copy"
+                                          moreLabel={copy.ariaServiceCopyMore}
                                         />
                                       )}
                                       <div className="salon-service-split-foot">
