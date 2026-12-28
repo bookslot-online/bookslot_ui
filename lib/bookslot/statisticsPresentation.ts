@@ -3,23 +3,16 @@ import type { StatisticsByServiceDto, StatisticsSummaryDto } from "./statisticsA
 import { eachInclusiveYmd } from "./statisticsPeriod";
 
 export const STATISTICS_HERO_KPI_IDS = [
-  "visits",
   "revenue",
+  "visits",
   "averageTicket",
-  "noShow",
+  "returningPatrons",
 ] as const;
 
-export const STATISTICS_SECONDARY_KPI_IDS = [
-  "confirmed",
-  "pending",
-  "cancellation",
-  "newPatrons",
-  "returningPatrons",
-  "bookedMinutes",
-] as const;
+export const STATISTICS_HOLE_KPI_IDS = ["noShow", "cancellation", "pending"] as const;
 
 export type StatisticsHeroKpiId = (typeof STATISTICS_HERO_KPI_IDS)[number];
-export type StatisticsSecondaryKpiId = (typeof STATISTICS_SECONDARY_KPI_IDS)[number];
+export type StatisticsHoleKpiId = (typeof STATISTICS_HOLE_KPI_IDS)[number];
 
 export type StatisticsSelectOption = { value: string; label: string };
 
@@ -102,7 +95,6 @@ export function timeSeriesChartPoints(
   summary: Pick<StatisticsSummaryDto, "from" | "to" | "timezone" | "byDay">,
   locale: string,
 ): StatisticsChartPoint[] {
-  if (summary.byDay.length === 0) return [];
   const timeZone = summary.timezone || "UTC";
   const days = eachInclusiveYmd(new Date(summary.from), new Date(summary.to), timeZone);
   if (days.length > 0 && days.length <= STATISTICS_MAX_DAILY_BARS) {

@@ -129,7 +129,7 @@ export default function AdminSiteSettingsPage() {
   const [heroHint, setHeroHint] = useState("");
   const [heroKickerEnabled, setHeroKickerEnabled] = useState(false);
   const [heroHintEnabled, setHeroHintEnabled] = useState(true);
-  const [heroTaglineEnabled, setHeroTaglineEnabled] = useState(true);
+  const [heroTaglineEnabled, setHeroTaglineEnabled] = useState(false);
   const [about, setAbout] = useState("");
   const [titlesByLocale, setTitlesByLocale] = useState<Record<string, string>>({});
   const [cityByLocale, setCityByLocale] = useState<Record<string, string>>({});

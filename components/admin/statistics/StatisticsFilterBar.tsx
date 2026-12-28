@@ -1,13 +1,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useId } from "react";
-import { AppSelect } from "@/components/ui/AppSelect";
-import type { StatisticsByServiceDto, StatisticsStatusFilter } from "@/lib/bookslot/statisticsApi";
-import {
-  serviceFilterOptions,
-  statusFilterOptions,
-} from "@/lib/bookslot/statisticsPresentation";
+import { DateField } from "@/components/ui/DateField";
 import type { StatisticsPeriodGrain } from "@/lib/bookslot/statisticsPeriod";
 import type { BookslotAdminTranslations } from "@/lib/i18n/bookslotTranslations";
 
@@ -31,12 +25,10 @@ export function StatisticsFilterBar({
   customTo,
   onCustomFrom,
   onCustomTo,
-  status,
-  onStatus,
-  serviceId,
-  onServiceId,
-  serviceRows,
   admin,
+  exporting,
+  canExport,
+  onExport,
 }: {
   title: string;
   grain: StatisticsPeriodGrain;
@@ -50,56 +42,48 @@ export function StatisticsFilterBar({
   customTo: string;
   onCustomFrom: (value: string) => void;
   onCustomTo: (value: string) => void;
-  status: StatisticsStatusFilter;
-  onStatus: (status: StatisticsStatusFilter) => void;
-  serviceId: string;
-  onServiceId: (serviceId: string) => void;
-  serviceRows: StatisticsByServiceDto[];
   admin: BookslotAdminTranslations;
+  exporting: boolean;
+  canExport: boolean;
+  onExport: () => void;
 }) {
-  const statusLabelId = useId();
-  const serviceLabelId = useId();
-  const statusOptions = statusFilterOptions(admin);
-  const serviceOptions = serviceFilterOptions(serviceRows, admin.allServices);
-
   return (
     <div className="flex min-w-0 flex-col gap-3">
       <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <h1 className="section-title hidden md:block">{title}</h1>
-        <div className="control-pill">
-          {GRAINS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              data-active={grain === item.id ? "true" : "false"}
-              className="focus-ring"
-              onClick={() => onGrain(item.id)}
-            >
-              {admin[item.labelKey]}
-            </button>
-          ))}
-        </div>
+        <button
+          type="button"
+          className="btn-secondary min-h-11 w-full sm:w-auto"
+          disabled={exporting || !canExport}
+          onClick={onExport}
+        >
+          {admin.exportVisits}
+        </button>
+      </div>
+
+      <div className="control-pill w-max max-w-full overflow-x-auto">
+        {GRAINS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            data-active={grain === item.id ? "true" : "false"}
+            className="focus-ring"
+            onClick={() => onGrain(item.id)}
+          >
+            {admin[item.labelKey]}
+          </button>
+        ))}
       </div>
 
       {grain === "custom" ? (
         <div className="flex min-w-0 flex-col gap-3 sm:flex-row">
           <label className="min-w-0 flex-1 text-sm text-foreground/70">
             {admin.periodFrom}
-            <input
-              type="date"
-              className="field-control mt-1 w-full"
-              value={customFrom}
-              onChange={(e) => onCustomFrom(e.target.value)}
-            />
+            <DateField className="mt-1 w-full" value={customFrom} onChange={onCustomFrom} />
           </label>
           <label className="min-w-0 flex-1 text-sm text-foreground/70">
             {admin.periodTo}
-            <input
-              type="date"
-              className="field-control mt-1 w-full"
-              value={customTo}
-              onChange={(e) => onCustomTo(e.target.value)}
-            />
+            <DateField className="mt-1 w-full" value={customTo} onChange={onCustomTo} />
           </label>
         </div>
       ) : (
@@ -143,31 +127,6 @@ export function StatisticsFilterBar({
           </p>
         </div>
       )}
-
-      <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap">
-        <div className="min-w-0 w-full text-sm text-foreground/70 sm:w-auto sm:min-w-[12rem] sm:flex-1">
-          <p id={statusLabelId}>{admin.status}</p>
-          <AppSelect
-            className="mt-1 w-full"
-            value={status}
-            placeholder={admin.status}
-            labelledBy={statusLabelId}
-            options={statusOptions}
-            onChange={(value) => onStatus(value as StatisticsStatusFilter)}
-          />
-        </div>
-        <div className="min-w-0 w-full text-sm text-foreground/70 sm:w-auto sm:min-w-[12rem] sm:flex-1">
-          <p id={serviceLabelId}>{admin.byServiceTitle}</p>
-          <AppSelect
-            className="mt-1 w-full"
-            value={serviceId}
-            placeholder={admin.allServices}
-            labelledBy={serviceLabelId}
-            options={serviceOptions}
-            onChange={onServiceId}
-          />
-        </div>
-      </div>
     </div>
   );
 }

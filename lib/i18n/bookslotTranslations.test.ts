@@ -272,6 +272,8 @@ describe("bookslotTranslations integrations", () => {
     "integrationsCopy",
     "integrationsCopied",
     "integrationsBookingUrl",
+    "calendarSync",
+    "calendarSyncError",
   ] as const;
 
   it("exposes English, Ukrainian, and Czech calendar integration copy", () => {

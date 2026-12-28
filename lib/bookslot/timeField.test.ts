@@ -25,10 +25,11 @@ describe("TimeField click target", () => {
 
   it("styles a custom themed time popover instead of the native clock UI", () => {
     const css = readFileSync(join(root, "app/globals.css"), "utf8");
-    expect(css).toContain(".time-picker-popover");
+    expect(css).toContain(".picker-overlay");
+    expect(css).toContain(".picker-sheet");
     expect(css).toContain(".time-picker-wheel");
     const source = readFileSync(join(root, "components/ui/TimeField.tsx"), "utf8");
     expect(source).not.toMatch(/type=["']time["']/);
-    expect(source).toContain("time-picker-popover");
+    expect(source).toContain("PickerOverlay");
   });
 });

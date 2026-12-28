@@ -2,7 +2,8 @@
 
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { CalendarSyncButton } from "@/components/admin/CalendarSyncButton";
 import {
   BusyBlockDialog,
   type BusyBlockDraft,
@@ -53,6 +54,11 @@ import {
   eventDotClass,
   eventPillClass,
 } from "@/lib/csp/styleClasses";
+import {
+  calendarIntegrationConnected,
+  fetchCalendarConnection,
+  type CalendarConnectionDto,
+} from "@/lib/bookslot/calendarConnectionApi";
 import { useAdminReservations } from "@/lib/bookslot/hooks/useAdminReservations";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { adminNav } from "@/lib/i18n/adminNav";
@@ -94,10 +100,28 @@ export function AdminCalendar() {
   const [statusPending, setStatusPending] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [deletePending, setDeletePending] = useState(false);
+  const [connection, setConnection] = useState<CalendarConnectionDto | null>(null);
 
   const range = useMemo(() => calendarVisibleRange(view, anchor), [view, anchor]);
   const iso = useMemo(() => rangeToIso(range), [range]);
   const { data: items = [], isLoading, refetch } = useAdminReservations(workspaceId, iso.fromIso, iso.toIso);
+  const showCalendarSync = calendarIntegrationConnected(connection);
+
+  const loadConnection = useCallback(async () => {
+    if (!workspaceId) {
+      setConnection(null);
+      return;
+    }
+    try {
+      setConnection(await fetchCalendarConnection(workspaceId));
+    } catch (e) {
+      if (isAuthRedirectError(e)) return;
+    }
+  }, [workspaceId]);
+
+  useEffect(() => {
+    void loadConnection();
+  }, [loadConnection]);
   const statusForFilter = reservationStatusForFilter(statusFilter);
   const filtered = useMemo(
     () => (statusForFilter === "ALL" ? items : items.filter((r) => r.status === statusForFilter)),
@@ -383,6 +407,11 @@ export function AdminCalendar() {
           <Plus className="size-4" strokeWidth={2} aria-hidden />
           <span>{t.admin.busyBlockAdd}</span>
         </button>
+        <CalendarSyncButton
+          workspaceId={workspaceId}
+          visible={showCalendarSync}
+          onSynced={() => refetch()}
+        />
       </div>
       {isLoading && <p className="text-sm text-foreground/60">{t.common.loading}</p>}
       {error && <p className="text-sm text-red-600">{error}</p>}

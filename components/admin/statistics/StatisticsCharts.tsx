@@ -4,27 +4,20 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  Cell,
-  Pie,
-  PieChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
 import { formatMinorUnits } from "@/lib/bookslot/localized";
+import { fillTemplate, peakWeekdayIndex } from "@/lib/bookslot/statisticsComparison";
 import type { StatisticsSummaryDto } from "@/lib/bookslot/statisticsApi";
 import {
-  isStatusPieEmpty,
-  isTimeSeriesEmpty,
-  statusPieSlices,
   timeSeriesChartPoints,
   weekdayChartPoints,
   type StatisticsChartPoint,
 } from "@/lib/bookslot/statisticsPresentation";
 import type { BookslotAdminTranslations } from "@/lib/i18n/bookslotTranslations";
-
-const CHART_HEIGHT = 208;
 
 export function StatisticsCharts({
   summary,
@@ -35,105 +28,65 @@ export function StatisticsCharts({
   admin: BookslotAdminTranslations;
   moneyLocale: string;
 }) {
-  const slices = statusPieSlices(summary, admin);
-  const pieEmpty = isStatusPieEmpty(slices);
   const weekday = weekdayChartPoints(summary.byWeekday, admin.weekdaysShort);
-  const weekdayEmpty = isTimeSeriesEmpty(weekday);
+  const peakIndex = peakWeekdayIndex(summary.byWeekday);
+  const peakLabel =
+    peakIndex == null ? "" : fillTemplate(admin.peakWeekday, { day: admin.weekdays[peakIndex] ?? "" });
   const series = timeSeriesChartPoints(summary, moneyLocale);
-  const seriesEmpty = isTimeSeriesEmpty(series);
   const currency = summary.byDayCurrency;
   const showMixedNote =
     summary.byDayCurrency == null && summary.byDay.some((d) => d.confirmedRevenueMinor > 0);
 
   return (
-    <div className="grid min-w-0 gap-4 md:grid-cols-2">
-      <section className="glass-panel min-w-0 rounded-2xl p-4 sm:p-5">
-        <h2 className="text-sm font-semibold tracking-tight">{admin.reservationStatuses}</h2>
-        {pieEmpty ? (
-          <p className="mt-3 text-sm text-foreground/60">{admin.noReservations}</p>
-        ) : (
-          <div className="mt-3 flex min-w-0 flex-col items-center gap-4 sm:flex-row">
-            <div className="h-44 w-full max-w-[220px] shrink-0">
-              <ResponsiveContainer width="100%" height={CHART_HEIGHT - 24}>
-                <PieChart>
-                  <Pie
-                    data={slices.filter((slice) => slice.value > 0)}
-                    dataKey="value"
-                    nameKey="name"
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={48}
-                    outerRadius={72}
-                    paddingAngle={2}
-                    stroke="none"
-                  >
-                    {slices
-                      .filter((slice) => slice.value > 0)
-                      .map((slice) => (
-                        <Cell key={slice.name} fill={slice.fill} />
-                      ))}
-                  </Pie>
-                  <Tooltip cursor={false} content={<PieChartTooltip />} />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-            <ul className="w-full min-w-0 space-y-2 text-sm">
-              {slices.map((slice) => (
-                <li key={slice.name} className="flex items-center justify-between gap-3">
-                  <span className="flex min-w-0 items-center gap-2">
-                    <span className="size-2.5 shrink-0 rounded-full" style={{ background: slice.fill }} />
-                    <span className="truncate text-foreground/75">{slice.name}</span>
-                  </span>
-                  <span className="tabular-nums font-medium">{slice.value}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </section>
-
-      <section className="glass-panel min-w-0 rounded-2xl p-4 sm:p-5">
-        <h2 className="text-sm font-semibold tracking-tight">{admin.weekdayChartTitle}</h2>
-        {weekdayEmpty ? (
-          <p className="mt-3 text-sm text-foreground/60">{admin.noReservations}</p>
-        ) : (
-          <ConfirmedBarChart data={weekday} countLabel={admin.confirmedCount} />
-        )}
-      </section>
-
-      <section className="glass-panel min-w-0 rounded-2xl p-4 sm:p-5 md:col-span-2">
+    <div className="grid min-w-0 gap-4 lg:grid-cols-5">
+      <section className="glass-panel min-w-0 rounded-2xl p-4 sm:p-5 lg:col-span-3">
         <h2 className="text-sm font-semibold tracking-tight">{admin.dailyChartTitle}</h2>
         {showMixedNote ? <p className="mt-1 text-sm text-foreground/60">{admin.mixedCurrencyNote}</p> : null}
-        {seriesEmpty ? (
-          <p className="mt-3 text-sm text-foreground/60">{admin.noReservations}</p>
-        ) : (
-          <ConfirmedBarChart
-            data={series}
-            countLabel={admin.confirmedCount}
-            moneyLocale={moneyLocale}
-            currency={currency}
-          />
-        )}
+        <RevenueBarChart data={series} moneyLocale={moneyLocale} currency={currency} />
+      </section>
+
+      <section className="glass-panel min-w-0 rounded-2xl p-4 sm:p-5 lg:col-span-2">
+        <h2 className="text-sm font-semibold tracking-tight">{admin.weekdayChartTitle}</h2>
+        {peakLabel ? <p className="mt-1 text-sm text-foreground/60">{peakLabel}</p> : null}
+        <WeekdayOccupancy points={weekday} />
       </section>
     </div>
   );
 }
 
-function ConfirmedBarChart({
+function WeekdayOccupancy({ points }: { points: StatisticsChartPoint[] }) {
+  const max = Math.max(...points.map((point) => point.count), 1);
+  return (
+    <ul className="mt-4 space-y-2.5">
+      {points.map((point) => (
+        <li key={point.key} className="grid grid-cols-[2.25rem_1fr_1.75rem] items-center gap-2 text-sm">
+          <span className="text-foreground/65">{point.label}</span>
+          <div className="h-2 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--foreground)_8%,transparent)]">
+            <div
+              className="h-2 rounded-full bg-[var(--accent)]"
+              style={{ width: `${Math.round((point.count / max) * 100)}%` }}
+            />
+          </div>
+          <span className="text-right tabular-nums font-medium">{point.count}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function RevenueBarChart({
   data,
-  countLabel,
   moneyLocale,
   currency,
 }: {
   data: StatisticsChartPoint[];
-  countLabel: string;
-  moneyLocale?: string;
-  currency?: string | null;
+  moneyLocale: string;
+  currency: string | null;
 }) {
   return (
     <div className="mt-3 h-52 min-w-0 text-foreground/45">
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }} barCategoryGap="22%">
+        <BarChart data={data} margin={{ top: 8, right: 8, left: 4, bottom: 0 }} barCategoryGap="22%">
           <CartesianGrid
             vertical={false}
             stroke="color-mix(in srgb, var(--foreground) 10%, transparent)"
@@ -146,20 +99,18 @@ function ConfirmedBarChart({
             interval="preserveStartEnd"
           />
           <YAxis
-            allowDecimals={false}
-            width={28}
+            width={56}
             tick={{ fill: "currentColor", fontSize: 11 }}
             axisLine={false}
             tickLine={false}
+            tickFormatter={(value: number) => formatAxisMoney(value, currency, moneyLocale)}
           />
           <Tooltip
             cursor={false}
-            content={
-              <CountChartTooltip countLabel={countLabel} moneyLocale={moneyLocale} currency={currency} />
-            }
+            content={<RevenueChartTooltip moneyLocale={moneyLocale} currency={currency} />}
           />
           <Bar
-            dataKey="count"
+            dataKey="revenueMinor"
             fill="var(--accent)"
             radius={[6, 6, 0, 0]}
             maxBarSize={36}
@@ -171,48 +122,34 @@ function ConfirmedBarChart({
   );
 }
 
-function CountChartTooltip({
+function formatAxisMoney(value: number, currency: string | null, moneyLocale: string): string {
+  if (!currency) return String(value);
+  return formatMinorUnits(value, currency, moneyLocale);
+}
+
+function RevenueChartTooltip({
   active,
   payload,
-  countLabel,
   moneyLocale,
   currency,
 }: {
   active?: boolean;
   payload?: Array<{ payload: StatisticsChartPoint }>;
-  countLabel: string;
-  moneyLocale?: string;
-  currency?: string | null;
+  moneyLocale: string;
+  currency: string | null;
 }) {
   if (!active || !payload?.[0]) return null;
   const point = payload[0].payload;
   return (
     <div className="rounded-xl border border-[var(--surface-border)] bg-[var(--surface-strong)] px-3 py-2 text-sm shadow-lg">
       <p className="font-semibold text-foreground">{point.label}</p>
-      <p className="mt-0.5 tabular-nums text-foreground/70">
-        {point.count} {countLabel}
-      </p>
-      {currency && moneyLocale && (point.revenueMinor ?? 0) > 0 ? (
-        <p className="tabular-nums text-foreground/70">
+      {currency ? (
+        <p className="mt-0.5 tabular-nums text-foreground/70">
           {formatMinorUnits(point.revenueMinor ?? 0, currency, moneyLocale)}
         </p>
-      ) : null}
-    </div>
-  );
-}
-
-function PieChartTooltip({
-  active,
-  payload,
-}: {
-  active?: boolean;
-  payload?: Array<{ name: string; value: number }>;
-}) {
-  if (!active || !payload?.[0]) return null;
-  return (
-    <div className="rounded-xl border border-[var(--surface-border)] bg-[var(--surface-strong)] px-3 py-2 text-sm shadow-lg">
-      <p className="font-semibold text-foreground">{payload[0].name}</p>
-      <p className="mt-0.5 tabular-nums text-foreground/70">{payload[0].value}</p>
+      ) : (
+        <p className="mt-0.5 tabular-nums text-foreground/70">{point.revenueMinor ?? 0}</p>
+      )}
     </div>
   );
 }

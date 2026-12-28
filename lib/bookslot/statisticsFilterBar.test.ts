@@ -7,13 +7,14 @@ describe("StatisticsFilterBar markup", () => {
     "utf8",
   );
 
-  it("uses calendar-style grain pills, chevrons, and AppSelect", () => {
+  it("uses calendar-style grain pills, chevrons, and a quiet export", () => {
     expect(src).toMatch(/control-pill/);
     expect(src).toMatch(/ChevronLeft/);
     expect(src).toMatch(/ChevronRight/);
-    expect(src).toMatch(/AppSelect/);
+    expect(src).toMatch(/exportVisits/);
+    expect(src).toMatch(/btn-secondary/);
     expect(src).not.toMatch(/<select/);
+    expect(src).not.toMatch(/AppSelect/);
     expect(src).toMatch(/GRAINS/);
-    expect(src).toMatch(/w-full/);
   });
 });

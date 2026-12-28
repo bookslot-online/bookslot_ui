@@ -7,13 +7,13 @@ describe("StatisticsCharts layout", () => {
     "utf8",
   );
 
-  it("keeps the pie card mounted and shares a row with weekday", () => {
-    expect(src).toMatch(/statusPieSlices/);
-    expect(src).toMatch(/isStatusPieEmpty/);
-    expect(src).toMatch(/noReservations/);
+  it("plots revenue and weekday occupancy, not a status pie", () => {
+    expect(src).not.toMatch(/statusPieSlices/);
+    expect(src).not.toMatch(/PieChart/);
     expect(src).toMatch(/timeSeriesChartPoints/);
+    expect(src).toMatch(/dataKey=["']revenueMinor["']/);
+    expect(src).toMatch(/WeekdayOccupancy/);
+    expect(src).toMatch(/peakWeekday/);
     expect(src).toMatch(/cursor=\{false\}/);
-    expect(src).not.toMatch(/dataKey=["']confirmedCount["']/);
-    expect(src).not.toMatch(/weekdayChartTitle[\s\S]{0,200}md:col-span-2/);
   });
 });

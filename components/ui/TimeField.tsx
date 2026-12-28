@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { PickerOverlay } from "@/components/ui/PickerOverlay";
 import { clockHours, clockMinutes, formatClockTime, parseClockTime } from "@/lib/bookslot/clockTime";
+import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 
 const WHEEL_ITEM_PX = 36;
 const POPOVER_WIDTH = 184;
@@ -16,6 +17,7 @@ type TimeFieldProps = {
   name?: string;
   id?: string;
   "aria-label"?: string;
+  "aria-invalid"?: boolean;
   onChange?: (event: { target: { value: string } }) => void;
 };
 
@@ -28,48 +30,17 @@ export function TimeField({
   name,
   id,
   "aria-label": ariaLabel,
+  "aria-invalid": ariaInvalid,
 }: TimeFieldProps) {
+  const t = useBookslotTranslation();
   const parsed = parseClockTime(typeof value === "string" ? value : "");
   const display = parsed ? formatClockTime(parsed.hour, parsed.minute) : "--:--";
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const popoverRef = useRef<HTMLDivElement>(null);
-  const [pos, setPos] = useState({ top: 0, left: 0 });
   const listId = useId();
 
-  useLayoutEffect(() => {
-    if (!open) return;
-    placePopover(triggerRef.current, setPos);
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
-    function onPointer(event: PointerEvent) {
-      const target = event.target as Node;
-      if (triggerRef.current?.contains(target) || popoverRef.current?.contains(target)) return;
-      setOpen(false);
-    }
-    function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
-    }
-    function onReposition() {
-      placePopover(triggerRef.current, setPos);
-    }
-    document.addEventListener("pointerdown", onPointer);
-    document.addEventListener("keydown", onKey);
-    window.addEventListener("resize", onReposition);
-    window.addEventListener("scroll", onReposition, true);
-    return () => {
-      document.removeEventListener("pointerdown", onPointer);
-      document.removeEventListener("keydown", onKey);
-      window.removeEventListener("resize", onReposition);
-      window.removeEventListener("scroll", onReposition, true);
-    };
-  }, [open]);
-
   function emit(hour: number, minute: number) {
-    const next = formatClockTime(hour, minute);
-    onChange?.({ target: { value: next } });
+    onChange?.({ target: { value: formatClockTime(hour, minute) } });
   }
 
   const hour = parsed?.hour ?? 9;
@@ -85,6 +56,7 @@ export function TimeField({
         disabled={disabled}
         className={`field-control time-field disabled:opacity-40 ${compact ? "time-field-compact" : ""} ${className}`.trim()}
         aria-label={ariaLabel}
+        aria-invalid={ariaInvalid}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={open ? listId : undefined}
@@ -97,38 +69,24 @@ export function TimeField({
       >
         {display}
       </button>
-      {open && typeof document !== "undefined"
-        ? createPortal(
-            <div
-              ref={popoverRef}
-              id={listId}
-              role="dialog"
-              aria-label={ariaLabel ?? "Time"}
-              className="time-picker-popover glass-panel-strong"
-              style={{ top: pos.top, left: pos.left }}
-            >
-              <div className="time-picker-wheels">
-                <div className="time-picker-highlight" aria-hidden />
-                <TimeWheel
-                  values={clockHours()}
-                  value={hour}
-                  ariaLabel="Hour"
-                  onChange={(nextHour) => emit(nextHour, minute)}
-                />
-                <span className="time-picker-colon" aria-hidden>
-                  :
-                </span>
-                <TimeWheel
-                  values={minutes}
-                  value={minute}
-                  ariaLabel="Minute"
-                  onChange={(nextMinute) => emit(hour, nextMinute)}
-                />
-              </div>
-            </div>,
-            document.body,
-          )
-        : null}
+      <PickerOverlay
+        open={open}
+        triggerRef={triggerRef}
+        onClose={() => setOpen(false)}
+        ariaLabel={ariaLabel ?? "Time"}
+        desktopWidth={POPOVER_WIDTH}
+        desktopHeight={POPOVER_HEIGHT}
+        doneLabel={t.admin.confirm}
+      >
+        <div id={listId} className="time-picker-wheels">
+          <div className="time-picker-highlight" aria-hidden />
+          <TimeWheel values={clockHours()} value={hour} ariaLabel="Hour" onChange={(nextHour) => emit(nextHour, minute)} />
+          <span className="time-picker-colon" aria-hidden>
+            :
+          </span>
+          <TimeWheel values={minutes} value={minute} ariaLabel="Minute" onChange={(nextMinute) => emit(hour, nextMinute)} />
+        </div>
+      </PickerOverlay>
     </div>
   );
 }
@@ -153,7 +111,7 @@ function TimeWheel({
     if (!scroller) return;
     const index = Math.max(0, values.indexOf(value));
     ignoreScroll.current = true;
-    scroller.scrollTop = index * WHEEL_ITEM_PX;
+    scroller.scrollTop = index * wheelItemPx(scroller);
     const frame = requestAnimationFrame(() => {
       ignoreScroll.current = false;
     });
@@ -163,7 +121,8 @@ function TimeWheel({
   function commitNearest() {
     const scroller = scrollerRef.current;
     if (!scroller || ignoreScroll.current) return;
-    const index = Math.min(values.length - 1, Math.max(0, Math.round(scroller.scrollTop / WHEEL_ITEM_PX)));
+    const item = wheelItemPx(scroller);
+    const index = Math.min(values.length - 1, Math.max(0, Math.round(scroller.scrollTop / item)));
     const next = values[index];
     if (next != null && next !== value) onChange(next);
   }
@@ -205,14 +164,7 @@ function TimeWheel({
   );
 }
 
-function placePopover(trigger: HTMLButtonElement | null, setPos: (next: { top: number; left: number }) => void) {
-  if (!trigger) return;
-  const box = trigger.getBoundingClientRect();
-  let left = box.right - POPOVER_WIDTH;
-  left = Math.min(Math.max(8, left), window.innerWidth - POPOVER_WIDTH - 8);
-  let top = box.bottom + 8;
-  if (top + POPOVER_HEIGHT > window.innerHeight - 8) {
-    top = Math.max(8, box.top - POPOVER_HEIGHT - 8);
-  }
-  setPos({ top, left });
+function wheelItemPx(scroller: HTMLDivElement) {
+  const option = scroller.querySelector<HTMLElement>(".time-picker-option");
+  return option?.offsetHeight || WHEEL_ITEM_PX;
 }

@@ -4,11 +4,13 @@ const { fetchJSON } = vi.hoisted(() => ({ fetchJSON: vi.fn() }));
 vi.mock("@/lib/api", () => ({ fetchJSON }));
 
 import {
+  calendarIntegrationConnected,
   disconnectGoogleCalendar,
   fetchCalendarConnection,
   googleBannerFromQuery,
   issueCaldavToken,
   startGoogleCalendar,
+  syncCalendarConnection,
 } from "./calendarConnectionApi";
 
 const connection = {
@@ -85,6 +87,39 @@ describe("startGoogleCalendar", () => {
       body: JSON.stringify({ workspaceId: "ws" }),
     });
     expect(assign).toHaveBeenCalledWith("https://accounts.google.com/auth");
+  });
+});
+
+describe("calendarIntegrationConnected", () => {
+  it("is true when Google is connected or CalDAV is configured", () => {
+    expect(calendarIntegrationConnected(connection)).toBe(true);
+    expect(calendarIntegrationConnected({ ...connection, googleStatus: "disconnected", caldavConfigured: true })).toBe(
+      true,
+    );
+    expect(calendarIntegrationConnected({ ...connection, googleStatus: "connected", caldavConfigured: false })).toBe(
+      true,
+    );
+    expect(calendarIntegrationConnected({ ...connection, googleStatus: "disconnected", caldavConfigured: false })).toBe(
+      false,
+    );
+    expect(calendarIntegrationConnected(null)).toBe(false);
+  });
+});
+
+describe("syncCalendarConnection", () => {
+  beforeEach(() => {
+    fetchJSON.mockReset();
+    fetchJSON.mockResolvedValue(connection);
+  });
+
+  it("posts workspaceId to calendar sync", async () => {
+    const dto = await syncCalendarConnection("ws");
+    expect(dto.googleStatus).toBe("connected");
+    expect(String(fetchJSON.mock.calls[0][0])).toContain("/api/v1/bookslot/admin/calendar/sync");
+    expect(fetchJSON.mock.calls[0][1]).toEqual({
+      method: "POST",
+      body: JSON.stringify({ workspaceId: "ws" }),
+    });
   });
 });
 

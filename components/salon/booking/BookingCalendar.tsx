@@ -13,6 +13,7 @@ export function BookingCalendar({
   labelledBy,
   bookableDates,
   compact,
+  className = "",
   onChange,
 }: {
   value: string;
@@ -22,6 +23,7 @@ export function BookingCalendar({
   labelledBy?: string;
   bookableDates?: Set<string>;
   compact?: boolean;
+  className?: string;
   onChange: (dayKey: string) => void;
 }) {
   const todayKey = localDayKey(new Date());
@@ -49,7 +51,7 @@ export function BookingCalendar({
     <div
       className={`rounded-[1.25rem] border border-[var(--surface-border)] bg-[color-mix(in_srgb,var(--surface)_88%,transparent)] ${
         compact ? "p-2.5" : "p-3 sm:p-4"
-      }`}
+      } ${className}`.trim()}
     >
       <div className={`flex items-center justify-between gap-2 ${compact ? "mb-2" : "mb-3"}`}>
         <button

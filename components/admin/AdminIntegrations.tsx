@@ -4,7 +4,9 @@ import { useCallback, useEffect, useId, useState, useSyncExternalStore, type Rea
 import { Check, ChevronDown, Copy } from "lucide-react";
 import { isAuthRedirectError } from "@/lib/api";
 import { currentAdminWorkspaceId, subscribeSessionUser } from "@/lib/auth/currentWorkspace";
+import { CalendarSyncButton } from "@/components/admin/CalendarSyncButton";
 import {
+  calendarIntegrationConnected,
   disconnectGoogleCalendar,
   fetchCalendarConnection,
   googleBannerFromQuery,
@@ -218,6 +220,10 @@ export function AdminIntegrations() {
           <p className="text-sm leading-relaxed text-muted-foreground">{t.admin.integrationsTwoWayHint}</p>
         </IntegrationCard>
       </div>
+
+      {calendarIntegrationConnected(connection) ? (
+        <CalendarSyncButton workspaceId={workspaceId} visible onSynced={() => loadConnection()} />
+      ) : null}
     </div>
   );
 }

@@ -5,7 +5,7 @@ import {
   isTimeSeriesEmpty,
   serviceFilterOptions,
   STATISTICS_HERO_KPI_IDS,
-  STATISTICS_SECONDARY_KPI_IDS,
+  STATISTICS_HOLE_KPI_IDS,
   statusFilterOptions,
   statusPieSlices,
   timeSeriesChartPoints,
@@ -15,23 +15,16 @@ import {
 const en = bookslotTranslations("en").admin;
 
 describe("kpi grouping", () => {
-  it("lists hero then secondary without overlap", () => {
+  it("lists command-center hero then holes without overlap", () => {
     expect([...STATISTICS_HERO_KPI_IDS]).toEqual([
-      "visits",
       "revenue",
+      "visits",
       "averageTicket",
-      "noShow",
-    ]);
-    expect([...STATISTICS_SECONDARY_KPI_IDS]).toEqual([
-      "confirmed",
-      "pending",
-      "cancellation",
-      "newPatrons",
       "returningPatrons",
-      "bookedMinutes",
     ]);
+    expect([...STATISTICS_HOLE_KPI_IDS]).toEqual(["noShow", "cancellation", "pending"]);
     const overlap = STATISTICS_HERO_KPI_IDS.filter((id) =>
-      (STATISTICS_SECONDARY_KPI_IDS as readonly string[]).includes(id),
+      (STATISTICS_HOLE_KPI_IDS as readonly string[]).includes(id),
     );
     expect(overlap).toEqual([]);
   });
@@ -111,8 +104,10 @@ describe("timeSeriesChartPoints", () => {
     ],
   };
 
-  it("returns no points when the period has no confirmed days", () => {
-    expect(timeSeriesChartPoints({ ...summary, byDay: [] }, "en")).toEqual([]);
+  it("pads every day even when the period has no confirmed visits", () => {
+    const points = timeSeriesChartPoints({ ...summary, byDay: [] }, "en");
+    expect(points).toHaveLength(31);
+    expect(points.every((point) => point.count === 0 && point.revenueMinor === 0)).toBe(true);
   });
 
   it("pads every day in a month and keeps zero days", () => {

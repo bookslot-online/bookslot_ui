@@ -101,7 +101,6 @@ export function StorefrontView({
   };
   const bookingsEnabled = workspace.bookingsEnabled !== false;
   const unclaimed = workspace.claimStatus === "UNCLAIMED";
-  const heroCopy = unclaimed ? { ...copy, flowHint: "" } : copy;
   const serviceCatalogLayout: ServiceCatalogLayoutOptions = {
     enabled: workspace.serviceCatalogEnabled,
     minCount: workspace.serviceCatalogMinCount,
@@ -132,7 +131,7 @@ export function StorefrontView({
             heroSources={workspace.heroAssetPaths}
             slideLayouts={workspace.heroSlideLayouts}
             heroLead={heroLead}
-            copy={heroCopy}
+            copy={copy}
             textMode={workspace.heroTextMode}
             textSize={workspace.heroTextSize}
             copyX={workspace.heroCopyX}

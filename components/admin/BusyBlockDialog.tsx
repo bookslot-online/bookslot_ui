@@ -4,8 +4,9 @@ import { useQuery } from "@tanstack/react-query";
 import { X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
-import { BookingCalendar } from "@/components/salon/booking/BookingCalendar";
 import { AppSelect } from "@/components/ui/AppSelect";
+import { DateField } from "@/components/ui/DateField";
+import { TimeField } from "@/components/ui/TimeField";
 import { CheckboxField } from "@/components/ui/Checkbox";
 import { ConsentCheckbox } from "@/components/legal/ConsentCheckbox";
 import { fetchPatrons } from "@/lib/bookslot/patronsAdminApi";
@@ -13,7 +14,6 @@ import { formatPatronDisplayName } from "@/lib/bookslot/patronDisplay";
 import { fetchAdminTreatments, type TreatmentAdminDto } from "@/lib/bookslot/treatmentsAdminApi";
 import { pickLocalized } from "@/lib/bookslot/localized";
 import { hourlyMinMax, isHourlyPricing, resolveTreatmentPricing } from "@/lib/bookslot/treatmentPricing";
-import { intlLocale } from "@/lib/i18n/bookslotTranslations";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 import { useTheme } from "@/lib/theme/AppThemeProvider";
 import { BUSY_BLOCK_NOTE_FIELD_EDIT_CLASS } from "@/components/admin/busyBlockNoteFieldClass";
@@ -57,7 +57,6 @@ export function BusyBlockDialog({
   const t = useBookslotTranslation();
   const { resolvedTheme } = useTheme();
   const { locale } = useAppLocale();
-  const dateLocale = intlLocale(locale);
   const dateLabelId = useId();
   const clientLabelId = useId();
   const serviceLabelId = useId();
@@ -139,15 +138,11 @@ export function BusyBlockDialog({
           className="app-confirm-dialog-panel app-event-dialog-panel space-y-3 text-left"
           onSubmit={(event) => {
             event.preventDefault();
-            const nextFrom = completeClock(from);
-            const nextTo = completeClock(to);
-            setFrom(nextFrom);
-            setTo(nextTo);
-            if (!isCompleteClock(nextFrom) || !isCompleteClock(nextTo)) {
+            if (!isCompleteClock(from) || !isCompleteClock(to)) {
               setTimeError(t.admin.busyBlockTimeInvalid);
               return;
             }
-            if (clockMinutes(nextTo) - clockMinutes(nextFrom) < 15) {
+            if (clockMinutes(to) - clockMinutes(from) < 15) {
               setTimeError(t.admin.busyBlockTimeOrder);
               return;
             }
@@ -179,8 +174,8 @@ export function BusyBlockDialog({
             onSave({
               kind,
               date,
-              from: nextFrom,
-              to: nextTo,
+              from,
+              to,
               note: note.trim(),
               repeatWeeks: kind === "busy" && repeat ? Math.min(12, Math.max(1, Number(weeks) || 1)) : 1,
               patronId: patronId === NEW_CLIENT ? "" : patronId,
@@ -339,61 +334,41 @@ export function BusyBlockDialog({
           ) : null}
           <div className="block text-sm text-foreground">
             <p id={dateLabelId}>{t.admin.busyBlockDate}</p>
-            <div className="mt-1">
-              <BookingCalendar
-                compact
-                value={date}
-                locale={dateLocale}
-                labelledBy={dateLabelId}
-                onChange={setDate}
-              />
-            </div>
+            <DateField
+              className="mt-1 w-full"
+              value={date}
+              labelledBy={dateLabelId}
+              onChange={setDate}
+            />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <label className="text-sm text-foreground">
               {t.admin.busyBlockFrom}
-              <input
-                required
-                className="field-control mt-1 w-full tabular-nums"
+              <TimeField
+                className="mt-1 w-full"
                 value={from}
-                placeholder="10:00"
-                inputMode="numeric"
-                autoComplete="off"
-                maxLength={5}
-                aria-invalid={timeError ? true : undefined}
+                aria-label={t.admin.busyBlockFrom}
+                aria-invalid={Boolean(timeError)}
                 onChange={(e) => {
                   setTimeError(null);
-                  const nextFrom = maskClock(e.target.value);
-                  setFrom(nextFrom);
+                  setFrom(e.target.value);
                   if (kind === "reservation" && treatmentId) {
-                    applyTreatmentDuration(completeClock(nextFrom) || nextFrom, treatmentId);
-                  }
-                }}
-                onBlur={() => {
-                  const nextFrom = completeClock(from) || from;
-                  setFrom(nextFrom);
-                  if (kind === "reservation" && treatmentId) {
-                    applyTreatmentDuration(nextFrom, treatmentId);
+                    applyTreatmentDuration(e.target.value, treatmentId);
                   }
                 }}
               />
             </label>
             <label className="text-sm text-foreground">
               {t.admin.busyBlockTo}
-              <input
-                required
-                className="field-control mt-1 w-full tabular-nums"
+              <TimeField
+                className="mt-1 w-full"
                 value={to}
-                placeholder="11:00"
-                inputMode="numeric"
-                autoComplete="off"
-                maxLength={5}
-                aria-invalid={timeError ? true : undefined}
+                aria-label={t.admin.busyBlockTo}
+                aria-invalid={Boolean(timeError)}
                 onChange={(e) => {
                   setTimeError(null);
-                  setTo(maskClock(e.target.value));
+                  setTo(e.target.value);
                 }}
-                onBlur={() => setTo(completeClock(to) || to)}
               />
             </label>
           </div>
@@ -452,27 +427,6 @@ export function BusyBlockDialog({
 function defaultBlockMinutes(treatment: TreatmentAdminDto) {
   const pricing = resolveTreatmentPricing(treatment);
   return isHourlyPricing(pricing) ? hourlyMinMax(pricing).min : treatment.durationMinutes;
-}
-
-function maskClock(raw: string) {
-  const digits = raw.replace(/\D/g, "").slice(0, 4);
-  const hourTens = digits[0] && Number(digits[0]) > 2 ? "2" : (digits[0] ?? "");
-  const hourOnes =
-    hourTens === "2" && digits[1] && Number(digits[1]) > 3 ? "3" : (digits[1] ?? "");
-  const minuteTens = digits[2] && Number(digits[2]) > 5 ? "5" : (digits[2] ?? "");
-  const minuteOnes = digits[3] ?? "";
-  const hour = `${hourTens}${hourOnes}`;
-  const minute = `${minuteTens}${minuteOnes}`;
-  if (!hour) return "";
-  if (!minute) return hour.length === 2 ? `${hour}:` : hour;
-  return `${hour}:${minute}`;
-}
-
-function completeClock(raw: string) {
-  const digits = raw.replace(/\D/g, "").slice(0, 4);
-  if (digits.length === 0) return "";
-  if (digits.length <= 2) return maskClock(`${digits.padStart(2, "0")}00`);
-  return maskClock(digits.padEnd(4, "0"));
 }
 
 function isCompleteClock(value: string) {

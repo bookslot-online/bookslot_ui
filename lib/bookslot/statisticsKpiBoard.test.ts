@@ -7,11 +7,11 @@ describe("StatisticsKpiBoard markup", () => {
     "utf8",
   );
 
-  it("uses a large hero grid and one compact secondary strip", () => {
+  it("uses a large hero grid, deltas, and a compact holes strip", () => {
     expect(src).toMatch(/text-2xl/);
     expect(src).toMatch(/lg:grid-cols-4/);
-    expect(src).toMatch(/lg:grid-cols-6/);
-    expect(src).toMatch(/visitsKpi/);
-    expect(src).toMatch(/bookedMinutes/);
+    expect(src).toMatch(/holesHint/);
+    expect(src).toMatch(/delta/);
+    expect(src).not.toMatch(/bookedMinutes/);
   });
 });

@@ -29,6 +29,13 @@ export function googleBannerFromQuery(search: string): "connected" | "error" | n
   return null;
 }
 
+export function calendarIntegrationConnected(
+  connection: CalendarConnectionDto | null | undefined,
+): boolean {
+  if (!connection) return false;
+  return connection.googleStatus === "connected" || connection.caldavConfigured;
+}
+
 export async function fetchCalendarConnection(workspaceId: string): Promise<CalendarConnectionDto> {
   const params = new URLSearchParams({ workspaceId });
   return fetchJSON<CalendarConnectionDto>(
@@ -38,6 +45,13 @@ export async function fetchCalendarConnection(workspaceId: string): Promise<Cale
 
 export async function issueCaldavToken(workspaceId: string): Promise<CaldavTokenResponseDto> {
   return fetchJSON<CaldavTokenResponseDto>(`${API_BASE}/api/v1/bookslot/admin/calendar/caldav/token`, {
+    method: "POST",
+    body: JSON.stringify({ workspaceId }),
+  });
+}
+
+export async function syncCalendarConnection(workspaceId: string): Promise<CalendarConnectionDto> {
+  return fetchJSON<CalendarConnectionDto>(`${API_BASE}/api/v1/bookslot/admin/calendar/sync`, {
     method: "POST",
     body: JSON.stringify({ workspaceId }),
   });

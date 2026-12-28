@@ -43,6 +43,15 @@ describe("storefrontHeroCopy", () => {
     expect(copy.flowHint).toBe("Оберіть послугу, час і підтвердіть.");
   });
 
+  it("shows the built-in hint on a newly created workspace with no owner copy", () => {
+    const copy = storefrontHeroCopy(
+      { heroHintEnabled: true, heroHintByLocale: {} },
+      "uk",
+      { flowHint: "Оберіть послугу, час і підтвердіть — хвилина часу.", heroKicker: "" },
+    );
+    expect(copy.flowHint).toBe("Оберіть послугу, час і підтвердіть — хвилина часу.");
+  });
+
   it("shows the built-in hint when this locale's override is a blank translation slot", () => {
     const copy = storefrontHeroCopy(
       { ...workspace, heroHintByLocale: { uk: "", cs: workspace.heroHintByLocale.cs } },

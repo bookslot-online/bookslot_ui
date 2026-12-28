@@ -159,6 +159,33 @@ export function resolveStatisticsPeriod(
   return inclusiveRange(timeZone, y - 1, 1, 1, y - 1, 12, 31);
 }
 
+export function previousStatisticsRange(
+  grain: StatisticsPeriodGrain,
+  offset: number,
+  timeZone: string,
+  now: Date,
+  current: StatisticsInstantRange,
+  custom?: { fromDate: string; toDate: string },
+): StatisticsInstantRange {
+  if (grain !== "custom") {
+    return resolveStatisticsGrain(grain, offset - 1, timeZone, now);
+  }
+  const durationMs = current.to.getTime() - current.from.getTime();
+  if (!(durationMs > 0)) {
+    return illegalInstantRange(custom?.fromDate ?? current.fromDate, custom?.toDate ?? current.toDate);
+  }
+  const from = new Date(current.from.getTime() - durationMs);
+  const to = new Date(current.from.getTime());
+  const start = zonedParts(from, timeZone);
+  const lastInclusive = zonedParts(new Date(to.getTime() - 1), timeZone);
+  return {
+    from,
+    to,
+    fromDate: formatYmd(start.y, start.m, start.d),
+    toDate: formatYmd(lastInclusive.y, lastInclusive.m, lastInclusive.d),
+  };
+}
+
 export function resolveStatisticsGrain(
   grain: StatisticsPeriodGrain,
   offset: number,

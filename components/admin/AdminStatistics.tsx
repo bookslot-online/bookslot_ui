@@ -3,41 +3,44 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { StatisticsCharts } from "@/components/admin/statistics/StatisticsCharts";
 import { StatisticsFilterBar } from "@/components/admin/statistics/StatisticsFilterBar";
-import { StatisticsKpiBoard } from "@/components/admin/statistics/StatisticsKpiBoard";
-import { StatisticsTaxPanel } from "@/components/admin/statistics/StatisticsTaxPanel";
+import {
+  StatisticsKpiBoard,
+  type StatisticsKpiTile,
+} from "@/components/admin/statistics/StatisticsKpiBoard";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
-import { loadWorkspacePrefs, saveWorkspacePrefs } from "@/lib/admin/workspacePrefs";
 import { isAuthRedirectError } from "@/lib/api";
 import { currentAdminWorkspaceId, subscribeSessionUser } from "@/lib/auth/currentWorkspace";
 import { useAdminStatistics } from "@/lib/bookslot/hooks/useAdminStatistics";
 import { useAdminWorkspace } from "@/lib/bookslot/hooks/useAdminWorkspace";
 import { formatMinorUnits } from "@/lib/bookslot/localized";
 import {
+  comparableMinorUnits,
+  deltaTone,
+  fillTemplate,
+  formatDeltaPercent,
+  percentChange,
+  serviceRevenueShares,
+} from "@/lib/bookslot/statisticsComparison";
+import {
   fetchStatisticsExport,
-  overlayKpis,
-  type OverlayKpis,
   type StatisticsByServiceDto,
   type StatisticsRevenueByCurrencyDto,
-  type StatisticsStatusFilter,
+  type StatisticsSummaryDto,
 } from "@/lib/bookslot/statisticsApi";
-import {
-  clampTaxPercent,
-  taxSummaryCsv,
-  triggerCsvDownload,
-  visitLedgerCsv,
-} from "@/lib/bookslot/statisticsCsv";
+import { triggerCsvDownload, visitLedgerCsv } from "@/lib/bookslot/statisticsCsv";
 import {
   formatStatisticsRangeLabel,
   isStatisticsRangeLegal,
+  previousStatisticsRange,
   resolveStatisticsGrain,
   resolveStatisticsPeriod,
   type StatisticsPeriodGrain,
 } from "@/lib/bookslot/statisticsPeriod";
 import {
   STATISTICS_HERO_KPI_IDS,
-  STATISTICS_SECONDARY_KPI_IDS,
+  STATISTICS_HOLE_KPI_IDS,
   type StatisticsHeroKpiId,
-  type StatisticsSecondaryKpiId,
+  type StatisticsHoleKpiId,
 } from "@/lib/bookslot/statisticsPresentation";
 import { adminNav } from "@/lib/i18n/adminNav";
 import { intlLocale, type BookslotAdminTranslations } from "@/lib/i18n/bookslotTranslations";
@@ -57,9 +60,7 @@ export function AdminStatistics() {
   const [offset, setOffset] = useState(0);
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
-  const [status, setStatus] = useState<StatisticsStatusFilter>("ALL");
   const [serviceId, setServiceId] = useState("");
-  const [taxDraft, setTaxDraft] = useState("0");
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
 
@@ -69,11 +70,6 @@ export function AdminStatistics() {
     setCustomTo((prev) => prev || month.toDate);
   }, [timeZone]);
 
-  useEffect(() => {
-    if (!workspaceId) return;
-    setTaxDraft(String(loadWorkspacePrefs(workspaceId).taxPercent ?? 0));
-  }, [workspaceId]);
-
   const range = useMemo(
     () =>
       resolveStatisticsGrain(grain, offset, timeZone, new Date(), {
@@ -81,6 +77,14 @@ export function AdminStatistics() {
         toDate: customTo,
       }),
     [grain, offset, timeZone, customFrom, customTo],
+  );
+  const previousRange = useMemo(
+    () =>
+      previousStatisticsRange(grain, offset, timeZone, new Date(), range, {
+        fromDate: customFrom,
+        toDate: customTo,
+      }),
+    [grain, offset, timeZone, customFrom, customTo, range],
   );
   const currentPeriodLabel =
     grain === "quarter" ? t.admin.thisQuarter : grain === "year" ? t.admin.thisYear : t.admin.thisMonth;
@@ -90,47 +94,37 @@ export function AdminStatistics() {
   function onGrain(next: StatisticsPeriodGrain) {
     setGrain(next);
     setOffset(0);
+    setServiceId("");
   }
+
   const rangeLegal = isStatisticsRangeLegal(range.from, range.to);
+  const previousLegal = isStatisticsRangeLegal(previousRange.from, previousRange.to);
   const fromIso = rangeLegal ? range.from.toISOString() : "";
   const toIso = rangeLegal ? range.to.toISOString() : "";
+  const previousFromIso = previousLegal ? previousRange.from.toISOString() : "";
+  const previousToIso = previousLegal ? previousRange.to.toISOString() : "";
 
   const query = useAdminStatistics(workspaceId, fromIso, toIso);
+  const previousQuery = useAdminStatistics(workspaceId, previousFromIso, previousToIso);
   const summary = query.data;
-  const kpis = summary ? overlayKpis(summary, status) : null;
+  const previous = previousQuery.data;
 
   const fetchError = mapStatisticsError(query.error, t.admin.illegalRange, t.admin.statisticsError);
   const rangeError = rangeLegal ? null : t.admin.illegalRange;
   const errorMessage = rangeError ?? fetchError;
 
-  const empty =
-    Boolean(summary) && status === "ALL" && summary?.visitCount === 0 && !query.isLoading && !errorMessage;
-  const ready = Boolean(summary) && !query.isLoading && !errorMessage;
-  const showServiceTable = Boolean(summary && summary.visitCount > 0);
-
-  function persistTaxPercent() {
-    if (!workspaceId) return;
-    const clamped = clampTaxPercent(taxDraft);
-    setTaxDraft(String(clamped));
-    saveWorkspacePrefs(workspaceId, { ...loadWorkspacePrefs(workspaceId), taxPercent: clamped });
-  }
-
-  const taxPercent = clampTaxPercent(taxDraft);
-  const hasConfirmedRevenue = Boolean(
-    summary?.revenueByCurrency.some((row) => row.confirmedRevenueMinor > 0),
-  );
+  const loading = Boolean(workspaceId) && query.isLoading;
+  const empty = Boolean(summary) && summary?.confirmedCount === 0 && !loading && !errorMessage;
+  const ready = Boolean(summary) && !loading && !errorMessage;
   const tableRows = serviceTableRows(summary?.byService ?? [], serviceId);
-  const hero = kpis ? heroKpiTiles(kpis, t.admin, moneyLocale) : [];
-  const secondary = kpis ? secondaryKpiTiles(kpis, t.admin) : [];
 
   async function onExportVisits() {
     if (!workspaceId || !fromIso || !toIso) return;
     setExporting(true);
     setExportError(null);
     try {
-      const rows = await fetchStatisticsExport(workspaceId, fromIso, toIso, status);
-      const sliced = serviceId ? rows.filter((row) => row.treatmentId === serviceId) : rows;
-      triggerCsvDownload(`bookslot-visits-${range.fromDate}-${range.toDate}.csv`, visitLedgerCsv(sliced));
+      const rows = await fetchStatisticsExport(workspaceId, fromIso, toIso);
+      triggerCsvDownload(`bookslot-visits-${range.fromDate}-${range.toDate}.csv`, visitLedgerCsv(rows));
     } catch (error) {
       if (!isAuthRedirectError(error)) {
         setExportError(t.admin.statisticsError);
@@ -140,18 +134,11 @@ export function AdminStatistics() {
     }
   }
 
-  function onExportTax() {
-    if (!summary) return;
-    triggerCsvDownload(
-      `bookslot-tax-${range.fromDate}-${range.toDate}.csv`,
-      taxSummaryCsv({
-        fromDate: range.fromDate,
-        toDate: range.toDate,
-        taxPercent,
-        revenueByCurrency: summary.revenueByCurrency,
-      }),
-    );
-  }
+  const hero = summary
+    ? heroKpiTiles(summary, previousQuery.isSuccess ? previous : undefined, t.admin, moneyLocale)
+    : [];
+  const holes = summary ? holeKpiTiles(summary, t.admin) : [];
+  const holesHint = summary ? noShowHint(summary, t.admin) : "";
 
   return (
     <div className="admin-statistics mx-auto min-w-0 max-w-5xl space-y-4">
@@ -168,119 +155,170 @@ export function AdminStatistics() {
         customTo={customTo}
         onCustomFrom={setCustomFrom}
         onCustomTo={setCustomTo}
-        status={status}
-        onStatus={setStatus}
-        serviceId={serviceId}
-        onServiceId={setServiceId}
-        serviceRows={summary?.byService ?? []}
         admin={t.admin}
+        exporting={exporting}
+        canExport={!loading && rangeLegal}
+        onExport={onExportVisits}
       />
 
-      {query.isLoading ? <p className="text-sm text-foreground/60">{t.common.loading}</p> : null}
+      {loading ? <p className="text-sm text-foreground/60">{t.common.loading}</p> : null}
       {errorMessage ? <p className="text-sm text-red-600">{errorMessage}</p> : null}
       {exportError ? <p className="text-sm text-red-600">{exportError}</p> : null}
-      {empty ? <p className="text-sm text-foreground/60">{t.admin.noReservations}</p> : null}
+      {empty ? <p className="text-sm text-foreground/60">{t.admin.emptyStatisticsPeriod}</p> : null}
 
-      {kpis && ready ? <StatisticsKpiBoard hero={hero} secondary={secondary} /> : null}
+      {summary && ready ? <StatisticsKpiBoard hero={hero} holes={holes} holesHint={holesHint} /> : null}
 
       {summary && ready ? (
         <StatisticsCharts summary={summary} admin={t.admin} moneyLocale={moneyLocale} />
       ) : null}
 
       {summary && ready ? (
-        <div className="grid min-w-0 gap-4 lg:grid-cols-2">
-          <div className={showServiceTable ? undefined : "lg:col-span-2"}>
-            <StatisticsTaxPanel
-              taxDraft={taxDraft}
-              onTaxDraft={setTaxDraft}
-              onTaxBlur={persistTaxPercent}
-              revenueByCurrency={summary.revenueByCurrency}
-              moneyLocale={moneyLocale}
-              admin={t.admin}
-              exporting={exporting}
-              canExportVisits={!query.isLoading && Boolean(kpis?.visitCount)}
-              canExportTax={hasConfirmedRevenue}
-              onExportVisits={onExportVisits}
-              onExportTax={onExportTax}
-            />
-          </div>
-          {showServiceTable ? (
-            <section className="glass-panel min-w-0 overflow-x-auto rounded-2xl p-4 sm:p-5">
-              <h2 className="section-title text-base">{t.admin.byServiceTitle}</h2>
-              <table className="mt-3 w-full text-sm">
-                <thead>
-                  <tr className="text-left text-foreground/60">
-                    <th className="pb-2 pr-4 font-medium">{t.admin.byServiceTitle}</th>
-                    <th className="pb-2 pr-4 font-medium">{t.admin.confirmedCount}</th>
-                    <th className="pb-2 font-medium">{t.admin.revenueConfirmed}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {tableRows.map((row) => (
-                    <tr key={`${row.treatmentId}-${row.currency}`} className="border-t border-[var(--surface-border)]">
-                      <td className="py-2 pr-4">{row.title}</td>
-                      <td className="py-2 pr-4 tabular-nums">{row.confirmedCount}</td>
-                      <td className="py-2 tabular-nums">
-                        {formatMinorUnits(row.confirmedRevenueMinor, row.currency, moneyLocale)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </section>
-          ) : null}
-        </div>
+        <ServicesTable
+          rows={tableRows}
+          selectedId={serviceId}
+          onSelect={setServiceId}
+          moneyLocale={moneyLocale}
+          admin={t.admin}
+        />
       ) : null}
     </div>
   );
 }
 
+function ServicesTable({
+  rows,
+  selectedId,
+  onSelect,
+  moneyLocale,
+  admin,
+}: {
+  rows: Array<StatisticsByServiceDto & { sharePercent: number }>;
+  selectedId: string;
+  onSelect: (id: string) => void;
+  moneyLocale: string;
+  admin: BookslotAdminTranslations;
+}) {
+  return (
+    <section className="glass-panel min-w-0 overflow-x-auto rounded-2xl p-4 sm:p-5">
+      <h2 className="section-title text-base">{admin.byServiceTitle}</h2>
+      {rows.length === 0 ? (
+        <p className="mt-3 text-sm text-foreground/60">{admin.emptyStatisticsPeriod}</p>
+      ) : (
+        <table className="mt-3 w-full text-sm">
+          <thead>
+            <tr className="text-left text-foreground/60">
+              <th className="pb-2 pr-4 font-medium">{admin.byServiceTitle}</th>
+              <th className="pb-2 pr-4 font-medium">{admin.confirmedCount}</th>
+              <th className="pb-2 pr-4 font-medium">{admin.revenueConfirmed}</th>
+              <th className="pb-2 font-medium">{admin.serviceShare}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => {
+              const selected = selectedId === row.treatmentId;
+              return (
+                <tr
+                  key={`${row.treatmentId}-${row.currency}`}
+                  className={`cursor-pointer border-t border-[var(--surface-border)] ${
+                    selected ? "bg-[color-mix(in_srgb,var(--accent)_10%,transparent)]" : ""
+                  }`}
+                  onClick={() => onSelect(selected ? "" : row.treatmentId)}
+                >
+                  <td className="py-2 pr-4">{row.title}</td>
+                  <td className="py-2 pr-4 tabular-nums">{row.confirmedCount}</td>
+                  <td className="py-2 pr-4 tabular-nums">
+                    {formatMinorUnits(row.confirmedRevenueMinor, row.currency, moneyLocale)}
+                  </td>
+                  <td className="py-2 tabular-nums">{row.sharePercent}%</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      )}
+    </section>
+  );
+}
+
 function heroKpiTiles(
-  kpis: OverlayKpis,
+  summary: StatisticsSummaryDto,
+  previous: StatisticsSummaryDto | undefined,
   admin: BookslotAdminTranslations,
   moneyLocale: string,
-): { id: string; label: string; value: string }[] {
+): StatisticsKpiTile[] {
   const labels: Record<StatisticsHeroKpiId, string> = {
-    visits: admin.visitsKpi,
     revenue: admin.revenueConfirmed,
+    visits: admin.visitsKpi,
     averageTicket: admin.averageTicket,
-    noShow: admin.noShowPct,
+    returningPatrons: admin.returningPatrons,
   };
   const values: Record<StatisticsHeroKpiId, string> = {
-    visits: String(kpis.visitCount),
-    revenue: formatMoneyRows(kpis.revenueByCurrency, (row) => row.confirmedRevenueMinor, moneyLocale),
-    averageTicket: formatMoneyRows(kpis.revenueByCurrency, (row) => row.averageTicketMinor, moneyLocale),
-    noShow: `${kpis.noShowPercent}%`,
+    revenue: formatMoneyRows(summary.revenueByCurrency, (row) => row.confirmedRevenueMinor, moneyLocale),
+    visits: String(summary.visitCount),
+    averageTicket: formatMoneyRows(summary.revenueByCurrency, (row) => row.averageTicketMinor, moneyLocale),
+    returningPatrons: String(summary.returningPatronCount),
   };
-  return STATISTICS_HERO_KPI_IDS.map((id) => ({ id, label: labels[id], value: values[id] }));
+  const previousRows = previous?.revenueByCurrency ?? [];
+  const revenueCmp = comparableMinorUnits(
+    summary.revenueByCurrency,
+    previousRows,
+    (row) => row.confirmedRevenueMinor,
+  );
+  const ticketCmp = comparableMinorUnits(
+    summary.revenueByCurrency,
+    previousRows,
+    (row) => row.averageTicketMinor,
+  );
+  const percents: Record<StatisticsHeroKpiId, number | null> = {
+    revenue: revenueCmp ? percentChange(revenueCmp.current, revenueCmp.previous) : null,
+    visits: previous ? percentChange(summary.visitCount, previous.visitCount) : null,
+    averageTicket: ticketCmp ? percentChange(ticketCmp.current, ticketCmp.previous) : null,
+    returningPatrons: previous
+      ? percentChange(summary.returningPatronCount, previous.returningPatronCount)
+      : null,
+  };
+  return STATISTICS_HERO_KPI_IDS.map((id) => {
+    const percent = percents[id];
+    return {
+      id,
+      label: labels[id],
+      value: values[id],
+      delta: percent == null ? null : formatDeltaPercent(percent, admin.deltaUnchanged),
+      tone: deltaTone(percent),
+    };
+  });
 }
 
-function secondaryKpiTiles(
-  kpis: OverlayKpis,
-  admin: BookslotAdminTranslations,
-): { id: string; label: string; value: string }[] {
-  const labels: Record<StatisticsSecondaryKpiId, string> = {
-    confirmed: admin.confirmedCount,
+function holeKpiTiles(summary: StatisticsSummaryDto, admin: BookslotAdminTranslations): StatisticsKpiTile[] {
+  const labels: Record<StatisticsHoleKpiId, string> = {
+    noShow: admin.noShowsKpi,
+    cancellation: admin.cancellationsKpi,
     pending: admin.statusPending,
-    cancellation: admin.cancellationPct,
-    newPatrons: admin.newPatrons,
-    returningPatrons: admin.returningPatrons,
-    bookedMinutes: admin.bookedMinutes,
   };
-  const values: Record<StatisticsSecondaryKpiId, string> = {
-    confirmed: String(kpis.confirmedCount),
-    pending: String(kpis.pendingCount),
-    cancellation: `${kpis.cancellationPercent}%`,
-    newPatrons: String(kpis.newPatronCount),
-    returningPatrons: String(kpis.returningPatronCount),
-    bookedMinutes: String(kpis.bookedMinutesConfirmed),
+  const values: Record<StatisticsHoleKpiId, string> = {
+    noShow: `${summary.noShowPercent}%`,
+    cancellation: `${summary.cancellationPercent}%`,
+    pending: String(summary.pendingCount),
   };
-  return STATISTICS_SECONDARY_KPI_IDS.map((id) => ({ id, label: labels[id], value: values[id] }));
+  return STATISTICS_HOLE_KPI_IDS.map((id) => ({ id, label: labels[id], value: values[id] }));
 }
 
-function serviceTableRows(rows: StatisticsByServiceDto[], serviceId: string): StatisticsByServiceDto[] {
-  if (!serviceId) return rows;
-  return rows.filter((row) => row.treatmentId === serviceId);
+function noShowHint(summary: StatisticsSummaryDto, admin: BookslotAdminTranslations): string {
+  const total = summary.confirmedCount + summary.noShowCount;
+  if (total === 0) return "";
+  return fillTemplate(admin.noShowsDetail, {
+    count: String(summary.noShowCount),
+    total: String(total),
+  });
+}
+
+function serviceTableRows(
+  rows: StatisticsByServiceDto[],
+  serviceId: string,
+): Array<StatisticsByServiceDto & { sharePercent: number }> {
+  const ranked = serviceRevenueShares(rows);
+  if (!serviceId) return ranked;
+  return ranked.filter((row) => row.treatmentId === serviceId);
 }
 
 function formatMoneyRows(
@@ -288,7 +326,7 @@ function formatMoneyRows(
   pick: (row: StatisticsRevenueByCurrencyDto) => number,
   locale: string,
 ): string {
-  if (rows.length === 0) return "0";
+  if (rows.length === 0) return formatMinorUnits(0, undefined, locale);
   return rows.map((row) => formatMinorUnits(pick(row), row.currency, locale)).join(" · ");
 }
 

@@ -552,21 +552,101 @@ button.time-field[data-open="true"] {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
-.time-picker-popover {
-  --time-picker-item: 2.25rem;
+.picker-overlay-popover {
   position: fixed;
-  z-index: 600;
-  width: 11.5rem;
+  z-index: 700;
+}
+
+.picker-overlay-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 700;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0.65rem;
+  padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
+  background: color-mix(in srgb, #3a2e26 36%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.dark .picker-overlay-sheet {
+  background: color-mix(in srgb, #050403 72%, transparent);
+}
+
+.picker-popover,
+.picker-sheet {
+  --time-picker-item: 2.25rem;
+}
+
+.picker-popover {
   padding: 0.55rem 0.45rem;
   border-radius: 1.25rem;
 }
 
+.picker-sheet {
+  width: min(100%, 28rem);
+  padding: 0.9rem 0.85rem 1.05rem;
+  border-radius: 1.35rem 1.35rem 1.05rem 1.05rem;
+}
+
+.picker-sheet-done {
+  width: 100%;
+  min-height: 2.75rem;
+  margin-top: 0.85rem;
+}
+
+.date-field-root,
+.datetime-field {
+  min-width: 0;
+}
+
+.date-field {
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+button.date-field {
+  cursor: pointer;
+}
+
+button.date-field[data-empty="true"] {
+  color: var(--muted-foreground);
+}
+
+button.date-field[data-open="true"] {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--surface-border));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.datetime-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.date-picker-calendar {
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+
 .time-picker-wheels {
+  --time-picker-item: 2.25rem;
   position: relative;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: stretch;
   height: calc(var(--time-picker-item) * 5);
+}
+
+.picker-sheet .time-picker-wheels {
+  --time-picker-item: 2.75rem;
+  height: calc(var(--time-picker-item) * 7);
+  max-width: 16.5rem;
+  margin-inline: auto;
 }
 
 .time-picker-highlight {
@@ -605,6 +685,10 @@ button.time-field[data-open="true"] {
   padding-block: calc(var(--time-picker-item) * 2);
   mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
+}
+
+.picker-sheet .time-picker-wheel {
+  padding-block: calc(var(--time-picker-item) * 3);
 }
 
 .time-picker-wheel::-webkit-scrollbar {
@@ -3290,9 +3374,13 @@ html.light input[type="number"]::-webkit-outer-spin-button {
   min-width: 0;
 }
 
-.admin-cal .control-pill,
-.admin-statistics .control-pill {
+.admin-cal .control-pill {
   width: 100%;
+}
+
+.admin-statistics .control-pill {
+  width: auto;
+  max-width: 100%;
 }
 
 .admin-cal .control-pill button,
@@ -3304,6 +3392,10 @@ html.light input[type="number"]::-webkit-outer-spin-button {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.admin-statistics .control-pill button {
+  flex: 0 0 auto;
 }
 
 @media (min-width: 640px) {
