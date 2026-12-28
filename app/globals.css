@@ -108,6 +108,191 @@ body {
   background: color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
+.integration-card {
+  overflow: hidden;
+  border-radius: 1.25rem;
+  transition:
+    box-shadow 0.35s ease,
+    border-color 0.35s ease,
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.integration-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 38%, var(--surface-border));
+  box-shadow:
+    0 1px 0 color-mix(in srgb, #ffffff 65%, transparent) inset,
+    0 16px 44px rgba(31, 24, 20, 0.1);
+}
+
+.dark .integration-card:hover {
+  box-shadow:
+    0 1px 0 color-mix(in srgb, #ffffff 10%, transparent) inset,
+    0 18px 48px rgba(0, 0, 0, 0.42);
+}
+
+.integration-card.is-open {
+  border-color: color-mix(in srgb, var(--accent) 46%, var(--surface-border));
+  box-shadow:
+    0 1px 0 color-mix(in srgb, #ffffff 70%, transparent) inset,
+    0 18px 48px color-mix(in srgb, var(--accent) 14%, rgba(31, 24, 20, 0.08));
+}
+
+.integration-card-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.85rem 1rem;
+  width: 100%;
+  min-height: 4.75rem;
+  padding: 1rem 1.15rem;
+  text-align: left;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.integration-card-header:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -4px;
+  border-radius: 1.1rem;
+}
+
+.integration-card-icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.85rem;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  box-shadow: 0 1px 0 color-mix(in srgb, #ffffff 55%, transparent) inset;
+  color: var(--foreground);
+}
+
+.dark .integration-card-icon {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.integration-card-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.integration-card-title {
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.integration-card-blurb {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+}
+
+.integration-card-status {
+  justify-self: end;
+  white-space: nowrap;
+  font-size: 0.6875rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.28rem 0.62rem;
+  border-radius: 999px;
+  border: 1px solid var(--surface-border);
+  background: color-mix(in srgb, var(--foreground) 4%, transparent);
+  color: var(--muted-foreground);
+}
+
+.integration-card-status.is-on {
+  border-color: color-mix(in srgb, #07ca6b 35%, transparent);
+  background: color-mix(in srgb, #07ca6b 12%, transparent);
+  color: color-mix(in srgb, #067a44 55%, var(--foreground));
+}
+
+.dark .integration-card-status.is-on {
+  color: color-mix(in srgb, #7dffa8 70%, #fff);
+}
+
+.integration-card-status.is-error {
+  border-color: color-mix(in srgb, var(--danger) 40%, transparent);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  color: var(--danger);
+}
+
+.integration-card-chevron {
+  flex-shrink: 0;
+  color: var(--muted-foreground);
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.integration-card.is-open .integration-card-chevron {
+  transform: rotate(-180deg);
+}
+
+.integration-card-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.integration-card.is-open .integration-card-body {
+  grid-template-rows: 1fr;
+}
+
+.integration-card-body-inner {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 0 1.15rem;
+}
+
+.integration-card.is-open .integration-card-body-inner {
+  padding-bottom: 1.2rem;
+}
+
+@media (max-width: 639px) {
+  .integration-card-header {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "icon copy chevron"
+      "icon status chevron";
+    align-items: start;
+    gap: 0.35rem 0.85rem;
+  }
+
+  .integration-card-icon {
+    grid-area: icon;
+    align-self: center;
+  }
+
+  .integration-card-copy {
+    grid-area: copy;
+  }
+
+  .integration-card-status {
+    grid-area: status;
+    justify-self: start;
+  }
+
+  .integration-card-chevron {
+    grid-area: chevron;
+    align-self: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .integration-card,
+  .integration-card-chevron,
+  .integration-card-body {
+    transition: none;
+  }
+}
+
 .glass-panel {
   background: var(--surface);
   backdrop-filter: blur(20px) saturate(1.15);
@@ -2777,6 +2962,171 @@ html.light input[type="number"]::-webkit-outer-spin-button {
 
 .copy-btn-pop {
   animation: copy-btn-pop 0.35s ease;
+}
+
+.copy-lux-btn {
+  position: relative;
+  overflow: hidden;
+  gap: 0.45rem;
+  isolation: isolate;
+  transition:
+    background 0.28s ease,
+    border-color 0.28s ease,
+    color 0.28s ease,
+    box-shadow 0.28s ease;
+}
+
+.copy-lux-btn[data-copied="true"] {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--surface-border));
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: color-mix(in srgb, var(--accent) 82%, var(--foreground));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent),
+    0 8px 22px color-mix(in srgb, var(--accent) 18%, transparent);
+  animation: copy-lux-pop 0.55s cubic-bezier(0.22, 1.25, 0.36, 1);
+}
+
+.copy-lux-btn[data-copied="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    112deg,
+    transparent 18%,
+    color-mix(in srgb, #fff 42%, transparent) 46%,
+    transparent 68%
+  );
+  transform: translateX(-120%);
+  animation: copy-lux-sheen 0.7s ease 0.04s both;
+}
+
+.copy-lux-icon,
+.copy-lux-label {
+  position: relative;
+  z-index: 1;
+}
+
+.copy-lux-icon {
+  display: grid;
+  place-items: center;
+}
+
+.copy-lux-btn[data-copied="true"] .copy-lux-icon {
+  animation: copy-lux-icon-in 0.42s cubic-bezier(0.22, 1.2, 0.36, 1);
+}
+
+.copy-lux-label {
+  display: grid;
+  justify-items: center;
+}
+
+.copy-lux-label > * {
+  grid-area: 1 / 1;
+  transition:
+    opacity 0.28s ease,
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.copy-lux-btn:not([data-copied="true"]) [data-copy-done] {
+  opacity: 0;
+  transform: translateY(7px);
+  pointer-events: none;
+}
+
+.copy-lux-btn[data-copied="true"] [data-copy-idle] {
+  opacity: 0;
+  transform: translateY(-7px);
+  pointer-events: none;
+}
+
+.copy-lux-btn[data-copied="true"] [data-copy-done] {
+  opacity: 1;
+  transform: none;
+}
+
+.copy-lux-field {
+  transition:
+    border-color 0.35s ease,
+    box-shadow 0.35s ease,
+    background 0.35s ease;
+}
+
+.copy-lux-field[data-copied="true"] {
+  border-color: color-mix(in srgb, var(--accent) 58%, var(--surface-border));
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+  animation: copy-lux-field-pulse 0.6s ease;
+}
+
+@keyframes copy-lux-pop {
+  0% {
+    transform: scale(1);
+  }
+  28% {
+    transform: scale(0.94);
+  }
+  62% {
+    transform: scale(1.045);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes copy-lux-sheen {
+  from {
+    transform: translateX(-120%);
+  }
+  to {
+    transform: translateX(120%);
+  }
+}
+
+@keyframes copy-lux-icon-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.35) rotate(-28deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.12) rotate(6deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes copy-lux-field-pulse {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.008);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copy-lux-btn[data-copied="true"],
+  .copy-lux-btn[data-copied="true"]::after,
+  .copy-lux-btn[data-copied="true"] .copy-lux-icon,
+  .copy-lux-field[data-copied="true"] {
+    animation: none;
+  }
+
+  .copy-lux-label > * {
+    transition: opacity 0.15s ease;
+  }
+
+  .copy-lux-btn:not([data-copied="true"]) [data-copy-done],
+  .copy-lux-btn[data-copied="true"] [data-copy-idle] {
+    transform: none;
+  }
 }
 
 .niche-marquee {

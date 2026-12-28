@@ -357,20 +357,29 @@ export type BookslotAdminTranslations = {
   bookingQuestionPrompt: string;
   bookingAnswers: string;
   integrationsTitle: string;
+  integrationsSubtitle: string;
   integrationsGoogleTitle: string;
+  integrationsGoogleBlurb: string;
   integrationsGoogleConnect: string;
   integrationsGoogleConnected: string;
   integrationsGoogleDisconnect: string;
   integrationsCaldavTitle: string;
+  integrationsCaldavBlurb: string;
   integrationsCaldavServer: string;
   integrationsCaldavUsername: string;
+  integrationsCaldavPassword: string;
   integrationsCaldavGenerate: string;
   integrationsCaldavRotate: string;
   integrationsCaldavPasswordOnce: string;
   integrationsCaldavIosHint: string;
   integrationsTwoWayHint: string;
   integrationsGoogleError: string;
+  integrationsStatusConnected: string;
+  integrationsStatusDisconnected: string;
+  integrationsStatusReady: string;
+  integrationsStatusError: string;
   integrationsCopy: string;
+  integrationsCopied: string;
   integrationsBookingUrl: string;
   studioBookingQrHint: string;
 };
@@ -857,13 +866,17 @@ const adminCs: BookslotAdminTranslations = {
   bookingQuestionPrompt: "Otázka",
   bookingAnswers: "Odpovědi",
   integrationsTitle: "Integrace",
+  integrationsSubtitle: "Vyberte kalendář. Podrobnosti uvidíte až po otevření.",
   integrationsGoogleTitle: "Google Kalendář",
+  integrationsGoogleBlurb: "Propojte Bookslot s účtem Google.",
   integrationsGoogleConnect: "Připojit Google Kalendář",
   integrationsGoogleConnected: "Připojeno jako {email}",
   integrationsGoogleDisconnect: "Odpojit",
-  integrationsCaldavTitle: "iPhone a další kalendáře (CalDAV)",
+  integrationsCaldavTitle: "CalDAV",
+  integrationsCaldavBlurb: "iPhone, Apple Kalendář a další aplikace CalDAV.",
   integrationsCaldavServer: "Server",
   integrationsCaldavUsername: "Uživatelské jméno",
+  integrationsCaldavPassword: "Heslo",
   integrationsCaldavGenerate: "Vygenerovat heslo",
   integrationsCaldavRotate: "Obnovit heslo",
   integrationsCaldavPasswordOnce: "Heslo si teď zkopírujte. Znovu se nezobrazí.",
@@ -872,7 +885,12 @@ const adminCs: BookslotAdminTranslations = {
   integrationsTwoWayHint:
     "Události, které vytvoříte v kalendáři Bookslot, se v Bookslotu stanou Busy a zablokují online rezervace. Návštěvy klientů zůstanou na telefonu jen ke čtení — jejich změna tam Bookslot nezmění.",
   integrationsGoogleError: "Google Kalendář se nepodařilo připojit. Zkuste to znovu.",
+  integrationsStatusConnected: "Připojeno",
+  integrationsStatusDisconnected: "Nepřipojeno",
+  integrationsStatusReady: "Připraveno",
+  integrationsStatusError: "Vyžaduje pozornost",
   integrationsCopy: "Kopírovat",
+  integrationsCopied: "Zkopírováno",
   integrationsBookingUrl: "URL pro rezervaci",
   studioBookingQrHint: "Hosté naskenují kód a otevřou váš rezervační web.",
 };
@@ -1241,13 +1259,17 @@ const adminEn: BookslotAdminTranslations = {
   bookingQuestionPrompt: "Question",
   bookingAnswers: "Answers",
   integrationsTitle: "Integrations",
+  integrationsSubtitle: "Choose a calendar. Details stay hidden until you open them.",
   integrationsGoogleTitle: "Google Calendar",
+  integrationsGoogleBlurb: "Sync Bookslot with your Google account.",
   integrationsGoogleConnect: "Connect Google Calendar",
   integrationsGoogleConnected: "Connected as {email}",
   integrationsGoogleDisconnect: "Disconnect",
-  integrationsCaldavTitle: "iPhone and other calendars (CalDAV)",
+  integrationsCaldavTitle: "CalDAV",
+  integrationsCaldavBlurb: "iPhone, Apple Calendar, and other CalDAV apps.",
   integrationsCaldavServer: "Server",
   integrationsCaldavUsername: "Username",
+  integrationsCaldavPassword: "Password",
   integrationsCaldavGenerate: "Generate password",
   integrationsCaldavRotate: "Rotate password",
   integrationsCaldavPasswordOnce: "Copy this password now. It will not be shown again.",
@@ -1256,7 +1278,12 @@ const adminEn: BookslotAdminTranslations = {
   integrationsTwoWayHint:
     "Events you create in the Bookslot calendar become Busy in Bookslot and block online booking. Client visits stay read-only on your phone — changing them there will not change Bookslot.",
   integrationsGoogleError: "Google Calendar could not connect. Try again.",
+  integrationsStatusConnected: "Connected",
+  integrationsStatusDisconnected: "Not connected",
+  integrationsStatusReady: "Ready",
+  integrationsStatusError: "Needs attention",
   integrationsCopy: "Copy",
+  integrationsCopied: "Copied",
   integrationsBookingUrl: "Booking URL",
   studioBookingQrHint: "Guests scan this to open your public booking site.",
 };
@@ -1625,13 +1652,17 @@ const adminUk: BookslotAdminTranslations = {
   bookingQuestionPrompt: "Питання",
   bookingAnswers: "Відповіді",
   integrationsTitle: "Інтеграції",
+  integrationsSubtitle: "Оберіть календар. Деталі з’являться після відкриття.",
   integrationsGoogleTitle: "Google Календар",
+  integrationsGoogleBlurb: "Синхронізуйте Bookslot із обліковим записом Google.",
   integrationsGoogleConnect: "Підключити Google Календар",
   integrationsGoogleConnected: "Підключено як {email}",
   integrationsGoogleDisconnect: "Відключити",
-  integrationsCaldavTitle: "iPhone та інші календарі (CalDAV)",
+  integrationsCaldavTitle: "CalDAV",
+  integrationsCaldavBlurb: "iPhone, Apple Календар та інші програми CalDAV.",
   integrationsCaldavServer: "Сервер",
   integrationsCaldavUsername: "Ім’я користувача",
+  integrationsCaldavPassword: "Пароль",
   integrationsCaldavGenerate: "Згенерувати пароль",
   integrationsCaldavRotate: "Оновити пароль",
   integrationsCaldavPasswordOnce: "Скопіюйте цей пароль зараз. Його більше не буде показано.",
@@ -1640,7 +1671,12 @@ const adminUk: BookslotAdminTranslations = {
   integrationsTwoWayHint:
     "Події, які ви створюєте в календарі Bookslot, стають Busy у Bookslot і блокують онлайн-бронювання. Візити клієнтів на телефоні лише для читання — зміни там не змінять Bookslot.",
   integrationsGoogleError: "Не вдалося підключити Google Календар. Спробуйте ще раз.",
+  integrationsStatusConnected: "Підключено",
+  integrationsStatusDisconnected: "Не підключено",
+  integrationsStatusReady: "Готово",
+  integrationsStatusError: "Потрібна увага",
   integrationsCopy: "Копіювати",
+  integrationsCopied: "Скопійовано",
   integrationsBookingUrl: "URL для бронювання",
   studioBookingQrHint: "Клієнти сканують код, щоб відкрити ваш сайт бронювання.",
 };
@@ -2009,13 +2045,17 @@ const adminRu: BookslotAdminTranslations = {
   bookingQuestionPrompt: "Вопрос",
   bookingAnswers: "Ответы",
   integrationsTitle: "Интеграции",
+  integrationsSubtitle: "Выберите календарь. Подробности появятся после открытия.",
   integrationsGoogleTitle: "Google Календарь",
+  integrationsGoogleBlurb: "Синхронизируйте Bookslot с аккаунтом Google.",
   integrationsGoogleConnect: "Подключить Google Календарь",
-  integrationsGoogleConnected: "Подключено как {email}",
   integrationsGoogleDisconnect: "Отключить",
-  integrationsCaldavTitle: "iPhone и другие календари (CalDAV)",
+  integrationsGoogleConnected: "Подключено как {email}",
+  integrationsCaldavTitle: "CalDAV",
+  integrationsCaldavBlurb: "iPhone, Apple Календарь и другие приложения CalDAV.",
   integrationsCaldavServer: "Сервер",
   integrationsCaldavUsername: "Имя пользователя",
+  integrationsCaldavPassword: "Пароль",
   integrationsCaldavGenerate: "Создать пароль",
   integrationsCaldavRotate: "Сменить пароль",
   integrationsCaldavPasswordOnce: "Скопируйте этот пароль сейчас. Он больше не будет показан.",
@@ -2024,7 +2064,12 @@ const adminRu: BookslotAdminTranslations = {
   integrationsTwoWayHint:
     "События, которые вы создаёте в календаре Bookslot, становятся Busy в Bookslot и блокируют онлайн-бронирование. Визиты клиентов на телефоне только для чтения — изменения там не изменят Bookslot.",
   integrationsGoogleError: "Не удалось подключить Google Календарь. Попробуйте ещё раз.",
+  integrationsStatusConnected: "Подключено",
+  integrationsStatusDisconnected: "Не подключено",
+  integrationsStatusReady: "Готово",
+  integrationsStatusError: "Нужно внимание",
   integrationsCopy: "Копировать",
+  integrationsCopied: "Скопировано",
   integrationsBookingUrl: "URL для бронирования",
   studioBookingQrHint: "Клиенты сканируют код, чтобы открыть сайт записи.",
 };
@@ -2393,13 +2438,17 @@ const adminDe: BookslotAdminTranslations = {
   bookingQuestionPrompt: "Frage",
   bookingAnswers: "Antworten",
   integrationsTitle: "Integrationen",
+  integrationsSubtitle: "Wählen Sie einen Kalender. Details erscheinen erst nach dem Öffnen.",
   integrationsGoogleTitle: "Google Kalender",
+  integrationsGoogleBlurb: "Bookslot mit Ihrem Google-Konto synchronisieren.",
   integrationsGoogleConnect: "Google Kalender verbinden",
   integrationsGoogleConnected: "Verbunden als {email}",
   integrationsGoogleDisconnect: "Trennen",
-  integrationsCaldavTitle: "iPhone und andere Kalender (CalDAV)",
+  integrationsCaldavTitle: "CalDAV",
+  integrationsCaldavBlurb: "iPhone, Apple Kalender und andere CalDAV-Apps.",
   integrationsCaldavServer: "Server",
   integrationsCaldavUsername: "Benutzername",
+  integrationsCaldavPassword: "Passwort",
   integrationsCaldavGenerate: "Passwort erzeugen",
   integrationsCaldavRotate: "Passwort erneuern",
   integrationsCaldavPasswordOnce: "Kopieren Sie dieses Passwort jetzt. Es wird nicht erneut angezeigt.",
@@ -2408,7 +2457,12 @@ const adminDe: BookslotAdminTranslations = {
   integrationsTwoWayHint:
     "Termine, die Sie im Bookslot-Kalender anlegen, werden in Bookslot zu Busy und sperren die Online-Buchung. Kundenbesuche bleiben auf dem Telefon schreibgeschützt — Änderungen dort ändern Bookslot nicht.",
   integrationsGoogleError: "Google Kalender konnte nicht verbunden werden. Bitte erneut versuchen.",
+  integrationsStatusConnected: "Verbunden",
+  integrationsStatusDisconnected: "Nicht verbunden",
+  integrationsStatusReady: "Bereit",
+  integrationsStatusError: "Bitte prüfen",
   integrationsCopy: "Kopieren",
+  integrationsCopied: "Kopiert",
   integrationsBookingUrl: "Buchungs-URL",
   studioBookingQrHint: "Gäste scannen den Code und öffnen Ihre Buchungsseite.",
 };
@@ -2777,13 +2831,17 @@ const adminFr: BookslotAdminTranslations = {
   bookingQuestionPrompt: "Question",
   bookingAnswers: "Réponses",
   integrationsTitle: "Intégrations",
+  integrationsSubtitle: "Choisissez un calendrier. Les détails s’affichent à l’ouverture.",
   integrationsGoogleTitle: "Google Agenda",
+  integrationsGoogleBlurb: "Synchronisez Bookslot avec votre compte Google.",
   integrationsGoogleConnect: "Connecter Google Agenda",
   integrationsGoogleConnected: "Connecté en tant que {email}",
   integrationsGoogleDisconnect: "Déconnecter",
-  integrationsCaldavTitle: "iPhone et autres calendriers (CalDAV)",
+  integrationsCaldavTitle: "CalDAV",
+  integrationsCaldavBlurb: "iPhone, Calendrier Apple et autres apps CalDAV.",
   integrationsCaldavServer: "Serveur",
   integrationsCaldavUsername: "Nom d’utilisateur",
+  integrationsCaldavPassword: "Mot de passe",
   integrationsCaldavGenerate: "Générer un mot de passe",
   integrationsCaldavRotate: "Régénérer le mot de passe",
   integrationsCaldavPasswordOnce: "Copiez ce mot de passe maintenant. Il ne sera plus affiché.",
@@ -2792,7 +2850,12 @@ const adminFr: BookslotAdminTranslations = {
   integrationsTwoWayHint:
     "Les événements que vous créez dans le calendrier Bookslot deviennent Busy dans Bookslot et bloquent la réservation en ligne. Les visites clients restent en lecture seule sur votre téléphone — les modifier là-bas ne changera pas Bookslot.",
   integrationsGoogleError: "Impossible de connecter Google Agenda. Réessayez.",
+  integrationsStatusConnected: "Connecté",
+  integrationsStatusDisconnected: "Non connecté",
+  integrationsStatusReady: "Prêt",
+  integrationsStatusError: "À vérifier",
   integrationsCopy: "Copier",
+  integrationsCopied: "Copié",
   integrationsBookingUrl: "URL de réservation",
   studioBookingQrHint: "Les clients scannent le code pour ouvrir votre site de réservation.",
 };
@@ -3478,13 +3541,17 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
       bookingQuestionPrompt: "Pregunta",
       bookingAnswers: "Respuestas",
       integrationsTitle: "Integraciones",
+      integrationsSubtitle: "Elige un calendario. Los detalles aparecen al abrirlo.",
       integrationsGoogleTitle: "Google Calendar",
+      integrationsGoogleBlurb: "Sincroniza Bookslot con tu cuenta de Google.",
       integrationsGoogleConnect: "Conectar Google Calendar",
       integrationsGoogleConnected: "Conectado como {email}",
       integrationsGoogleDisconnect: "Desconectar",
-      integrationsCaldavTitle: "iPhone y otros calendarios (CalDAV)",
+      integrationsCaldavTitle: "CalDAV",
+      integrationsCaldavBlurb: "iPhone, Calendario de Apple y otras apps CalDAV.",
       integrationsCaldavServer: "Servidor",
       integrationsCaldavUsername: "Nombre de usuario",
+      integrationsCaldavPassword: "Contraseña",
       integrationsCaldavGenerate: "Generar contraseña",
       integrationsCaldavRotate: "Rotar contraseña",
       integrationsCaldavPasswordOnce: "Copia esta contraseña ahora. No se volverá a mostrar.",
@@ -3493,7 +3560,12 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
       integrationsTwoWayHint:
         "Los eventos que creas en el calendario de Bookslot pasan a Busy en Bookslot y bloquean las reservas en línea. Las visitas de clientes permanecen de solo lectura en el teléfono: cambiarlas allí no cambiará Bookslot.",
       integrationsGoogleError: "No se pudo conectar Google Calendar. Inténtalo de nuevo.",
+      integrationsStatusConnected: "Conectado",
+      integrationsStatusDisconnected: "Sin conectar",
+      integrationsStatusReady: "Listo",
+      integrationsStatusError: "Revisar",
       integrationsCopy: "Copiar",
+      integrationsCopied: "Copiado",
       integrationsBookingUrl: "URL de reserva",
       studioBookingQrHint: "Los clientes escanean el código para abrir tu sitio de reservas.",
       pricingModeFixed: "Precio fijo",
@@ -3562,13 +3634,17 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
       bookingQuestionPrompt: "Pergunta",
       bookingAnswers: "Respostas",
       integrationsTitle: "Integrações",
+      integrationsSubtitle: "Escolha um calendário. Os detalhes aparecem ao abrir.",
       integrationsGoogleTitle: "Google Agenda",
+      integrationsGoogleBlurb: "Sincronize o Bookslot com sua conta Google.",
       integrationsGoogleConnect: "Conectar o Google Agenda",
       integrationsGoogleConnected: "Conectado como {email}",
       integrationsGoogleDisconnect: "Desconectar",
-      integrationsCaldavTitle: "iPhone e outros calendários (CalDAV)",
+      integrationsCaldavTitle: "CalDAV",
+      integrationsCaldavBlurb: "iPhone, Calendário da Apple e outros apps CalDAV.",
       integrationsCaldavServer: "Servidor",
       integrationsCaldavUsername: "Nome de usuário",
+      integrationsCaldavPassword: "Senha",
       integrationsCaldavGenerate: "Gerar senha",
       integrationsCaldavRotate: "Rotacionar senha",
       integrationsCaldavPasswordOnce: "Copie esta senha agora. Ela não será mostrada de novo.",
@@ -3577,7 +3653,12 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
       integrationsTwoWayHint:
         "Os eventos que você cria no calendário do Bookslot ficam Busy no Bookslot e bloqueiam o agendamento online. As visitas de clientes ficam somente leitura no celular — alterá-las ali não muda o Bookslot.",
       integrationsGoogleError: "Não foi possível conectar o Google Agenda. Tente de novo.",
+      integrationsStatusConnected: "Conectado",
+      integrationsStatusDisconnected: "Não conectado",
+      integrationsStatusReady: "Pronto",
+      integrationsStatusError: "Precisa de atenção",
       integrationsCopy: "Copiar",
+      integrationsCopied: "Copiado",
       integrationsBookingUrl: "URL de agendamento",
       studioBookingQrHint: "Os clientes escaneiam o código para abrir seu site de reservas.",
       pricingModeFixed: "Preço fixo",
@@ -3646,13 +3727,17 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
       bookingQuestionPrompt: "Pytanie",
       bookingAnswers: "Odpowiedzi",
       integrationsTitle: "Integracje",
+      integrationsSubtitle: "Wybierz kalendarz. Szczegóły pojawią się po otwarciu.",
       integrationsGoogleTitle: "Kalendarz Google",
+      integrationsGoogleBlurb: "Zsynchronizuj Bookslot z kontem Google.",
       integrationsGoogleConnect: "Połącz Kalendarz Google",
       integrationsGoogleConnected: "Połączono jako {email}",
       integrationsGoogleDisconnect: "Odłącz",
-      integrationsCaldavTitle: "iPhone i inne kalendarze (CalDAV)",
+      integrationsCaldavTitle: "CalDAV",
+      integrationsCaldavBlurb: "iPhone, Kalendarz Apple i inne aplikacje CalDAV.",
       integrationsCaldavServer: "Serwer",
       integrationsCaldavUsername: "Nazwa użytkownika",
+      integrationsCaldavPassword: "Hasło",
       integrationsCaldavGenerate: "Wygeneruj hasło",
       integrationsCaldavRotate: "Zmień hasło",
       integrationsCaldavPasswordOnce: "Skopiuj to hasło teraz. Nie zostanie pokazane ponownie.",
@@ -3661,7 +3746,12 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
       integrationsTwoWayHint:
         "Wydarzenia, które tworzysz w kalendarzu Bookslot, stają się Busy w Bookslot i blokują rezerwacje online. Wizyty klientów na telefonie pozostają tylko do odczytu — zmiana ich tam nie zmieni Bookslot.",
       integrationsGoogleError: "Nie udało się połączyć Kalendarza Google. Spróbuj ponownie.",
+      integrationsStatusConnected: "Połączono",
+      integrationsStatusDisconnected: "Nie połączono",
+      integrationsStatusReady: "Gotowe",
+      integrationsStatusError: "Wymaga uwagi",
       integrationsCopy: "Kopiuj",
+      integrationsCopied: "Skopiowano",
       integrationsBookingUrl: "URL rezerwacji",
       studioBookingQrHint: "Goście skanują kod, aby otworzyć Twoją stronę rezerwacji.",
       pricingModeFixed: "Cena stała",
