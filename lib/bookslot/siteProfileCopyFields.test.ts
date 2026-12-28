@@ -18,3 +18,16 @@ describe("site profile copy fields", () => {
     expect(profile).toMatch(/placeholder=\{t\.admin\.cityPlaceholder\}/);
   });
 });
+
+describe("locale translate progress", () => {
+  it("renders in-card progress while a language is translating", () => {
+    const src = readFileSync(
+      new URL("../../components/admin/OwnerCopyTranslationsEditor.tsx", import.meta.url),
+      "utf8",
+    );
+    expect(src).toMatch(/locale-translate-progress/);
+    expect(src).toMatch(/Loader2/);
+    expect(src).toMatch(/translateLocaleWorking/);
+    expect(src).toMatch(/aria-busy=\{translating\}/);
+  });
+});

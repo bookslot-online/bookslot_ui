@@ -1,6 +1,6 @@
 "use client";
 
-import { Languages } from "lucide-react";
+import { Languages, Loader2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { ApiRequestError } from "@/lib/api";
 import { translateOwnerCopyLocale, type RetranslatePolicy } from "@/lib/bookslot/workspaceAdminApi";
@@ -8,6 +8,7 @@ import { APP_LOCALES, LOCALE_LABELS, type AppLocale } from "@/lib/i18n/locales";
 import { TranslationPolicyDialog } from "@/components/admin/TranslationPolicyDialog";
 import { useHydrated } from "@/lib/hydration/useHydrated";
 import { ownerTranslationErrorCopy } from "@/lib/bookslot/ownerTranslationErrorCopy";
+import { interpolateLocaleTranslateCopy } from "@/lib/bookslot/localeTranslateProgress";
 
 export type CopyFieldConfig = {
   field: string;
@@ -58,6 +59,10 @@ export function CopyTranslationsEditor({
     save: string;
     translateLocale: string;
     translateLocaleEmpty: string;
+    translateLocaleWorking: string;
+    translateLocaleWaitHint: string;
+    translateLocaleElapsed: string;
+    translationInProgress: string;
     translationFailed: string;
     translationTimedOut: string;
     translationPolicyTitle: string;
@@ -86,7 +91,20 @@ export function CopyTranslationsEditor({
   const [policyOpen, setPolicyOpen] = useState(false);
   const [policyPending, setPolicyPending] = useState(false);
   const [heldLocale, setHeldLocale] = useState<AppLocale | null>(null);
+  const [elapsedSec, setElapsedSec] = useState(0);
   const hydrated = useHydrated();
+
+  useEffect(() => {
+    if (!localePending) {
+      setElapsedSec(0);
+      return;
+    }
+    const startedAt = Date.now();
+    const timer = window.setInterval(() => {
+      setElapsedSec(Math.floor((Date.now() - startedAt) / 1000));
+    }, 250);
+    return () => window.clearInterval(timer);
+  }, [localePending]);
 
   useEffect(() => {
     if (open) return;
@@ -206,7 +224,11 @@ export function CopyTranslationsEditor({
           {otherLocales.map((locale) => {
             const translating = localePending === locale;
             return (
-              <fieldset key={locale} className="space-y-2 rounded-lg border border-[var(--surface-border)] p-3">
+              <fieldset
+                key={locale}
+                className="space-y-2 rounded-lg border border-[var(--surface-border)] p-3"
+                aria-busy={translating}
+              >
                 <legend className="sr-only">{LOCALE_LABELS[locale]}</legend>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
@@ -216,14 +238,39 @@ export function CopyTranslationsEditor({
                     <button
                       type="button"
                       className="locale-translate-btn"
-                      disabled={pending || translating || localePending !== null}
+                      disabled={pending || localePending !== null}
                       onClick={() => void runLocaleTranslate(locale)}
                     >
-                      <Languages className="size-3.5 shrink-0" aria-hidden />
-                      {translating ? "…" : labels.translateLocale}
+                      {translating ? (
+                        <Loader2 className="size-3.5 shrink-0 animate-spin" aria-hidden />
+                      ) : (
+                        <Languages className="size-3.5 shrink-0" aria-hidden />
+                      )}
+                      {translating ? labels.translationInProgress : labels.translateLocale}
                     </button>
                   ) : null}
                 </div>
+                {translating ? (
+                  <div className="locale-translate-progress" role="status" aria-live="polite">
+                    <p className="text-sm font-medium">
+                      {interpolateLocaleTranslateCopy(labels.translateLocaleWorking, {
+                        locale: LOCALE_LABELS[locale],
+                      })}
+                    </p>
+                    <div className="locale-translate-progress-track" aria-hidden="true">
+                      <span className="locale-translate-progress-fill" />
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      <span className="tabular-nums">
+                        {interpolateLocaleTranslateCopy(labels.translateLocaleElapsed, {
+                          seconds: elapsedSec,
+                        })}
+                      </span>
+                      {" · "}
+                      {labels.translateLocaleWaitHint}
+                    </p>
+                  </div>
+                ) : null}
                 {fields.map((field) => (
                   <label key={field.field} className="block text-sm">
                     {field.label}
@@ -232,6 +279,7 @@ export function CopyTranslationsEditor({
                         className="mt-1 min-h-[4.5rem] w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
                         value={drafts[field.mapKey]?.[locale] ?? ""}
                         onChange={(e) => updateField(field, locale, e.target.value)}
+                        disabled={translating}
                         suppressHydrationWarning
                       />
                     ) : (
@@ -239,6 +287,7 @@ export function CopyTranslationsEditor({
                         className="mt-1 w-full rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2"
                         value={drafts[field.mapKey]?.[locale] ?? ""}
                         onChange={(e) => updateField(field, locale, e.target.value)}
+                        disabled={translating}
                         suppressHydrationWarning
                       />
                     )}
@@ -247,7 +296,11 @@ export function CopyTranslationsEditor({
               </fieldset>
             );
           })}
-          <button type="submit" className="btn-secondary disabled:opacity-50" disabled={pending}>
+          <button
+            type="submit"
+            className="btn-secondary disabled:opacity-50"
+            disabled={pending || localePending !== null}
+          >
             {pending ? "…" : labels.save}
           </button>
         </form>
@@ -310,6 +363,10 @@ export function OwnerCopyTranslationsEditor({
     save: string;
     translateLocale: string;
     translateLocaleEmpty: string;
+    translateLocaleWorking: string;
+    translateLocaleWaitHint: string;
+    translateLocaleElapsed: string;
+    translationInProgress: string;
     translationFailed: string;
     translationTimedOut: string;
     translationPolicyTitle: string;
@@ -356,6 +413,10 @@ export function OwnerCopyTranslationsEditor({
         save: labels.save,
         translateLocale: labels.translateLocale,
         translateLocaleEmpty: labels.translateLocaleEmpty,
+        translateLocaleWorking: labels.translateLocaleWorking,
+        translateLocaleWaitHint: labels.translateLocaleWaitHint,
+        translateLocaleElapsed: labels.translateLocaleElapsed,
+        translationInProgress: labels.translationInProgress,
         translationFailed: labels.translationFailed,
         translationTimedOut: labels.translationTimedOut,
         translationPolicyTitle: labels.translationPolicyTitle,

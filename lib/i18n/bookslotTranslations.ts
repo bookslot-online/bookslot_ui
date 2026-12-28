@@ -280,6 +280,9 @@ export type BookslotAdminTranslations = {
   saveTranslations: string;
   translateLocale: string;
   translateLocaleEmpty: string;
+  translateLocaleWorking: string;
+  translateLocaleWaitHint: string;
+  translateLocaleElapsed: string;
   translateAll: string;
   translationInProgress: string;
   translationFailed: string;
@@ -794,6 +797,9 @@ const adminCs: BookslotAdminTranslations = {
   saveTranslations: "Uložit překlady",
   translateLocale: "Přeložit",
   translateLocaleEmpty: "Nejdřív vyplňte text ve výchozím jazyce",
+  translateLocaleWorking: "Překládáme {locale}…",
+  translateLocaleWaitHint: "Může to trvat až minutu. Pole se vyplní, až to doběhne.",
+  translateLocaleElapsed: "{seconds} s",
   translateAll: "Přeložit vše",
   translationInProgress: "Překládáme…",
   translationFailed: "Překlad se nezdařil.",
@@ -1196,6 +1202,9 @@ const adminEn: BookslotAdminTranslations = {
   saveTranslations: "Save translations",
   translateLocale: "Translate",
   translateLocaleEmpty: "Fill in the source text first",
+  translateLocaleWorking: "Translating {locale}…",
+  translateLocaleWaitHint: "This can take up to a minute. The fields fill in when it’s done.",
+  translateLocaleElapsed: "{seconds}s",
   translateAll: "Translate all",
   translationInProgress: "Translating…",
   translationFailed: "Translation failed.",
@@ -1598,6 +1607,9 @@ const adminUk: BookslotAdminTranslations = {
   saveTranslations: "Зберегти переклади",
   translateLocale: "Перекласти",
   translateLocaleEmpty: "Спочатку заповніть текст основною мовою",
+  translateLocaleWorking: "Перекладаємо {locale}…",
+  translateLocaleWaitHint: "Це може зайняти до хвилини. Поля заповняться, коли буде готово.",
+  translateLocaleElapsed: "{seconds} с",
   translateAll: "Перекласти все",
   translationInProgress: "Перекладаємо…",
   translationFailed: "Не вдалося перекласти.",
@@ -2000,6 +2012,9 @@ const adminRu: BookslotAdminTranslations = {
   saveTranslations: "Сохранить переводы",
   translateLocale: "Перевести",
   translateLocaleEmpty: "Сначала заполните текст основным языком",
+  translateLocaleWorking: "Переводим {locale}…",
+  translateLocaleWaitHint: "Это может занять до минуты. Поля заполнятся, когда будет готово.",
+  translateLocaleElapsed: "{seconds} с",
   translateAll: "Перевести всё",
   translationInProgress: "Переводим…",
   translationFailed: "Не удалось перевести.",
@@ -2402,6 +2417,9 @@ const adminDe: BookslotAdminTranslations = {
   saveTranslations: "Übersetzungen speichern",
   translateLocale: "Übersetzen",
   translateLocaleEmpty: "Zuerst den Text in der Ausgangssprache ausfüllen",
+  translateLocaleWorking: "Übersetze {locale}…",
+  translateLocaleWaitHint: "Das kann bis zu einer Minute dauern. Die Felder füllen sich, sobald es fertig ist.",
+  translateLocaleElapsed: "{seconds} s",
   translateAll: "Alles übersetzen",
   translationInProgress: "Übersetzung läuft…",
   translationFailed: "Übersetzung fehlgeschlagen.",
@@ -2804,6 +2822,9 @@ const adminFr: BookslotAdminTranslations = {
   saveTranslations: "Enregistrer les traductions",
   translateLocale: "Traduire",
   translateLocaleEmpty: "Remplissez d’abord le texte source",
+  translateLocaleWorking: "Traduction de {locale}…",
+  translateLocaleWaitHint: "Cela peut prendre jusqu’à une minute. Les champs se remplissent à la fin.",
+  translateLocaleElapsed: "{seconds} s",
   translateAll: "Tout traduire",
   translationInProgress: "Traduction en cours…",
   translationFailed: "La traduction a échoué.",

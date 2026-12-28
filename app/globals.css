@@ -1500,6 +1500,45 @@ html.light input[type="number"]::-webkit-outer-spin-button {
   cursor: not-allowed;
 }
 
+.locale-translate-progress {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.85rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--surface-border));
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.locale-translate-progress-track {
+  position: relative;
+  height: 0.45rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--foreground) 10%, transparent);
+}
+
+.locale-translate-progress-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 38%;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--accent) 70%, #fff),
+    var(--accent)
+  );
+  animation: locale-translate-indet 1.25s ease-in-out infinite;
+}
+
+@keyframes locale-translate-indet {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(280%);
+  }
+}
+
 .translate-job-dialog-panel {
   width: min(100%, 26rem);
   position: relative;
@@ -1663,8 +1702,13 @@ html.light input[type="number"]::-webkit-outer-spin-button {
 @media (prefers-reduced-motion: reduce) {
   .translate-job-orb-ring,
   .translate-job-orb-core,
-  .translate-job-progress-fill {
+  .translate-job-progress-fill,
+  .locale-translate-progress-fill {
     animation: none !important;
+  }
+
+  .locale-translate-progress-fill {
+    width: 100%;
   }
 }
 

@@ -99,6 +99,9 @@ describe("bookslotTranslations owner copy translation", () => {
       expect(admin.translationPolicyRemember.length).toBeGreaterThan(0);
       expect(admin.translations.length).toBeGreaterThan(0);
       expect(admin.translateAll.length).toBeGreaterThan(0);
+      expect(admin.translateLocaleWorking).toContain("{locale}");
+      expect(admin.translateLocaleWaitHint.length).toBeGreaterThan(0);
+      expect(admin.translateLocaleElapsed).toContain("{seconds}");
       expect(admin.unsavedChangesTitle.length).toBeGreaterThan(0);
       expect(admin.unsavedChangesDiscard.length).toBeGreaterThan(0);
       expect(admin.translationInProgress.length).toBeGreaterThan(0);
