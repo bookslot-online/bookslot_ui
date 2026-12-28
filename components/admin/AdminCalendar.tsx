@@ -410,7 +410,9 @@ export function AdminCalendar() {
         <CalendarSyncButton
           workspaceId={workspaceId}
           visible={showCalendarSync}
-          onSynced={() => refetch()}
+          onSynced={async () => {
+            await refetch();
+          }}
         />
       </div>
       {isLoading && <p className="text-sm text-foreground/60">{t.common.loading}</p>}
