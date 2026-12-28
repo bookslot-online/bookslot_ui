@@ -20,7 +20,10 @@ import {
   type WorkspaceAdminDto,
 } from "@/lib/bookslot/workspaceAdminApi";
 import { TranslationPolicyDialog } from "@/components/admin/TranslationPolicyDialog";
-import { OwnerCopyTranslationsEditor } from "@/components/admin/OwnerCopyTranslationsEditor";
+import {
+  OwnerCopyTranslationsEditor,
+  type OwnerCopySavePayload,
+} from "@/components/admin/OwnerCopyTranslationsEditor";
 import { TranslateAllControl } from "@/components/admin/TranslateAllControl";
 import {
   heroPhotoFormatTokens,
@@ -137,6 +140,7 @@ export default function AdminSiteSettingsPage() {
   const [heroKickerByLocale, setHeroKickerByLocale] = useState<Record<string, string>>({});
   const [heroHintByLocale, setHeroHintByLocale] = useState<Record<string, string>>({});
   const [aboutByLocale, setAboutByLocale] = useState<Record<string, string>>({});
+  const copyMapsRef = useRef<OwnerCopySavePayload | null>(null);
   const [phone, setPhone] = useState("");
   const [addressLine, setAddressLine] = useState("");
   const [city, setCity] = useState("");
@@ -242,9 +246,26 @@ export default function AdminSiteSettingsPage() {
     setHeroCopyX(normalizeHeroCopyPercent(w.heroCopyX, HERO_COPY_DEFAULT_X));
     setHeroCopyY(normalizeHeroCopyPercent(w.heroCopyY, HERO_COPY_DEFAULT_Y));
     setManualLocalesByField(w.manualLocalesByField ?? {});
+    rememberCopyMaps({
+      titlesByLocale: w.titlesByLocale ?? {},
+      cityByLocale: w.cityByLocale ?? {},
+      taglineByLocale: w.taglineByLocale ?? {},
+      heroKickerByLocale: w.heroKickerByLocale ?? {},
+      heroHintByLocale: w.heroHintByLocale ?? {},
+      aboutByLocale: w.aboutByLocale ?? {},
+      sourceLocale: locale,
+      manualLocalesByField: w.manualLocalesByField ?? {},
+    });
     setCleanDraft(
       studioProfileDraftSnapshot({
         title: pickLocaleOverride(w.titlesByLocale, locale) ?? pickOwnerText(w.titlesByLocale),
+        titlesByLocale: w.titlesByLocale ?? {},
+        cityByLocale: w.cityByLocale ?? {},
+        taglineByLocale: w.taglineByLocale ?? {},
+        heroKickerByLocale: w.heroKickerByLocale ?? {},
+        heroHintByLocale: w.heroHintByLocale ?? {},
+        aboutByLocale: w.aboutByLocale ?? {},
+        manualLocalesByField: w.manualLocalesByField ?? {},
         about: pickLocalized(w.aboutByLocale, locale),
         tagline: pickLocaleOverride(w.taglineByLocale, locale) ?? "",
         heroKicker: pickLocaleOverride(w.heroKickerByLocale, locale) ?? publicCopy.heroKicker,
@@ -306,6 +327,16 @@ export default function AdminSiteSettingsPage() {
     setAbout(pickLocalized(w.aboutByLocale, locale));
     setCity(pickLocaleOverride(w.cityByLocale, locale) ?? w.city ?? "");
     setManualLocalesByField(w.manualLocalesByField ?? {});
+    rememberCopyMaps({
+      titlesByLocale: w.titlesByLocale ?? {},
+      cityByLocale: w.cityByLocale ?? {},
+      taglineByLocale: w.taglineByLocale ?? {},
+      heroKickerByLocale: w.heroKickerByLocale ?? {},
+      heroHintByLocale: w.heroHintByLocale ?? {},
+      aboutByLocale: w.aboutByLocale ?? {},
+      sourceLocale: locale,
+      manualLocalesByField: w.manualLocalesByField ?? {},
+    });
     if (typeof w.heroCopyX === "number") {
       setHeroCopyX(normalizeHeroCopyPercent(w.heroCopyX, HERO_COPY_DEFAULT_X));
     }
@@ -317,6 +348,21 @@ export default function AdminSiteSettingsPage() {
     }
   }
 
+  function rememberCopyMaps(payload: OwnerCopySavePayload) {
+    copyMapsRef.current = payload;
+  }
+
+  function rememberCopyDraft(payload: OwnerCopySavePayload) {
+    rememberCopyMaps(payload);
+    setTitlesByLocale(payload.titlesByLocale);
+    setCityByLocale(payload.cityByLocale);
+    setTaglineByLocale(payload.taglineByLocale);
+    setHeroKickerByLocale(payload.heroKickerByLocale);
+    setHeroHintByLocale(payload.heroHintByLocale);
+    setAboutByLocale(payload.aboutByLocale);
+    setManualLocalesByField(payload.manualLocalesByField);
+  }
+
   function siteCopyPatch(maps?: {
     titlesByLocale: Record<string, string>;
     cityByLocale: Record<string, string>;
@@ -326,12 +372,13 @@ export default function AdminSiteSettingsPage() {
     aboutByLocale: Record<string, string>;
   }): Partial<WorkspaceAdminDto> {
     const name = title.trim();
-    const titles = maps?.titlesByLocale ?? titlesByLocale;
-    const cities = maps?.cityByLocale ?? cityByLocale;
-    const taglines = maps?.taglineByLocale ?? taglineByLocale;
-    const kickers = maps?.heroKickerByLocale ?? heroKickerByLocale;
-    const hints = maps?.heroHintByLocale ?? heroHintByLocale;
-    const abouts = maps?.aboutByLocale ?? aboutByLocale;
+    const draft = maps ?? copyMapsRef.current;
+    const titles = draft?.titlesByLocale ?? titlesByLocale;
+    const cities = draft?.cityByLocale ?? cityByLocale;
+    const taglines = draft?.taglineByLocale ?? taglineByLocale;
+    const kickers = draft?.heroKickerByLocale ?? heroKickerByLocale;
+    const hints = draft?.heroHintByLocale ?? heroHintByLocale;
+    const abouts = draft?.aboutByLocale ?? aboutByLocale;
     return {
       sourceLocale: locale,
       titlesByLocale: { ...titles, [locale]: name },
@@ -501,6 +548,13 @@ export default function AdminSiteSettingsPage() {
 
   const draftSnapshot = studioProfileDraftSnapshot({
     title,
+    titlesByLocale,
+    cityByLocale,
+    taglineByLocale,
+    heroKickerByLocale,
+    heroHintByLocale,
+    aboutByLocale,
+    manualLocalesByField,
     about,
     tagline,
     heroKicker,
@@ -538,7 +592,11 @@ export default function AdminSiteSettingsPage() {
     setError(null);
     clearSavedNotice();
     setCopyPending(true);
-    const patch = siteCopyPatch();
+    const draft = copyMapsRef.current;
+    const patch: Partial<WorkspaceAdminDto> = {
+      ...siteCopyPatch(draft ?? undefined),
+      manualLocalesByField: draft?.manualLocalesByField ?? manualLocalesByField,
+    };
     try {
       const savedWs = await persist(patch);
       markSaved();
@@ -767,6 +825,7 @@ export default function AdminSiteSettingsPage() {
         <OwnerCopyTranslationsEditor
           sourceLocale={locale}
           workspaceId={workspaceId}
+          onDraftChange={rememberCopyDraft}
           sourceValuesByField={{
             salonTitle: title,
             city,

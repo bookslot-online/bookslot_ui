@@ -74,7 +74,7 @@ import {
 } from "@/lib/bookslot/serviceCatalogLayout";
 import { shouldUseServiceCatalog } from "@/lib/bookslot/serviceCatalog";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
-import { CopyTranslationsEditor } from "@/components/admin/OwnerCopyTranslationsEditor";
+import { CopyTranslationsEditor, type LocaleCopyMaps } from "@/components/admin/OwnerCopyTranslationsEditor";
 import { TranslationPolicyDialog } from "@/components/admin/TranslationPolicyDialog";
 import { TranslateAllControl } from "@/components/admin/TranslateAllControl";
 import { ServiceCategoryPicker } from "@/components/admin/ServiceCategoryPicker";
@@ -139,6 +139,13 @@ export default function AdminServicesPage() {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [editing, setEditing] = useState<TreatmentAdminDto | null>(null);
+  const copyMapsRef = useRef<{
+    titlesByLocale: Record<string, string>;
+    descriptionsByLocale: Record<string, string>;
+    categoriesByLocale: Record<string, string>;
+    maps: LocaleCopyMaps;
+    manualLocalesByField?: Record<string, string[]>;
+  } | null>(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [bookingQuestions, setBookingQuestions] = useState<BookingQuestionDto[]>([]);
   const [workspaceCurrency, setWorkspaceCurrency] = useState(DEFAULT_SERVICE_CURRENCY);
@@ -354,6 +361,7 @@ export default function AdminServicesPage() {
 
   function resetEditor() {
     const lastCategory = form.category;
+    copyMapsRef.current = null;
     setEditing(null);
     setBookingQuestions([]);
     setForm({ ...EMPTY_FORM, currency: workspaceCurrency, category: lastCategory });
@@ -384,6 +392,20 @@ export default function AdminServicesPage() {
       if (added) uploaded.push(added);
     }
     return { latest, uploaded };
+  }
+
+  function rememberCopyDraft(payload: {
+    maps: LocaleCopyMaps;
+    sourceLocale: string;
+    manualLocalesByField: Record<string, string[]>;
+  }) {
+    copyMapsRef.current = {
+      titlesByLocale: payload.maps.titlesByLocale ?? {},
+      descriptionsByLocale: payload.maps.descriptionsByLocale ?? {},
+      categoriesByLocale: payload.maps.categoriesByLocale ?? {},
+      maps: payload.maps,
+      manualLocalesByField: payload.manualLocalesByField,
+    };
   }
 
   function treatmentCopyPayload(
@@ -579,9 +601,11 @@ export default function AdminServicesPage() {
       return;
     }
     const pricingFields = pricingFieldsFromForm(priceMinor);
-    const copy = treatmentCopyPayload(editing);
+    const draft = copyMapsRef.current;
+    const mergedQuestions = draft ? questionsFromTranslationMaps(draft.maps) : bookingQuestions;
+    const copy = treatmentCopyPayload(editing, draft ?? undefined);
     const remainingPhotos = editorPhotos.filter((item) => item.kind === "saved").map((item) => item.path);
-    const timing = bufferAndQuestionsPayload();
+    const timing = bufferAndQuestionsPayload(mergedQuestions);
     const body = editing
       ? {
           ...editing,
@@ -1247,6 +1271,7 @@ export default function AdminServicesPage() {
         <CopyTranslationsEditor
           sourceLocale={locale}
           workspaceId={workspaceId}
+          onDraftChange={rememberCopyDraft}
           sourceValuesByField={{
             title: form.title,
             description: form.description,

@@ -45,6 +45,7 @@ export function CopyTranslationsEditor({
   workspaceId,
   labels,
   pending,
+  onDraftChange,
   onSave,
 }: {
   sourceLocale: string;
@@ -73,6 +74,11 @@ export function CopyTranslationsEditor({
     cancel: string;
   };
   pending?: boolean;
+  onDraftChange?: (payload: {
+    maps: LocaleCopyMaps;
+    sourceLocale: string;
+    manualLocalesByField: Record<string, string[]>;
+  }) => void;
   onSave: (payload: {
     maps: LocaleCopyMaps;
     sourceLocale: string;
@@ -112,6 +118,14 @@ export function CopyTranslationsEditor({
     setManuals(existingManuals ?? {});
   }, [maps, existingManuals, open]);
 
+  function emitDraft(nextMaps: LocaleCopyMaps, nextManuals: Record<string, string[]>) {
+    onDraftChange?.({
+      maps: nextMaps,
+      sourceLocale,
+      manualLocalesByField: nextManuals,
+    });
+  }
+
   function sourceTextFor(field: CopyFieldConfig): string {
     const override = sourceValuesByField?.[field.field];
     if (override != null && override.trim() !== "") {
@@ -121,25 +135,25 @@ export function CopyTranslationsEditor({
   }
 
   function updateField(field: CopyFieldConfig, locale: AppLocale, value: string) {
-    setDrafts((prev) => ({
-      ...prev,
-      [field.mapKey]: { ...(prev[field.mapKey] ?? {}), [locale]: value },
-    }));
-    setManuals((prev) => {
-      const next = new Set(prev[field.field] ?? []);
-      next.add(locale);
-      return { ...prev, [field.field]: [...next] };
-    });
+    const nextDrafts = {
+      ...drafts,
+      [field.mapKey]: { ...(drafts[field.mapKey] ?? {}), [locale]: value },
+    };
+    const nextManuals = {
+      ...manuals,
+      [field.field]: [...new Set([...(manuals[field.field] ?? []), locale])],
+    };
+    setDrafts(nextDrafts);
+    setManuals(nextManuals);
+    emitDraft(nextDrafts, nextManuals);
   }
 
-  function clearManualLocale(locale: AppLocale) {
-    setManuals((prev) => {
-      const next: Record<string, string[]> = {};
-      for (const [field, locales] of Object.entries(prev)) {
-        next[field] = (locales ?? []).filter((item) => item !== locale);
-      }
-      return next;
-    });
+  function clearManualLocale(locale: AppLocale, from: Record<string, string[]>) {
+    const next: Record<string, string[]> = {};
+    for (const [field, locales] of Object.entries(from)) {
+      next[field] = (locales ?? []).filter((item) => item !== locale);
+    }
+    return next;
   }
 
   async function runLocaleTranslate(targetLocale: AppLocale, policy?: RetranslatePolicy, remember?: boolean) {
@@ -170,18 +184,18 @@ export function CopyTranslationsEditor({
       if (Object.keys(values).length === 0) {
         return;
       }
-      setDrafts((prev) => {
-        const next = { ...prev };
-        for (const field of fields) {
-          const translated = values[field.field];
-          if (translated == null) continue;
-          next[field.mapKey] = { ...(next[field.mapKey] ?? {}), [targetLocale]: translated };
-        }
-        return next;
-      });
-      if (policy === "REPLACE_AUTO") {
-        clearManualLocale(targetLocale);
+      const nextDrafts = { ...drafts };
+      for (const field of fields) {
+        const translated = values[field.field];
+        if (translated == null) continue;
+        nextDrafts[field.mapKey] = { ...(nextDrafts[field.mapKey] ?? {}), [targetLocale]: translated };
       }
+      const nextManuals = policy === "REPLACE_AUTO" ? clearManualLocale(targetLocale, manuals) : manuals;
+      setDrafts(nextDrafts);
+      if (policy === "REPLACE_AUTO") {
+        setManuals(nextManuals);
+      }
+      emitDraft(nextDrafts, nextManuals);
     } catch (err) {
       if (err instanceof ApiRequestError && err.errorCode === "TRANSLATION_POLICY_REQUIRED") {
         setHeldLocale(targetLocale);
@@ -350,6 +364,7 @@ export function OwnerCopyTranslationsEditor({
   workspaceId,
   labels,
   pending,
+  onDraftChange,
   onSave,
 }: {
   sourceLocale: string;
@@ -383,6 +398,7 @@ export function OwnerCopyTranslationsEditor({
     about: string;
   };
   pending?: boolean;
+  onDraftChange?: (payload: OwnerCopySavePayload) => void;
   onSave: (payload: OwnerCopySavePayload) => Promise<void>;
 }) {
   const fields: CopyFieldConfig[] = [
@@ -427,6 +443,22 @@ export function OwnerCopyTranslationsEditor({
         cancel: labels.cancel,
       }}
       pending={pending}
+      onDraftChange={
+        onDraftChange
+          ? ({ maps: next, sourceLocale: src, manualLocalesByField }) => {
+              onDraftChange({
+                titlesByLocale: next.titlesByLocale ?? {},
+                cityByLocale: next.cityByLocale ?? {},
+                taglineByLocale: next.taglineByLocale ?? {},
+                heroKickerByLocale: next.heroKickerByLocale ?? {},
+                heroHintByLocale: next.heroHintByLocale ?? {},
+                aboutByLocale: next.aboutByLocale ?? {},
+                sourceLocale: src,
+                manualLocalesByField,
+              });
+            }
+          : undefined
+      }
       onSave={async ({ maps: next, sourceLocale: src, manualLocalesByField }) => {
         await onSave({
           titlesByLocale: next.titlesByLocale ?? {},

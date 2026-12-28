@@ -1,5 +1,12 @@
 export type StudioProfileDraft = {
   title: string;
+  titlesByLocale: Record<string, string>;
+  cityByLocale: Record<string, string>;
+  taglineByLocale: Record<string, string>;
+  heroKickerByLocale: Record<string, string>;
+  heroHintByLocale: Record<string, string>;
+  aboutByLocale: Record<string, string>;
+  manualLocalesByField: Record<string, string[]>;
   about: string;
   tagline: string;
   heroKicker: string;

@@ -19,6 +19,17 @@ describe("site profile copy fields", () => {
   });
 });
 
+describe("site profile translation save", () => {
+  it("includes translation drafts when saving the salon profile", () => {
+    const src = readFileSync(new URL("../../app/admin/settings/site/page.tsx", import.meta.url), "utf8");
+    expect(src).toMatch(/onDraftChange=\{rememberCopyDraft\}/);
+    const saveProfile = src.slice(src.indexOf("async function saveProfile"), src.indexOf("async function save("));
+    expect(saveProfile).toMatch(/copyMapsRef\.current/);
+    expect(saveProfile).toMatch(/manualLocalesByField/);
+    expect(saveProfile).not.toMatch(/siteCopyPatch\(\)/);
+  });
+});
+
 describe("locale translate progress", () => {
   it("renders in-card progress while a language is translating", () => {
     const src = readFileSync(
@@ -29,5 +40,7 @@ describe("locale translate progress", () => {
     expect(src).toMatch(/Loader2/);
     expect(src).toMatch(/translateLocaleWorking/);
     expect(src).toMatch(/aria-busy=\{translating\}/);
+    expect(src).toMatch(/onDraftChange\?:/);
+    expect(src).toMatch(/onDraftChange\?\.\(/);
   });
 });

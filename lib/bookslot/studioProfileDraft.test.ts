@@ -3,6 +3,13 @@ import { studioProfileDraftSnapshot, type StudioProfileDraft } from "./studioPro
 
 const base: StudioProfileDraft = {
   title: "Velvet",
+  titlesByLocale: { uk: "Velvet" },
+  cityByLocale: {},
+  taglineByLocale: {},
+  heroKickerByLocale: {},
+  heroHintByLocale: {},
+  aboutByLocale: {},
+  manualLocalesByField: {},
   about: "Hi",
   tagline: "",
   heroKicker: "",
@@ -44,5 +51,14 @@ describe("studioProfileDraftSnapshot", () => {
     expect(studioProfileDraftSnapshot({ ...base, heroTaglineEnabled: false })).not.toBe(
       studioProfileDraftSnapshot(base),
     );
+  });
+
+  it("changes when an English translation is edited", () => {
+    expect(
+      studioProfileDraftSnapshot({
+        ...base,
+        titlesByLocale: { uk: "Velvet", en: "Hairdresser" },
+      }),
+    ).not.toBe(studioProfileDraftSnapshot(base));
   });
 });
