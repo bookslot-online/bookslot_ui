@@ -63,8 +63,7 @@ import {
 } from "@/lib/bookslot/bookingLeadDays";
 import { maxBookingDateLocal } from "@/lib/bookslot/minBookingDate";
 import { BookingLeadWeeksStepper } from "@/components/admin/BookingLeadWeeksStepper";
-import { NumberField } from "@/components/ui/NumberField";
-import { ServiceCatalogDetailSizePicker } from "@/components/admin/ServiceCatalogDetailSizePicker";
+import { ServiceCatalogLayoutSettings } from "@/components/admin/ServiceCatalogLayoutSettings";
 import {
   DEFAULT_SERVICE_CATALOG_DETAIL_SIZE,
   DEFAULT_SERVICE_CATALOG_MIN_COUNT,
@@ -80,7 +79,7 @@ import { CopyTranslationsEditor, type LocaleCopyMaps } from "@/components/admin/
 import { TranslationPolicyDialog } from "@/components/admin/TranslationPolicyDialog";
 import { TranslateAllControl } from "@/components/admin/TranslateAllControl";
 import { ServiceCategoryPicker } from "@/components/admin/ServiceCategoryPicker";
-import { Checkbox, CheckboxField } from "@/components/ui/Checkbox";
+import { CheckboxField } from "@/components/ui/Checkbox";
 import {
   adminTreatmentCategory,
   categoryEquals,
@@ -960,101 +959,52 @@ export default function AdminServicesPage() {
         </div>
       </section>
 
-      <section className="glass-panel rounded-3xl px-6 py-6 md:px-8 md:py-7" aria-labelledby="service-layout-heading">
-        <div className="flex items-baseline justify-between gap-6">
-          <h2 id="service-layout-heading" className="text-base font-semibold tracking-tight">
-            {t.admin.serviceCatalogLayoutTitle}
-          </h2>
-          <p className="shrink-0 text-sm text-muted-foreground" aria-live="polite">
-            {catalogLayoutPending
-              ? t.account.saving
-              : catalogLayoutSaved
-                ? t.admin.saved
-                : catalogActiveOnSite
-                  ? t.admin.serviceCatalogStatusList.replace("{count}", String(publishedOnSite.length))
-                  : t.admin.serviceCatalogStatusCards}
-          </p>
-        </div>
-        <p className="sr-only">{t.admin.serviceCatalogLayoutHint}</p>
-
-        <div className="mt-6 space-y-7 border-t border-[var(--surface-border)] pt-6">
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-12">
-            <div className="flex max-w-sm items-start gap-3">
-              <Checkbox
-                className="mt-0.5"
-                checked={catalogEnabled}
-                disabled={catalogLayoutPending}
-                aria-labelledby="catalog-enabled-label"
-                onChange={(e) => {
-                  const next = e.target.checked;
-                  setCatalogEnabled(next);
-                  void saveCatalogLayout({ serviceCatalogEnabled: next });
-                }}
-              />
-              <span id="catalog-enabled-label" className="text-sm font-medium leading-5 tracking-tight">
-                {t.admin.serviceCatalogEnabled}
-              </span>
-            </div>
-
-            {catalogEnabled ? (
-              <div className="flex items-center gap-3">
-                <span className="whitespace-nowrap text-sm font-medium tracking-tight">
-                  {t.admin.serviceCatalogMinCount}
-                </span>
-                <div className="w-[4.75rem] shrink-0">
-                  <NumberField
-                    min={MIN_SERVICE_CATALOG_MIN_COUNT}
-                    max={MAX_SERVICE_CATALOG_MIN_COUNT}
-                    step={1}
-                    disabled={catalogLayoutPending}
-                    value={catalogMinDraft}
-                    decreaseLabel={t.admin.serviceCatalogMinCountDecrease}
-                    increaseLabel={t.admin.serviceCatalogMinCountIncrease}
-                    onChange={setCatalogMinDraft}
-                    onStep={(next) => commitCatalogMinCount(next)}
-                    onBlur={() => commitCatalogMinCount()}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        commitCatalogMinCount();
-                      }
-                    }}
-                    aria-describedby="service-catalog-min-hint"
-                  />
-                </div>
-                <span className="whitespace-nowrap text-sm text-muted-foreground">
-                  {t.admin.serviceCatalogMinCountSuffix}
-                </span>
-                <p id="service-catalog-min-hint" className="sr-only">
-                  {t.admin.serviceCatalogMinCountHint}
-                </p>
-              </div>
-            ) : null}
-          </div>
-
-          <div>
-            <ServiceCatalogDetailSizePicker
-              value={catalogDetailSize}
-              disabled={catalogLayoutPending}
-              legend={t.admin.serviceCatalogDetailSize}
-              hint={t.admin.serviceCatalogDetailSizeHint}
-              copy={{
-                compact: t.admin.serviceCatalogDetailSizeCompact,
-                standard: t.admin.serviceCatalogDetailSizeStandard,
-                spacious: t.admin.serviceCatalogDetailSizeSpacious,
-                compactHint: t.admin.serviceCatalogDetailSizeCompactHint,
-                standardHint: t.admin.serviceCatalogDetailSizeStandardHint,
-                spaciousHint: t.admin.serviceCatalogDetailSizeSpaciousHint,
-              }}
-              onChange={(next) => {
-                if (next === catalogDetailSize) return;
-                setCatalogDetailSize(next);
-                void saveCatalogLayout({ serviceCatalogDetailSize: next });
-              }}
-            />
-          </div>
-        </div>
-      </section>
+      <ServiceCatalogLayoutSettings
+        statusLabel={
+          catalogActiveOnSite
+            ? t.admin.serviceCatalogStatusList.replace("{count}", String(publishedOnSite.length))
+            : t.admin.serviceCatalogStatusCards
+        }
+        pending={catalogLayoutPending}
+        saved={catalogLayoutSaved}
+        enabled={catalogEnabled}
+        onEnabledChange={(next) => {
+          setCatalogEnabled(next);
+          void saveCatalogLayout({ serviceCatalogEnabled: next });
+        }}
+        minDraft={catalogMinDraft}
+        onMinDraftChange={setCatalogMinDraft}
+        onMinCommit={commitCatalogMinCount}
+        minMin={MIN_SERVICE_CATALOG_MIN_COUNT}
+        minMax={MAX_SERVICE_CATALOG_MIN_COUNT}
+        detailSize={catalogDetailSize}
+        onDetailSizeChange={(next) => {
+          if (next === catalogDetailSize) return;
+          setCatalogDetailSize(next);
+          void saveCatalogLayout({ serviceCatalogDetailSize: next });
+        }}
+        copy={{
+          layoutTitle: t.admin.serviceCatalogLayoutTitle,
+          layoutHint: t.admin.serviceCatalogLayoutHint,
+          enabled: t.admin.serviceCatalogEnabled,
+          enabledHint: t.admin.serviceCatalogEnabledHint,
+          minCount: t.admin.serviceCatalogMinCount,
+          minCountSuffix: t.admin.serviceCatalogMinCountSuffix,
+          minCountHint: t.admin.serviceCatalogMinCountHint,
+          minCountDecrease: t.admin.serviceCatalogMinCountDecrease,
+          minCountIncrease: t.admin.serviceCatalogMinCountIncrease,
+          detailSize: t.admin.serviceCatalogDetailSize,
+          detailSizeHint: t.admin.serviceCatalogDetailSizeHint,
+          detailSizeCompact: t.admin.serviceCatalogDetailSizeCompact,
+          detailSizeStandard: t.admin.serviceCatalogDetailSizeStandard,
+          detailSizeSpacious: t.admin.serviceCatalogDetailSizeSpacious,
+          detailSizeCompactHint: t.admin.serviceCatalogDetailSizeCompactHint,
+          detailSizeStandardHint: t.admin.serviceCatalogDetailSizeStandardHint,
+          detailSizeSpaciousHint: t.admin.serviceCatalogDetailSizeSpaciousHint,
+          saving: t.account.saving,
+          saved: t.admin.saved,
+        }}
+      />
 
       <section aria-labelledby="service-catalog-heading" className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
