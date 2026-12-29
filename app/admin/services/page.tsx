@@ -148,6 +148,10 @@ function newPricingOptionRow(): PricingOptionRow {
   };
 }
 
+function pricingOptionNumberedLabel(baseLabel: string, index: number): string {
+  return `${baseLabel} ${index + 1}`;
+}
+
 export default function AdminServicesPage() {
   const workspaceId = useSyncExternalStore(subscribeSessionUser, currentAdminWorkspaceId, () => "");
   const { locale } = useAppLocale();
@@ -590,8 +594,11 @@ export default function AdminServicesPage() {
 
   function optionsFromRows(sourceLocale: string): TreatmentPriceOption[] {
     const out: TreatmentPriceOption[] = [];
-    for (const row of pricingOptions) {
-      const label = row.label.trim().slice(0, 80);
+    const optionLabelBase = t.admin.pricingOptionLabel;
+    for (let index = 0; index < pricingOptions.length; index++) {
+      const row = pricingOptions[index]!;
+      const label =
+        row.label.trim().slice(0, 80) || pricingOptionNumberedLabel(optionLabelBase, index);
       const priceMinor = Math.round(parseFloat(row.price.replace(",", ".")) * 100);
       const durationMinutes = combineDuration(Number(row.hours), Number(row.minutes));
       if (!label || !Number.isFinite(priceMinor) || priceMinor <= 0 || durationMinutes < 15) continue;
@@ -1335,6 +1342,7 @@ export default function AdminServicesPage() {
                         <input
                           className="field-control mt-2"
                           value={row.label}
+                          placeholder={pricingOptionNumberedLabel(t.admin.pricingOptionLabel, index)}
                           onChange={(e) =>
                             setPricingOptions((rows) =>
                               rows.map((item) => (item.id === row.id ? { ...item, label: e.target.value } : item)),
@@ -1637,10 +1645,12 @@ export default function AdminServicesPage() {
                       label: t.admin.pricingOptionPrompt,
                       translateRole: "service option question",
                     },
-                    ...pricingOptions.map((row) => ({
+                    ...pricingOptions.map((row, optionIndex) => ({
                       field: `pricingOption.${row.id}`,
                       mapKey: `pricingOption.${row.id}`,
-                      label: row.label.trim() || t.admin.pricingOptionLabel,
+                      label:
+                        row.label.trim() ||
+                        pricingOptionNumberedLabel(t.admin.pricingOptionLabel, optionIndex),
                       translateRole: "service option label",
                     })),
                   ]
