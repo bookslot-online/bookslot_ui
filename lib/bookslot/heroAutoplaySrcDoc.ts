@@ -16,12 +16,15 @@ export function heroAutoplaySrcDoc({
   src,
   objectFit = "contain",
   loop,
+  autoplay = true,
 }: {
   src: string;
   objectFit?: "contain" | "cover";
   loop?: boolean;
+  autoplay?: boolean;
 }): string {
   const fitClass = objectFit === "cover" ? "hero-autoplay-video hero-autoplay-video--cover" : "hero-autoplay-video";
   const loopAttr = loop ? " loop" : "";
-  return `<video class="${fitClass}" muted autoplay playsinline webkit-playsinline preload="auto" disableremoteplayback controlslist="nofullscreen nodownload noremoteplayback"${loopAttr} src="${escapeHtmlAttr(src)}"></video>`;
+  const autoplayAttr = autoplay ? " autoplay" : "";
+  return `<video class="${fitClass}" muted${autoplayAttr} playsinline webkit-playsinline preload="auto" disableremoteplayback controlslist="nofullscreen nodownload noremoteplayback"${loopAttr} src="${escapeHtmlAttr(src)}"></video>`;
 }

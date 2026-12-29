@@ -3,7 +3,12 @@
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { resolveBookslotSrc } from "@/lib/bookslot/assetUrl";
 import { heroAutoplaySrcDoc } from "@/lib/bookslot/heroAutoplaySrcDoc";
-import { bindMutedHeroVideoAutoplay, primeMutedHeroVideo } from "@/lib/bookslot/heroVideoPlayback";
+import {
+  bindMutedHeroVideoAutoplay,
+  bindServiceResultVideo,
+  pauseHeroVideo,
+  primeMutedHeroVideo,
+} from "@/lib/bookslot/heroVideoPlayback";
 import type { HeroFit } from "@/lib/bookslot/heroSlideLayout";
 
 export function HeroBackgroundVideo({
@@ -11,6 +16,7 @@ export function HeroBackgroundVideo({
   active,
   loop,
   fit = "contain",
+  still = false,
   onEnded,
   onMediaSize,
 }: {
@@ -18,6 +24,8 @@ export function HeroBackgroundVideo({
   active: boolean;
   loop?: boolean;
   fit?: HeroFit;
+  /** Blurred duplicate of the sharp clip — must not consume the page autoplay slot. */
+  still?: boolean;
   onEnded?: () => void;
   onMediaSize?: (size: { width: number; height: number }) => void;
 }) {
@@ -34,8 +42,9 @@ export function HeroBackgroundVideo({
         src: srcUrl,
         objectFit: fit === "cover" ? "cover" : "contain",
         loop,
+        autoplay: !still,
       }),
-    [srcUrl, fit, loop],
+    [srcUrl, fit, loop, still],
   );
 
   useLayoutEffect(() => {
@@ -47,9 +56,19 @@ export function HeroBackgroundVideo({
       onMediaSizeRef.current?.({ width: video.videoWidth, height: video.videoHeight });
     };
 
-    primeMutedHeroVideo(video);
-    video.autoplay = active;
-    const stop = bindMutedHeroVideoAutoplay(video, active);
+    let stop: () => void;
+    if (still) {
+      if (active) {
+        stop = bindServiceResultVideo(video, { play: false, warm: true });
+      } else {
+        pauseHeroVideo(video);
+        stop = () => undefined;
+      }
+    } else {
+      primeMutedHeroVideo(video);
+      video.autoplay = active;
+      stop = bindMutedHeroVideoAutoplay(video, active);
+    }
     video.addEventListener("ended", onEndedNative);
     video.addEventListener("loadedmetadata", onMeta);
     if (video.videoWidth > 0) onMeta();
@@ -59,7 +78,7 @@ export function HeroBackgroundVideo({
       video.removeEventListener("loadedmetadata", onMeta);
       stop();
     };
-  }, [markup, active]);
+  }, [markup, active, still]);
 
   return (
     <div

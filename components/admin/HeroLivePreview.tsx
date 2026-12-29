@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
-import { heroPreviewScale, heroPublicStagePx } from "@/lib/bookslot/heroPreviewFrame";
+import { HERO_PREVIEW_STAGE_WIDTH_PX, heroPreviewScale } from "@/lib/bookslot/heroPreviewFrame";
 import { previewZoomClass } from "@/lib/csp/styleClasses";
 import { coverOverflow, pointerToHeroFocusPercent } from "@/lib/bookslot/heroSlideLayout";
 
@@ -31,21 +31,13 @@ export function HeroLivePreview({
     extraH: number;
   } | null>(null);
   const [scale, setScale] = useState(0);
-  const [stage, setStage] = useState({ width: 1440, height: 736 });
   const [dragging, setDragging] = useState(false);
 
   useLayoutEffect(() => {
     const node = frameRef.current;
     if (!node) return;
     const update = () => {
-      const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-      const nextStage = heroPublicStagePx({
-        width: window.innerWidth,
-        height: window.innerHeight,
-        rootFontPx: rem,
-      });
-      setStage(nextStage);
-      setScale(heroPreviewScale(node.getBoundingClientRect().width, nextStage.width));
+      setScale(heroPreviewScale(node.getBoundingClientRect().width, HERO_PREVIEW_STAGE_WIDTH_PX));
     };
     update();
     const observer = new ResizeObserver(update);
@@ -112,7 +104,7 @@ export function HeroLivePreview({
   return (
     <div
       ref={frameRef}
-      className={`hero-preview-frame relative w-full overflow-hidden rounded-2xl border border-[var(--surface-border)] bg-[#14110f] aspect-[21/9] ${
+      className={`hero-preview-frame relative w-full overflow-hidden rounded-2xl border border-[var(--surface-border)] bg-[#14110f] ${
         pan?.enabled ? (dragging ? "cursor-grabbing" : "cursor-grab") : ""
       }`}
       onPointerDownCapture={panStart}

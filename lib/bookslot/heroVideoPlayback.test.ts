@@ -275,6 +275,27 @@ describe("bindMutedHeroVideoAutoplay retries", () => {
     expect(video.play).not.toHaveBeenCalled();
   });
 
+  it("defers play() until the parser clip has data so the first slide can autoplay", () => {
+    const video = mockVideo({ paused: true, readyState: 0 });
+    bindMutedHeroVideoAutoplay(video, true, { deferUntilReady: true });
+    expect(video.play).not.toHaveBeenCalled();
+    video.readyState = 2;
+    video.emit("canplay");
+    expect(video.play).toHaveBeenCalled();
+  });
+
+  it("plays immediately when a deferred clip is already buffered and still paused", () => {
+    const video = mockVideo({ paused: true, readyState: 2 });
+    bindMutedHeroVideoAutoplay(video, true, { deferUntilReady: true });
+    expect(video.play).toHaveBeenCalled();
+  });
+
+  it("does not call play() on a deferred clip the parser already started", () => {
+    const video = mockVideo({ paused: false, readyState: 2, currentTime: 0.3 });
+    bindMutedHeroVideoAutoplay(video, true, { deferUntilReady: true });
+    expect(video.play).not.toHaveBeenCalled();
+  });
+
   it("rewinds when ended fires while still bound to play", () => {
     const video = mockVideo({
       paused: false,

@@ -6,6 +6,10 @@ export const HERO_PUBLIC_STAGE_HEIGHT = "min(92svh, 46rem)";
 export const HERO_PUBLIC_MAX_HEIGHT_REM = 46;
 export const HERO_PUBLIC_SVH_RATIO = 0.92;
 
+/** Desktop public hero at 1440×46rem — admin preview must match this box, not 21/9. */
+export const HERO_PREVIEW_STAGE_WIDTH_PX = 1440;
+export const HERO_PREVIEW_STAGE_HEIGHT_PX = 736;
+
 export function heroPublicStagePx(viewport: {
   width: number;
   height: number;
@@ -23,9 +27,9 @@ export function heroPreviewScale(frameWidth: number, stageWidth: number): number
   return frameWidth / stageWidth;
 }
 
-export function heroPreviewStageStyle(scale: number): CSSProperties {
+export function heroPreviewStageStyle(_scale: number): CSSProperties {
   return {
-    width: HERO_PUBLIC_STAGE_WIDTH,
-    height: HERO_PUBLIC_STAGE_HEIGHT,
+    width: `${HERO_PREVIEW_STAGE_WIDTH_PX}px`,
+    height: `${HERO_PREVIEW_STAGE_HEIGHT_PX}px`,
   };
 }

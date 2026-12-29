@@ -499,8 +499,18 @@
 
 /* Hero copy stack + preview + swatches */
 .hero-copy-stack { position: absolute; translate: calc(-1 * var(--hx, 8%)) calc(-1 * var(--hy, 82%)); }
-.hero-preview-stage { width: 100vw; height: min(92svh, 46rem); transform-origin: top left; }
-.hero-preview-frame { touch-action: none; }
+.hero-preview-stage {
+  width: 1440px;
+  height: 736px;
+  transform-origin: top left;
+}
+.hero-preview-frame {
+  touch-action: none;
+  aspect-ratio: 1440 / 736;
+}
+.hero-preview-frame .hero-preview-stage[class*="crop-zoom-"] {
+  transform-origin: top left;
+}
 .service-photo-crop-stage { touch-action: none; }
 .logo-crop-ring { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 88%, white); }
 .account-menu-panel {

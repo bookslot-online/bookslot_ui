@@ -302,6 +302,7 @@ export function SalonHero({
                     <HeroBackgroundVideo
                       src={src}
                       active={i === current}
+                      still
                       loop={count < 2}
                       fit="cover"
                     />

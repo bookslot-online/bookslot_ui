@@ -46,11 +46,23 @@ function isHeroVideoPlaying(video: HTMLVideoElement): boolean {
   return video.currentTime > 0;
 }
 
+export type HeroAutoplayBindOptions = {
+  /**
+   * Skip the synchronous play() so a parser-inserted muted clip can start.
+   * If the clip is already buffered and still paused, play immediately.
+   */
+  deferUntilReady?: boolean;
+};
+
 /**
  * Pause inactive carousel slides; keep an already parser-started clip playing.
  * Does not listen for clicks/keys — those only mask a failed first autoplay.
  */
-export function bindMutedHeroVideoAutoplay(video: HTMLVideoElement, shouldPlay: boolean): () => void {
+export function bindMutedHeroVideoAutoplay(
+  video: HTMLVideoElement,
+  shouldPlay: boolean,
+  options?: HeroAutoplayBindOptions,
+): () => void {
   if (!shouldPlay) {
     pauseHeroVideo(video);
     return () => undefined;
@@ -65,7 +77,10 @@ export function bindMutedHeroVideoAutoplay(video: HTMLVideoElement, shouldPlay: 
     playMuted(video);
   };
 
-  attempt();
+  const deferUntilReady = Boolean(options?.deferUntilReady);
+  if (!deferUntilReady || video.readyState >= 2 || isHeroVideoPlaying(video)) {
+    attempt();
+  }
   video.addEventListener("loadeddata", attempt);
   video.addEventListener("canplay", attempt);
   video.addEventListener("canplaythrough", attempt);
