@@ -1114,25 +1114,28 @@ export default function AdminServicesPage() {
       </section>
 
       {composerOpen ? (
-        <div id="service-editor" className="admin-services-editor glass-panel scroll-mt-24 space-y-10 rounded-3xl p-6 md:p-8">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <h2 className="text-xl font-semibold tracking-tight">
+        <div
+          id="service-editor"
+          className="admin-services-editor admin-services-editor-layout glass-panel scroll-mt-24 rounded-3xl p-6 md:p-8"
+        >
+          <div className="flex shrink-0 flex-wrap items-start justify-between gap-3">
+            <h2 className="text-lg font-semibold tracking-tight sm:text-xl">
               {editing ? form.title.trim() || t.admin.saveService : t.admin.addService}
             </h2>
-            <button type="button" className="btn-ghost" onClick={resetEditor}>
+            <button type="button" className="btn-ghost hidden min-h-11 sm:inline-flex" onClick={resetEditor}>
               {t.common.cancel}
             </button>
           </div>
 
-          <form id="service-editor-form" onSubmit={(ev) => void handleSave(ev)} className="space-y-10">
-            <section className="space-y-5">
+          <form id="service-editor-form" onSubmit={(ev) => void handleSave(ev)} className="space-y-3">
+            <section className="admin-services-editor-block space-y-4">
               <CheckboxField
                 checked={form.published}
                 onChange={(e) => setForm((f) => ({ ...f, published: e.target.checked }))}
                 label={t.admin.serviceShowOnSite}
                 description={t.admin.serviceShowOnSiteHint}
               />
-              <div className="grid gap-6 md:grid-cols-2">
+              <div className="grid gap-4 md:grid-cols-2 md:gap-5">
                 <label className="block text-sm md:col-span-2">
                   {t.admin.serviceName}
                   <input
@@ -1178,7 +1181,7 @@ export default function AdminServicesPage() {
               </div>
             </section>
 
-            <section className="space-y-5">
+            <section className="admin-services-editor-block space-y-4">
               <div className="admin-services-segment grid grid-cols-3 gap-1 rounded-2xl bg-[var(--field-fill)] p-1.5">
                 <button
                   type="button"
@@ -1210,17 +1213,46 @@ export default function AdminServicesPage() {
               </div>
 
               {form.pricingMode !== "OPTIONS" ? (
-                <label className="block max-w-xs text-sm">
-                  {form.pricingMode === "HOURLY" ? t.admin.pricePerHour : t.admin.price}
-                  <input
-                    required
-                    className="field-control mt-2 tabular-nums"
-                    value={form.price}
-                    onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))}
-                    inputMode="decimal"
-                    suppressHydrationWarning
-                  />
-                </label>
+                <div className="grid gap-4 sm:grid-cols-2 sm:items-end">
+                  <label className="block text-sm">
+                    {form.pricingMode === "HOURLY" ? t.admin.pricePerHour : t.admin.price}
+                    <input
+                      required
+                      className="field-control mt-2 tabular-nums"
+                      value={form.price}
+                      onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))}
+                      inputMode="decimal"
+                      suppressHydrationWarning
+                    />
+                  </label>
+                  {form.pricingMode === "FIXED" ? (
+                    <div className="grid grid-cols-2 gap-3">
+                        <label className="text-sm text-muted-foreground">
+                          {t.admin.hours}
+                          <input
+                            className="field-control mt-2 tabular-nums text-foreground"
+                            value={form.hours}
+                            onChange={(e) => setForm((f) => ({ ...f, hours: e.target.value }))}
+                            inputMode="numeric"
+                            min={0}
+                            suppressHydrationWarning
+                          />
+                        </label>
+                        <label className="text-sm text-muted-foreground">
+                          {t.admin.minutes}
+                          <input
+                            className="field-control mt-2 tabular-nums text-foreground"
+                            value={form.minutes}
+                            onChange={(e) => setForm((f) => ({ ...f, minutes: e.target.value }))}
+                            inputMode="numeric"
+                            min={0}
+                            max={59}
+                            suppressHydrationWarning
+                          />
+                        </label>
+                    </div>
+                  ) : null}
+                </div>
               ) : null}
 
               {form.pricingMode === "HOURLY" ? (
@@ -1373,35 +1405,9 @@ export default function AdminServicesPage() {
                     {t.admin.addPricingOption}
                   </button>
                 </div>
-              ) : (
-                <div className="grid max-w-md grid-cols-2 gap-4">
-                  <label className="text-sm">
-                    {t.admin.hours}
-                    <input
-                      className="field-control mt-2 tabular-nums"
-                      value={form.hours}
-                      onChange={(e) => setForm((f) => ({ ...f, hours: e.target.value }))}
-                      inputMode="numeric"
-                      min={0}
-                      suppressHydrationWarning
-                    />
-                  </label>
-                  <label className="text-sm">
-                    {t.admin.minutes}
-                    <input
-                      className="field-control mt-2 tabular-nums"
-                      value={form.minutes}
-                      onChange={(e) => setForm((f) => ({ ...f, minutes: e.target.value }))}
-                      inputMode="numeric"
-                      min={0}
-                      max={59}
-                      suppressHydrationWarning
-                    />
-                  </label>
-                </div>
-              )}
+              ) : null}
 
-              <div className="max-w-md space-y-2">
+              <div className="space-y-2">
                 <p className="text-sm">{t.admin.timeReserve}</p>
                 <div className="grid grid-cols-2 gap-4">
                   <label className="text-sm text-muted-foreground">
@@ -1431,8 +1437,8 @@ export default function AdminServicesPage() {
               </div>
             </section>
 
-            <section className="space-y-3">
-              <p className="text-sm">{t.admin.serviceDescription}</p>
+            <section className="admin-services-editor-block space-y-3">
+              <p className="text-sm font-medium tracking-tight">{t.admin.serviceDescription}</p>
               <RichTextEditor
                 value={form.description}
                 onChange={(description) => setForm((f) => ({ ...f, description }))}
@@ -1449,7 +1455,7 @@ export default function AdminServicesPage() {
 
             <section
               id="service-photos"
-              className={`scroll-mt-28 rounded-2xl transition-[box-shadow] duration-500 ${
+              className={`admin-services-editor-block scroll-mt-28 transition-[box-shadow] duration-500 ${
                 photosFocus ? "ring-2 ring-[var(--accent)] ring-offset-2 ring-offset-[var(--background)]" : ""
               }`}
             >
@@ -1488,7 +1494,7 @@ export default function AdminServicesPage() {
               />
             </section>
 
-            <details className="admin-services-details">
+            <details className="admin-services-details admin-services-editor-block">
               <summary className="flex cursor-pointer items-center justify-between gap-3 py-1 text-sm font-medium tracking-tight">
                 {t.admin.askBookingQuestions}
                 <ChevronDown className="admin-services-chevron size-4 text-muted-foreground" strokeWidth={1.75} />
@@ -1560,6 +1566,7 @@ export default function AdminServicesPage() {
             </details>
           </form>
 
+          <div className="admin-services-editor-block">
           <CopyTranslationsEditor
             sourceLocale={locale}
             workspaceId={workspaceId}
@@ -1733,8 +1740,10 @@ export default function AdminServicesPage() {
               }
             }}
           />
+          </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="admin-services-editor-footer">
+          <div className="admin-services-editor-footer-actions flex flex-wrap items-center gap-3">
             <button
               type="submit"
               form="service-editor-form"
@@ -1769,6 +1778,7 @@ export default function AdminServicesPage() {
                 cancel: t.common.cancel,
               }}
             />
+          </div>
           </div>
         </div>
       ) : null}
