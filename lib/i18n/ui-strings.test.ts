@@ -10,6 +10,7 @@ const BOOKING_ERROR_KEYS = [
   "errPast",
   "errOutsideHours",
   "errDurationInvalid",
+  "errOptionRequired",
 ] as const;
 
 describe("uiStrings", () => {

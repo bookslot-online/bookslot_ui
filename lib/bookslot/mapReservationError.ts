@@ -8,6 +8,8 @@ const CODE_MAP: Record<string, keyof UiCopy> = {
   starts_at_required: "errDateTime",
   duration_required: "errDurationInvalid",
   duration_invalid: "errDurationInvalid",
+  option_required: "errOptionRequired",
+  option_unknown: "errOptionRequired",
   outside_opening_hours: "errOutsideHours",
   slot_conflict: "errSlotConflict",
   starts_at_past: "errPast",

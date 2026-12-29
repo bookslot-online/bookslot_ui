@@ -13,7 +13,7 @@ import { fetchPatrons } from "@/lib/bookslot/patronsAdminApi";
 import { formatPatronDisplayName } from "@/lib/bookslot/patronDisplay";
 import { fetchAdminTreatments, type TreatmentAdminDto } from "@/lib/bookslot/treatmentsAdminApi";
 import { pickLocalized } from "@/lib/bookslot/localized";
-import { hourlyMinMax, isHourlyPricing, resolveTreatmentPricing } from "@/lib/bookslot/treatmentPricing";
+import { findOption, hourlyMinMax, isHourlyPricing, isOptionPricing, resolveTreatmentPricing } from "@/lib/bookslot/treatmentPricing";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 import { useTheme } from "@/lib/theme/AppThemeProvider";
 import { BUSY_BLOCK_NOTE_FIELD_EDIT_CLASS } from "@/components/admin/busyBlockNoteFieldClass";
@@ -34,6 +34,7 @@ export type CalendarEventSavePayload = BusyBlockDraft & {
   repeatWeeks: number;
   patronId: string;
   treatmentId: string;
+  optionId?: string;
   newClient?: { givenName: string; familyName: string; phone: string; staffAttestedConsentAt: string };
 };
 
@@ -70,6 +71,7 @@ export function BusyBlockDialog({
   const [weeks, setWeeks] = useState("4");
   const [patronId, setPatronId] = useState("");
   const [treatmentId, setTreatmentId] = useState("");
+  const [optionId, setOptionId] = useState("");
   const [newGivenName, setNewGivenName] = useState("");
   const [newFamilyName, setNewFamilyName] = useState("");
   const [newPhone, setNewPhone] = useState("");
@@ -103,6 +105,7 @@ export function BusyBlockDialog({
       setWeeks("4");
       setPatronId("");
       setTreatmentId("");
+      setOptionId("");
       setNewGivenName("");
       setNewFamilyName("");
       setNewPhone("");
@@ -115,10 +118,10 @@ export function BusyBlockDialog({
     }
   }, [open, draft]);
 
-  function applyTreatmentDuration(nextFrom: string, nextTreatmentId: string) {
+  function applyTreatmentDuration(nextFrom: string, nextTreatmentId: string, nextOptionId?: string) {
     const treatment = treatments.find((item) => item.id === nextTreatmentId);
     if (!treatment || !isCompleteClock(nextFrom)) return;
-    setTo(addClockMinutes(nextFrom, defaultBlockMinutes(treatment)));
+    setTo(addClockMinutes(nextFrom, defaultBlockMinutes(treatment, nextOptionId)));
   }
 
   return (
@@ -168,6 +171,12 @@ export function BusyBlockDialog({
                 setFormError(t.admin.serviceRequired);
                 return;
               }
+              const selectedTreatment = treatments.find((item) => item.id === treatmentId);
+              const selectedPricing = selectedTreatment ? resolveTreatmentPricing(selectedTreatment) : null;
+              if (selectedPricing && isOptionPricing(selectedPricing) && !optionId) {
+                setFormError(t.admin.pricingOptionLabel);
+                return;
+              }
             }
             setTimeError(null);
             setFormError(null);
@@ -180,6 +189,7 @@ export function BusyBlockDialog({
               repeatWeeks: kind === "busy" && repeat ? Math.min(12, Math.max(1, Number(weeks) || 1)) : 1,
               patronId: patronId === NEW_CLIENT ? "" : patronId,
               treatmentId,
+              optionId: optionId || undefined,
               newClient:
                 kind === "reservation" && patronId === NEW_CLIENT
                   ? {
@@ -323,10 +333,38 @@ export function BusyBlockDialog({
                   onChange={(nextId) => {
                     setTreatmentId(nextId);
                     setFormError(null);
-                    applyTreatmentDuration(from, nextId);
+                    const next = treatments.find((item) => item.id === nextId);
+                    const pricing = next ? resolveTreatmentPricing(next) : null;
+                    const firstOption = pricing && isOptionPricing(pricing) ? pricing.options?.[0]?.id ?? "" : "";
+                    setOptionId(firstOption);
+                    applyTreatmentDuration(from, nextId, firstOption);
                   }}
                 />
               </div>
+              {(() => {
+                const selected = treatments.find((item) => item.id === treatmentId);
+                const pricing = selected ? resolveTreatmentPricing(selected) : null;
+                if (!pricing || !isOptionPricing(pricing) || !pricing.options?.length) return null;
+                return (
+                  <div className="block text-sm text-foreground">
+                    <p>{pickLocalized(pricing.promptByLocale, locale) || t.admin.pricingOptionLabel}</p>
+                    <AppSelect
+                      className="mt-1"
+                      value={optionId}
+                      placeholder={t.admin.pricingOptionLabel}
+                      options={pricing.options.map((option) => ({
+                        value: option.id,
+                        label: pickLocalized(option.labelByLocale, locale) || option.id,
+                        detail: `${option.durationMinutes} min`,
+                      }))}
+                      onChange={(nextId) => {
+                        setOptionId(nextId);
+                        applyTreatmentDuration(from, treatmentId, nextId);
+                      }}
+                    />
+                  </div>
+                );
+              })()}
               {treatments.length === 0 && !treatmentsQuery.isLoading ? (
                 <p className="text-sm text-muted-foreground">{t.admin.noServicesForEvent}</p>
               ) : null}
@@ -353,7 +391,7 @@ export function BusyBlockDialog({
                   setTimeError(null);
                   setFrom(e.target.value);
                   if (kind === "reservation" && treatmentId) {
-                    applyTreatmentDuration(e.target.value, treatmentId);
+                    applyTreatmentDuration(e.target.value, treatmentId, optionId);
                   }
                 }}
               />
@@ -424,9 +462,14 @@ export function BusyBlockDialog({
   );
 }
 
-function defaultBlockMinutes(treatment: TreatmentAdminDto) {
+function defaultBlockMinutes(treatment: TreatmentAdminDto, optionId?: string) {
   const pricing = resolveTreatmentPricing(treatment);
-  return isHourlyPricing(pricing) ? hourlyMinMax(pricing).min : treatment.durationMinutes;
+  if (isHourlyPricing(pricing)) return hourlyMinMax(pricing).min;
+  if (isOptionPricing(pricing)) {
+    const option = findOption(pricing, optionId) ?? pricing.options?.[0];
+    return option?.durationMinutes ?? treatment.durationMinutes;
+  }
+  return treatment.durationMinutes;
 }
 
 function isCompleteClock(value: string) {

@@ -256,6 +256,7 @@ export function AdminCalendar() {
           patronId,
           startsAt: starts.toISOString(),
           durationMinutes,
+          optionId: payload.optionId,
         });
       } else {
         await createBusyBlocks({

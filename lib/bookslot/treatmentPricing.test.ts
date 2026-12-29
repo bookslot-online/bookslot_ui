@@ -9,6 +9,9 @@ import {
   quoteHourlyMinorUnits,
   quoteTreatmentMinorUnits,
   isValidHourlyRange,
+  isOptionPricing,
+  optionDurationRange,
+  optionPriceRange,
   pricingFromAdminForm,
   resolveTreatmentPricing,
 } from "./treatmentPricing";
@@ -84,6 +87,26 @@ describe("formatDurationRange", () => {
     expect(formatDurationRange(60, 360, "uk")).toMatch(/1/);
     expect(formatDurationRange(60, 360, "uk")).toMatch(/6/);
     expect(formatDurationRange(60, 360, "uk")).toContain("–");
+  });
+});
+
+describe("option ranges", () => {
+  const options = resolveTreatmentPricing({
+    pricing: {
+      mode: "OPTIONS",
+      amountMinorUnits: 280000,
+      promptByLocale: { cs: "Délka?" },
+      options: [
+        { id: "a", labelByLocale: { cs: "2" }, priceMinorUnits: 280000, durationMinutes: 90 },
+        { id: "b", labelByLocale: { cs: "5" }, priceMinorUnits: 440000, durationMinutes: 180 },
+      ],
+    },
+  });
+
+  it("reads min–max price and duration", () => {
+    expect(isOptionPricing(options)).toBe(true);
+    expect(optionPriceRange(options)).toEqual({ min: 280000, max: 440000 });
+    expect(optionDurationRange(options)).toEqual({ min: 90, max: 180 });
   });
 });
 

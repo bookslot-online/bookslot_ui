@@ -22,6 +22,7 @@ export async function createAdminReservation(body: {
   patronId: string;
   startsAt: string;
   durationMinutes: number;
+  optionId?: string;
 }): Promise<ReservationPublicDto> {
   return fetchJSON<ReservationPublicDto>(`${API_BASE}/api/v1/bookslot/admin/reservations`, {
     method: "POST",

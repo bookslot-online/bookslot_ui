@@ -31,3 +31,26 @@ describe("catalogDurationLabel", () => {
     expect(catalogDurationLabel(hourly, "uk")).toContain("–");
   });
 });
+
+describe("OPTIONS catalog labels", () => {
+  const options = resolveTreatmentPricing({
+    pricing: {
+      mode: "OPTIONS",
+      amountMinorUnits: 280000,
+      options: [
+        { id: "a", labelByLocale: { cs: "2" }, priceMinorUnits: 280000, durationMinutes: 90 },
+        { id: "b", labelByLocale: { cs: "5" }, priceMinorUnits: 440000, durationMinutes: 180 },
+      ],
+    },
+  });
+
+  it("joins min and max prices with an en dash", () => {
+    const label = catalogPriceLabel(options, "CZK", "cs", "/h");
+    expect(label).toContain("–");
+    expect(label).not.toMatch(/\/h/);
+  });
+
+  it("joins min and max durations", () => {
+    expect(catalogDurationLabel(options, "cs")).toContain("–");
+  });
+});

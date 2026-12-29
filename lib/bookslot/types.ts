@@ -117,6 +117,8 @@ export type ReservationTreatmentSnapshotDto = {
   bufferMinutes?: number;
   pricingMode?: TreatmentPricingMode;
   hourlyRateMinorUnits?: number;
+  optionId?: string;
+  optionLabelByLocale?: Record<string, string>;
 };
 
 export type ReservationPublicDto = {

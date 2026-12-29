@@ -7,7 +7,14 @@ export const MAX_BOOKABLE_MINUTES = 12 * 60;
 export const DEFAULT_HOURLY_MIN_MINUTES = 60;
 export const DEFAULT_HOURLY_MAX_MINUTES = 240;
 
-export type TreatmentPricingMode = "FIXED" | "HOURLY";
+export type TreatmentPricingMode = "FIXED" | "HOURLY" | "OPTIONS";
+
+export type TreatmentPriceOption = {
+  id: string;
+  labelByLocale: Record<string, string>;
+  priceMinorUnits: number;
+  durationMinutes: number;
+};
 
 export type TreatmentPricing = {
   mode: TreatmentPricingMode;
@@ -15,6 +22,8 @@ export type TreatmentPricing = {
   durationMinutes?: number;
   minDurationMinutes?: number;
   maxDurationMinutes?: number;
+  promptByLocale?: Record<string, string>;
+  options?: TreatmentPriceOption[];
 };
 
 export function resolveTreatmentPricing(input: {
@@ -22,7 +31,7 @@ export function resolveTreatmentPricing(input: {
   priceMinorUnits?: number;
   durationMinutes?: number;
 }): TreatmentPricing {
-  if (input.pricing?.mode === "FIXED" || input.pricing?.mode === "HOURLY") {
+  if (input.pricing?.mode === "FIXED" || input.pricing?.mode === "HOURLY" || input.pricing?.mode === "OPTIONS") {
     return input.pricing;
   }
   return {
@@ -34,6 +43,30 @@ export function resolveTreatmentPricing(input: {
 
 export function isHourlyPricing(pricing: TreatmentPricing): boolean {
   return pricing.mode === "HOURLY";
+}
+
+export function isOptionPricing(pricing: TreatmentPricing): boolean {
+  return pricing.mode === "OPTIONS";
+}
+
+export function findOption(pricing: TreatmentPricing, optionId: string | null | undefined): TreatmentPriceOption | undefined {
+  if (!optionId || !pricing.options) return undefined;
+  return pricing.options.find((option) => option.id === optionId);
+}
+
+export function optionPriceRange(pricing: TreatmentPricing): { min: number; max: number } {
+  const prices = (pricing.options ?? []).map((option) => option.priceMinorUnits);
+  if (!prices.length) return { min: pricing.amountMinorUnits, max: pricing.amountMinorUnits };
+  return { min: Math.min(...prices), max: Math.max(...prices) };
+}
+
+export function optionDurationRange(pricing: TreatmentPricing): { min: number; max: number } {
+  const minutes = (pricing.options ?? []).map((option) => option.durationMinutes);
+  if (!minutes.length) {
+    const fallback = pricing.durationMinutes ?? 0;
+    return { min: fallback, max: fallback };
+  }
+  return { min: Math.min(...minutes), max: Math.max(...minutes) };
 }
 
 export function hourlyDurationOptions(min: number, max: number): number[] {
@@ -96,6 +129,8 @@ export function pricingFromAdminForm(input: {
   durationMinutes: number;
   minDurationMinutes: number;
   maxDurationMinutes: number;
+  promptByLocale?: Record<string, string>;
+  options?: TreatmentPriceOption[];
 }): TreatmentPricing {
   if (input.mode === "HOURLY") {
     return {
@@ -103,6 +138,18 @@ export function pricingFromAdminForm(input: {
       amountMinorUnits: input.amountMinorUnits,
       minDurationMinutes: input.minDurationMinutes,
       maxDurationMinutes: input.maxDurationMinutes,
+    };
+  }
+  if (input.mode === "OPTIONS") {
+    const options = input.options ?? [];
+    const { min } = optionPriceRange({ mode: "OPTIONS", amountMinorUnits: 0, options });
+    const duration = optionDurationRange({ mode: "OPTIONS", amountMinorUnits: 0, options }).min;
+    return {
+      mode: "OPTIONS",
+      amountMinorUnits: min,
+      durationMinutes: duration,
+      promptByLocale: input.promptByLocale ?? {},
+      options,
     };
   }
   return {

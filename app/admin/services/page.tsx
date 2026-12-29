@@ -12,22 +12,23 @@ import {
   combineBufferMinutes,
   combineDuration,
   combineDurationExact,
-  formatDurationForLocale,
   splitDuration,
 } from "@/lib/bookslot/formatDuration";
 import type { BookingQuestionDto } from "@/lib/bookslot/types";
+import { catalogDurationLabel, catalogPriceLabel } from "@/lib/bookslot/treatmentDisplay";
 import {
   catalogPriceAmount,
-  formatDurationRange,
   hourlyMinMax,
   isHourlyPricing,
+  isOptionPricing,
   isValidHourlyRange,
   pricingFromAdminForm,
   resolveTreatmentPricing,
+  type TreatmentPriceOption,
 } from "@/lib/bookslot/treatmentPricing";
 import { uiStrings } from "@/lib/i18n/ui-strings";
 import { assertPortfolioUploadSize } from "@/lib/bookslot/uploadLimits";
-import { formatMinorUnits, pickLocalized } from "@/lib/bookslot/localized";
+import { pickLocalized } from "@/lib/bookslot/localized";
 import { aboutToDisplayHtml, isAboutEmpty } from "@/lib/bookslot/richText";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
 import { ApiRequestError, isAuthRedirectError } from "@/lib/api";
@@ -116,7 +117,8 @@ const EMPTY_FORM = {
   bufferHours: "0",
   bufferMinutes: "0",
   askQuestions: false,
-  pricingMode: "FIXED" as "FIXED" | "HOURLY",
+  pricingMode: "FIXED" as "FIXED" | "HOURLY" | "OPTIONS",
+  pricingPrompt: "",
   minHours: "1",
   minMinutes: "0",
   maxHours: "4",
@@ -126,6 +128,24 @@ const EMPTY_FORM = {
 
 function hourlyMinuteOption(minutes: number): "0" | "30" {
   return minutes >= 30 ? "30" : "0";
+}
+
+type PricingOptionRow = {
+  id: string;
+  label: string;
+  price: string;
+  hours: string;
+  minutes: string;
+};
+
+function newPricingOptionRow(): PricingOptionRow {
+  return {
+    id: "opt_" + crypto.randomUUID().replace(/-/g, "").slice(0, 10),
+    label: "",
+    price: "",
+    hours: "1",
+    minutes: "0",
+  };
 }
 
 export default function AdminServicesPage() {
@@ -148,6 +168,10 @@ export default function AdminServicesPage() {
   } | null>(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [bookingQuestions, setBookingQuestions] = useState<BookingQuestionDto[]>([]);
+  const [pricingOptions, setPricingOptions] = useState<PricingOptionRow[]>(() => [
+    newPricingOptionRow(),
+    newPricingOptionRow(),
+  ]);
   const [workspaceCurrency, setWorkspaceCurrency] = useState(DEFAULT_SERVICE_CURRENCY);
   const [catalogEnabled, setCatalogEnabled] = useState(true);
   const [catalogMinCount, setCatalogMinCount] = useState(DEFAULT_SERVICE_CATALOG_MIN_COUNT);
@@ -327,10 +351,25 @@ export default function AdminServicesPage() {
     const minSplit = splitDuration(min);
     const maxSplit = splitDuration(max);
     const hourly = isHourlyPricing(pricing);
+    const optionsMode = isOptionPricing(pricing);
     const buffer = splitDuration(item.bufferMinutes ?? 0);
     const questions = item.bookingQuestions ?? [];
     setEditing(item);
     setBookingQuestions(questions);
+    setPricingOptions(
+      optionsMode && pricing.options?.length
+        ? pricing.options.map((option) => {
+            const splitOpt = splitDuration(option.durationMinutes);
+            return {
+              id: option.id,
+              label: pickLocalized(option.labelByLocale, locale),
+              price: String(option.priceMinorUnits / 100),
+              hours: String(splitOpt.hours),
+              minutes: String(splitOpt.minutes),
+            };
+          })
+        : [newPricingOptionRow(), newPricingOptionRow()],
+    );
     setForm({
       title: pickLocalized(item.titlesByLocale, locale),
       description: pickLocalized(item.descriptionsByLocale, locale),
@@ -342,7 +381,8 @@ export default function AdminServicesPage() {
       bufferHours: String(buffer.hours),
       bufferMinutes: String(buffer.minutes),
       askQuestions: questions.length > 0,
-      pricingMode: hourly ? "HOURLY" : "FIXED",
+      pricingMode: hourly ? "HOURLY" : optionsMode ? "OPTIONS" : "FIXED",
+      pricingPrompt: optionsMode ? pickLocalized(pricing.promptByLocale, locale) : "",
       minHours: String(minSplit.hours),
       minMinutes: hourlyMinuteOption(minSplit.minutes),
       maxHours: String(maxSplit.hours),
@@ -364,6 +404,7 @@ export default function AdminServicesPage() {
     copyMapsRef.current = null;
     setEditing(null);
     setBookingQuestions([]);
+    setPricingOptions([newPricingOptionRow(), newPricingOptionRow()]);
     setForm({ ...EMPTY_FORM, currency: workspaceCurrency, category: lastCategory });
     replaceEditorPhotos([]);
     setEditorLayouts([]);
@@ -529,27 +570,66 @@ export default function AdminServicesPage() {
     }
   }
 
+  function optionsFromRows(sourceLocale: string): TreatmentPriceOption[] {
+    const out: TreatmentPriceOption[] = [];
+    for (const row of pricingOptions) {
+      const label = row.label.trim().slice(0, 80);
+      const priceMinor = Math.round(parseFloat(row.price.replace(",", ".")) * 100);
+      const durationMinutes = combineDuration(Number(row.hours), Number(row.minutes));
+      if (!label || !Number.isFinite(priceMinor) || priceMinor <= 0 || durationMinutes < 15) continue;
+      const existing = editing?.pricing?.options?.find((option) => option.id === row.id);
+      const translated = copyMapsRef.current?.maps[`pricingOption.${row.id}`] ?? {};
+      out.push({
+        id: row.id,
+        labelByLocale: { ...(existing?.labelByLocale ?? {}), ...translated, [sourceLocale]: label },
+        priceMinorUnits: priceMinor,
+        durationMinutes,
+      });
+    }
+    return out;
+  }
+
   function pricingFieldsFromForm(priceMinor: number) {
     const durationMinutes = combineDuration(Number(form.hours), Number(form.minutes));
     const minDurationMinutes = combineDurationExact(Number(form.minHours), Number(form.minMinutes));
     const maxDurationMinutes = combineDurationExact(Number(form.maxHours), Number(form.maxMinutes));
+    const options = form.pricingMode === "OPTIONS" ? optionsFromRows(locale) : undefined;
+    const promptByLocale =
+      form.pricingMode === "OPTIONS"
+        ? {
+            ...(editing?.pricing?.promptByLocale ?? {}),
+            ...(copyMapsRef.current?.maps.pricingPrompt ?? {}),
+            [locale]: form.pricingPrompt.trim().slice(0, 200),
+          }
+        : undefined;
     const pricing = pricingFromAdminForm({
       mode: form.pricingMode,
       amountMinorUnits: priceMinor,
       durationMinutes,
       minDurationMinutes,
       maxDurationMinutes,
+      promptByLocale,
+      options,
     });
     return {
       pricing,
-      priceMinorUnits: priceMinor,
-      durationMinutes: form.pricingMode === "HOURLY" ? minDurationMinutes : durationMinutes,
+      priceMinorUnits: pricing.amountMinorUnits,
+      durationMinutes:
+        form.pricingMode === "HOURLY"
+          ? minDurationMinutes
+          : form.pricingMode === "OPTIONS"
+            ? (pricing.durationMinutes ?? durationMinutes)
+            : durationMinutes,
     };
   }
 
-  function setPricingMode(mode: "FIXED" | "HOURLY") {
+  function setPricingMode(mode: "FIXED" | "HOURLY" | "OPTIONS") {
     setForm((f) => {
       if (f.pricingMode === mode) return f;
+      if (mode === "OPTIONS") {
+        setPricingOptions((rows) => (rows.length >= 2 ? rows : [newPricingOptionRow(), newPricingOptionRow()]));
+        return { ...f, pricingMode: "OPTIONS", pricingPrompt: f.pricingPrompt };
+      }
       if (mode === "HOURLY") {
         const duration = combineDuration(Number(f.hours), Number(f.minutes));
         const min = Math.max(30, Math.ceil(duration / 30) * 30);
@@ -588,7 +668,17 @@ export default function AdminServicesPage() {
     e.preventDefault();
     setError(null);
     setPending(true);
-    const priceMinor = Math.round(parseFloat(form.price.replace(",", ".")) * 100);
+    if (form.pricingMode === "OPTIONS") {
+      if (!form.pricingPrompt.trim() || optionsFromRows(locale).length < 2) {
+        setError("invalid_price");
+        setPending(false);
+        return;
+      }
+    }
+    const priceMinor =
+      form.pricingMode === "OPTIONS"
+        ? optionsFromRows(locale)[0]?.priceMinorUnits ?? 0
+        : Math.round(parseFloat(form.price.replace(",", ".")) * 100);
     if (!Number.isFinite(priceMinor) || priceMinor <= 0) {
       setError("invalid_price");
       setPending(false);
@@ -998,6 +1088,7 @@ export default function AdminServicesPage() {
             placeholder={t.admin.serviceCategoryNewPlaceholder}
             hint={t.admin.serviceCategoryHint}
           />
+          {form.pricingMode !== "OPTIONS" ? (
           <label className="text-sm">
             {form.pricingMode === "HOURLY" ? t.admin.pricePerHour : t.admin.price}
             <input
@@ -1009,6 +1100,7 @@ export default function AdminServicesPage() {
               suppressHydrationWarning
             />
           </label>
+          ) : null}
           <label className="text-sm">
             {t.admin.currency}
             <CurrencySelect
@@ -1017,7 +1109,7 @@ export default function AdminServicesPage() {
               onChange={(currency) => setForm((f) => ({ ...f, currency }))}
             />
           </label>
-          <div className="sm:col-span-2 grid grid-cols-2 gap-2">
+          <div className="sm:col-span-2 grid grid-cols-3 gap-2">
             <button
               type="button"
               className={`rounded-lg border px-3 py-2 text-sm ${
@@ -1039,6 +1131,17 @@ export default function AdminServicesPage() {
               onClick={() => setPricingMode("HOURLY")}
             >
               {t.admin.pricingModeHourly}
+            </button>
+            <button
+              type="button"
+              className={`rounded-lg border px-3 py-2 text-sm ${
+                form.pricingMode === "OPTIONS"
+                  ? "border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_18%,transparent)]"
+                  : "border-[var(--surface-border)] bg-transparent"
+              }`}
+              onClick={() => setPricingMode("OPTIONS")}
+            >
+              {t.admin.pricingModeOptions}
             </button>
           </div>
           {form.pricingMode === "HOURLY" ? (
@@ -1100,6 +1203,99 @@ export default function AdminServicesPage() {
                 </div>
               </div>
               <p className="text-xs text-muted-foreground">{t.admin.hourlyStepHint}</p>
+            </div>
+          ) : form.pricingMode === "OPTIONS" ? (
+            <div className="space-y-3 sm:col-span-2">
+              <label className="text-sm">
+                {t.admin.pricingOptionPrompt}
+                <input
+                  required
+                  className="field-control mt-1"
+                  value={form.pricingPrompt}
+                  onChange={(e) => setForm((f) => ({ ...f, pricingPrompt: e.target.value }))}
+                  maxLength={200}
+                />
+                <span className="mt-1 block text-xs font-normal text-muted-foreground">
+                  {t.admin.pricingOptionPromptHint}
+                </span>
+              </label>
+              {pricingOptions.map((row) => {
+                return (
+                  <div key={row.id} className="space-y-2 rounded-lg border border-[var(--surface-border)] p-3">
+                    <label className="text-sm">
+                      {t.admin.pricingOptionLabel}
+                      <input
+                        className="field-control mt-1"
+                        value={row.label}
+                        onChange={(e) =>
+                          setPricingOptions((rows) =>
+                            rows.map((item) => (item.id === row.id ? { ...item, label: e.target.value } : item)),
+                          )
+                        }
+                        maxLength={80}
+                      />
+                    </label>
+                    <div className="grid grid-cols-3 gap-2">
+                      <label className="text-sm">
+                        {t.admin.price}
+                        <input
+                          className="field-control mt-1"
+                          value={row.price}
+                          onChange={(e) =>
+                            setPricingOptions((rows) =>
+                              rows.map((item) => (item.id === row.id ? { ...item, price: e.target.value } : item)),
+                            )
+                          }
+                          inputMode="decimal"
+                        />
+                      </label>
+                      <label className="text-sm">
+                        {t.admin.hours}
+                        <input
+                          className="field-control mt-1"
+                          value={row.hours}
+                          onChange={(e) =>
+                            setPricingOptions((rows) =>
+                              rows.map((item) => (item.id === row.id ? { ...item, hours: e.target.value } : item)),
+                            )
+                          }
+                          inputMode="numeric"
+                        />
+                      </label>
+                      <label className="text-sm">
+                        {t.admin.minutes}
+                        <input
+                          className="field-control mt-1"
+                          value={row.minutes}
+                          onChange={(e) =>
+                            setPricingOptions((rows) =>
+                              rows.map((item) => (item.id === row.id ? { ...item, minutes: e.target.value } : item)),
+                            )
+                          }
+                          inputMode="numeric"
+                        />
+                      </label>
+                    </div>
+                    {pricingOptions.length > 2 ? (
+                      <button
+                        type="button"
+                        className="text-sm text-muted-foreground underline"
+                        onClick={() => setPricingOptions((rows) => rows.filter((item) => item.id !== row.id))}
+                      >
+                        {t.admin.removePricingOption}
+                      </button>
+                    ) : null}
+                  </div>
+                );
+              })}
+              <button
+                type="button"
+                className="text-sm font-medium underline"
+                disabled={pricingOptions.length >= 8}
+                onClick={() => setPricingOptions((rows) => (rows.length >= 8 ? rows : [...rows, newPricingOptionRow()]))}
+              >
+                {t.admin.addPricingOption}
+              </button>
             </div>
           ) : (
           <div className="grid grid-cols-2 gap-3">
@@ -1282,6 +1478,12 @@ export default function AdminServicesPage() {
                 question.promptByLocale[locale] ?? "",
               ]),
             ),
+            ...(form.pricingMode === "OPTIONS"
+              ? {
+                  pricingPrompt: form.pricingPrompt,
+                  ...Object.fromEntries(pricingOptions.map((row) => [`pricingOption.${row.id}`, row.label])),
+                }
+              : {}),
           }}
           maps={{
             titlesByLocale: editing?.titlesByLocale ?? {},
@@ -1290,6 +1492,17 @@ export default function AdminServicesPage() {
             ...Object.fromEntries(
               bookingQuestions.map((question) => [`bookingQuestion.${question.id}`, question.promptByLocale]),
             ),
+            ...(form.pricingMode === "OPTIONS"
+              ? {
+                  pricingPrompt: editing?.pricing?.promptByLocale ?? {},
+                  ...Object.fromEntries(
+                    (editing?.pricing?.options ?? []).map((option) => [
+                      `pricingOption.${option.id}`,
+                      option.labelByLocale,
+                    ]),
+                  ),
+                }
+              : {}),
           }}
           existingManuals={editing?.manualLocalesByField}
           fields={[
@@ -1313,6 +1526,22 @@ export default function AdminServicesPage() {
               label: question.promptByLocale[locale]?.trim() || t.admin.bookingQuestionPrompt,
               translateRole: "booking question prompt",
             })),
+            ...(form.pricingMode === "OPTIONS"
+              ? [
+                  {
+                    field: "pricingPrompt",
+                    mapKey: "pricingPrompt",
+                    label: t.admin.pricingOptionPrompt,
+                    translateRole: "service option question",
+                  },
+                  ...pricingOptions.map((row) => ({
+                    field: `pricingOption.${row.id}`,
+                    mapKey: `pricingOption.${row.id}`,
+                    label: row.label.trim() || t.admin.pricingOptionLabel,
+                    translateRole: "service option label",
+                  })),
+                ]
+              : []),
           ]}
           labels={{
             title: t.admin.translations,
@@ -1337,7 +1566,10 @@ export default function AdminServicesPage() {
           onSave={async ({ maps, manualLocalesByField }) => {
             setError(null);
             setPending(true);
-            const priceMinor = Math.round(parseFloat(form.price.replace(",", ".")) * 100);
+            const priceMinor =
+              form.pricingMode === "OPTIONS"
+                ? optionsFromRows(locale)[0]?.priceMinorUnits ?? 0
+                : Math.round(parseFloat(form.price.replace(",", ".")) * 100);
             if (!Number.isFinite(priceMinor) || priceMinor <= 0) {
               setError("invalid_price");
               setPending(false);
@@ -1447,14 +1679,13 @@ export default function AdminServicesPage() {
           {items.map((item) => {
             const photos = item.resultAssetPaths?.length ? item.resultAssetPaths : item.coverAssetPath ? [item.coverAssetPath] : [];
             const pricing = resolveTreatmentPricing(item);
-            const priceLabel = `${formatMinorUnits(
-              catalogPriceAmount(pricing),
+            const priceLabel = catalogPriceLabel(
+              pricing,
               resolveDisplayCurrency(workspaceCurrency, item.currency),
               intlLocale(locale),
-            )} ${isHourlyPricing(pricing) ? uiStrings(locale).perHourSuffix : ""}`.trim();
-            const durationLabel = isHourlyPricing(pricing)
-              ? formatDurationRange(hourlyMinMax(pricing).min, hourlyMinMax(pricing).max, locale)
-              : formatDurationForLocale(pricing.durationMinutes ?? item.durationMinutes, locale);
+              uiStrings(locale).perHourSuffix,
+            );
+            const durationLabel = catalogDurationLabel(pricing, locale);
             return (
               <li key={item.id} className="glass-panel overflow-hidden rounded-2xl">
                 {photos.length > 0 ? (

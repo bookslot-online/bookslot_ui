@@ -217,6 +217,9 @@ describe("bookslotTranslations booking questions and time reserve", () => {
       "addBookingQuestion",
       "bookingQuestionRequired",
       "bookingAnswers",
+      "pricingModeOptions",
+      "pricingOptionPrompt",
+      "addPricingOption",
     ] as const;
     for (const locale of APP_LOCALES) {
       const admin = bookslotTranslations(locale).admin;

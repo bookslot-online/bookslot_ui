@@ -85,6 +85,7 @@ export function CalendarEventDialog({
   const showBusyNoteBlock = Boolean(busyNote);
   const showGuestTitle = !blocked || !showBusyNoteBlock;
   const service = event ? pickLocalized(event.treatmentSnapshot?.titlesByLocale, locale) : "";
+  const optionLabel = event ? pickLocalized(event.treatmentSnapshot?.optionLabelByLocale, locale) : "";
   const duration = event?.treatmentSnapshot?.durationMinutes;
   const when = event ? formatEventWhen(event.startsAt, duration, dateLocale) : "";
   const statusLabel = event ? eventStatusLabel(event.status, t.admin) : "";
@@ -144,6 +145,7 @@ export function CalendarEventDialog({
             ) : (
               <>
                 {service ? <Detail label={t.admin.serviceName} value={service} /> : null}
+                {optionLabel ? <Detail label={t.admin.pricingOptionLabel} value={optionLabel} /> : null}
                 {event.guestPhone ? (
                   <PhoneDetail
                     label={t.admin.phone}
