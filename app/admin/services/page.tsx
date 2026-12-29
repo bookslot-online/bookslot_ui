@@ -1129,8 +1129,13 @@ export default function AdminServicesPage() {
             <h2 className="text-lg font-semibold tracking-tight sm:text-xl">
               {editing ? form.title.trim() || t.admin.saveService : t.admin.addService}
             </h2>
-            <button type="button" className="btn-ghost hidden min-h-11 sm:inline-flex" onClick={resetEditor}>
-              {t.common.cancel}
+            <button
+              type="button"
+              className="btn-ghost grid size-11 shrink-0 place-items-center"
+              aria-label={t.common.cancel}
+              onClick={resetEditor}
+            >
+              <X className="size-4" strokeWidth={1.75} />
             </button>
           </div>
 
