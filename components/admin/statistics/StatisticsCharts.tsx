@@ -96,7 +96,9 @@ function RevenueBarChart({
             tick={{ fill: "currentColor", fontSize: 11 }}
             axisLine={false}
             tickLine={false}
-            interval="preserveStartEnd"
+            interval="equidistantPreserveStart"
+            minTickGap={12}
+            padding={{ left: 0, right: 0 }}
           />
           <YAxis
             width={56}

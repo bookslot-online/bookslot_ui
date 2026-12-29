@@ -16,4 +16,9 @@ describe("StatisticsCharts layout", () => {
     expect(src).toMatch(/peakWeekday/);
     expect(src).toMatch(/cursor=\{false\}/);
   });
+
+  it("spaces x-axis day labels evenly instead of crowding the start", () => {
+    expect(src).not.toMatch(/interval=["']preserveStartEnd["']/);
+    expect(src).toMatch(/interval=["']equidistantPreserveStart["']/);
+  });
 });
