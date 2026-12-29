@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  bookingBackgroundScrollLock,
   bookingDialogViewportFrame,
   keyboardInsetPx,
   shouldResetDocumentScroll,
@@ -99,9 +100,20 @@ describe("salon.css keyboard sheet alignment", () => {
 });
 
 describe("shouldResetDocumentScroll", () => {
-  it("is true only when the document itself is offset", () => {
+  it("never jumps the salon page to the origin while booking is open", () => {
     expect(shouldResetDocumentScroll(0, 0)).toBe(false);
-    expect(shouldResetDocumentScroll(0, 12)).toBe(true);
-    expect(shouldResetDocumentScroll(-3, 0)).toBe(true);
+    expect(shouldResetDocumentScroll(0, 12)).toBe(false);
+    expect(shouldResetDocumentScroll(-3, 0)).toBe(false);
+  });
+});
+
+describe("bookingBackgroundScrollLock", () => {
+  it("freezes the page at the current offset instead of scrolling to top", () => {
+    expect(bookingBackgroundScrollLock(640)).toEqual({
+      htmlOverflow: "hidden",
+      bodyPosition: "fixed",
+      bodyTop: "-640px",
+      bodyWidth: "100%",
+    });
   });
 });

@@ -2,9 +2,9 @@
 
 import { useEffect, type RefObject } from "react";
 import {
+  bookingBackgroundScrollLock,
   bookingDialogViewportFrame,
   isBookingDialogTextField,
-  shouldResetDocumentScroll,
 } from "@/lib/bookslot/bookingDialogViewport";
 
 const PHONE_MQ = "(max-width: 767.98px)";
@@ -30,10 +30,6 @@ function applyLayoutViewport(dialog: HTMLDialogElement) {
   if (dialog.dataset.vv !== next) {
     dialog.dataset.vv = next;
     dialog.classList.toggle("salon-dialog--keyboard", frame.keyboardOpen);
-  }
-
-  if (shouldResetDocumentScroll(window.scrollX, window.scrollY)) {
-    window.scrollTo(0, 0);
   }
 }
 
@@ -73,8 +69,20 @@ export function useBookingDialogViewport(
     window.addEventListener("orientationchange", sync);
 
     const html = document.documentElement;
-    const previousOverflow = html.style.overflow;
-    html.style.overflow = "hidden";
+    const body = document.body;
+    const scrollX = window.scrollX;
+    const scrollY = window.scrollY;
+    const lock = bookingBackgroundScrollLock(scrollY);
+    const previous = {
+      htmlOverflow: html.style.overflow,
+      bodyPosition: body.style.position,
+      bodyTop: body.style.top,
+      bodyWidth: body.style.width,
+    };
+    html.style.overflow = lock.htmlOverflow;
+    body.style.position = lock.bodyPosition;
+    body.style.top = lock.bodyTop;
+    body.style.width = lock.bodyWidth;
 
     return () => {
       if (frame) window.cancelAnimationFrame(frame);
@@ -82,7 +90,11 @@ export function useBookingDialogViewport(
       dialog.removeEventListener("focusout", onFocusOut);
       window.removeEventListener("resize", sync);
       window.removeEventListener("orientationchange", sync);
-      html.style.overflow = previousOverflow;
+      html.style.overflow = previous.htmlOverflow;
+      body.style.position = previous.bodyPosition;
+      body.style.top = previous.bodyTop;
+      body.style.width = previous.bodyWidth;
+      window.scrollTo(scrollX, scrollY);
       delete dialog.dataset.vv;
       clearLayoutViewport(dialog);
     };

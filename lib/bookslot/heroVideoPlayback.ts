@@ -18,8 +18,21 @@ export function primeMutedHeroVideo(video: HTMLVideoElement): void {
   video.setAttribute("webkit-playsinline", "true");
 }
 
+function rewindIfFinished(video: HTMLVideoElement): void {
+  const duration = Number(video.duration);
+  const atEnd =
+    video.ended || (Number.isFinite(duration) && duration > 0 && video.currentTime >= duration - 0.05);
+  if (!atEnd) return;
+  try {
+    video.currentTime = 0;
+  } catch {
+    /* seek before metadata */
+  }
+}
+
 function playMuted(video: HTMLVideoElement): void {
   primeMutedHeroVideo(video);
+  rewindIfFinished(video);
   const run = video.play();
   if (run && typeof run.catch === "function") {
     void run.catch(() => undefined);
@@ -27,7 +40,9 @@ function playMuted(video: HTMLVideoElement): void {
 }
 
 function isHeroVideoPlaying(video: HTMLVideoElement): boolean {
-  return !video.paused && !video.ended && video.readyState >= 2;
+  if (video.ended || video.paused) return false;
+  if (video.readyState >= 2) return true;
+  return video.currentTime > 0;
 }
 
 /**
@@ -53,6 +68,8 @@ export function bindMutedHeroVideoAutoplay(video: HTMLVideoElement, shouldPlay: 
   video.addEventListener("canplay", attempt);
   video.addEventListener("canplaythrough", attempt);
   video.addEventListener("playing", attempt);
+  video.addEventListener("pause", attempt);
+  video.addEventListener("ended", attempt);
 
   const onVisibility = () => {
     if (typeof document === "undefined") return;
@@ -84,6 +101,8 @@ export function bindMutedHeroVideoAutoplay(video: HTMLVideoElement, shouldPlay: 
     video.removeEventListener("canplay", attempt);
     video.removeEventListener("canplaythrough", attempt);
     video.removeEventListener("playing", attempt);
+    video.removeEventListener("pause", attempt);
+    video.removeEventListener("ended", attempt);
     if (typeof document !== "undefined") {
       document.removeEventListener("visibilitychange", onVisibility);
     }
@@ -159,11 +178,6 @@ export function bindServiceResultVideo(video: HTMLVideoElement, mode: ServiceRes
   if (play) {
     primeMutedHeroVideo(video);
     video.preload = "auto";
-    try {
-      video.currentTime = 0;
-    } catch {
-      /* seek before metadata */
-    }
     return bindMutedHeroVideoAutoplay(video, true);
   }
 

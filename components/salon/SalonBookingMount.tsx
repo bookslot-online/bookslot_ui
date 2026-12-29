@@ -40,7 +40,10 @@ export function SalonBookingMount({
     if (!dialog) return;
     dialog.setAttribute("closedby", "closerequest");
     if (isOpen) {
-      if (!dialog.open) dialog.showModal();
+      if (!dialog.open) {
+        dialog.showModal();
+        dialog.focus({ preventScroll: true });
+      }
     } else if (dialog.open) {
       dialog.close();
     }

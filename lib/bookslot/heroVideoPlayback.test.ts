@@ -17,6 +17,8 @@ function mockVideo(overrides: Partial<HTMLVideoElement> = {}) {
     volume: 1,
     paused: true,
     ended: false,
+    loop: false,
+    duration: 12,
     readyState: 0,
     currentTime: 0,
     play: vi.fn().mockResolvedValue(undefined),
@@ -78,6 +80,15 @@ describe("heroVideoPlayback", () => {
     video.play.mockClear();
     video.emit("canplay");
     expect(video.play).toHaveBeenCalled();
+  });
+
+  it("does not call play() again on a clip that is already advancing", () => {
+    const video = mockVideo({ paused: false, readyState: 2, currentTime: 1.4 });
+    bindMutedHeroVideoAutoplay(video, true);
+    video.play.mockClear();
+    video.emit("canplay");
+    video.emit("playing");
+    expect(video.play).not.toHaveBeenCalled();
   });
 
   it("does not use pointer or keyboard gestures to start playback", () => {
@@ -218,6 +229,49 @@ describe("bindMutedHeroVideoAutoplay retries", () => {
     bindMutedHeroVideoAutoplay(video, true);
     video.play.mockClear();
     vi.advanceTimersByTime(400);
+    expect(video.play).toHaveBeenCalled();
+  });
+
+  it("resumes after a later pause once the booking overlay closes", () => {
+    vi.useFakeTimers();
+    const video = mockVideo({ paused: false, readyState: 2 });
+    bindMutedHeroVideoAutoplay(video, true);
+    video.play.mockClear();
+    vi.advanceTimersByTime(5000);
+    video.paused = true;
+    video.emit("pause");
+    expect(video.play).toHaveBeenCalled();
+  });
+
+  it("rewinds a looping clip that Safari parked on the last frame", () => {
+    const video = mockVideo({
+      paused: true,
+      ended: true,
+      readyState: 2,
+      currentTime: 12,
+      duration: 12,
+      loop: true,
+    });
+    bindMutedHeroVideoAutoplay(video, true);
+    expect(video.currentTime).toBe(0);
+    expect(video.play).toHaveBeenCalled();
+  });
+
+  it("rewinds when ended fires while still bound to play", () => {
+    const video = mockVideo({
+      paused: false,
+      ended: false,
+      readyState: 2,
+      currentTime: 5,
+      loop: true,
+    });
+    bindMutedHeroVideoAutoplay(video, true);
+    video.play.mockClear();
+    video.ended = true;
+    video.paused = true;
+    video.currentTime = 12;
+    video.emit("ended");
+    expect(video.currentTime).toBe(0);
     expect(video.play).toHaveBeenCalled();
   });
 });

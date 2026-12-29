@@ -1640,6 +1640,17 @@ html.dark:has(.salon-page) body {
     min-height: 0;
     aspect-ratio: var(--salon-service-photo-aspect);
   }
+
+  /* Photo uses aspect-ratio, so the panel no longer clips copy. Cap the scroller
+     so long descriptions stay a window with scroll, nudge, and the down arrow. */
+  .salon-service-row-detail-panel:not(.salon-service-row-detail-panel--copy-only)
+    .salon-service-copy-scroll-frame:not(.salon-service-split-copy-scroll--empty)
+    .salon-service-split-copy-scroll,
+  .salon-service-editorial
+    .salon-service-copy-scroll-frame:not(.salon-service-split-copy-scroll--empty)
+    .salon-service-split-copy-scroll {
+    max-height: min(calc(var(--salon-service-panel-h) * 0.5), 32svh);
+  }
 }
 
 .salon-service-carousel-slide {

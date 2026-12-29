@@ -40,8 +40,23 @@ export function bookingDialogViewportFrame(
   };
 }
 
-export function shouldResetDocumentScroll(scrollX: number, scrollY: number): boolean {
-  return scrollX !== 0 || scrollY !== 0;
+/** Opening the booking overlay must not jump the salon page to (0, 0). */
+export function shouldResetDocumentScroll(_scrollX: number, _scrollY: number): boolean {
+  return false;
+}
+
+export function bookingBackgroundScrollLock(scrollY: number): {
+  htmlOverflow: "hidden";
+  bodyPosition: "fixed";
+  bodyTop: string;
+  bodyWidth: "100%";
+} {
+  return {
+    htmlOverflow: "hidden",
+    bodyPosition: "fixed",
+    bodyTop: `-${Math.round(Math.max(0, scrollY))}px`,
+    bodyWidth: "100%",
+  };
 }
 
 export function shouldResetIosZoomAfterKeyboard(bookingDialogOpen: boolean): boolean {
