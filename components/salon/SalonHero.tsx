@@ -8,6 +8,7 @@ import { isHeroVideo } from "@/lib/bookslot/assetUrl";
 import { uniqueAssetPaths } from "@/lib/bookslot/uniqueAssetPaths";
 import { heroMediaLayers } from "@/lib/bookslot/heroMediaLayout";
 import { HeroBackgroundVideo } from "./HeroBackgroundVideo";
+import { HeroBloomEcho } from "./HeroBloomEcho";
 import { HeroLeadPlayback } from "./HeroLeadPlayback";
 import { useBooking } from "./booking/BookingContext";
 import {
@@ -294,18 +295,13 @@ export function SalonHero({
             <div
               key={`${src}:${i}`}
               className={`absolute inset-0 transition-opacity duration-700 ${i === current ? "opacity-100" : "pointer-events-none opacity-0"}`}
+              data-hero-slide=""
               aria-hidden={i !== current}
             >
               {layers.bloom ? (
                 <div className={`salon-hero-bloom${layers.kenBurns ? " salon-hero-bloom--ken" : ""}`} aria-hidden>
                   {isHeroVideo(src) ? (
-                    <HeroBackgroundVideo
-                      src={src}
-                      active={i === current}
-                      still
-                      loop={count < 2}
-                      fit="cover"
-                    />
+                    <HeroBloomEcho active={i === current} />
                   ) : (
                     <BookslotImage src={src} alt="" fit="cover" className="object-cover" sizes="100vw" />
                   )}
