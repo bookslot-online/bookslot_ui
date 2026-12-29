@@ -80,7 +80,7 @@ import { CopyTranslationsEditor, type LocaleCopyMaps } from "@/components/admin/
 import { TranslationPolicyDialog } from "@/components/admin/TranslationPolicyDialog";
 import { TranslateAllControl } from "@/components/admin/TranslateAllControl";
 import { ServiceCategoryPicker } from "@/components/admin/ServiceCategoryPicker";
-import { CheckboxField } from "@/components/ui/Checkbox";
+import { Checkbox, CheckboxField } from "@/components/ui/Checkbox";
 import {
   adminTreatmentCategory,
   categoryEquals,
@@ -960,15 +960,12 @@ export default function AdminServicesPage() {
         </div>
       </section>
 
-      <section className="glass-panel rounded-3xl p-6 md:p-8" aria-labelledby="service-layout-heading">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
-          <div className="space-y-1">
-            <h2 id="service-layout-heading" className="text-base font-semibold tracking-tight">
-              {t.admin.serviceCatalogLayoutTitle}
-            </h2>
-            <p className="text-sm text-muted-foreground">{t.admin.serviceCatalogLayoutHint}</p>
-          </div>
-          <p className="text-sm text-muted-foreground" aria-live="polite">
+      <section className="glass-panel rounded-3xl px-6 py-6 md:px-8 md:py-7" aria-labelledby="service-layout-heading">
+        <div className="flex items-baseline justify-between gap-6">
+          <h2 id="service-layout-heading" className="text-base font-semibold tracking-tight">
+            {t.admin.serviceCatalogLayoutTitle}
+          </h2>
+          <p className="shrink-0 text-sm text-muted-foreground" aria-live="polite">
             {catalogLayoutPending
               ? t.account.saving
               : catalogLayoutSaved
@@ -978,28 +975,38 @@ export default function AdminServicesPage() {
                   : t.admin.serviceCatalogStatusCards}
           </p>
         </div>
-        <div className="grid gap-8 md:grid-cols-2 xl:grid-cols-3">
-          <div className="space-y-4">
-            <CheckboxField
-              checked={catalogEnabled}
-              disabled={catalogLayoutPending}
-              onChange={(e) => {
-                const next = e.target.checked;
-                setCatalogEnabled(next);
-                void saveCatalogLayout({ serviceCatalogEnabled: next });
-              }}
-              label={t.admin.serviceCatalogEnabled}
-            />
+        <p className="sr-only">{t.admin.serviceCatalogLayoutHint}</p>
+
+        <div className="mt-6 space-y-7 border-t border-[var(--surface-border)] pt-6">
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-12">
+            <div className="flex max-w-sm items-start gap-3">
+              <Checkbox
+                className="mt-0.5"
+                checked={catalogEnabled}
+                disabled={catalogLayoutPending}
+                aria-labelledby="catalog-enabled-label"
+                onChange={(e) => {
+                  const next = e.target.checked;
+                  setCatalogEnabled(next);
+                  void saveCatalogLayout({ serviceCatalogEnabled: next });
+                }}
+              />
+              <span id="catalog-enabled-label" className="text-sm font-medium leading-5 tracking-tight">
+                {t.admin.serviceCatalogEnabled}
+              </span>
+            </div>
+
             {catalogEnabled ? (
-              <label className="block max-w-[14rem] text-sm">
-                {t.admin.serviceCatalogMinCount}
-                <div className="mt-2 flex items-center gap-3">
+              <div className="flex items-center gap-3">
+                <span className="whitespace-nowrap text-sm font-medium tracking-tight">
+                  {t.admin.serviceCatalogMinCount}
+                </span>
+                <div className="w-[4.75rem] shrink-0">
                   <NumberField
                     min={MIN_SERVICE_CATALOG_MIN_COUNT}
                     max={MAX_SERVICE_CATALOG_MIN_COUNT}
                     step={1}
                     disabled={catalogLayoutPending}
-                    className="w-28"
                     value={catalogMinDraft}
                     decreaseLabel={t.admin.serviceCatalogMinCountDecrease}
                     increaseLabel={t.admin.serviceCatalogMinCountIncrease}
@@ -1014,15 +1021,18 @@ export default function AdminServicesPage() {
                     }}
                     aria-describedby="service-catalog-min-hint"
                   />
-                  <span className="text-sm text-muted-foreground">{t.admin.serviceCatalogMinCountSuffix}</span>
                 </div>
+                <span className="whitespace-nowrap text-sm text-muted-foreground">
+                  {t.admin.serviceCatalogMinCountSuffix}
+                </span>
                 <p id="service-catalog-min-hint" className="sr-only">
                   {t.admin.serviceCatalogMinCountHint}
                 </p>
-              </label>
+              </div>
             ) : null}
           </div>
-          <div className="md:col-span-2">
+
+          <div>
             <ServiceCatalogDetailSizePicker
               value={catalogDetailSize}
               disabled={catalogLayoutPending}
