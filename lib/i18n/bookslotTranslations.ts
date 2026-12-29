@@ -303,6 +303,8 @@ export type BookslotAdminTranslations = {
   serviceCatalogMinCount: string;
   serviceCatalogMinCountSuffix: string;
   serviceCatalogMinCountHint: string;
+  serviceCatalogMinCountDecrease: string;
+  serviceCatalogMinCountIncrease: string;
   serviceCatalogStatusCards: string;
   serviceCatalogStatusList: string;
   serviceCatalogDetailSize: string;
@@ -393,9 +395,7 @@ export type BookslotAdminTranslations = {
   integrationsCaldavAppleStep1: string;
   integrationsCaldavAppleStep2: string;
   integrationsCaldavAppleStep3: string;
-  integrationsCaldavAndroidStep1: string;
-  integrationsCaldavAndroidStep2: string;
-  integrationsCaldavAndroidStep3: string;
+  integrationsCaldavAndroidHint: string;
   integrationsTwoWayHint: string;
   integrationsGoogleError: string;
   integrationsStatusConnected: string;
@@ -834,6 +834,8 @@ const adminCs: BookslotAdminTranslations = {
   serviceCatalogMinCount: "Seznam zapnout od počtu služeb",
   serviceCatalogMinCountSuffix: "služeb na webu",
   serviceCatalogMinCountHint: "Automaticky se zapne i při dvou a více kategoriích (např. Ruce a Nohy).",
+  serviceCatalogMinCountDecrease: "O jednu službu méně",
+  serviceCatalogMinCountIncrease: "O jednu službu více",
   serviceCatalogStatusCards: "Teď: velké karty",
   serviceCatalogStatusList: "Teď: kompaktní seznam ({count} služeb na webu)",
   serviceCatalogDetailSize: "Výška karty s fotkou",
@@ -915,7 +917,7 @@ const adminCs: BookslotAdminTranslations = {
   integrationsGoogleConnected: "Připojeno jako {email}",
   integrationsGoogleDisconnect: "Odpojit",
   integrationsCaldavTitle: "CalDAV",
-  integrationsCaldavBlurb: "iPhone, Android a další aplikace CalDAV.",
+  integrationsCaldavBlurb: "Apple a další aplikace CalDAV.",
   integrationsCaldavServer: "Server",
   integrationsCaldavUsername: "Uživatelské jméno",
   integrationsCaldavPassword: "Heslo",
@@ -928,9 +930,7 @@ const adminCs: BookslotAdminTranslations = {
   integrationsCaldavAppleStep1: "Nastavení → Kalendář → Účty",
   integrationsCaldavAppleStep2: "Přidat účet → Jiné → Přidat účet CalDAV",
   integrationsCaldavAppleStep3: "Vložte server, uživatelské jméno a heslo výše.",
-  integrationsCaldavAndroidStep1: "Nainstalujte DAVx⁵ z Google Play. Kalendář Google CalDAV sám nepřidá.",
-  integrationsCaldavAndroidStep2: "Přidejte účet → přihlášení přes URL. Vložte server, jméno a heslo výše.",
-  integrationsCaldavAndroidStep3: "Zapněte kalendář — události se objeví v aplikaci Kalendář.",
+  integrationsCaldavAndroidHint: "Na Androidu připojte Google Kalendář výše.",
   integrationsTwoWayHint:
     "Návštěvy z Bookslotu se objeví v propojeném kalendáři. Když tam přidáte vlastní událost, čas bude obsazený a klienti si ho nerezervují. Změna návštěvy v telefonu nebo v Google Bookslot nezmění.",
   integrationsGoogleError: "Google Kalendář se nepodařilo připojit. Zkuste to znovu.",
@@ -1252,6 +1252,8 @@ const adminEn: BookslotAdminTranslations = {
   serviceCatalogMinCount: "Use the list from",
   serviceCatalogMinCountSuffix: "services on site",
   serviceCatalogMinCountHint: "Also turns on automatically with two or more categories (e.g. Hands and Feet).",
+  serviceCatalogMinCountDecrease: "One fewer service",
+  serviceCatalogMinCountIncrease: "One more service",
   serviceCatalogStatusCards: "Right now: large cards",
   serviceCatalogStatusList: "Right now: compact list ({count} services on site)",
   serviceCatalogDetailSize: "Photo card height",
@@ -1333,7 +1335,7 @@ const adminEn: BookslotAdminTranslations = {
   integrationsGoogleConnected: "Connected as {email}",
   integrationsGoogleDisconnect: "Disconnect",
   integrationsCaldavTitle: "CalDAV",
-  integrationsCaldavBlurb: "iPhone, Android, and other CalDAV apps.",
+  integrationsCaldavBlurb: "Apple and other CalDAV apps.",
   integrationsCaldavServer: "Server",
   integrationsCaldavUsername: "Username",
   integrationsCaldavPassword: "Password",
@@ -1346,9 +1348,7 @@ const adminEn: BookslotAdminTranslations = {
   integrationsCaldavAppleStep1: "Settings → Calendar → Accounts",
   integrationsCaldavAppleStep2: "Add Account → Other → Add CalDAV Account",
   integrationsCaldavAppleStep3: "Paste the server, username, and password from above.",
-  integrationsCaldavAndroidStep1: "Install DAVx⁵ from Google Play. Google Calendar cannot add CalDAV by itself.",
-  integrationsCaldavAndroidStep2: "Add account → login with URL. Paste the server, username, and password above.",
-  integrationsCaldavAndroidStep3: "Enable the calendar — events appear in the Calendar app.",
+  integrationsCaldavAndroidHint: "On Android, connect Google Calendar above.",
   integrationsTwoWayHint:
     "Bookslot visits appear in the connected calendar. If you add your own event there, that time becomes busy and clients cannot book it. Changing a visit on your phone or in Google does not change Bookslot.",
   integrationsGoogleError: "Google Calendar could not connect. Try again.",
@@ -1670,6 +1670,8 @@ const adminUk: BookslotAdminTranslations = {
   serviceCatalogMinCount: "Список увімкнути від",
   serviceCatalogMinCountSuffix: "послуг на сайті",
   serviceCatalogMinCountHint: "Також увімкнеться автоматично за двох і більше категорій (наприклад, Руки та Ноги).",
+  serviceCatalogMinCountDecrease: "На одну послугу менше",
+  serviceCatalogMinCountIncrease: "На одну послугу більше",
   serviceCatalogStatusCards: "Зараз: великі картки",
   serviceCatalogStatusList: "Зараз: компактний список ({count} послуг на сайті)",
   serviceCatalogDetailSize: "Висота картки з фото",
@@ -1751,7 +1753,7 @@ const adminUk: BookslotAdminTranslations = {
   integrationsGoogleConnected: "Підключено як {email}",
   integrationsGoogleDisconnect: "Відключити",
   integrationsCaldavTitle: "CalDAV",
-  integrationsCaldavBlurb: "iPhone, Android та інші програми CalDAV.",
+  integrationsCaldavBlurb: "Apple та інші програми CalDAV.",
   integrationsCaldavServer: "Сервер",
   integrationsCaldavUsername: "Ім’я користувача",
   integrationsCaldavPassword: "Пароль",
@@ -1764,9 +1766,7 @@ const adminUk: BookslotAdminTranslations = {
   integrationsCaldavAppleStep1: "Параметри → Календар → Облікові записи",
   integrationsCaldavAppleStep2: "Додати обліковий запис → Інше → Обліковий запис CalDAV",
   integrationsCaldavAppleStep3: "Вставте сервер, ім’я користувача і пароль зверху.",
-  integrationsCaldavAndroidStep1: "Установіть DAVx⁵ з Google Play — Календар Google не підтримує CalDAV.",
-  integrationsCaldavAndroidStep2: "Додайте обліковий запис → вхід за URL. Вставте сервер, ім’я користувача і пароль зверху.",
-  integrationsCaldavAndroidStep3: "Увімкніть календар — події з’являться в програмі Календар.",
+  integrationsCaldavAndroidHint: "На Android підключіть Google Календар вище.",
   integrationsTwoWayHint:
     "Візити з Bookslot з’являться в підключеному календарі. Якщо додасте туди власну подію, цей час стане зайнятим і клієнти не зможуть його забронювати. Зміни візитів у телефоні чи Google не змінюють Bookslot.",
   integrationsGoogleError: "Не вдалося підключити Google Календар. Спробуйте ще раз.",
@@ -2088,6 +2088,8 @@ const adminRu: BookslotAdminTranslations = {
   serviceCatalogMinCount: "Список включать от",
   serviceCatalogMinCountSuffix: "услуг на сайте",
   serviceCatalogMinCountHint: "Также включается автоматически при двух и более категориях (например, Руки и Ноги).",
+  serviceCatalogMinCountDecrease: "На одну услугу меньше",
+  serviceCatalogMinCountIncrease: "На одну услугу больше",
   serviceCatalogStatusCards: "Сейчас: крупные карточки",
   serviceCatalogStatusList: "Сейчас: компактный список ({count} услуг на сайте)",
   serviceCatalogDetailSize: "Высота карточки с фото",
@@ -2169,7 +2171,7 @@ const adminRu: BookslotAdminTranslations = {
   integrationsGoogleDisconnect: "Отключить",
   integrationsGoogleConnected: "Подключено как {email}",
   integrationsCaldavTitle: "CalDAV",
-  integrationsCaldavBlurb: "iPhone, Android и другие приложения CalDAV.",
+  integrationsCaldavBlurb: "Apple и другие приложения CalDAV.",
   integrationsCaldavServer: "Сервер",
   integrationsCaldavUsername: "Имя пользователя",
   integrationsCaldavPassword: "Пароль",
@@ -2182,9 +2184,7 @@ const adminRu: BookslotAdminTranslations = {
   integrationsCaldavAppleStep1: "Настройки → Календарь → Учётные записи",
   integrationsCaldavAppleStep2: "Добавить учётную запись → Другое → Учётная запись CalDAV",
   integrationsCaldavAppleStep3: "Вставьте сервер, имя пользователя и пароль сверху.",
-  integrationsCaldavAndroidStep1: "Установите DAVx⁵ из Google Play. Календарь Google сам CalDAV не подключает.",
-  integrationsCaldavAndroidStep2: "Добавьте аккаунт → вход по URL. Вставьте сервер, имя пользователя и пароль сверху.",
-  integrationsCaldavAndroidStep3: "Включите календарь — события появятся в приложении Календарь.",
+  integrationsCaldavAndroidHint: "На Android подключите Google Календарь выше.",
   integrationsTwoWayHint:
     "Визиты из Bookslot появятся в подключённом календаре. Если добавите туда своё событие, это время станет занятым и клиенты не смогут его забронировать. Изменения визитов в телефоне или Google не меняют Bookslot.",
   integrationsGoogleError: "Не удалось подключить Google Календарь. Попробуйте ещё раз.",
@@ -2506,6 +2506,8 @@ const adminDe: BookslotAdminTranslations = {
   serviceCatalogMinCount: "Liste ab",
   serviceCatalogMinCountSuffix: "Leistungen auf der Website",
   serviceCatalogMinCountHint: "Schaltet auch automatisch bei zwei oder mehr Kategorien ein (z. B. Hände und Füße).",
+  serviceCatalogMinCountDecrease: "Eine Leistung weniger",
+  serviceCatalogMinCountIncrease: "Eine Leistung mehr",
   serviceCatalogStatusCards: "Aktuell: große Karten",
   serviceCatalogStatusList: "Aktuell: kompakte Liste ({count} Leistungen auf der Website)",
   serviceCatalogDetailSize: "Höhe der Fotokarte",
@@ -2587,7 +2589,7 @@ const adminDe: BookslotAdminTranslations = {
   integrationsGoogleConnected: "Verbunden als {email}",
   integrationsGoogleDisconnect: "Trennen",
   integrationsCaldavTitle: "CalDAV",
-  integrationsCaldavBlurb: "iPhone, Android und andere CalDAV-Apps.",
+  integrationsCaldavBlurb: "Apple und andere CalDAV-Apps.",
   integrationsCaldavServer: "Server",
   integrationsCaldavUsername: "Benutzername",
   integrationsCaldavPassword: "Passwort",
@@ -2600,9 +2602,7 @@ const adminDe: BookslotAdminTranslations = {
   integrationsCaldavAppleStep1: "Einstellungen → Kalender → Accounts",
   integrationsCaldavAppleStep2: "Account hinzufügen → Andere → CalDAV-Account hinzufügen",
   integrationsCaldavAppleStep3: "Server, Benutzername und Passwort von oben einfügen.",
-  integrationsCaldavAndroidStep1: "Installieren Sie DAVx⁵ aus Google Play. Google Kalender kann CalDAV nicht selbst hinzufügen.",
-  integrationsCaldavAndroidStep2: "Konto hinzufügen → Anmeldung per URL. Server, Benutzername und Passwort oben einfügen.",
-  integrationsCaldavAndroidStep3: "Kalender aktivieren — Termine erscheinen in der Kalender-App.",
+  integrationsCaldavAndroidHint: "Verbinden Sie unter Android den Google Kalender oben.",
   integrationsTwoWayHint:
     "Bookslot-Termine erscheinen im verbundenen Kalender. Wenn Sie dort einen eigenen Termin anlegen, ist die Zeit belegt und Kunden können sie nicht buchen. Änderungen an Besuchen am Telefon oder in Google ändern Bookslot nicht.",
   integrationsGoogleError: "Google Kalender konnte nicht verbunden werden. Bitte erneut versuchen.",
@@ -2924,6 +2924,8 @@ const adminFr: BookslotAdminTranslations = {
   serviceCatalogMinCount: "Liste à partir de",
   serviceCatalogMinCountSuffix: "prestations sur le site",
   serviceCatalogMinCountHint: "S’active aussi automatiquement avec deux catégories ou plus (ex. Mains et Pieds).",
+  serviceCatalogMinCountDecrease: "Une prestation de moins",
+  serviceCatalogMinCountIncrease: "Une prestation de plus",
   serviceCatalogStatusCards: "Pour l’instant : grandes cartes",
   serviceCatalogStatusList: "Pour l’instant : liste compacte ({count} prestations sur le site)",
   serviceCatalogDetailSize: "Hauteur de la carte photo",
@@ -3005,7 +3007,7 @@ const adminFr: BookslotAdminTranslations = {
   integrationsGoogleConnected: "Connecté en tant que {email}",
   integrationsGoogleDisconnect: "Déconnecter",
   integrationsCaldavTitle: "CalDAV",
-  integrationsCaldavBlurb: "iPhone, Android et autres apps CalDAV.",
+  integrationsCaldavBlurb: "Apple et autres apps CalDAV.",
   integrationsCaldavServer: "Serveur",
   integrationsCaldavUsername: "Nom d’utilisateur",
   integrationsCaldavPassword: "Mot de passe",
@@ -3018,9 +3020,7 @@ const adminFr: BookslotAdminTranslations = {
   integrationsCaldavAppleStep1: "Réglages → Calendrier → Comptes",
   integrationsCaldavAppleStep2: "Ajouter un compte → Autre → Ajouter un compte CalDAV",
   integrationsCaldavAppleStep3: "Collez le serveur, le nom d’utilisateur et le mot de passe ci-dessus.",
-  integrationsCaldavAndroidStep1: "Installez DAVx⁵ depuis Google Play. Google Agenda n’ajoute pas CalDAV tout seul.",
-  integrationsCaldavAndroidStep2: "Ajouter un compte → connexion par URL. Collez le serveur, le nom et le mot de passe ci-dessus.",
-  integrationsCaldavAndroidStep3: "Activez le calendrier — les événements apparaissent dans l’app Calendrier.",
+  integrationsCaldavAndroidHint: "Sur Android, connectez Google Agenda ci-dessus.",
   integrationsTwoWayHint:
     "Les visites Bookslot apparaissent dans le calendrier connecté. Si vous y ajoutez un événement personnel, ce créneau devient occupé et les clients ne pourront pas le réserver. Modifier une visite sur le téléphone ou dans Google ne change pas Bookslot.",
   integrationsGoogleError: "Impossible de connecter Google Agenda. Réessayez.",
@@ -3724,7 +3724,7 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
       integrationsGoogleConnected: "Conectado como {email}",
       integrationsGoogleDisconnect: "Desconectar",
       integrationsCaldavTitle: "CalDAV",
-      integrationsCaldavBlurb: "iPhone, Android y otras apps CalDAV.",
+      integrationsCaldavBlurb: "Apple y otras apps CalDAV.",
       integrationsCaldavServer: "Servidor",
       integrationsCaldavUsername: "Nombre de usuario",
       integrationsCaldavPassword: "Contraseña",
@@ -3737,9 +3737,7 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
       integrationsCaldavAppleStep1: "Ajustes → Calendario → Cuentas",
       integrationsCaldavAppleStep2: "Añadir cuenta → Otra → Añadir cuenta CalDAV",
       integrationsCaldavAppleStep3: "Pega el servidor, el usuario y la contraseña de arriba.",
-      integrationsCaldavAndroidStep1: "Instala DAVx⁵ desde Google Play. Google Calendar no añade CalDAV por sí solo.",
-      integrationsCaldavAndroidStep2: "Añadir cuenta → iniciar sesión con URL. Pega el servidor, usuario y contraseña de arriba.",
-      integrationsCaldavAndroidStep3: "Activa el calendario: los eventos aparecen en la app Calendario.",
+      integrationsCaldavAndroidHint: "En Android, conecta Google Calendar arriba.",
       integrationsTwoWayHint:
         "Las visitas de Bookslot aparecen en el calendario conectado. Si añades un evento propio, ese horario queda ocupado y los clientes no podrán reservarlo. Cambiar una visita en el teléfono o en Google no cambia Bookslot.",
       integrationsGoogleError: "No se pudo conectar Google Calendar. Inténtalo de nuevo.",
@@ -3840,7 +3838,7 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
       integrationsGoogleConnected: "Conectado como {email}",
       integrationsGoogleDisconnect: "Desconectar",
       integrationsCaldavTitle: "CalDAV",
-      integrationsCaldavBlurb: "iPhone, Android e outros apps CalDAV.",
+      integrationsCaldavBlurb: "Apple e outros apps CalDAV.",
       integrationsCaldavServer: "Servidor",
       integrationsCaldavUsername: "Nome de usuário",
       integrationsCaldavPassword: "Senha",
@@ -3853,9 +3851,7 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
       integrationsCaldavAppleStep1: "Ajustes → Calendário → Contas",
       integrationsCaldavAppleStep2: "Adicionar conta → Outra → Adicionar conta CalDAV",
       integrationsCaldavAppleStep3: "Cole o servidor, o usuário e a senha acima.",
-      integrationsCaldavAndroidStep1: "Instale o DAVx⁵ na Google Play. O Google Agenda não adiciona CalDAV sozinho.",
-      integrationsCaldavAndroidStep2: "Adicionar conta → entrar com URL. Cole o servidor, o usuário e a senha acima.",
-      integrationsCaldavAndroidStep3: "Ative o calendário — os eventos aparecem no app Calendário.",
+      integrationsCaldavAndroidHint: "No Android, conecte o Google Agenda acima.",
       integrationsTwoWayHint:
         "As visitas do Bookslot aparecem no calendário conectado. Se você adicionar um evento próprio, esse horário fica ocupado e os clientes não conseguem reservá-lo. Alterar uma visita no celular ou no Google não muda o Bookslot.",
       integrationsGoogleError: "Não foi possível conectar o Google Agenda. Tente de novo.",
@@ -3956,7 +3952,7 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
       integrationsGoogleConnected: "Połączono jako {email}",
       integrationsGoogleDisconnect: "Odłącz",
       integrationsCaldavTitle: "CalDAV",
-      integrationsCaldavBlurb: "iPhone, Android i inne aplikacje CalDAV.",
+      integrationsCaldavBlurb: "Apple i inne aplikacje CalDAV.",
       integrationsCaldavServer: "Serwer",
       integrationsCaldavUsername: "Nazwa użytkownika",
       integrationsCaldavPassword: "Hasło",
@@ -3969,9 +3965,7 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
       integrationsCaldavAppleStep1: "Ustawienia → Kalendarz → Konta",
       integrationsCaldavAppleStep2: "Dodaj konto → Inne → Dodaj konto CalDAV",
       integrationsCaldavAppleStep3: "Wklej serwer, nazwę użytkownika i hasło z góry.",
-      integrationsCaldavAndroidStep1: "Zainstaluj DAVx⁵ z Google Play. Kalendarz Google sam nie doda CalDAV.",
-      integrationsCaldavAndroidStep2: "Dodaj konto → logowanie przez URL. Wklej serwer, nazwę i hasło z góry.",
-      integrationsCaldavAndroidStep3: "Włącz kalendarz — wydarzenia pojawią się w aplikacji Kalendarz.",
+      integrationsCaldavAndroidHint: "Na Androidzie podłącz Kalendarz Google powyżej.",
       integrationsTwoWayHint:
         "Wizyty z Bookslot pojawią się w podłączonym kalendarzu. Jeśli dodasz tam własne wydarzenie, ten czas będzie zajęty i klienci go nie zarezerwują. Zmiana wizyty w telefonie lub w Google nie zmieni Bookslot.",
       integrationsGoogleError: "Nie udało się połączyć Kalendarza Google. Spróbuj ponownie.",

@@ -227,11 +227,7 @@ export function AdminIntegrations() {
               t.admin.integrationsCaldavAppleStep2,
               t.admin.integrationsCaldavAppleStep3,
             ]}
-            androidSteps={[
-              t.admin.integrationsCaldavAndroidStep1,
-              t.admin.integrationsCaldavAndroidStep2,
-              t.admin.integrationsCaldavAndroidStep3,
-            ]}
+            androidHint={t.admin.integrationsCaldavAndroidHint}
             platform={caldavPlatform}
             onPlatformChange={setCaldavPlatform}
             syncHint={t.admin.integrationsTwoWayHint}
@@ -251,7 +247,7 @@ function CaldavSetupGuide({
   appleLabel,
   androidLabel,
   appleSteps,
-  androidSteps,
+  androidHint,
   platform,
   onPlatformChange,
   syncHint,
@@ -260,13 +256,11 @@ function CaldavSetupGuide({
   appleLabel: string;
   androidLabel: string;
   appleSteps: string[];
-  androidSteps: string[];
+  androidHint: string;
   platform: CaldavPlatform | null;
   onPlatformChange: (platform: CaldavPlatform) => void;
   syncHint: string;
 }) {
-  const steps = platform === "apple" ? appleSteps : platform === "android" ? androidSteps : null;
-
   return (
     <div className="caldav-setup">
       <p className="caldav-setup-prompt">{prompt}</p>
@@ -288,14 +282,19 @@ function CaldavSetupGuide({
           {androidLabel}
         </button>
       </div>
-      {steps ? (
+      {platform === "apple" ? (
         <div className="caldav-setup-guide">
           <ol className="caldav-setup-steps">
-            {steps.map((step) => (
+            {appleSteps.map((step) => (
               <li key={step}>{step}</li>
             ))}
           </ol>
           <p className="caldav-setup-hint">{syncHint}</p>
+        </div>
+      ) : null}
+      {platform === "android" ? (
+        <div className="caldav-setup-guide">
+          <p className="caldav-setup-hint">{androidHint}</p>
         </div>
       ) : null}
     </div>

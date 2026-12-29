@@ -3,8 +3,7 @@
 import { Check, Pencil, Plus, Trash2, X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 
-const fieldClass =
-  "mt-1 w-full min-w-0 rounded-lg border border-[var(--surface-border)] bg-transparent px-3 py-2";
+const fieldClass = "field-control mt-1";
 
 export function ServiceCategoryPicker({
   value,

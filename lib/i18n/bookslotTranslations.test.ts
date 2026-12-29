@@ -274,9 +274,7 @@ describe("bookslotTranslations integrations", () => {
     "integrationsCaldavAppleStep1",
     "integrationsCaldavAppleStep2",
     "integrationsCaldavAppleStep3",
-    "integrationsCaldavAndroidStep1",
-    "integrationsCaldavAndroidStep2",
-    "integrationsCaldavAndroidStep3",
+    "integrationsCaldavAndroidHint",
     "integrationsTwoWayHint",
     "integrationsGoogleError",
     "integrationsStatusConnected",
@@ -302,7 +300,9 @@ describe("bookslotTranslations integrations", () => {
       "Bookslot visits appear in the connected calendar. If you add your own event there, that time becomes busy and clients cannot book it. Changing a visit on your phone or in Google does not change Bookslot.",
     );
     expect(en.integrationsCaldavAppleStep1).toMatch(/Settings → Calendar → Accounts/i);
-    expect(en.integrationsCaldavAndroidStep1).toMatch(/DAVx/i);
+    expect(en.integrationsCaldavBlurb).toMatch(/Apple/);
+    expect(en.integrationsCaldavBlurb).not.toMatch(/iPhone/);
+    expect(en.integrationsCaldavAndroidHint).toMatch(/Google Calendar/i);
     expect(bookslotTranslations("uk").admin.integrationsTitle).toBe("Інтеграції");
     expect(bookslotTranslations("cs").admin.integrationsTitle).toBe("Integrace");
     const uk = bookslotTranslations("uk").admin;
@@ -312,7 +312,9 @@ describe("bookslotTranslations integrations", () => {
     expect(uk.integrationsTwoWayHint).not.toBe(en.integrationsTwoWayHint);
     expect(uk.integrationsCaldavAppleStep1).toMatch(/Параметри/);
     expect(uk.integrationsCaldavAppleStep1).not.toMatch(/Налаштування/);
-    expect(uk.integrationsCaldavAndroidStep1).toMatch(/DAVx/);
+    expect(uk.integrationsCaldavBlurb).toMatch(/Apple/);
+    expect(uk.integrationsCaldavBlurb).not.toMatch(/iPhone/);
+    expect(uk.integrationsCaldavAndroidHint).toMatch(/Google Календар/);
   });
 
   it("gives every locale unique Integrations copy", () => {
