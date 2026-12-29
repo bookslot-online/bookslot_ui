@@ -45,6 +45,10 @@ export type PlatformClaimCopy = {
   copied: string;
   rotateConfirm: string;
   rotateSubmit: string;
+  actionDelete: string;
+  deleteConfirmTitle: string;
+  deleteConfirmBody: string;
+  deleteFailed: string;
   navProspects: string;
   noSalonTitle: string;
   noSalonCta: string;
@@ -141,6 +145,11 @@ const en: PlatformClaimCopy = {
   copied: "Copied",
   rotateConfirm: "The old link will stop working. Copy the new one into chat.",
   rotateSubmit: "Issue a new link",
+  actionDelete: "Delete",
+  deleteConfirmTitle: "Delete this site?",
+  deleteConfirmBody:
+    "The site, services, photos, and claim links will be removed — everything will be removed. The address can be used again.",
+  deleteFailed: "Could not delete the site. Try again.",
   navProspects: "Prospects",
   noSalonTitle: "This is the studio admin. Your account has no salon.",
   noSalonCta: "Go to prospect queue",
@@ -227,6 +236,11 @@ const uk: PlatformClaimCopy = {
   copied: "Скопійовано",
   rotateConfirm: "Старий лінк перестане працювати. Скопіюєте новий у чат.",
   rotateSubmit: "Видати новий лінк",
+  actionDelete: "Видалити",
+  deleteConfirmTitle: "Видалити сайт?",
+  deleteConfirmBody:
+    "Сайт, послуги, фото і лінки зникнуть — усе зникне. Адресу можна буде зайняти знову.",
+  deleteFailed: "Не вдалося видалити сайт. Спробуйте ще.",
   navProspects: "Проспекти",
   noSalonTitle: "Це кабінет студії. У вашому акаунті немає салону.",
   noSalonCta: "До черги проспектів",
@@ -312,6 +326,11 @@ const ru: PlatformClaimCopy = {
   copied: "Скопировано",
   rotateConfirm: "Старая ссылка перестанет работать. Скопируйте новую в чат.",
   rotateSubmit: "Выдать новую ссылку",
+  actionDelete: "Удалить",
+  deleteConfirmTitle: "Удалить сайт?",
+  deleteConfirmBody:
+    "Сайт, услуги, фото и ссылки исчезнут — всё удалится. Адрес можно будет занять снова.",
+  deleteFailed: "Не удалось удалить сайт. Попробуйте ещё раз.",
   navProspects: "Проспекты",
   noSalonTitle: "Это кабинет студии. В вашем аккаунте нет салона.",
   noSalonCta: "К очереди проспектов",
@@ -397,6 +416,11 @@ const de: PlatformClaimCopy = {
   copied: "Kopiert",
   rotateConfirm: "Der alte Link funktioniert nicht mehr. Kopieren Sie den neuen in den Chat.",
   rotateSubmit: "Neuen Link ausstellen",
+  actionDelete: "Löschen",
+  deleteConfirmTitle: "Diese Website löschen?",
+  deleteConfirmBody:
+    "Die Website, Leistungen, Fotos und Claim-Links werden entfernt. Die Adresse kann wieder verwendet werden.",
+  deleteFailed: "Die Website konnte nicht gelöscht werden. Bitte erneut versuchen.",
   navProspects: "Interessenten",
   noSalonTitle: "Das ist der Studio-Admin. Ihr Konto hat keinen Salon.",
   noSalonCta: "Zur Interessenten-Warteschlange",
@@ -482,6 +506,11 @@ const fr: PlatformClaimCopy = {
   copied: "Copié",
   rotateConfirm: "L’ancien lien cessera de fonctionner. Copiez le nouveau dans le chat.",
   rotateSubmit: "Émettre un nouveau lien",
+  actionDelete: "Supprimer",
+  deleteConfirmTitle: "Supprimer ce site ?",
+  deleteConfirmBody:
+    "Le site, les services, les photos et les liens de prise en charge seront supprimés. L’adresse pourra être réutilisée.",
+  deleteFailed: "Impossible de supprimer le site. Réessayez.",
   navProspects: "Prospects",
   noSalonTitle: "C’est l’admin du studio. Votre compte n’a pas de salon.",
   noSalonCta: "Aller à la file des prospects",
@@ -567,6 +596,11 @@ const es: PlatformClaimCopy = {
   copied: "Copiado",
   rotateConfirm: "El enlace antiguo dejará de funcionar. Copia el nuevo al chat.",
   rotateSubmit: "Emitir un enlace nuevo",
+  actionDelete: "Eliminar",
+  deleteConfirmTitle: "¿Eliminar este sitio?",
+  deleteConfirmBody:
+    "El sitio, los servicios, las fotos y los enlaces de reclamación se eliminarán. La dirección se podrá usar de nuevo.",
+  deleteFailed: "No se pudo eliminar el sitio. Inténtalo de nuevo.",
   navProspects: "Prospectos",
   noSalonTitle: "Esto es el admin del estudio. Tu cuenta no tiene salón.",
   noSalonCta: "Ir a la cola de prospectos",
@@ -652,6 +686,11 @@ const ptBR: PlatformClaimCopy = {
   copied: "Copiado",
   rotateConfirm: "O link antigo deixa de funcionar. Copie o novo no chat.",
   rotateSubmit: "Emitir um novo link",
+  actionDelete: "Excluir",
+  deleteConfirmTitle: "Excluir este site?",
+  deleteConfirmBody:
+    "O site, os serviços, as fotos e os links de reivindicação serão removidos. O endereço poderá ser usado de novo.",
+  deleteFailed: "Não foi possível excluir o site. Tente novamente.",
   navProspects: "Prospectos",
   noSalonTitle: "Isto é o admin do estúdio. Sua conta não tem salão.",
   noSalonCta: "Ir para a fila de prospectos",
@@ -737,6 +776,11 @@ const cs: PlatformClaimCopy = {
   copied: "Zkopírováno",
   rotateConfirm: "Starý odkaz přestane fungovat. Nový zkopírujte do chatu.",
   rotateSubmit: "Vydat nový odkaz",
+  actionDelete: "Smazat",
+  deleteConfirmTitle: "Smazat tento web?",
+  deleteConfirmBody:
+    "Web, služby, fotky a odkazy k převzetí se smažou. Adresu bude možné použít znovu.",
+  deleteFailed: "Web se nepodařilo smazat. Zkuste to znovu.",
   navProspects: "Zájemci",
   noSalonTitle: "Toto je admin studia. Ve vašem účtu není salon.",
   noSalonCta: "Do fronty zájemců",
@@ -822,6 +866,11 @@ const pl: PlatformClaimCopy = {
   copied: "Skopiowano",
   rotateConfirm: "Stary link przestanie działać. Skopiuj nowy do czatu.",
   rotateSubmit: "Wystaw nowy link",
+  actionDelete: "Usuń",
+  deleteConfirmTitle: "Usunąć tę stronę?",
+  deleteConfirmBody:
+    "Strona, usługi, zdjęcia i linki do przejęcia zostaną usunięte. Adres będzie można użyć ponownie.",
+  deleteFailed: "Nie udało się usunąć strony. Spróbuj ponownie.",
   navProspects: "Prospekty",
   noSalonTitle: "To panel studia. Na koncie nie ma salonu.",
   noSalonCta: "Do kolejki prospektów",

@@ -57,6 +57,13 @@ export async function publishPlatformWorkspace(workspaceId: string): Promise<voi
   );
 }
 
+export async function deletePlatformWorkspace(workspaceId: string): Promise<void> {
+  await fetchJSON(
+    `${API_BASE}/api/v1/bookslot/platform/workspaces/${encodeURIComponent(workspaceId)}`,
+    { method: "DELETE" },
+  );
+}
+
 export async function fetchPublicClaim(token: string): Promise<PublicClaimDto> {
   return fetchJSON<PublicClaimDto>(
     `${API_BASE}/api/v1/bookslot/public/claim/${encodeURIComponent(token)}`,

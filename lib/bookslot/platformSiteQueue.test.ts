@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  canDeletePlatformSite,
   isClaimedTab,
   platformSitePrimaryAction,
   platformSiteStatus,
@@ -56,6 +57,15 @@ describe("platformSitePrimaryAction", () => {
     expect(platformSitePrimaryAction("waiting")).toBe("copy");
     expect(platformSitePrimaryAction("expired")).toBe("renew");
     expect(platformSitePrimaryAction("claimed")).toBe("open");
+  });
+});
+
+describe("canDeletePlatformSite", () => {
+  it("is allowed only while the client has not claimed the site", () => {
+    expect(canDeletePlatformSite("draft")).toBe(true);
+    expect(canDeletePlatformSite("waiting")).toBe(true);
+    expect(canDeletePlatformSite("expired")).toBe(true);
+    expect(canDeletePlatformSite("claimed")).toBe(false);
   });
 });
 

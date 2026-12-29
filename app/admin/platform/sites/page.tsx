@@ -7,6 +7,7 @@ import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 import { apexClaimUrl, storefrontUrlForLabel } from "@/lib/bookslot/claimUrls";
 import {
+  deletePlatformWorkspace,
   fetchPlatformWorkspaces,
   issuePlatformClaimToken,
   publishPlatformWorkspace,
@@ -14,6 +15,7 @@ import {
 } from "@/lib/bookslot/platformWorkspaceApi";
 import { platformPublishErrorMessage } from "@/lib/bookslot/platformPublishError";
 import {
+  canDeletePlatformSite,
   isClaimedTab,
   platformSitePrimaryAction,
   platformSiteStatus,
@@ -43,6 +45,8 @@ function SitesPageInner() {
   const [copyPop, setCopyPop] = useState(0);
   const [rotateTarget, setRotateTarget] = useState<PlatformWorkspaceDto | null>(null);
   const [rotatePending, setRotatePending] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<PlatformWorkspaceDto | null>(null);
+  const [deletePending, setDeletePending] = useState(false);
   const [publishId, setPublishId] = useState<string | null>(null);
   const packRef = useRef<HTMLDialogElement>(null);
 
@@ -112,6 +116,21 @@ function SitesPageInner() {
       setError(copy.loadError);
     } finally {
       setRotatePending(false);
+    }
+  }
+
+  async function confirmDelete() {
+    if (!deleteTarget) return;
+    setError(null);
+    setDeletePending(true);
+    try {
+      await deletePlatformWorkspace(deleteTarget.workspace.id);
+      await load({ silent: true });
+      setDeleteTarget(null);
+    } catch {
+      setError(copy.deleteFailed);
+    } finally {
+      setDeletePending(false);
     }
   }
 
@@ -267,6 +286,11 @@ function SitesPageInner() {
                         ) : null}
                       </>
                     ) : null}
+                    {canDeletePlatformSite(status) ? (
+                      <button type="button" className="btn-secondary text-sm" onClick={() => setDeleteTarget(row)}>
+                        {copy.actionDelete}
+                      </button>
+                    ) : null}
                   </div>
                 </div>
               </li>
@@ -284,6 +308,18 @@ function SitesPageInner() {
         onConfirm={() => void confirmRotate()}
         onCancel={() => {
           if (!rotatePending) setRotateTarget(null);
+        }}
+      />
+      <ConfirmDialog
+        open={deleteTarget != null}
+        title={copy.deleteConfirmTitle}
+        body={copy.deleteConfirmBody}
+        confirmLabel={copy.actionDelete}
+        cancelLabel={t.common.cancel}
+        pending={deletePending}
+        onConfirm={() => void confirmDelete()}
+        onCancel={() => {
+          if (!deletePending) setDeleteTarget(null);
         }}
       />
       <dialog

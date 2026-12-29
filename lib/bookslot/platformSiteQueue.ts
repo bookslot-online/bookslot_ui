@@ -31,6 +31,10 @@ export function platformSitePrimaryAction(status: PlatformSiteStatus): PlatformS
   return "copy";
 }
 
+export function canDeletePlatformSite(status: PlatformSiteStatus): boolean {
+  return status !== "claimed";
+}
+
 export function shouldIssueClaimToken(row: { token?: string | null; tokenExpired?: boolean }): boolean {
   return !row.token || Boolean(row.tokenExpired);
 }
