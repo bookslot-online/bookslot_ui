@@ -15,7 +15,7 @@ import { fetchAdminTreatments, type TreatmentAdminDto } from "@/lib/bookslot/tre
 import { pickLocalized } from "@/lib/bookslot/localized";
 import { findOption, hourlyMinMax, isHourlyPricing, isOptionPricing, resolveTreatmentPricing } from "@/lib/bookslot/treatmentPricing";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
-import { useTheme } from "@/lib/theme/AppThemeProvider";
+import { useDialogThemeClass } from "@/lib/theme/AppThemeProvider";
 import { BUSY_BLOCK_NOTE_FIELD_EDIT_CLASS } from "@/components/admin/busyBlockNoteFieldClass";
 
 export type BusyBlockDraft = {
@@ -56,7 +56,7 @@ export function BusyBlockDialog({
   onSave: (payload: CalendarEventSavePayload) => void;
 }) {
   const t = useBookslotTranslation();
-  const { resolvedTheme } = useTheme();
+  const dialogTheme = useDialogThemeClass();
   const { locale } = useAppLocale();
   const dateLabelId = useId();
   const clientLabelId = useId();
@@ -127,7 +127,7 @@ export function BusyBlockDialog({
   return (
     <dialog
       ref={ref}
-      className={`app-confirm-dialog app-confirm-dialog--sheet${resolvedTheme ? ` ${resolvedTheme}` : ""}`}
+      className={`app-confirm-dialog app-confirm-dialog--sheet${dialogTheme ? ` ${dialogTheme}` : ""}`}
       onCancel={(event) => {
         event.preventDefault();
         if (!pending) onClose();

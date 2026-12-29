@@ -8,7 +8,7 @@ import {
   servicePhotoCardMediaRem,
   type ServiceResultPhotoLayout,
 } from "@/lib/bookslot/serviceResultPhotoLayout";
-import { useTheme } from "@/lib/theme/AppThemeProvider";
+import { useDialogThemeClass } from "@/lib/theme/AppThemeProvider";
 
 export type ServicePhotoCropCopy = {
   title: string;
@@ -36,7 +36,7 @@ export function ServicePhotoCropDialog({
   onCancel: () => void;
   onApply: (layout: ServiceResultPhotoLayout) => void;
 }) {
-  const { resolvedTheme } = useTheme();
+  const dialogTheme = useDialogThemeClass();
   const titleId = useId();
   const hintId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -62,7 +62,7 @@ export function ServicePhotoCropDialog({
   return (
     <dialog
       ref={dialogRef}
-      className={`app-confirm-dialog${resolvedTheme ? ` ${resolvedTheme}` : ""}`}
+      className={`app-confirm-dialog${dialogTheme ? ` ${dialogTheme}` : ""}`}
       aria-labelledby={titleId}
       aria-describedby={hintId}
       onCancel={(event) => {

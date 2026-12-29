@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { useHydrated } from "@/lib/hydration/useHydrated";
 
 type Theme = "light" | "dark" | "system";
 
@@ -96,4 +97,15 @@ export function AppThemeProvider({
 /** API compatible with next-themes `useTheme` for light/dark toggles. */
 export function useTheme() {
   return useContext(ThemeContext);
+}
+
+/**
+ * Theme class for native `<dialog>` (top layer needs its own `dark`/`light`).
+ * Empty on SSR and the hydration pass so it cannot mismatch bootstrap HTML.
+ */
+export function useDialogThemeClass(): string {
+  const { resolvedTheme } = useTheme();
+  const hydrated = useHydrated();
+  if (!hydrated || !resolvedTheme) return "";
+  return resolvedTheme;
 }

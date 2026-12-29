@@ -19,7 +19,7 @@ import type { ReservationPublicDto } from "@/lib/bookslot/types";
 import { intlLocale } from "@/lib/i18n/bookslotTranslations";
 import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
-import { useTheme } from "@/lib/theme/AppThemeProvider";
+import { useDialogThemeClass } from "@/lib/theme/AppThemeProvider";
 import { BUSY_BLOCK_NOTE_FIELD_READ_CLASS } from "@/components/admin/busyBlockNoteFieldClass";
 import { formatPhoneForDisplay, telHref } from "@/lib/phone/callLink";
 import { normalizePhoneInput } from "@/lib/phone/phoneVerificationApi";
@@ -42,7 +42,7 @@ export function CalendarEventDialog({
   onDelete: (id: string, options?: { immediate?: boolean }) => void | Promise<void>;
 }) {
   const t = useBookslotTranslation();
-  const { resolvedTheme } = useTheme();
+  const dialogTheme = useDialogThemeClass();
   const { locale } = useAppLocale();
   const dateLocale = intlLocale(locale);
   const ref = useRef<HTMLDialogElement>(null);
@@ -96,7 +96,7 @@ export function CalendarEventDialog({
     <>
     <dialog
       ref={ref}
-      className={`app-confirm-dialog app-confirm-dialog--sheet${resolvedTheme ? ` ${resolvedTheme}` : ""}`}
+      className={`app-confirm-dialog app-confirm-dialog--sheet${dialogTheme ? ` ${dialogTheme}` : ""}`}
       onCancel={(e) => {
         e.preventDefault();
         if (cancelOpen) return;

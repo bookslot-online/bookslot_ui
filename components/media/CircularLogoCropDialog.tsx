@@ -12,7 +12,7 @@ import {
   type LogoCropRect,
 } from "@/lib/bookslot/logoCrop";
 import { BOOKSLOT_LOGO_MIN_PX } from "@/lib/bookslot/uploadLimits";
-import { useTheme } from "@/lib/theme/AppThemeProvider";
+import { useDialogThemeClass } from "@/lib/theme/AppThemeProvider";
 
 export type LogoCropCopy = {
   title: string;
@@ -47,7 +47,7 @@ export function CircularLogoCropDialog({
   onApply: (file: File) => void;
   onReplaceFile?: (file: File) => void;
 }) {
-  const { resolvedTheme } = useTheme();
+  const dialogTheme = useDialogThemeClass();
   const titleId = useId();
   const hintId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -203,7 +203,7 @@ export function CircularLogoCropDialog({
   return (
     <dialog
       ref={dialogRef}
-      className={`app-confirm-dialog${resolvedTheme ? ` ${resolvedTheme}` : ""}`}
+      className={`app-confirm-dialog${dialogTheme ? ` ${dialogTheme}` : ""}`}
       aria-labelledby={titleId}
       aria-describedby={hintId}
       onCancel={(event) => {
