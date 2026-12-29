@@ -1339,81 +1339,93 @@ export default function AdminServicesPage() {
                   </label>
                   <div>
                     <p className="text-sm font-medium tracking-tight">{t.admin.pricingOptionsHeading}</p>
-                    <div className="mt-2 space-y-3">
-                  {pricingOptions.map((row, index) => (
-                    <div
-                      key={row.id}
-                      className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_7rem_5.5rem_5.5rem_auto]"
-                    >
-                      <label className="min-w-0 text-sm">
-                        <span className="sr-only">
-                          {pricingOptionNumberedLabel(t.admin.pricingOptionLabel, index)}
-                        </span>
-                        <input
-                          className="field-control mt-0 lg:mt-0"
-                          value={row.label}
-                          placeholder={pricingOptionNumberedLabel(t.admin.pricingOptionLabel, index)}
-                          onChange={(e) =>
-                            setPricingOptions((rows) =>
-                              rows.map((item) => (item.id === row.id ? { ...item, label: e.target.value } : item)),
-                            )
-                          }
-                          maxLength={80}
-                        />
-                      </label>
-                      <label className="text-sm">
-                        {index === 0 ? t.admin.price : <span className="lg:sr-only">{t.admin.price}</span>}
-                        <input
-                          className="field-control mt-2 tabular-nums"
-                          value={row.price}
-                          onChange={(e) =>
-                            setPricingOptions((rows) =>
-                              rows.map((item) => (item.id === row.id ? { ...item, price: e.target.value } : item)),
-                            )
-                          }
-                          inputMode="decimal"
-                        />
-                      </label>
-                      <label className="text-sm">
-                        {index === 0 ? t.admin.hours : <span className="lg:sr-only">{t.admin.hours}</span>}
-                        <input
-                          className="field-control mt-2 tabular-nums"
-                          value={row.hours}
-                          onChange={(e) =>
-                            setPricingOptions((rows) =>
-                              rows.map((item) => (item.id === row.id ? { ...item, hours: e.target.value } : item)),
-                            )
-                          }
-                          inputMode="numeric"
-                        />
-                      </label>
-                      <label className="text-sm">
-                        {index === 0 ? t.admin.minutes : <span className="lg:sr-only">{t.admin.minutes}</span>}
-                        <input
-                          className="field-control mt-2 tabular-nums"
-                          value={row.minutes}
-                          onChange={(e) =>
-                            setPricingOptions((rows) =>
-                              rows.map((item) => (item.id === row.id ? { ...item, minutes: e.target.value } : item)),
-                            )
-                          }
-                          inputMode="numeric"
-                        />
-                      </label>
-                      {pricingOptions.length > 2 ? (
-                        <button
-                          type="button"
-                          className="btn-ghost grid size-11 place-items-center"
-                          aria-label={t.admin.removePricingOption}
-                          onClick={() => setPricingOptions((rows) => rows.filter((item) => item.id !== row.id))}
+                    <div className="mt-1.5">
+                      <div
+                        className="mb-1.5 hidden gap-3 text-sm leading-none text-muted-foreground lg:grid lg:grid-cols-[minmax(0,1.4fr)_7rem_5.5rem_5.5rem_auto]"
+                        aria-hidden
+                      >
+                        <span />
+                        <span>{t.admin.price}</span>
+                        <span>{t.admin.hours}</span>
+                        <span>{t.admin.minutes}</span>
+                        <span className="w-11" />
+                      </div>
+                      <div className="space-y-3">
+                      {pricingOptions.map((row, index) => (
+                        <div
+                          key={row.id}
+                          className="grid grid-cols-1 items-center gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_7rem_5.5rem_5.5rem_auto]"
                         >
-                          <X className="size-4" strokeWidth={1.75} />
-                        </button>
-                      ) : (
-                        <span className="hidden size-11 lg:block" aria-hidden />
-                      )}
-                    </div>
-                  ))}
+                          <label className="min-w-0 text-sm">
+                            <span className="block lg:sr-only">
+                              {pricingOptionNumberedLabel(t.admin.pricingOptionLabel, index)}
+                            </span>
+                            <input
+                              className="field-control mt-2 lg:mt-0"
+                              value={row.label}
+                              placeholder={pricingOptionNumberedLabel(t.admin.pricingOptionLabel, index)}
+                              onChange={(e) =>
+                                setPricingOptions((rows) =>
+                                  rows.map((item) => (item.id === row.id ? { ...item, label: e.target.value } : item)),
+                                )
+                              }
+                              maxLength={80}
+                            />
+                          </label>
+                          <label className="text-sm">
+                            <span className="block lg:sr-only">{t.admin.price}</span>
+                            <input
+                              className="field-control mt-2 tabular-nums lg:mt-0"
+                              value={row.price}
+                              onChange={(e) =>
+                                setPricingOptions((rows) =>
+                                  rows.map((item) => (item.id === row.id ? { ...item, price: e.target.value } : item)),
+                                )
+                              }
+                              inputMode="decimal"
+                            />
+                          </label>
+                          <label className="text-sm">
+                            <span className="block lg:sr-only">{t.admin.hours}</span>
+                            <input
+                              className="field-control mt-2 tabular-nums lg:mt-0"
+                              value={row.hours}
+                              onChange={(e) =>
+                                setPricingOptions((rows) =>
+                                  rows.map((item) => (item.id === row.id ? { ...item, hours: e.target.value } : item)),
+                                )
+                              }
+                              inputMode="numeric"
+                            />
+                          </label>
+                          <label className="text-sm">
+                            <span className="block lg:sr-only">{t.admin.minutes}</span>
+                            <input
+                              className="field-control mt-2 tabular-nums lg:mt-0"
+                              value={row.minutes}
+                              onChange={(e) =>
+                                setPricingOptions((rows) =>
+                                  rows.map((item) => (item.id === row.id ? { ...item, minutes: e.target.value } : item)),
+                                )
+                              }
+                              inputMode="numeric"
+                            />
+                          </label>
+                          {pricingOptions.length > 2 ? (
+                            <button
+                              type="button"
+                              className="btn-ghost grid size-11 shrink-0 place-items-center self-center"
+                              aria-label={t.admin.removePricingOption}
+                              onClick={() => setPricingOptions((rows) => rows.filter((item) => item.id !== row.id))}
+                            >
+                              <X className="size-4" strokeWidth={1.75} />
+                            </button>
+                          ) : (
+                            <span className="hidden w-11 lg:block" aria-hidden />
+                          )}
+                        </div>
+                      ))}
+                      </div>
                     </div>
                   </div>
                   <button
