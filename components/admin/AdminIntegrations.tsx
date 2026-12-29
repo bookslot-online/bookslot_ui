@@ -18,6 +18,7 @@ import { useBookslotTranslation } from "@/lib/i18n/useBookslotTranslation";
 
 type CardId = "google" | "caldav";
 type StatusTone = "idle" | "on" | "error";
+type CaldavPlatform = "apple" | "android";
 
 export function AdminIntegrations() {
   const t = useBookslotTranslation();
@@ -30,6 +31,7 @@ export function AdminIntegrations() {
   const [busy, setBusy] = useState(false);
   const [googleBanner, setGoogleBanner] = useState<"connected" | "error" | null>(null);
   const [openCard, setOpenCard] = useState<CardId | null>(null);
+  const [caldavPlatform, setCaldavPlatform] = useState<CaldavPlatform | null>(null);
 
   const loadConnection = useCallback(async () => {
     if (!workspaceId) {
@@ -216,13 +218,85 @@ export function AdminIntegrations() {
           >
             {caldavConfigured ? t.admin.integrationsCaldavRotate : t.admin.integrationsCaldavGenerate}
           </button>
-          <p className="text-sm leading-relaxed text-muted-foreground">{t.admin.integrationsCaldavIosHint}</p>
-          <p className="text-sm leading-relaxed text-muted-foreground">{t.admin.integrationsTwoWayHint}</p>
+          <CaldavSetupGuide
+            prompt={t.admin.integrationsCaldavSetupPrompt}
+            appleLabel={t.admin.integrationsCaldavApple}
+            androidLabel={t.admin.integrationsCaldavAndroid}
+            appleSteps={[
+              t.admin.integrationsCaldavAppleStep1,
+              t.admin.integrationsCaldavAppleStep2,
+              t.admin.integrationsCaldavAppleStep3,
+            ]}
+            androidSteps={[
+              t.admin.integrationsCaldavAndroidStep1,
+              t.admin.integrationsCaldavAndroidStep2,
+              t.admin.integrationsCaldavAndroidStep3,
+            ]}
+            platform={caldavPlatform}
+            onPlatformChange={setCaldavPlatform}
+            syncHint={t.admin.integrationsTwoWayHint}
+          />
         </IntegrationCard>
       </div>
 
       {calendarIntegrationConnected(connection) ? (
         <CalendarSyncButton workspaceId={workspaceId} visible onSynced={() => loadConnection()} />
+      ) : null}
+    </div>
+  );
+}
+
+function CaldavSetupGuide({
+  prompt,
+  appleLabel,
+  androidLabel,
+  appleSteps,
+  androidSteps,
+  platform,
+  onPlatformChange,
+  syncHint,
+}: {
+  prompt: string;
+  appleLabel: string;
+  androidLabel: string;
+  appleSteps: string[];
+  androidSteps: string[];
+  platform: CaldavPlatform | null;
+  onPlatformChange: (platform: CaldavPlatform) => void;
+  syncHint: string;
+}) {
+  const steps = platform === "apple" ? appleSteps : platform === "android" ? androidSteps : null;
+
+  return (
+    <div className="caldav-setup">
+      <p className="caldav-setup-prompt">{prompt}</p>
+      <div className="caldav-platform-picker" role="group" aria-label={prompt}>
+        <button
+          type="button"
+          className="caldav-platform-btn"
+          aria-pressed={platform === "apple"}
+          onClick={() => onPlatformChange("apple")}
+        >
+          {appleLabel}
+        </button>
+        <button
+          type="button"
+          className="caldav-platform-btn"
+          aria-pressed={platform === "android"}
+          onClick={() => onPlatformChange("android")}
+        >
+          {androidLabel}
+        </button>
+      </div>
+      {steps ? (
+        <div className="caldav-setup-guide">
+          <ol className="caldav-setup-steps">
+            {steps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+          <p className="caldav-setup-hint">{syncHint}</p>
+        </div>
       ) : null}
     </div>
   );

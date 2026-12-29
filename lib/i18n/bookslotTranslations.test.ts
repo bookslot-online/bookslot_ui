@@ -268,7 +268,15 @@ describe("bookslotTranslations integrations", () => {
     "integrationsCaldavGenerate",
     "integrationsCaldavRotate",
     "integrationsCaldavPasswordOnce",
-    "integrationsCaldavIosHint",
+    "integrationsCaldavSetupPrompt",
+    "integrationsCaldavApple",
+    "integrationsCaldavAndroid",
+    "integrationsCaldavAppleStep1",
+    "integrationsCaldavAppleStep2",
+    "integrationsCaldavAppleStep3",
+    "integrationsCaldavAndroidStep1",
+    "integrationsCaldavAndroidStep2",
+    "integrationsCaldavAndroidStep3",
     "integrationsTwoWayHint",
     "integrationsGoogleError",
     "integrationsStatusConnected",
@@ -291,17 +299,20 @@ describe("bookslotTranslations integrations", () => {
     expect(en.integrationsTitle).not.toBe("Integrace");
     expect(en.integrationsGoogleConnected).toBe("Connected as {email}");
     expect(en.integrationsTwoWayHint).toBe(
-      "Events you create in the Bookslot calendar become Busy in Bookslot and block online booking. Client visits stay read-only on your phone — changing them there will not change Bookslot.",
+      "Bookslot visits appear in the connected calendar. If you add your own event there, that time becomes busy and clients cannot book it. Changing a visit on your phone or in Google does not change Bookslot.",
     );
-    expect(en.integrationsTwoWayHint).toContain("Busy");
-    expect(en.integrationsTwoWayHint).toMatch(/read-only on your phone/i);
+    expect(en.integrationsCaldavAppleStep1).toMatch(/Settings → Calendar → Accounts/i);
+    expect(en.integrationsCaldavAndroidStep1).toMatch(/DAVx/i);
     expect(bookslotTranslations("uk").admin.integrationsTitle).toBe("Інтеграції");
     expect(bookslotTranslations("cs").admin.integrationsTitle).toBe("Integrace");
-    const ukHint = bookslotTranslations("uk").admin.integrationsTwoWayHint;
-    expect(ukHint).toContain("Busy");
-    expect(ukHint).toMatch(/телефон/);
-    expect(ukHint).toMatch(/читанн|не змін/i);
-    expect(ukHint).not.toBe(en.integrationsTwoWayHint);
+    const uk = bookslotTranslations("uk").admin;
+    expect(uk.integrationsTwoWayHint).toMatch(/зайнят/i);
+    expect(uk.integrationsTwoWayHint).toMatch(/не змін/i);
+    expect(uk.integrationsTwoWayHint).not.toMatch(/Busy/);
+    expect(uk.integrationsTwoWayHint).not.toBe(en.integrationsTwoWayHint);
+    expect(uk.integrationsCaldavAppleStep1).toMatch(/Параметри/);
+    expect(uk.integrationsCaldavAppleStep1).not.toMatch(/Налаштування/);
+    expect(uk.integrationsCaldavAndroidStep1).toMatch(/DAVx/);
   });
 
   it("gives every locale unique Integrations copy", () => {
