@@ -18,32 +18,39 @@ function PreviewWireframe({ size, compact }: { size: ServiceCatalogDetailSize; c
   const frameClass =
     size === "compact"
       ? compact
-        ? "min-h-[3.75rem]"
-        : "min-h-[4.25rem]"
+        ? "min-h-[5.75rem]"
+        : "min-h-[6.5rem]"
       : size === "spacious"
         ? compact
-          ? "min-h-[5.25rem]"
-          : "min-h-[5.75rem]"
+          ? "min-h-[8.25rem]"
+          : "min-h-[9rem]"
         : compact
-          ? "min-h-[4.5rem]"
-          : "min-h-[5rem]";
+          ? "min-h-[7rem]"
+          : "min-h-[7.75rem]";
+  const skeletonDense = compact;
   return (
     <div
-      className={`pointer-events-none flex w-full gap-1.5 rounded-md border border-[var(--surface-border)] bg-[color-mix(in_srgb,var(--background)_70%,var(--surface))] p-1.5 ${frameClass}`}
+      className={`pointer-events-none flex w-full gap-2 rounded-lg border border-[var(--surface-border)] bg-[color-mix(in_srgb,var(--background)_70%,var(--surface))] p-2 ${frameClass}`}
       aria-hidden
     >
       <div
-        className="w-[44%] shrink-0 self-stretch rounded-sm bg-[color-mix(in_srgb,var(--accent)_28%,var(--background))]"
+        className="w-[44%] shrink-0 self-stretch rounded-md bg-[color-mix(in_srgb,var(--accent)_28%,var(--background))]"
       />
-      <div className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 px-0.5">
-        <div className="h-1.5 w-3/5 rounded-full bg-[color-mix(in_srgb,var(--foreground)_22%,transparent)]" />
+      <div
+        className={`flex min-w-0 flex-1 flex-col justify-center px-0.5 ${skeletonDense ? "gap-1" : "gap-1.5"}`}
+      >
+        <div
+          className={`rounded-full bg-[color-mix(in_srgb,var(--foreground)_22%,transparent)] ${skeletonDense ? "h-2 w-3/5" : "h-2.5 w-3/5"}`}
+        />
         {Array.from({ length: copyLines }, (_, i) => (
           <div
             key={i}
-            className={`h-1 rounded-full bg-[color-mix(in_srgb,var(--foreground)_12%,transparent)] ${i === copyLines - 1 ? "w-line-short" : "w-line-full"}`}
+            className={`rounded-full bg-[color-mix(in_srgb,var(--foreground)_12%,transparent)] ${skeletonDense ? "h-1.5" : "h-2"} ${i === copyLines - 1 ? "w-line-short" : "w-line-full"}`}
           />
         ))}
-        <div className="mt-0.5 h-2 w-1/3 rounded-full bg-[color-mix(in_srgb,var(--accent)_45%,transparent)]" />
+        <div
+          className={`mt-0.5 rounded-full bg-[color-mix(in_srgb,var(--accent)_45%,transparent)] ${skeletonDense ? "h-2.5 w-1/3" : "h-3 w-1/3"}`}
+        />
       </div>
     </div>
   );
