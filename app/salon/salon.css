@@ -336,6 +336,13 @@ html.dark:has(.salon-page) body {
   opacity: 0.85;
 }
 
+.salon-hero-bloom img,
+.salon-hero-bloom video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .salon-hero-bloom--ken {
   animation: salon-hero-bloom-ken 8s ease-out forwards;
 }
@@ -365,6 +372,9 @@ html.dark:has(.salon-page) body {
   object-fit: contain;
 }
 
+.salon-hero-bloom video::-webkit-media-controls,
+.salon-hero-bloom video::-webkit-media-controls-enclosure,
+.salon-hero-bloom video::-webkit-media-controls-start-playback-button,
 .salon-hero-sharp video::-webkit-media-controls,
 .salon-hero-sharp video::-webkit-media-controls-enclosure,
 .salon-hero-sharp video::-webkit-media-controls-start-playback-button {

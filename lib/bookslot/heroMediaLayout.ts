@@ -13,7 +13,7 @@ export function heroMediaLayers(
   const video = isHeroVideo(src);
   const sharpFit = normalizeHeroFit(fit);
   return {
-    bloom: !video && sharpFit === "contain",
+    bloom: sharpFit === "contain",
     sharpFit,
     kenBurns: !video && sharpFit === "contain" && active,
   };

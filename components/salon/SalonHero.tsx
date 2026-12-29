@@ -298,7 +298,16 @@ export function SalonHero({
             >
               {layers.bloom ? (
                 <div className={`salon-hero-bloom${layers.kenBurns ? " salon-hero-bloom--ken" : ""}`} aria-hidden>
-                  <BookslotImage src={src} alt="" fit="cover" className="object-cover" sizes="100vw" />
+                  {isHeroVideo(src) ? (
+                    <HeroBackgroundVideo
+                      src={src}
+                      active={i === current}
+                      loop={count < 2}
+                      fit="cover"
+                    />
+                  ) : (
+                    <BookslotImage src={src} alt="" fit="cover" className="object-cover" sizes="100vw" />
+                  )}
                 </div>
               ) : null}
               <div

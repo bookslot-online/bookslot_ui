@@ -18,7 +18,7 @@ export function HeroBackgroundVideo({
   active: boolean;
   loop?: boolean;
   fit?: HeroFit;
-  onEnded: () => void;
+  onEnded?: () => void;
   onMediaSize?: (size: { width: number; height: number }) => void;
 }) {
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -42,7 +42,7 @@ export function HeroBackgroundVideo({
     const video = hostRef.current?.querySelector("video");
     if (!video) return;
 
-    const onEndedNative = () => onEndedRef.current();
+    const onEndedNative = () => onEndedRef.current?.();
     const onMeta = () => {
       onMediaSizeRef.current?.({ width: video.videoWidth, height: video.videoHeight });
     };
