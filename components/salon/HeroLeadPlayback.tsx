@@ -34,7 +34,7 @@ export function HeroLeadPlayback({
 
     let cancelled = false;
     let frames = 0;
-    let stop = () => undefined;
+    let stop: () => void = () => undefined;
     let video: HTMLVideoElement | null = null;
 
     const onEndedNative = () => onEndedRef.current();
