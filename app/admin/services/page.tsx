@@ -1,6 +1,6 @@
 "use client";
 
-import { Pencil, Trash2, X } from "lucide-react";
+import { ChevronDown, Pencil, Plus, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ServiceResultPhotoFrame } from "@/components/media/ServiceResultPhotoFrame";
 import { ServiceResultPhotosEditor } from "@/components/admin/ServiceResultPhotosEditor";
@@ -208,6 +208,7 @@ export default function AdminServicesPage() {
   const [photosFocus, setPhotosFocus] = useState(false);
   const photosHashHandled = useRef(false);
   const titleInputRef = useRef<HTMLInputElement>(null);
+  const [composerOpen, setComposerOpen] = useState(false);
 
   const reload = useCallback(() => {
     return Promise.all([fetchAdminTreatments(workspaceId), fetchAdminWorkspace(workspaceId)])
@@ -335,6 +336,7 @@ export default function AdminServicesPage() {
     if (items.length === 0) return;
     photosHashHandled.current = true;
     loadItemIntoEditor(items[0]);
+    setComposerOpen(true);
     setPhotosFocus(true);
     const scrollTimer = window.setTimeout(() => {
       document.getElementById("service-photos")?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -405,11 +407,13 @@ export default function AdminServicesPage() {
 
   function startEdit(item: TreatmentAdminDto) {
     loadItemIntoEditor(item);
+    setComposerOpen(true);
     focusServiceEditor();
   }
 
   function startAddService() {
     if (editing) resetEditor();
+    setComposerOpen(true);
     focusServiceEditor();
   }
 
@@ -422,6 +426,7 @@ export default function AdminServicesPage() {
     setForm({ ...EMPTY_FORM, currency: workspaceCurrency, category: lastCategory });
     replaceEditorPhotos([]);
     setEditorLayouts([]);
+    setComposerOpen(false);
   }
 
   function replaceEditorPhotos(next: ResultPhotoItem[]) {
@@ -916,26 +921,26 @@ export default function AdminServicesPage() {
   useEffect(() => () => revokeQueuedPreviews(editorPhotosRef.current), []);
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
-      <div>
+    <div className="admin-services-page mx-auto max-w-5xl space-y-10 pb-16">
+      <header className="space-y-2">
         <h1 className="section-title hidden md:block">{heading}</h1>
-        <p className="text-sm text-muted-foreground">{t.admin.servicesHint}</p>
-        {error ? <p className="mt-2 text-sm text-red-600">{error}</p> : null}
-      </div>
+        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">{t.admin.servicesHint}</p>
+        {error ? <p className="text-sm text-red-600">{error}</p> : null}
+      </header>
 
-      <section className="glass-panel space-y-4 rounded-2xl p-5 sm:p-6" aria-labelledby="booking-lead-heading">
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <div className="min-w-0">
-            <h2 id="booking-lead-heading" className="text-sm font-semibold tracking-tight">
+      <section className="glass-panel rounded-3xl p-6 md:p-8" aria-labelledby="booking-lead-heading">
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0 space-y-1">
+            <h2 id="booking-lead-heading" className="text-base font-semibold tracking-tight">
               {t.admin.bookingLeadDays}
             </h2>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               {leadUntilDate
                 ? t.admin.bookingLeadWeeksUntil.replace("{date}", leadUntilDate)
                 : t.admin.bookingLeadDaysHint}
             </p>
           </div>
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-3">
             <p className="text-xs text-muted-foreground" aria-live="polite">
               {leadWeeksPending ? t.account.saving : leadWeeksSaved ? t.admin.saved : null}
             </p>
@@ -953,21 +958,28 @@ export default function AdminServicesPage() {
             />
           </div>
         </div>
+      </section>
 
-        <div className="border-t border-[var(--surface-border)] pt-4">
-          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-            <p className="text-xs text-muted-foreground" aria-live="polite">
-              {catalogLayoutPending
-                ? t.account.saving
-                : catalogLayoutSaved
-                  ? t.admin.saved
-                  : catalogActiveOnSite
-                    ? t.admin.serviceCatalogStatusList.replace("{count}", String(publishedOnSite.length))
-                    : t.admin.serviceCatalogStatusCards}
-            </p>
-            <p className="text-xs text-muted-foreground">{t.admin.serviceCatalogLayoutHint}</p>
+      <section className="glass-panel rounded-3xl p-6 md:p-8" aria-labelledby="service-layout-heading">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
+          <div className="space-y-1">
+            <h2 id="service-layout-heading" className="text-base font-semibold tracking-tight">
+              {t.admin.serviceCatalogLayoutTitle}
+            </h2>
+            <p className="text-sm text-muted-foreground">{t.admin.serviceCatalogLayoutHint}</p>
           </div>
-          <div className="flex flex-wrap items-end gap-x-6 gap-y-4">
+          <p className="text-sm text-muted-foreground" aria-live="polite">
+            {catalogLayoutPending
+              ? t.account.saving
+              : catalogLayoutSaved
+                ? t.admin.saved
+                : catalogActiveOnSite
+                  ? t.admin.serviceCatalogStatusList.replace("{count}", String(publishedOnSite.length))
+                  : t.admin.serviceCatalogStatusCards}
+          </p>
+        </div>
+        <div className="grid gap-8 md:grid-cols-2 xl:grid-cols-3">
+          <div className="space-y-4">
             <CheckboxField
               checked={catalogEnabled}
               disabled={catalogLayoutPending}
@@ -979,15 +991,15 @@ export default function AdminServicesPage() {
               label={t.admin.serviceCatalogEnabled}
             />
             {catalogEnabled ? (
-              <label className="min-w-[12rem] flex-1 text-sm">
+              <label className="block max-w-[14rem] text-sm">
                 {t.admin.serviceCatalogMinCount}
-                <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                <div className="mt-2 flex items-center gap-3">
                   <NumberField
                     min={MIN_SERVICE_CATALOG_MIN_COUNT}
                     max={MAX_SERVICE_CATALOG_MIN_COUNT}
                     step={1}
                     disabled={catalogLayoutPending}
-                    className="min-w-[5.5rem] flex-1"
+                    className="w-28"
                     value={catalogMinDraft}
                     decreaseLabel={t.admin.serviceCatalogMinCountDecrease}
                     increaseLabel={t.admin.serviceCatalogMinCountIncrease}
@@ -1009,87 +1021,99 @@ export default function AdminServicesPage() {
                 </p>
               </label>
             ) : null}
-            <div className="min-w-[16rem] flex-1">
-              <ServiceCatalogDetailSizePicker
-                value={catalogDetailSize}
-                disabled={catalogLayoutPending}
-                legend={t.admin.serviceCatalogDetailSize}
-                hint={t.admin.serviceCatalogDetailSizeHint}
-                copy={{
-                  compact: t.admin.serviceCatalogDetailSizeCompact,
-                  standard: t.admin.serviceCatalogDetailSizeStandard,
-                  spacious: t.admin.serviceCatalogDetailSizeSpacious,
-                  compactHint: t.admin.serviceCatalogDetailSizeCompactHint,
-                  standardHint: t.admin.serviceCatalogDetailSizeStandardHint,
-                  spaciousHint: t.admin.serviceCatalogDetailSizeSpaciousHint,
-                }}
-                onChange={(next) => {
-                  if (next === catalogDetailSize) return;
-                  setCatalogDetailSize(next);
-                  void saveCatalogLayout({ serviceCatalogDetailSize: next });
-                }}
-              />
-            </div>
+          </div>
+          <div className="md:col-span-2">
+            <ServiceCatalogDetailSizePicker
+              value={catalogDetailSize}
+              disabled={catalogLayoutPending}
+              legend={t.admin.serviceCatalogDetailSize}
+              hint={t.admin.serviceCatalogDetailSizeHint}
+              copy={{
+                compact: t.admin.serviceCatalogDetailSizeCompact,
+                standard: t.admin.serviceCatalogDetailSizeStandard,
+                spacious: t.admin.serviceCatalogDetailSizeSpacious,
+                compactHint: t.admin.serviceCatalogDetailSizeCompactHint,
+                standardHint: t.admin.serviceCatalogDetailSizeStandardHint,
+                spaciousHint: t.admin.serviceCatalogDetailSizeSpaciousHint,
+              }}
+              onChange={(next) => {
+                if (next === catalogDetailSize) return;
+                setCatalogDetailSize(next);
+                void saveCatalogLayout({ serviceCatalogDetailSize: next });
+              }}
+            />
           </div>
         </div>
       </section>
 
-      <div className="grid items-start gap-6 xl:grid-cols-2">
-        <section className="glass-panel space-y-4 rounded-2xl p-5 sm:p-6" aria-labelledby="service-catalog-heading">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="service-catalog-heading" className="text-base font-semibold tracking-tight">
-              {heading}
-            </h2>
-            <button type="button" className="btn-primary min-h-11" onClick={startAddService}>
+      <section aria-labelledby="service-catalog-heading" className="space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h2 id="service-catalog-heading" className="text-xl font-semibold tracking-tight">
+            {heading}
+          </h2>
+          <button type="button" className="btn-primary min-h-11 gap-2" onClick={startAddService}>
+            <Plus className="size-4" strokeWidth={2} aria-hidden />
+            {t.admin.addService}
+          </button>
+        </div>
+
+        {items.length === 0 ? (
+          <div className="glass-panel rounded-3xl px-8 py-16 text-center">
+            <p className="text-base text-muted-foreground">{t.admin.noServices}</p>
+            <button type="button" className="btn-primary mx-auto mt-6 min-h-11 gap-2" onClick={startAddService}>
+              <Plus className="size-4" strokeWidth={2} aria-hidden />
               {t.admin.addService}
             </button>
           </div>
-          {items.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t.admin.noServices}</p>
-          ) : (
-            <ul className="grid gap-3 lg:grid-cols-2 xl:grid-cols-1">
-              {items.map((item) => {
-                const cover =
-                  item.coverAssetPath || (item.resultAssetPaths?.length ? item.resultAssetPaths[0] : "");
-                const coverIndex = item.resultAssetPaths?.indexOf(cover) ?? 0;
-                const pricing = resolveTreatmentPricing(item);
-                const priceLabel = catalogPriceLabel(
-                  pricing,
-                  resolveDisplayCurrency(workspaceCurrency, item.currency),
-                  intlLocale(locale),
-                  uiStrings(locale).perHourSuffix,
-                );
-                const durationLabel = catalogDurationLabel(pricing, locale);
-                const category = adminTreatmentCategory(item, locale);
-                const description = pickLocalized(item.descriptionsByLocale, locale);
-                return (
-                  <li key={item.id} className="flex gap-3 rounded-xl py-1">
-                    <div className="relative size-[4.5rem] shrink-0 overflow-hidden rounded-xl bg-[var(--field-fill)]">
+        ) : (
+          <ul className="grid gap-5 sm:grid-cols-2">
+            {items.map((item) => {
+              const cover =
+                item.coverAssetPath || (item.resultAssetPaths?.length ? item.resultAssetPaths[0] : "");
+              const coverIndex = item.resultAssetPaths?.indexOf(cover) ?? 0;
+              const pricing = resolveTreatmentPricing(item);
+              const priceLabel = catalogPriceLabel(
+                pricing,
+                resolveDisplayCurrency(workspaceCurrency, item.currency),
+                intlLocale(locale),
+                uiStrings(locale).perHourSuffix,
+              );
+              const durationLabel = catalogDurationLabel(pricing, locale);
+              const category = adminTreatmentCategory(item, locale);
+              const description = pickLocalized(item.descriptionsByLocale, locale);
+              const active = editing?.id === item.id;
+              return (
+                <li
+                  key={item.id}
+                  className={`admin-services-card glass-panel overflow-hidden rounded-3xl ${active ? "is-active" : ""}`}
+                >
+                  <div className="flex gap-5 p-5">
+                    <div className="relative size-24 shrink-0 overflow-hidden rounded-2xl bg-[var(--field-fill)]">
                       {cover ? (
                         <ServiceResultPhotoFrame
                           src={cover}
                           layout={coverIndex >= 0 ? item.resultAssetLayouts?.[coverIndex] : undefined}
                           alt=""
-                          sizes="72px"
+                          sizes="96px"
                         />
                       ) : null}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <p className="truncate text-base font-semibold tracking-tight">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0 space-y-2">
+                          <p className="truncate text-lg font-semibold tracking-tight">
                             {pickLocalized(item.titlesByLocale, locale)}
                           </p>
-                          <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                          <div className="flex flex-wrap items-center gap-2">
                             {category ? <span className="pill-accent">{category}</span> : null}
                             {!item.published ? (
-                              <span className="rounded-full bg-[var(--field-fill)] px-2 py-0.5 text-[11px] text-muted-foreground">
+                              <span className="rounded-full bg-[var(--field-fill)] px-2.5 py-0.5 text-[11px] text-muted-foreground">
                                 {t.admin.hidden}
                               </span>
                             ) : null}
                           </div>
                         </div>
-                        <div className="flex shrink-0 items-center gap-1">
+                        <div className="flex shrink-0 items-center">
                           <button
                             type="button"
                             className="btn-ghost grid size-11 place-items-center"
@@ -1110,90 +1134,96 @@ export default function AdminServicesPage() {
                       </div>
                       {isAboutEmpty(description) ? null : (
                         <div
-                          className="salon-service-copy mt-1 line-clamp-2 text-sm text-muted-foreground"
+                          className="salon-service-copy mt-3 line-clamp-2 text-sm leading-relaxed text-muted-foreground"
                           dangerouslySetInnerHTML={{
                             __html: aboutToDisplayHtml(description),
                           }}
                         />
                       )}
-                      <p className="mt-1.5 text-sm tabular-nums text-muted-foreground">
-                        {priceLabel} · {durationLabel}
+                      <p className="mt-3 text-base font-medium tabular-nums tracking-tight">
+                        {priceLabel}
+                        <span className="font-normal text-muted-foreground"> · {durationLabel}</span>
                       </p>
                     </div>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </section>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
 
-        <div
-          id="service-editor"
-          className="glass-panel scroll-mt-24 space-y-5 rounded-2xl p-5 sm:p-6 xl:sticky xl:top-20"
-        >
-          <h2 className="text-base font-semibold tracking-tight">
-            {editing ? form.title.trim() || t.admin.saveService : t.admin.addService}
-          </h2>
-          <form id="service-editor-form" onSubmit={(ev) => void handleSave(ev)} className="space-y-5">
-            <div className="space-y-3">
+      {composerOpen ? (
+        <div id="service-editor" className="admin-services-editor glass-panel scroll-mt-24 space-y-10 rounded-3xl p-6 md:p-8">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <h2 className="text-xl font-semibold tracking-tight">
+              {editing ? form.title.trim() || t.admin.saveService : t.admin.addService}
+            </h2>
+            <button type="button" className="btn-ghost" onClick={resetEditor}>
+              {t.common.cancel}
+            </button>
+          </div>
+
+          <form id="service-editor-form" onSubmit={(ev) => void handleSave(ev)} className="space-y-10">
+            <section className="space-y-5">
               <CheckboxField
                 checked={form.published}
                 onChange={(e) => setForm((f) => ({ ...f, published: e.target.checked }))}
                 label={t.admin.serviceShowOnSite}
                 description={t.admin.serviceShowOnSiteHint}
               />
-              <label className="block text-sm">
-                {t.admin.serviceName}
-                <input
-                  ref={titleInputRef}
-                  required
-                  className="field-control mt-1"
-                  value={form.title}
-                  onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
-                  suppressHydrationWarning
+              <div className="grid gap-6 md:grid-cols-2">
+                <label className="block text-sm md:col-span-2">
+                  {t.admin.serviceName}
+                  <input
+                    ref={titleInputRef}
+                    required
+                    className="field-control mt-2"
+                    value={form.title}
+                    onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
+                    suppressHydrationWarning
+                  />
+                </label>
+                <ServiceCategoryPicker
+                  value={form.category}
+                  options={categoryOptions}
+                  onChange={(category) => {
+                    setForm((f) => ({ ...f, category }));
+                    void ensureGroupRegistered(category).catch((err: unknown) => {
+                      if (isAuthRedirectError(err)) return;
+                      setError(err instanceof Error ? err.message : "save_failed");
+                    });
+                  }}
+                  onRenameGroup={(from, to) => void renameGroup(from, to)}
+                  onDeleteGroup={setDeleteGroupName}
+                  pending={pending || groupPending}
+                  label={t.admin.serviceCategory}
+                  noneLabel={t.admin.serviceCategoryNone}
+                  addLabel={t.admin.serviceCategoryAdd}
+                  editLabel={t.admin.serviceCategoryEdit}
+                  deleteLabel={t.admin.serviceCategoryDelete}
+                  saveLabel={t.common.save}
+                  cancelLabel={t.common.cancel}
+                  placeholder={t.admin.serviceCategoryNewPlaceholder}
+                  hint={t.admin.serviceCategoryHint}
                 />
-              </label>
-              <ServiceCategoryPicker
-                value={form.category}
-                options={categoryOptions}
-                onChange={(category) => {
-                  setForm((f) => ({ ...f, category }));
-                  void ensureGroupRegistered(category).catch((err: unknown) => {
-                    if (isAuthRedirectError(err)) return;
-                    setError(err instanceof Error ? err.message : "save_failed");
-                  });
-                }}
-                onRenameGroup={(from, to) => void renameGroup(from, to)}
-                onDeleteGroup={setDeleteGroupName}
-                pending={pending || groupPending}
-                label={t.admin.serviceCategory}
-                noneLabel={t.admin.serviceCategoryNone}
-                addLabel={t.admin.serviceCategoryAdd}
-                editLabel={t.admin.serviceCategoryEdit}
-                deleteLabel={t.admin.serviceCategoryDelete}
-                saveLabel={t.common.save}
-                cancelLabel={t.common.cancel}
-                placeholder={t.admin.serviceCategoryNewPlaceholder}
-                hint={t.admin.serviceCategoryHint}
-              />
-              <label className="block text-sm">
-                {t.admin.currency}
-                <CurrencySelect
-                  className="field-control mt-1"
-                  value={form.currency}
-                  onChange={(currency) => setForm((f) => ({ ...f, currency }))}
-                />
-              </label>
-            </div>
+                <label className="block text-sm">
+                  {t.admin.currency}
+                  <CurrencySelect
+                    className="field-control mt-2"
+                    value={form.currency}
+                    onChange={(currency) => setForm((f) => ({ ...f, currency }))}
+                  />
+                </label>
+              </div>
+            </section>
 
-            <div className="space-y-3">
-              <div className="grid grid-cols-3 gap-1 rounded-xl bg-[var(--field-fill)] p-1">
+            <section className="space-y-5">
+              <div className="admin-services-segment grid grid-cols-3 gap-1 rounded-2xl bg-[var(--field-fill)] p-1.5">
                 <button
                   type="button"
-                  className={`rounded-lg px-3 py-2 text-sm font-medium ${
-                    form.pricingMode === "FIXED"
-                      ? "bg-[var(--accent)] text-white"
-                      : "text-foreground/70"
+                  className={`min-h-11 rounded-xl px-3 text-sm font-medium ${
+                    form.pricingMode === "FIXED" ? "bg-[var(--accent)] text-white" : "text-foreground/70"
                   }`}
                   onClick={() => setPricingMode("FIXED")}
                 >
@@ -1201,10 +1231,8 @@ export default function AdminServicesPage() {
                 </button>
                 <button
                   type="button"
-                  className={`rounded-lg px-3 py-2 text-sm font-medium ${
-                    form.pricingMode === "HOURLY"
-                      ? "bg-[var(--accent)] text-white"
-                      : "text-foreground/70"
+                  className={`min-h-11 rounded-xl px-3 text-sm font-medium ${
+                    form.pricingMode === "HOURLY" ? "bg-[var(--accent)] text-white" : "text-foreground/70"
                   }`}
                   onClick={() => setPricingMode("HOURLY")}
                 >
@@ -1212,10 +1240,8 @@ export default function AdminServicesPage() {
                 </button>
                 <button
                   type="button"
-                  className={`rounded-lg px-3 py-2 text-sm font-medium ${
-                    form.pricingMode === "OPTIONS"
-                      ? "bg-[var(--accent)] text-white"
-                      : "text-foreground/70"
+                  className={`min-h-11 rounded-xl px-3 text-sm font-medium ${
+                    form.pricingMode === "OPTIONS" ? "bg-[var(--accent)] text-white" : "text-foreground/70"
                   }`}
                   onClick={() => setPricingMode("OPTIONS")}
                 >
@@ -1224,11 +1250,11 @@ export default function AdminServicesPage() {
               </div>
 
               {form.pricingMode !== "OPTIONS" ? (
-                <label className="block text-sm">
+                <label className="block max-w-xs text-sm">
                   {form.pricingMode === "HOURLY" ? t.admin.pricePerHour : t.admin.price}
                   <input
                     required
-                    className="field-control mt-1 tabular-nums"
+                    className="field-control mt-2 tabular-nums"
                     value={form.price}
                     onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))}
                     inputMode="decimal"
@@ -1238,14 +1264,11 @@ export default function AdminServicesPage() {
               ) : null}
 
               {form.pricingMode === "HOURLY" ? (
-                <div className="space-y-3">
-                  <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-4">
+                  <div className="grid gap-6 sm:grid-cols-2">
                     <div>
                       <p className="text-sm">{t.admin.minDuration}</p>
-                      <div className="mt-1 grid grid-cols-2 gap-2">
-                        <label className="sr-only" htmlFor="service-min-hours">
-                          {t.admin.hours}
-                        </label>
+                      <div className="mt-2 grid grid-cols-2 gap-3">
                         <input
                           id="service-min-hours"
                           className="field-control tabular-nums"
@@ -1256,9 +1279,6 @@ export default function AdminServicesPage() {
                           aria-label={t.admin.hours}
                           suppressHydrationWarning
                         />
-                        <label className="sr-only" htmlFor="service-min-minutes">
-                          {t.admin.minutes}
-                        </label>
                         <select
                           id="service-min-minutes"
                           className="field-control field-control-select tabular-nums"
@@ -1274,10 +1294,7 @@ export default function AdminServicesPage() {
                     </div>
                     <div>
                       <p className="text-sm">{t.admin.maxDuration}</p>
-                      <div className="mt-1 grid grid-cols-2 gap-2">
-                        <label className="sr-only" htmlFor="service-max-hours">
-                          {t.admin.hours}
-                        </label>
+                      <div className="mt-2 grid grid-cols-2 gap-3">
                         <input
                           id="service-max-hours"
                           className="field-control tabular-nums"
@@ -1288,9 +1305,6 @@ export default function AdminServicesPage() {
                           aria-label={t.admin.hours}
                           suppressHydrationWarning
                         />
-                        <label className="sr-only" htmlFor="service-max-minutes">
-                          {t.admin.minutes}
-                        </label>
                         <select
                           id="service-max-minutes"
                           className="field-control field-control-select tabular-nums"
@@ -1308,12 +1322,12 @@ export default function AdminServicesPage() {
                   <p className="text-xs text-muted-foreground">{t.admin.hourlyStepHint}</p>
                 </div>
               ) : form.pricingMode === "OPTIONS" ? (
-                <div className="space-y-3">
+                <div className="space-y-4">
                   <label className="block text-sm">
                     {t.admin.pricingOptionPrompt}
                     <input
                       required
-                      className="field-control mt-1"
+                      className="field-control mt-2"
                       value={form.pricingPrompt}
                       onChange={(e) => setForm((f) => ({ ...f, pricingPrompt: e.target.value }))}
                       maxLength={200}
@@ -1322,12 +1336,12 @@ export default function AdminServicesPage() {
                   {pricingOptions.map((row, index) => (
                     <div
                       key={row.id}
-                      className="grid grid-cols-2 items-end gap-2 sm:grid-cols-[minmax(0,1fr)_5.5rem_3.5rem_3.5rem_auto]"
+                      className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_7rem_5.5rem_5.5rem_auto]"
                     >
                       <label className="min-w-0 text-sm">
                         {index === 0 ? t.admin.pricingOptionLabel : <span className="sr-only">{t.admin.pricingOptionLabel}</span>}
                         <input
-                          className="field-control mt-1"
+                          className="field-control mt-2"
                           value={row.label}
                           onChange={(e) =>
                             setPricingOptions((rows) =>
@@ -1340,7 +1354,7 @@ export default function AdminServicesPage() {
                       <label className="text-sm">
                         {index === 0 ? t.admin.price : <span className="sr-only">{t.admin.price}</span>}
                         <input
-                          className="field-control mt-1 tabular-nums"
+                          className="field-control mt-2 tabular-nums"
                           value={row.price}
                           onChange={(e) =>
                             setPricingOptions((rows) =>
@@ -1353,7 +1367,7 @@ export default function AdminServicesPage() {
                       <label className="text-sm">
                         {index === 0 ? t.admin.hours : <span className="sr-only">{t.admin.hours}</span>}
                         <input
-                          className="field-control mt-1 tabular-nums"
+                          className="field-control mt-2 tabular-nums"
                           value={row.hours}
                           onChange={(e) =>
                             setPricingOptions((rows) =>
@@ -1366,7 +1380,7 @@ export default function AdminServicesPage() {
                       <label className="text-sm">
                         {index === 0 ? t.admin.minutes : <span className="sr-only">{t.admin.minutes}</span>}
                         <input
-                          className="field-control mt-1 tabular-nums"
+                          className="field-control mt-2 tabular-nums"
                           value={row.minutes}
                           onChange={(e) =>
                             setPricingOptions((rows) =>
@@ -1379,14 +1393,14 @@ export default function AdminServicesPage() {
                       {pricingOptions.length > 2 ? (
                         <button
                           type="button"
-                          className="btn-ghost col-span-2 grid size-11 place-items-center sm:col-span-1"
+                          className="btn-ghost grid size-11 place-items-center"
                           aria-label={t.admin.removePricingOption}
                           onClick={() => setPricingOptions((rows) => rows.filter((item) => item.id !== row.id))}
                         >
                           <X className="size-4" strokeWidth={1.75} />
                         </button>
                       ) : (
-                        <span className="hidden size-11 sm:block" aria-hidden />
+                        <span className="hidden size-11 lg:block" aria-hidden />
                       )}
                     </div>
                   ))}
@@ -1399,41 +1413,41 @@ export default function AdminServicesPage() {
                     {t.admin.addPricingOption}
                   </button>
                 </div>
-              ) : null}
-
-              <div className={form.pricingMode === "FIXED" ? "grid gap-4 sm:grid-cols-2" : undefined}>
-                {form.pricingMode === "FIXED" ? (
-                  <div className="grid grid-cols-2 gap-3">
-                    <label className="text-sm">
-                      {t.admin.hours}
-                      <input
-                        className="field-control mt-1 tabular-nums"
-                        value={form.hours}
-                        onChange={(e) => setForm((f) => ({ ...f, hours: e.target.value }))}
-                        inputMode="numeric"
-                        min={0}
-                        suppressHydrationWarning
-                      />
-                    </label>
-                    <label className="text-sm">
-                      {t.admin.minutes}
-                      <input
-                        className="field-control mt-1 tabular-nums"
-                        value={form.minutes}
-                        onChange={(e) => setForm((f) => ({ ...f, minutes: e.target.value }))}
-                        inputMode="numeric"
-                        min={0}
-                        max={59}
-                        suppressHydrationWarning
-                      />
-                    </label>
-                  </div>
-                ) : null}
-                <div className="grid grid-cols-2 gap-3">
+              ) : (
+                <div className="grid max-w-md grid-cols-2 gap-4">
                   <label className="text-sm">
-                    {t.admin.timeReserve} · {t.admin.hours}
+                    {t.admin.hours}
                     <input
-                      className="field-control mt-1 tabular-nums"
+                      className="field-control mt-2 tabular-nums"
+                      value={form.hours}
+                      onChange={(e) => setForm((f) => ({ ...f, hours: e.target.value }))}
+                      inputMode="numeric"
+                      min={0}
+                      suppressHydrationWarning
+                    />
+                  </label>
+                  <label className="text-sm">
+                    {t.admin.minutes}
+                    <input
+                      className="field-control mt-2 tabular-nums"
+                      value={form.minutes}
+                      onChange={(e) => setForm((f) => ({ ...f, minutes: e.target.value }))}
+                      inputMode="numeric"
+                      min={0}
+                      max={59}
+                      suppressHydrationWarning
+                    />
+                  </label>
+                </div>
+              )}
+
+              <div className="max-w-md space-y-2">
+                <p className="text-sm">{t.admin.timeReserve}</p>
+                <div className="grid grid-cols-2 gap-4">
+                  <label className="text-sm text-muted-foreground">
+                    {t.admin.hours}
+                    <input
+                      className="field-control mt-2 tabular-nums text-foreground"
                       value={form.bufferHours}
                       onChange={(e) => setForm((f) => ({ ...f, bufferHours: e.target.value }))}
                       inputMode="numeric"
@@ -1441,10 +1455,10 @@ export default function AdminServicesPage() {
                       suppressHydrationWarning
                     />
                   </label>
-                  <label className="text-sm">
-                    {t.admin.timeReserve} · {t.admin.minutes}
+                  <label className="text-sm text-muted-foreground">
+                    {t.admin.minutes}
                     <input
-                      className="field-control mt-1 tabular-nums"
+                      className="field-control mt-2 tabular-nums text-foreground"
                       value={form.bufferMinutes}
                       onChange={(e) => setForm((f) => ({ ...f, bufferMinutes: e.target.value }))}
                       inputMode="numeric"
@@ -1455,27 +1469,25 @@ export default function AdminServicesPage() {
                   </label>
                 </div>
               </div>
-            </div>
+            </section>
 
-            <div className="text-sm">
-              {t.admin.serviceDescription}
-              <div className="mt-1">
-                <RichTextEditor
-                  value={form.description}
-                  onChange={(description) => setForm((f) => ({ ...f, description }))}
-                  ariaLabel={t.admin.serviceDescription}
-                  labels={{
-                    bold: t.admin.formatBold,
-                    italic: t.admin.formatItalic,
-                    underline: t.admin.formatUnderline,
-                    bullets: t.admin.formatBullets,
-                    numbers: t.admin.formatNumbers,
-                  }}
-                />
-              </div>
-            </div>
+            <section className="space-y-3">
+              <p className="text-sm">{t.admin.serviceDescription}</p>
+              <RichTextEditor
+                value={form.description}
+                onChange={(description) => setForm((f) => ({ ...f, description }))}
+                ariaLabel={t.admin.serviceDescription}
+                labels={{
+                  bold: t.admin.formatBold,
+                  italic: t.admin.formatItalic,
+                  underline: t.admin.formatUnderline,
+                  bullets: t.admin.formatBullets,
+                  numbers: t.admin.formatNumbers,
+                }}
+              />
+            </section>
 
-            <div
+            <section
               id="service-photos"
               className={`scroll-mt-28 rounded-2xl transition-[box-shadow] duration-500 ${
                 photosFocus ? "ring-2 ring-[var(--accent)] ring-offset-2 ring-offset-[var(--background)]" : ""
@@ -1514,13 +1526,14 @@ export default function AdminServicesPage() {
                   crop: t.admin.resultPhotoCrop,
                 }}
               />
-            </div>
+            </section>
 
-            <details className="group">
-              <summary className="cursor-pointer list-none text-sm font-medium tracking-tight [&::-webkit-details-marker]:hidden">
+            <details className="admin-services-details">
+              <summary className="flex cursor-pointer items-center justify-between gap-3 py-1 text-sm font-medium tracking-tight">
                 {t.admin.askBookingQuestions}
+                <ChevronDown className="admin-services-chevron size-4 text-muted-foreground" strokeWidth={1.75} />
               </summary>
-              <div className="mt-3 space-y-3">
+              <div className="mt-5 space-y-5">
                 <CheckboxField
                   checked={form.askQuestions}
                   onChange={(e) => setForm((f) => ({ ...f, askQuestions: e.target.checked }))}
@@ -1528,13 +1541,13 @@ export default function AdminServicesPage() {
                   description={t.admin.askBookingQuestionsHint}
                 />
                 {form.askQuestions ? (
-                  <div className="space-y-3">
+                  <div className="space-y-5">
                     {bookingQuestions.map((question, index) => (
-                      <div key={question.id} className="space-y-2">
+                      <div key={question.id} className="space-y-3">
                         <label className="text-sm">
                           {t.admin.bookingQuestionPrompt}
                           <input
-                            className="field-control mt-1"
+                            className="field-control mt-2"
                             value={question.promptByLocale[locale] ?? ""}
                             onChange={(e) => {
                               const prompt = e.target.value;
@@ -1550,7 +1563,7 @@ export default function AdminServicesPage() {
                             suppressHydrationWarning
                           />
                         </label>
-                        <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
                           <CheckboxField
                             checked={question.required}
                             onChange={(e) => {
@@ -1587,182 +1600,181 @@ export default function AdminServicesPage() {
             </details>
           </form>
 
-          <div className="opacity-90">
-            <CopyTranslationsEditor
-              sourceLocale={locale}
-              workspaceId={workspaceId}
-              onDraftChange={rememberCopyDraft}
-              sourceValuesByField={{
-                title: form.title,
-                description: form.description,
-                category: form.category,
-                ...Object.fromEntries(
-                  bookingQuestions.map((question) => [
-                    `bookingQuestion.${question.id}`,
-                    question.promptByLocale[locale] ?? "",
-                  ]),
-                ),
-                ...(form.pricingMode === "OPTIONS"
-                  ? {
-                      pricingPrompt: form.pricingPrompt,
-                      ...Object.fromEntries(pricingOptions.map((row) => [`pricingOption.${row.id}`, row.label])),
-                    }
-                  : {}),
-              }}
-              maps={{
-                titlesByLocale: editing?.titlesByLocale ?? {},
-                descriptionsByLocale: editing?.descriptionsByLocale ?? {},
-                categoriesByLocale: editing?.categoriesByLocale ?? {},
-                ...Object.fromEntries(
-                  bookingQuestions.map((question) => [`bookingQuestion.${question.id}`, question.promptByLocale]),
-                ),
-                ...(form.pricingMode === "OPTIONS"
-                  ? {
-                      pricingPrompt: editing?.pricing?.promptByLocale ?? {},
-                      ...Object.fromEntries(
-                        (editing?.pricing?.options ?? []).map((option) => [
-                          `pricingOption.${option.id}`,
-                          option.labelByLocale,
-                        ]),
-                      ),
-                    }
-                  : {}),
-              }}
-              existingManuals={editing?.manualLocalesByField}
-              fields={[
-                {
-                  field: "title",
-                  mapKey: "titlesByLocale",
-                  label: t.admin.serviceName,
-                  translateRole: "treatment title",
-                },
-                {
-                  field: "description",
-                  mapKey: "descriptionsByLocale",
-                  label: t.admin.serviceDescription,
-                  multiline: true,
-                  translateRole: "treatment description; preserve line breaks, bullet lists and HTML tags",
-                },
-                { field: "category", mapKey: "categoriesByLocale", label: t.admin.serviceCategory, translateRole: "category" },
-                ...bookingQuestions.map((question) => ({
-                  field: `bookingQuestion.${question.id}`,
-                  mapKey: `bookingQuestion.${question.id}`,
-                  label: question.promptByLocale[locale]?.trim() || t.admin.bookingQuestionPrompt,
-                  translateRole: "booking question prompt",
-                })),
-                ...(form.pricingMode === "OPTIONS"
-                  ? [
-                      {
-                        field: "pricingPrompt",
-                        mapKey: "pricingPrompt",
-                        label: t.admin.pricingOptionPrompt,
-                        translateRole: "service option question",
-                      },
-                      ...pricingOptions.map((row) => ({
-                        field: `pricingOption.${row.id}`,
-                        mapKey: `pricingOption.${row.id}`,
-                        label: row.label.trim() || t.admin.pricingOptionLabel,
-                        translateRole: "service option label",
-                      })),
-                    ]
-                  : []),
-              ]}
-              labels={{
-                title: t.admin.translations,
-                hint: t.admin.translationsHint,
-                save: t.admin.saveTranslations,
-                translateLocale: t.admin.translateLocale,
-                translateLocaleEmpty: t.admin.translateLocaleEmpty,
-                translateLocaleWorking: t.admin.translateLocaleWorking,
-                translateLocaleWaitHint: t.admin.translateLocaleWaitHint,
-                translateLocaleElapsed: t.admin.translateLocaleElapsed,
-                translationInProgress: t.admin.translationInProgress,
-                translationFailed: t.admin.translationFailed,
-                translationTimedOut: t.admin.translationTimedOut,
-                translationPolicyTitle: t.admin.translationPolicyTitle,
-                translationPolicyBody: t.admin.translationPolicyBody,
-                translationPolicyReplaceAuto: t.admin.translationPolicyReplaceAuto,
-                translationPolicyKeepManual: t.admin.translationPolicyKeepManual,
-                translationPolicyRemember: t.admin.translationPolicyRemember,
-                cancel: t.admin.cancel,
-              }}
-              pending={pending}
-              onSave={async ({ maps, manualLocalesByField }) => {
-                setError(null);
-                setPending(true);
-                const priceMinor =
-                  form.pricingMode === "OPTIONS"
-                    ? optionsFromRows(locale)[0]?.priceMinorUnits ?? 0
-                    : Math.round(parseFloat(form.price.replace(",", ".")) * 100);
-                if (!Number.isFinite(priceMinor) || priceMinor <= 0) {
-                  setError("invalid_price");
-                  setPending(false);
-                  return;
-                }
-                const rangeError = hourlyRangeError();
-                if (rangeError) {
-                  setError(rangeError);
-                  setPending(false);
-                  return;
-                }
-                const pricingFields = pricingFieldsFromForm(priceMinor);
-                const mergedQuestions = questionsFromTranslationMaps(maps);
-                setBookingQuestions(mergedQuestions);
-                const copy = treatmentCopyPayload(editing, {
-                  titlesByLocale: maps.titlesByLocale ?? {},
-                  descriptionsByLocale: maps.descriptionsByLocale ?? {},
-                  categoriesByLocale: maps.categoriesByLocale ?? {},
-                  manualLocalesByField,
-                });
-                const remainingPhotos = editorPhotos.filter((item) => item.kind === "saved").map((item) => item.path);
-                const timing = bufferAndQuestionsPayload(mergedQuestions);
-                const body = editing
-                  ? {
-                      ...editing,
-                      ...copy,
-                      ...timing,
-                      ...pricingFields,
-                      currency: overrideOrNull(form.currency, workspaceCurrency),
-                      published: form.published,
-                      resultAssetPaths: remainingPhotos,
-                      resultAssetLayouts: resultPhotoLayoutsForSavedItems(editorPhotos, editorLayouts),
-                      coverAssetPath: remainingPhotos[0] ?? "",
-                    }
-                  : {
-                      workspaceId,
-                      ...copy,
-                      ...timing,
-                      ...pricingFields,
-                      currency: overrideOrNull(form.currency, workspaceCurrency),
-                      resultAssetPaths: [] as string[],
-                      resultAssetLayouts: [] as ServiceResultPhotoLayout[],
-                      sortIndex: items.length + 1,
-                      published: form.published,
-                    };
-                try {
-                  const saved = await persistTreatment(body, editorPhotos, editorLayouts);
-                  setEditing(saved);
-                  setBookingQuestions(saved.bookingQuestions ?? mergedQuestions);
-                  replaceEditorPhotos(photosFromSavedPaths(saved.resultAssetPaths ?? []));
-                  setEditorLayouts(alignResultPhotoLayouts(saved.resultAssetPaths?.length ?? 0, saved.resultAssetLayouts));
-                  await reload();
-                } catch (err) {
-                  if (err instanceof ApiRequestError && err.errorCode === "TRANSLATION_POLICY_REQUIRED") {
-                    setHeldSave(body);
-                    setHeldSaveKeepEditor(true);
-                    setHeldRewrite(null);
-                    setPolicyOpen(true);
-                  } else {
-                    translationError(err);
+          <CopyTranslationsEditor
+            sourceLocale={locale}
+            workspaceId={workspaceId}
+            onDraftChange={rememberCopyDraft}
+            sourceValuesByField={{
+              title: form.title,
+              description: form.description,
+              category: form.category,
+              ...Object.fromEntries(
+                bookingQuestions.map((question) => [
+                  `bookingQuestion.${question.id}`,
+                  question.promptByLocale[locale] ?? "",
+                ]),
+              ),
+              ...(form.pricingMode === "OPTIONS"
+                ? {
+                    pricingPrompt: form.pricingPrompt,
+                    ...Object.fromEntries(pricingOptions.map((row) => [`pricingOption.${row.id}`, row.label])),
                   }
-                } finally {
-                  setPending(false);
+                : {}),
+            }}
+            maps={{
+              titlesByLocale: editing?.titlesByLocale ?? {},
+              descriptionsByLocale: editing?.descriptionsByLocale ?? {},
+              categoriesByLocale: editing?.categoriesByLocale ?? {},
+              ...Object.fromEntries(
+                bookingQuestions.map((question) => [`bookingQuestion.${question.id}`, question.promptByLocale]),
+              ),
+              ...(form.pricingMode === "OPTIONS"
+                ? {
+                    pricingPrompt: editing?.pricing?.promptByLocale ?? {},
+                    ...Object.fromEntries(
+                      (editing?.pricing?.options ?? []).map((option) => [
+                        `pricingOption.${option.id}`,
+                        option.labelByLocale,
+                      ]),
+                    ),
+                  }
+                : {}),
+            }}
+            existingManuals={editing?.manualLocalesByField}
+            fields={[
+              {
+                field: "title",
+                mapKey: "titlesByLocale",
+                label: t.admin.serviceName,
+                translateRole: "treatment title",
+              },
+              {
+                field: "description",
+                mapKey: "descriptionsByLocale",
+                label: t.admin.serviceDescription,
+                multiline: true,
+                translateRole: "treatment description; preserve line breaks, bullet lists and HTML tags",
+              },
+              { field: "category", mapKey: "categoriesByLocale", label: t.admin.serviceCategory, translateRole: "category" },
+              ...bookingQuestions.map((question) => ({
+                field: `bookingQuestion.${question.id}`,
+                mapKey: `bookingQuestion.${question.id}`,
+                label: question.promptByLocale[locale]?.trim() || t.admin.bookingQuestionPrompt,
+                translateRole: "booking question prompt",
+              })),
+              ...(form.pricingMode === "OPTIONS"
+                ? [
+                    {
+                      field: "pricingPrompt",
+                      mapKey: "pricingPrompt",
+                      label: t.admin.pricingOptionPrompt,
+                      translateRole: "service option question",
+                    },
+                    ...pricingOptions.map((row) => ({
+                      field: `pricingOption.${row.id}`,
+                      mapKey: `pricingOption.${row.id}`,
+                      label: row.label.trim() || t.admin.pricingOptionLabel,
+                      translateRole: "service option label",
+                    })),
+                  ]
+                : []),
+            ]}
+            labels={{
+              title: t.admin.translations,
+              hint: t.admin.translationsHint,
+              save: t.admin.saveTranslations,
+              translateLocale: t.admin.translateLocale,
+              translateLocaleEmpty: t.admin.translateLocaleEmpty,
+              translateLocaleWorking: t.admin.translateLocaleWorking,
+              translateLocaleWaitHint: t.admin.translateLocaleWaitHint,
+              translateLocaleElapsed: t.admin.translateLocaleElapsed,
+              translationInProgress: t.admin.translationInProgress,
+              translationFailed: t.admin.translationFailed,
+              translationTimedOut: t.admin.translationTimedOut,
+              translationPolicyTitle: t.admin.translationPolicyTitle,
+              translationPolicyBody: t.admin.translationPolicyBody,
+              translationPolicyReplaceAuto: t.admin.translationPolicyReplaceAuto,
+              translationPolicyKeepManual: t.admin.translationPolicyKeepManual,
+              translationPolicyRemember: t.admin.translationPolicyRemember,
+              cancel: t.admin.cancel,
+            }}
+            pending={pending}
+            onSave={async ({ maps, manualLocalesByField }) => {
+              setError(null);
+              setPending(true);
+              const priceMinor =
+                form.pricingMode === "OPTIONS"
+                  ? optionsFromRows(locale)[0]?.priceMinorUnits ?? 0
+                  : Math.round(parseFloat(form.price.replace(",", ".")) * 100);
+              if (!Number.isFinite(priceMinor) || priceMinor <= 0) {
+                setError("invalid_price");
+                setPending(false);
+                return;
+              }
+              const rangeError = hourlyRangeError();
+              if (rangeError) {
+                setError(rangeError);
+                setPending(false);
+                return;
+              }
+              const pricingFields = pricingFieldsFromForm(priceMinor);
+              const mergedQuestions = questionsFromTranslationMaps(maps);
+              setBookingQuestions(mergedQuestions);
+              const copy = treatmentCopyPayload(editing, {
+                titlesByLocale: maps.titlesByLocale ?? {},
+                descriptionsByLocale: maps.descriptionsByLocale ?? {},
+                categoriesByLocale: maps.categoriesByLocale ?? {},
+                manualLocalesByField,
+              });
+              const remainingPhotos = editorPhotos.filter((item) => item.kind === "saved").map((item) => item.path);
+              const timing = bufferAndQuestionsPayload(mergedQuestions);
+              const body = editing
+                ? {
+                    ...editing,
+                    ...copy,
+                    ...timing,
+                    ...pricingFields,
+                    currency: overrideOrNull(form.currency, workspaceCurrency),
+                    published: form.published,
+                    resultAssetPaths: remainingPhotos,
+                    resultAssetLayouts: resultPhotoLayoutsForSavedItems(editorPhotos, editorLayouts),
+                    coverAssetPath: remainingPhotos[0] ?? "",
+                  }
+                : {
+                    workspaceId,
+                    ...copy,
+                    ...timing,
+                    ...pricingFields,
+                    currency: overrideOrNull(form.currency, workspaceCurrency),
+                    resultAssetPaths: [] as string[],
+                    resultAssetLayouts: [] as ServiceResultPhotoLayout[],
+                    sortIndex: items.length + 1,
+                    published: form.published,
+                  };
+              try {
+                const saved = await persistTreatment(body, editorPhotos, editorLayouts);
+                setEditing(saved);
+                setBookingQuestions(saved.bookingQuestions ?? mergedQuestions);
+                replaceEditorPhotos(photosFromSavedPaths(saved.resultAssetPaths ?? []));
+                setEditorLayouts(alignResultPhotoLayouts(saved.resultAssetPaths?.length ?? 0, saved.resultAssetLayouts));
+                setComposerOpen(true);
+                await reload();
+              } catch (err) {
+                if (err instanceof ApiRequestError && err.errorCode === "TRANSLATION_POLICY_REQUIRED") {
+                  setHeldSave(body);
+                  setHeldSaveKeepEditor(true);
+                  setHeldRewrite(null);
+                  setPolicyOpen(true);
+                } else {
+                  translationError(err);
                 }
-              }}
-            />
-          </div>
+              } finally {
+                setPending(false);
+              }
+            }}
+          />
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center gap-3">
             <button
               type="submit"
               form="service-editor-form"
@@ -1771,11 +1783,9 @@ export default function AdminServicesPage() {
             >
               {pending ? t.account.saving : editing ? t.admin.saveService : t.admin.addService}
             </button>
-            {editing ? (
-              <button type="button" className="btn-ghost" onClick={resetEditor}>
-                {t.common.cancel}
-              </button>
-            ) : null}
+            <button type="button" className="btn-ghost min-h-11" onClick={resetEditor}>
+              {t.common.cancel}
+            </button>
             <TranslateAllControl
               workspaceId={workspaceId}
               labels={{
@@ -1801,7 +1811,7 @@ export default function AdminServicesPage() {
             />
           </div>
         </div>
-      </div>
+      ) : null}
 
       <ConfirmDialog
         open={deleteId != null}

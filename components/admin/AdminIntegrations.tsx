@@ -228,6 +228,7 @@ export function AdminIntegrations() {
               t.admin.integrationsCaldavAppleStep3,
             ]}
             androidHint={t.admin.integrationsCaldavAndroidHint}
+            androidAlt={t.admin.integrationsCaldavAndroidAlt}
             platform={caldavPlatform}
             onPlatformChange={setCaldavPlatform}
             syncHint={t.admin.integrationsTwoWayHint}
@@ -248,6 +249,7 @@ function CaldavSetupGuide({
   androidLabel,
   appleSteps,
   androidHint,
+  androidAlt,
   platform,
   onPlatformChange,
   syncHint,
@@ -257,6 +259,7 @@ function CaldavSetupGuide({
   androidLabel: string;
   appleSteps: string[];
   androidHint: string;
+  androidAlt: string;
   platform: CaldavPlatform | null;
   onPlatformChange: (platform: CaldavPlatform) => void;
   syncHint: string;
@@ -294,7 +297,9 @@ function CaldavSetupGuide({
       ) : null}
       {platform === "android" ? (
         <div className="caldav-setup-guide">
-          <p className="caldav-setup-hint">{androidHint}</p>
+          <p className="caldav-setup-lead">{androidHint}</p>
+          <p className="caldav-setup-hint">{androidAlt}</p>
+          <p className="caldav-setup-hint">{syncHint}</p>
         </div>
       ) : null}
     </div>

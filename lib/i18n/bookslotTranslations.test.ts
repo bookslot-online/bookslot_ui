@@ -275,6 +275,7 @@ describe("bookslotTranslations integrations", () => {
     "integrationsCaldavAppleStep2",
     "integrationsCaldavAppleStep3",
     "integrationsCaldavAndroidHint",
+    "integrationsCaldavAndroidAlt",
     "integrationsTwoWayHint",
     "integrationsGoogleError",
     "integrationsStatusConnected",
@@ -303,6 +304,7 @@ describe("bookslotTranslations integrations", () => {
     expect(en.integrationsCaldavBlurb).toMatch(/Apple/);
     expect(en.integrationsCaldavBlurb).not.toMatch(/iPhone/);
     expect(en.integrationsCaldavAndroidHint).toMatch(/Google Calendar/i);
+    expect(en.integrationsCaldavAndroidAlt).toMatch(/already have what you need/i);
     expect(bookslotTranslations("uk").admin.integrationsTitle).toBe("Інтеграції");
     expect(bookslotTranslations("cs").admin.integrationsTitle).toBe("Integrace");
     const uk = bookslotTranslations("uk").admin;
@@ -315,6 +317,7 @@ describe("bookslotTranslations integrations", () => {
     expect(uk.integrationsCaldavBlurb).toMatch(/Apple/);
     expect(uk.integrationsCaldavBlurb).not.toMatch(/iPhone/);
     expect(uk.integrationsCaldavAndroidHint).toMatch(/Google Календар/);
+    expect(uk.integrationsCaldavAndroidAlt).toMatch(/усе потрібне вже тут/);
   });
 
   it("gives every locale unique Integrations copy", () => {

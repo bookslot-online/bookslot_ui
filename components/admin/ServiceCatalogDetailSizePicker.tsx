@@ -17,7 +17,7 @@ function PreviewWireframe({ size }: { size: ServiceCatalogDetailSize }) {
   const copyLines = size === "compact" ? 2 : size === "spacious" ? 5 : 3;
   return (
     <div
-      className="pointer-events-none flex h-10 w-full gap-1 rounded-md border border-[var(--surface-border)] bg-[color-mix(in_srgb,var(--background)_70%,var(--surface))] p-1"
+      className="pointer-events-none flex h-14 w-full gap-1.5 rounded-lg border border-[var(--surface-border)] bg-[color-mix(in_srgb,var(--background)_70%,var(--surface))] p-1.5"
       aria-hidden
     >
       <div className="w-[42%] shrink-0 rounded-sm bg-[color-mix(in_srgb,var(--accent)_28%,var(--background))]" />
@@ -63,9 +63,9 @@ export function ServiceCatalogDetailSizePicker({
 
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-1.5 text-xs text-muted-foreground">{legend}</legend>
+      <legend className="mb-3 text-sm font-medium tracking-tight">{legend}</legend>
       <p className="sr-only">{hint}</p>
-      <div className="grid grid-cols-3 gap-1.5" role="radiogroup" aria-label={legend}>
+      <div className="grid grid-cols-3 gap-3" role="radiogroup" aria-label={legend}>
         {SERVICE_CATALOG_DETAIL_SIZES.map((size) => {
           const selected = value === size;
           return (
@@ -76,14 +76,14 @@ export function ServiceCatalogDetailSizePicker({
               aria-checked={selected}
               disabled={disabled}
               onClick={() => onChange(size)}
-              className={`flex flex-col gap-1.5 rounded-xl border px-2 py-2 text-left transition-colors ${
+              className={`flex flex-col gap-2.5 rounded-2xl border px-3 py-3 text-left transition-colors ${
                 selected
                   ? "border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_12%,transparent)]"
                   : "border-[var(--surface-border)] hover:border-[color-mix(in_srgb,var(--accent)_55%,var(--surface-border))]"
               }`}
             >
               <PreviewWireframe size={size} />
-              <span className="text-xs font-medium leading-tight">{labels[size]}</span>
+              <span className="text-sm font-medium leading-tight tracking-tight">{labels[size]}</span>
               <span className="sr-only">{hints[size]}</span>
             </button>
           );

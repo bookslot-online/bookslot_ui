@@ -100,7 +100,7 @@ export function ServiceCategoryPicker({
   const display = value.trim() || noneLabel;
 
   return (
-    <div className="text-sm sm:col-span-2" ref={rootRef}>
+    <div className="text-sm" ref={rootRef}>
       <label htmlFor={fieldId} className="block">
         {label}
       </label>
