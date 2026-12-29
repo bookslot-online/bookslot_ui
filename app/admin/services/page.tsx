@@ -1332,18 +1332,9 @@ export default function AdminServicesPage() {
                       maxLength={200}
                     />
                   </label>
-                  <div className="space-y-3">
-                  <p className="text-sm font-medium tracking-tight">{t.admin.pricingOptionsHeading}</p>
-                  <div
-                    className="hidden items-end gap-3 text-sm text-muted-foreground lg:grid lg:grid-cols-[minmax(0,1.4fr)_7rem_5.5rem_5.5rem_auto]"
-                    aria-hidden
-                  >
-                    <span />
-                    <span>{t.admin.price}</span>
-                    <span>{t.admin.hours}</span>
-                    <span>{t.admin.minutes}</span>
-                    <span className="size-11" />
-                  </div>
+                  <div>
+                    <p className="text-sm font-medium tracking-tight">{t.admin.pricingOptionsHeading}</p>
+                    <div className="mt-2 space-y-3">
                   {pricingOptions.map((row, index) => (
                     <div
                       key={row.id}
@@ -1366,9 +1357,9 @@ export default function AdminServicesPage() {
                         />
                       </label>
                       <label className="text-sm">
-                        <span className="lg:sr-only">{t.admin.price}</span>
+                        {index === 0 ? t.admin.price : <span className="lg:sr-only">{t.admin.price}</span>}
                         <input
-                          className="field-control mt-2 tabular-nums lg:mt-0"
+                          className="field-control mt-2 tabular-nums"
                           value={row.price}
                           onChange={(e) =>
                             setPricingOptions((rows) =>
@@ -1379,9 +1370,9 @@ export default function AdminServicesPage() {
                         />
                       </label>
                       <label className="text-sm">
-                        <span className="lg:sr-only">{t.admin.hours}</span>
+                        {index === 0 ? t.admin.hours : <span className="lg:sr-only">{t.admin.hours}</span>}
                         <input
-                          className="field-control mt-2 tabular-nums lg:mt-0"
+                          className="field-control mt-2 tabular-nums"
                           value={row.hours}
                           onChange={(e) =>
                             setPricingOptions((rows) =>
@@ -1392,9 +1383,9 @@ export default function AdminServicesPage() {
                         />
                       </label>
                       <label className="text-sm">
-                        <span className="lg:sr-only">{t.admin.minutes}</span>
+                        {index === 0 ? t.admin.minutes : <span className="lg:sr-only">{t.admin.minutes}</span>}
                         <input
-                          className="field-control mt-2 tabular-nums lg:mt-0"
+                          className="field-control mt-2 tabular-nums"
                           value={row.minutes}
                           onChange={(e) =>
                             setPricingOptions((rows) =>
@@ -1418,6 +1409,7 @@ export default function AdminServicesPage() {
                       )}
                     </div>
                   ))}
+                    </div>
                   </div>
                   <button
                     type="button"
