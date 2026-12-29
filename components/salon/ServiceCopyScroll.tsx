@@ -4,6 +4,17 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { copyScrollOverflowState } from "@/lib/bookslot/copyScrollOverflow";
 
+const HINT_VIEW_THRESHOLD = 0.4;
+const HINT_VIEW_BOTTOM_INSET = "-12%";
+
+function prefersReducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function syncCopyOverflow(el: HTMLElement) {
+  return copyScrollOverflowState(el.scrollTop, el.clientHeight, el.scrollHeight);
+}
+
 export function ServiceCopyScroll({
   children,
   className,
@@ -15,37 +26,65 @@ export function ServiceCopyScroll({
   empty?: boolean;
   moreLabel: string;
 }) {
-  const ref = useRef<HTMLSpanElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const scrollerRef = useRef<HTMLDivElement>(null);
   const playedRef = useRef(false);
+  const inViewRef = useRef(false);
   const [overflow, setOverflow] = useState(false);
   const [hint, setHint] = useState(false);
   const [atEnd, setAtEnd] = useState(true);
 
   useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el || empty) return;
-    const track = el.querySelector(".salon-service-copy-scroll-track");
+    const el = scrollerRef.current;
+    const frame = frameRef.current;
+    if (!el || !frame || empty) return;
 
-    const sync = () => {
-      const state = copyScrollOverflowState(el.scrollTop, el.clientHeight, el.scrollHeight);
+    const applyState = () => {
+      const state = syncCopyOverflow(el);
       setOverflow(state.overflow);
       setAtEnd(state.atEnd);
-      if (state.overflow && !state.atEnd && !playedRef.current) {
-        playedRef.current = true;
-        setHint(true);
-      }
+      return state;
     };
 
-    sync();
-    const ro = new ResizeObserver(sync);
+    const tryPlayHint = () => {
+      if (playedRef.current || !inViewRef.current) return;
+      const state = syncCopyOverflow(el);
+      if (!state.overflow || state.atEnd || prefersReducedMotion()) return;
+      playedRef.current = true;
+      setHint(true);
+    };
+
+    applyState();
+    tryPlayHint();
+
+    const track = el.querySelector(".salon-service-copy-scroll-track");
+    const ro = new ResizeObserver(() => {
+      applyState();
+      tryPlayHint();
+    });
     ro.observe(el);
     if (track instanceof HTMLElement) ro.observe(track);
-    return () => ro.disconnect();
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        inViewRef.current = entries.some((entry) => entry.isIntersecting);
+        if (!inViewRef.current) return;
+        applyState();
+        tryPlayHint();
+      },
+      { threshold: HINT_VIEW_THRESHOLD, rootMargin: `0px 0px ${HINT_VIEW_BOTTOM_INSET} 0px` },
+    );
+    io.observe(frame);
+
+    return () => {
+      ro.disconnect();
+      io.disconnect();
+    };
   }, [empty, children]);
 
   if (empty) {
     return (
-      <span
+      <div
         className={`salon-service-copy-scroll-frame salon-service-split-copy-scroll--empty ${className ?? ""}`}
         aria-hidden
       />
@@ -54,8 +93,19 @@ export function ServiceCopyScroll({
 
   const showCue = overflow && !atEnd;
 
+  const scrollCopyToEnd = () => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    setHint(false);
+    el.scrollTo({
+      top: el.scrollHeight - el.clientHeight,
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+    });
+  };
+
   return (
-    <span
+    <div
+      ref={frameRef}
       className={[
         "salon-service-copy-scroll-frame",
         overflow ? "salon-service-copy-scroll-frame--overflow" : "",
@@ -66,28 +116,37 @@ export function ServiceCopyScroll({
         .filter(Boolean)
         .join(" ")}
     >
-      <span
-        ref={ref}
+      <div
+        ref={scrollerRef}
         className="salon-service-split-copy-scroll"
         tabIndex={overflow ? 0 : undefined}
         aria-label={overflow ? moreLabel : undefined}
         onScroll={(event) => {
           const el = event.currentTarget;
-          const state = copyScrollOverflowState(el.scrollTop, el.clientHeight, el.scrollHeight);
+          const state = syncCopyOverflow(el);
           setHint(false);
           setOverflow(state.overflow);
           setAtEnd(state.atEnd);
         }}
       >
-        <span className="salon-service-copy-scroll-track" onAnimationEnd={() => setHint(false)}>
+        <div className="salon-service-copy-scroll-track" onAnimationEnd={() => setHint(false)}>
           {children}
+        </div>
+      </div>
+      <div className="salon-service-copy-scroll-veil" aria-hidden={!showCue}>
+        <span className="salon-service-copy-scroll-bob">
+          <button
+            type="button"
+            className="salon-service-copy-scroll-more"
+            aria-label={moreLabel}
+            tabIndex={showCue ? 0 : -1}
+            disabled={!showCue}
+            onClick={scrollCopyToEnd}
+          >
+            <ChevronDown size={16} strokeWidth={2.25} aria-hidden />
+          </button>
         </span>
-      </span>
-      <span className="salon-service-copy-scroll-veil" aria-hidden>
-        <span className="salon-service-copy-scroll-glyph">
-          <ChevronDown size={16} strokeWidth={2} />
-        </span>
-      </span>
-    </span>
+      </div>
+    </div>
   );
 }
