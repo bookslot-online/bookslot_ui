@@ -325,6 +325,7 @@ export type BookslotAdminTranslations = {
   addPricingOption: string;
   removePricingOption: string;
   pricingOptionLabel: string;
+  pricingOptionsHeading: string;
   pricePerHour: string;
   minDuration: string;
   maxDuration: string;
@@ -857,6 +858,7 @@ const adminCs: BookslotAdminTranslations = {
   addPricingOption: "Přidat variantu",
   removePricingOption: "Odebrat variantu",
   pricingOptionLabel: "Varianta",
+  pricingOptionsHeading: "Varianty",
   pricePerHour: "Cena za hodinu",
   minDuration: "Minimální délka",
   maxDuration: "Maximální délka",
@@ -1277,6 +1279,7 @@ const adminEn: BookslotAdminTranslations = {
   addPricingOption: "Add option",
   removePricingOption: "Remove option",
   pricingOptionLabel: "Option",
+  pricingOptionsHeading: "Options",
   pricePerHour: "Price per hour",
   minDuration: "Minimum duration",
   maxDuration: "Maximum duration",
@@ -1697,6 +1700,7 @@ const adminUk: BookslotAdminTranslations = {
   addPricingOption: "Додати варіант",
   removePricingOption: "Прибрати варіант",
   pricingOptionLabel: "Варіант",
+  pricingOptionsHeading: "Варіанти",
   pricePerHour: "Ціна за годину",
   minDuration: "Мінімальна тривалість",
   maxDuration: "Максимальна тривалість",
@@ -2117,6 +2121,7 @@ const adminRu: BookslotAdminTranslations = {
   addPricingOption: "Добавить вариант",
   removePricingOption: "Убрать вариант",
   pricingOptionLabel: "Вариант",
+  pricingOptionsHeading: "Варианты",
   pricePerHour: "Цена за час",
   minDuration: "Минимальная длительность",
   maxDuration: "Максимальная длительность",
@@ -2537,6 +2542,7 @@ const adminDe: BookslotAdminTranslations = {
   addPricingOption: "Variante hinzufügen",
   removePricingOption: "Variante entfernen",
   pricingOptionLabel: "Variante",
+  pricingOptionsHeading: "Varianten",
   pricePerHour: "Preis pro Stunde",
   minDuration: "Mindestdauer",
   maxDuration: "Höchstdauer",
@@ -2957,6 +2963,7 @@ const adminFr: BookslotAdminTranslations = {
   addPricingOption: "Ajouter une option",
   removePricingOption: "Retirer l’option",
   pricingOptionLabel: "Option",
+  pricingOptionsHeading: "Options",
   pricePerHour: "Prix par heure",
   minDuration: "Durée minimale",
   maxDuration: "Durée maximale",
@@ -3774,6 +3781,7 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
       addPricingOption: "Añadir opción",
       removePricingOption: "Quitar opción",
       pricingOptionLabel: "Opción",
+      pricingOptionsHeading: "Opciones",
       pricePerHour: "Precio por hora",
       minDuration: "Duración mínima",
       maxDuration: "Duración máxima",
@@ -3890,6 +3898,7 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
       addPricingOption: "Adicionar opção",
       removePricingOption: "Remover opção",
       pricingOptionLabel: "Opção",
+      pricingOptionsHeading: "Opções",
       pricePerHour: "Preço por hora",
       minDuration: "Duração mínima",
       maxDuration: "Duração máxima",
@@ -4006,6 +4015,7 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
       addPricingOption: "Dodaj wariant",
       removePricingOption: "Usuń wariant",
       pricingOptionLabel: "Wariant",
+      pricingOptionsHeading: "Warianty",
       pricePerHour: "Cena za godzinę",
       minDuration: "Minimalny czas",
       maxDuration: "Maksymalny czas",

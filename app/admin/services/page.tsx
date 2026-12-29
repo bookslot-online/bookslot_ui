@@ -1332,15 +1332,29 @@ export default function AdminServicesPage() {
                       maxLength={200}
                     />
                   </label>
+                  <div className="space-y-3">
+                  <p className="text-sm font-medium tracking-tight">{t.admin.pricingOptionsHeading}</p>
+                  <div
+                    className="hidden items-end gap-3 text-sm text-muted-foreground lg:grid lg:grid-cols-[minmax(0,1.4fr)_7rem_5.5rem_5.5rem_auto]"
+                    aria-hidden
+                  >
+                    <span />
+                    <span>{t.admin.price}</span>
+                    <span>{t.admin.hours}</span>
+                    <span>{t.admin.minutes}</span>
+                    <span className="size-11" />
+                  </div>
                   {pricingOptions.map((row, index) => (
                     <div
                       key={row.id}
                       className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_7rem_5.5rem_5.5rem_auto]"
                     >
                       <label className="min-w-0 text-sm">
-                        {index === 0 ? t.admin.pricingOptionLabel : <span className="sr-only">{t.admin.pricingOptionLabel}</span>}
+                        <span className="sr-only">
+                          {pricingOptionNumberedLabel(t.admin.pricingOptionLabel, index)}
+                        </span>
                         <input
-                          className="field-control mt-2"
+                          className="field-control mt-0 lg:mt-0"
                           value={row.label}
                           placeholder={pricingOptionNumberedLabel(t.admin.pricingOptionLabel, index)}
                           onChange={(e) =>
@@ -1352,9 +1366,9 @@ export default function AdminServicesPage() {
                         />
                       </label>
                       <label className="text-sm">
-                        {index === 0 ? t.admin.price : <span className="sr-only">{t.admin.price}</span>}
+                        <span className="lg:sr-only">{t.admin.price}</span>
                         <input
-                          className="field-control mt-2 tabular-nums"
+                          className="field-control mt-2 tabular-nums lg:mt-0"
                           value={row.price}
                           onChange={(e) =>
                             setPricingOptions((rows) =>
@@ -1365,9 +1379,9 @@ export default function AdminServicesPage() {
                         />
                       </label>
                       <label className="text-sm">
-                        {index === 0 ? t.admin.hours : <span className="sr-only">{t.admin.hours}</span>}
+                        <span className="lg:sr-only">{t.admin.hours}</span>
                         <input
-                          className="field-control mt-2 tabular-nums"
+                          className="field-control mt-2 tabular-nums lg:mt-0"
                           value={row.hours}
                           onChange={(e) =>
                             setPricingOptions((rows) =>
@@ -1378,9 +1392,9 @@ export default function AdminServicesPage() {
                         />
                       </label>
                       <label className="text-sm">
-                        {index === 0 ? t.admin.minutes : <span className="sr-only">{t.admin.minutes}</span>}
+                        <span className="lg:sr-only">{t.admin.minutes}</span>
                         <input
-                          className="field-control mt-2 tabular-nums"
+                          className="field-control mt-2 tabular-nums lg:mt-0"
                           value={row.minutes}
                           onChange={(e) =>
                             setPricingOptions((rows) =>
@@ -1404,6 +1418,7 @@ export default function AdminServicesPage() {
                       )}
                     </div>
                   ))}
+                  </div>
                   <button
                     type="button"
                     className="btn-ghost text-sm"
