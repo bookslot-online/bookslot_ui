@@ -89,7 +89,7 @@ export function ServiceCatalogDetailSizePicker({
       <legend className="text-sm font-medium tracking-tight">{legend}</legend>
       <p className={compact ? "mt-0.5 text-xs leading-snug text-muted-foreground" : "sr-only"}>{hint}</p>
       <div
-        className={`grid grid-cols-3 ${compact ? "mt-2 gap-1.5" : "mt-3 gap-3"}`}
+        className={`grid grid-cols-3 items-stretch ${compact ? "mt-2 gap-2" : "mt-3 gap-3"}`}
         role="radiogroup"
         aria-label={legend}
       >
@@ -104,8 +104,8 @@ export function ServiceCatalogDetailSizePicker({
               disabled={disabled}
               onClick={() => onChange(size)}
               title={hints[size]}
-              className={`flex flex-col text-left transition-colors ${
-                compact ? "gap-1.5 rounded-xl border px-1.5 py-1.5" : "gap-2 rounded-2xl border px-3 py-2.5"
+              className={`flex h-full min-h-0 flex-col transition-colors ${
+                compact ? "rounded-xl border px-2 py-2" : "rounded-2xl border px-3 py-3"
               } ${
                 selected
                   ? "border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_12%,transparent)]"
@@ -113,7 +113,11 @@ export function ServiceCatalogDetailSizePicker({
               }`}
             >
               <PreviewWireframe size={size} compact={compact} />
-              <span className={`font-medium leading-tight tracking-tight ${compact ? "text-xs" : "text-sm"}`}>
+              <span
+                className={`mt-auto w-full pt-2.5 text-center leading-snug tracking-tight ${
+                  compact ? "text-xs" : "text-sm"
+                } ${selected ? "font-semibold text-foreground" : "font-medium text-muted-foreground"}`}
+              >
                 {labels[size]}
               </span>
               <span className="sr-only">{hints[size]}</span>
