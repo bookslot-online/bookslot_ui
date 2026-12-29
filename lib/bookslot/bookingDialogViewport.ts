@@ -45,20 +45,6 @@ export function shouldResetDocumentScroll(_scrollX: number, _scrollY: number): b
   return false;
 }
 
-export function bookingBackgroundScrollLock(scrollY: number): {
-  htmlOverflow: "hidden";
-  bodyPosition: "fixed";
-  bodyTop: string;
-  bodyWidth: "100%";
-} {
-  return {
-    htmlOverflow: "hidden",
-    bodyPosition: "fixed",
-    bodyTop: `-${Math.round(Math.max(0, scrollY))}px`,
-    bodyWidth: "100%",
-  };
-}
-
 export function shouldResetIosZoomAfterKeyboard(bookingDialogOpen: boolean): boolean {
   return !bookingDialogOpen;
 }

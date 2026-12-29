@@ -2,7 +2,6 @@
 
 import { useEffect, type RefObject } from "react";
 import {
-  bookingBackgroundScrollLock,
   bookingDialogViewportFrame,
   isBookingDialogTextField,
 } from "@/lib/bookslot/bookingDialogViewport";
@@ -68,33 +67,12 @@ export function useBookingDialogViewport(
     window.addEventListener("resize", sync);
     window.addEventListener("orientationchange", sync);
 
-    const html = document.documentElement;
-    const body = document.body;
-    const scrollX = window.scrollX;
-    const scrollY = window.scrollY;
-    const lock = bookingBackgroundScrollLock(scrollY);
-    const previous = {
-      htmlOverflow: html.style.overflow,
-      bodyPosition: body.style.position,
-      bodyTop: body.style.top,
-      bodyWidth: body.style.width,
-    };
-    html.style.overflow = lock.htmlOverflow;
-    body.style.position = lock.bodyPosition;
-    body.style.top = lock.bodyTop;
-    body.style.width = lock.bodyWidth;
-
     return () => {
       if (frame) window.cancelAnimationFrame(frame);
       dialog.removeEventListener("focusin", sync);
       dialog.removeEventListener("focusout", onFocusOut);
       window.removeEventListener("resize", sync);
       window.removeEventListener("orientationchange", sync);
-      html.style.overflow = previous.htmlOverflow;
-      body.style.position = previous.bodyPosition;
-      body.style.top = previous.bodyTop;
-      body.style.width = previous.bodyWidth;
-      window.scrollTo(scrollX, scrollY);
       delete dialog.dataset.vv;
       clearLayoutViewport(dialog);
     };

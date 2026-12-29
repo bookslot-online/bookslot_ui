@@ -21,6 +21,11 @@ export function previousQueuedVideoIndex(paths: string[], current: number): numb
   return queuedVideoIndex(paths, current, -1);
 }
 
+/** Lone clips loop; a queue of slides plays each video once, then advances. */
+export function serviceCarouselVideoLoops(slideCount: number): boolean {
+  return slideCount < 2;
+}
+
 export function warmedVideoIndexes(paths: string[], current: number): number[] {
   const next = nextQueuedVideoIndex(paths, current);
   const previous = previousQueuedVideoIndex(paths, current);

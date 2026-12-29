@@ -9,7 +9,7 @@ import { BookslotImage } from "@/components/public/BookslotImage";
 import { isHeroVideo } from "@/lib/bookslot/assetUrl";
 import type { UiCopy } from "@/lib/i18n/ui-strings";
 import { type ServiceResultPhotoLayout } from "@/lib/bookslot/serviceResultPhotoLayout";
-import { warmedVideoIndexes } from "@/lib/bookslot/serviceCarouselQueue";
+import { serviceCarouselVideoLoops, warmedVideoIndexes } from "@/lib/bookslot/serviceCarouselQueue";
 
 const IMAGE_MS = 6500;
 
@@ -40,6 +40,10 @@ export function ServicePhotoCarousel({
     },
     [count],
   );
+  const videoLoops = serviceCarouselVideoLoops(count);
+  const onVideoEnded = useCallback(() => {
+    if (!videoLoops) go(1);
+  }, [go, videoLoops]);
 
   useEffect(() => {
     setMounted(true);
@@ -121,6 +125,8 @@ export function ServicePhotoCarousel({
               sizes="(max-width: 768px) 100vw, 70vw"
               autoPlay={i === current}
               warm={warming.has(i)}
+              loop={videoLoops}
+              onEnded={i === current ? onVideoEnded : undefined}
             />
           </div>
         ))}
@@ -209,6 +215,8 @@ export function ServicePhotoCarousel({
                         className="absolute inset-0 size-full object-contain"
                         autoPlay={i === current}
                         warm={warming.has(i)}
+                        loop={videoLoops}
+                        onEnded={i === current ? onVideoEnded : undefined}
                       />
                     ) : (
                       <BookslotImage

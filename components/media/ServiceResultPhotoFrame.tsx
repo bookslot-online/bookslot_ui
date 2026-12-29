@@ -18,6 +18,8 @@ export function ServiceResultPhotoFrame({
   className,
   autoPlay = false,
   warm = false,
+  loop = true,
+  onEnded,
 }: {
   src: string;
   layout?: ServiceResultPhotoLayout | null;
@@ -27,6 +29,8 @@ export function ServiceResultPhotoFrame({
   className?: string;
   autoPlay?: boolean;
   warm?: boolean;
+  loop?: boolean;
+  onEnded?: () => void;
 }) {
   const normalized = sanitizeServiceResultPhotoLayout(layout);
   const coverClass = heroCoverClass(normalized.focusX, normalized.focusY, normalized.scale);
@@ -42,7 +46,9 @@ export function ServiceResultPhotoFrame({
             className={`absolute inset-0 size-full object-cover ${coverClass}`}
             autoPlay={autoPlay}
             warm={warm}
+            loop={loop}
             onLoad={onLoad}
+            onEnded={onEnded}
           />
         ) : isBlob ? (
           // eslint-disable-next-line @next/next/no-img-element

@@ -257,6 +257,24 @@ describe("bindMutedHeroVideoAutoplay retries", () => {
     expect(video.play).toHaveBeenCalled();
   });
 
+  it("does not restart a non-looping clip after it ends", () => {
+    const video = mockVideo({
+      paused: false,
+      ended: false,
+      readyState: 2,
+      currentTime: 5,
+      loop: false,
+    });
+    bindMutedHeroVideoAutoplay(video, true);
+    video.play.mockClear();
+    video.ended = true;
+    video.paused = true;
+    video.currentTime = 12;
+    video.emit("ended");
+    expect(video.currentTime).toBe(12);
+    expect(video.play).not.toHaveBeenCalled();
+  });
+
   it("rewinds when ended fires while still bound to play", () => {
     const video = mockVideo({
       paused: false,

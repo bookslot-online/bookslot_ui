@@ -19,6 +19,7 @@ export function primeMutedHeroVideo(video: HTMLVideoElement): void {
 }
 
 function rewindIfFinished(video: HTMLVideoElement): void {
+  if (!video.loop) return;
   const duration = Number(video.duration);
   const atEnd =
     video.ended || (Number.isFinite(duration) && duration > 0 && video.currentTime >= duration - 0.05);
@@ -59,6 +60,7 @@ export function bindMutedHeroVideoAutoplay(video: HTMLVideoElement, shouldPlay: 
 
   const attempt = () => {
     if (disposed) return;
+    if (video.ended && !video.loop) return;
     if (isHeroVideoPlaying(video)) return;
     playMuted(video);
   };
@@ -178,6 +180,11 @@ export function bindServiceResultVideo(video: HTMLVideoElement, mode: ServiceRes
   if (play) {
     primeMutedHeroVideo(video);
     video.preload = "auto";
+    try {
+      video.currentTime = 0;
+    } catch {
+      /* seek before metadata */
+    }
     return bindMutedHeroVideoAutoplay(video, true);
   }
 
