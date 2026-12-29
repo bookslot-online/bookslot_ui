@@ -15,19 +15,25 @@ type SizeCopy = {
 
 function PreviewWireframe({ size, compact }: { size: ServiceCatalogDetailSize; compact?: boolean }) {
   const copyLines = size === "compact" ? 2 : size === "spacious" ? 4 : 3;
-  const photoClass =
+  const frameClass =
     size === "compact"
-      ? "min-h-[1.35rem]"
+      ? compact
+        ? "min-h-[3.75rem]"
+        : "min-h-[4.25rem]"
       : size === "spacious"
-        ? "min-h-[2.35rem]"
-        : "min-h-[1.85rem]";
+        ? compact
+          ? "min-h-[5.25rem]"
+          : "min-h-[5.75rem]"
+        : compact
+          ? "min-h-[4.5rem]"
+          : "min-h-[5rem]";
   return (
     <div
-      className={`pointer-events-none flex w-full gap-1 rounded-md border border-[var(--surface-border)] bg-[color-mix(in_srgb,var(--background)_70%,var(--surface))] p-1 ${compact ? "min-h-[2.75rem]" : "h-9"}`}
+      className={`pointer-events-none flex w-full gap-1.5 rounded-md border border-[var(--surface-border)] bg-[color-mix(in_srgb,var(--background)_70%,var(--surface))] p-1.5 ${frameClass}`}
       aria-hidden
     >
       <div
-        className={`w-[42%] shrink-0 self-stretch rounded-sm bg-[color-mix(in_srgb,var(--accent)_28%,var(--background))] ${photoClass}`}
+        className="w-[44%] shrink-0 self-stretch rounded-sm bg-[color-mix(in_srgb,var(--accent)_28%,var(--background))]"
       />
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 px-0.5">
         <div className="h-1.5 w-3/5 rounded-full bg-[color-mix(in_srgb,var(--foreground)_22%,transparent)]" />
@@ -76,7 +82,7 @@ export function ServiceCatalogDetailSizePicker({
       <legend className="text-sm font-medium tracking-tight">{legend}</legend>
       <p className={compact ? "mt-0.5 text-xs leading-snug text-muted-foreground" : "sr-only"}>{hint}</p>
       <div
-        className={`grid grid-cols-3 gap-2 ${compact ? "mt-2" : "mt-3 gap-3"}`}
+        className={`grid grid-cols-3 ${compact ? "mt-2 gap-1.5" : "mt-3 gap-3"}`}
         role="radiogroup"
         aria-label={legend}
       >
@@ -92,7 +98,7 @@ export function ServiceCatalogDetailSizePicker({
               onClick={() => onChange(size)}
               title={hints[size]}
               className={`flex flex-col text-left transition-colors ${
-                compact ? "gap-1.5 rounded-xl border px-2 py-2" : "gap-2 rounded-2xl border px-3 py-2.5"
+                compact ? "gap-1.5 rounded-xl border px-1.5 py-1.5" : "gap-2 rounded-2xl border px-3 py-2.5"
               } ${
                 selected
                   ? "border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_12%,transparent)]"
