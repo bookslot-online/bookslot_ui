@@ -382,6 +382,8 @@ export type BookslotAdminTranslations = {
   integrationsGoogleConnect: string;
   integrationsGoogleConnected: string;
   integrationsGoogleDisconnect: string;
+  integrationsGoogleDisconnectTitle: string;
+  integrationsGoogleDisconnectBody: string;
   integrationsCaldavTitle: string;
   integrationsCaldavBlurb: string;
   integrationsCaldavServer: string;
@@ -389,6 +391,9 @@ export type BookslotAdminTranslations = {
   integrationsCaldavPassword: string;
   integrationsCaldavGenerate: string;
   integrationsCaldavRotate: string;
+  integrationsCaldavDisconnect: string;
+  integrationsCaldavDisconnectTitle: string;
+  integrationsCaldavDisconnectBody: string;
   integrationsCaldavPasswordOnce: string;
   integrationsCaldavSetupPrompt: string;
   integrationsCaldavApple: string;
@@ -919,6 +924,9 @@ const adminCs: BookslotAdminTranslations = {
   integrationsGoogleConnect: "Připojit Google Kalendář",
   integrationsGoogleConnected: "Připojeno jako {email}",
   integrationsGoogleDisconnect: "Odpojit",
+  integrationsGoogleDisconnectTitle: "Odpojit Google Kalendář?",
+  integrationsGoogleDisconnectBody:
+    "Kalendář Bookslot v Google se stane archivem. Časy obsazené z Google se v Bookslotu uvolní. Návštěvy klientů zůstanou. Později ho můžete znovu připojit.",
   integrationsCaldavTitle: "CalDAV",
   integrationsCaldavBlurb: "Apple a další aplikace CalDAV.",
   integrationsCaldavServer: "Server",
@@ -926,6 +934,10 @@ const adminCs: BookslotAdminTranslations = {
   integrationsCaldavPassword: "Heslo",
   integrationsCaldavGenerate: "Vygenerovat heslo",
   integrationsCaldavRotate: "Obnovit heslo",
+  integrationsCaldavDisconnect: "Odpojit",
+  integrationsCaldavDisconnectTitle: "Odpojit CalDAV?",
+  integrationsCaldavDisconnectBody:
+    "Časy obsazené z tohoto kalendáře se v Bookslotu uvolní. Návštěvy klientů zůstanou. Účet v telefonu odstraňte sami — Bookslot to udělat neumí.",
   integrationsCaldavPasswordOnce: "Heslo si teď zkopírujte. Znovu se nezobrazí.",
   integrationsCaldavSetupPrompt: "Vyberte telefon — potom uvidíte kroky.",
   integrationsCaldavApple: "Apple",
@@ -1340,6 +1352,9 @@ const adminEn: BookslotAdminTranslations = {
   integrationsGoogleConnect: "Connect Google Calendar",
   integrationsGoogleConnected: "Connected as {email}",
   integrationsGoogleDisconnect: "Disconnect",
+  integrationsGoogleDisconnectTitle: "Disconnect Google Calendar?",
+  integrationsGoogleDisconnectBody:
+    "The Bookslot calendar in Google becomes an archive. Busy times copied from Google will be freed in Bookslot. Client visits stay. You can connect again later.",
   integrationsCaldavTitle: "CalDAV",
   integrationsCaldavBlurb: "Apple and other CalDAV apps.",
   integrationsCaldavServer: "Server",
@@ -1347,6 +1362,10 @@ const adminEn: BookslotAdminTranslations = {
   integrationsCaldavPassword: "Password",
   integrationsCaldavGenerate: "Generate password",
   integrationsCaldavRotate: "Rotate password",
+  integrationsCaldavDisconnect: "Disconnect",
+  integrationsCaldavDisconnectTitle: "Disconnect CalDAV?",
+  integrationsCaldavDisconnectBody:
+    "Busy times from this calendar will be freed in Bookslot. Client visits stay. Remove the account on the phone yourself — Bookslot cannot do that.",
   integrationsCaldavPasswordOnce: "Copy this password now. It will not be shown again.",
   integrationsCaldavSetupPrompt: "Choose your phone — then the steps appear.",
   integrationsCaldavApple: "Apple",
@@ -1761,6 +1780,9 @@ const adminUk: BookslotAdminTranslations = {
   integrationsGoogleConnect: "Підключити Google Календар",
   integrationsGoogleConnected: "Підключено як {email}",
   integrationsGoogleDisconnect: "Відключити",
+  integrationsGoogleDisconnectTitle: "Відключити Google Календар?",
+  integrationsGoogleDisconnectBody:
+    "Календар Bookslot у Google стане архівом. Зайнятість з Google в Bookslot зникне. Візити клієнтів залишаться. Пізніше можна підключити знову.",
   integrationsCaldavTitle: "CalDAV",
   integrationsCaldavBlurb: "Apple та інші програми CalDAV.",
   integrationsCaldavServer: "Сервер",
@@ -1768,6 +1790,10 @@ const adminUk: BookslotAdminTranslations = {
   integrationsCaldavPassword: "Пароль",
   integrationsCaldavGenerate: "Згенерувати пароль",
   integrationsCaldavRotate: "Оновити пароль",
+  integrationsCaldavDisconnect: "Відключити",
+  integrationsCaldavDisconnectTitle: "Відключити CalDAV?",
+  integrationsCaldavDisconnectBody:
+    "Зайнятість з цього календаря в Bookslot зникне. Візити клієнтів залишаться. Обліковий запис на телефоні треба прибрати самостійно — Bookslot цього не зробить.",
   integrationsCaldavPasswordOnce: "Скопіюйте цей пароль зараз. Його більше не буде показано.",
   integrationsCaldavSetupPrompt: "Оберіть телефон — тоді з’являться кроки.",
   integrationsCaldavApple: "Apple",
@@ -2181,6 +2207,9 @@ const adminRu: BookslotAdminTranslations = {
   integrationsGoogleBlurb: "Синхронизируйте Bookslot с аккаунтом Google.",
   integrationsGoogleConnect: "Подключить Google Календарь",
   integrationsGoogleDisconnect: "Отключить",
+  integrationsGoogleDisconnectTitle: "Отключить Google Календарь?",
+  integrationsGoogleDisconnectBody:
+    "Календарь Bookslot в Google станет архивом. Занятость из Google в Bookslot исчезнет. Визиты клиентов останутся. Позже можно подключить снова.",
   integrationsGoogleConnected: "Подключено как {email}",
   integrationsCaldavTitle: "CalDAV",
   integrationsCaldavBlurb: "Apple и другие приложения CalDAV.",
@@ -2189,6 +2218,10 @@ const adminRu: BookslotAdminTranslations = {
   integrationsCaldavPassword: "Пароль",
   integrationsCaldavGenerate: "Создать пароль",
   integrationsCaldavRotate: "Сменить пароль",
+  integrationsCaldavDisconnect: "Отключить",
+  integrationsCaldavDisconnectTitle: "Отключить CalDAV?",
+  integrationsCaldavDisconnectBody:
+    "Занятость из этого календаря в Bookslot исчезнет. Визиты клиентов останутся. Учётную запись на телефоне удалите сами — Bookslot этого не сделает.",
   integrationsCaldavPasswordOnce: "Скопируйте этот пароль сейчас. Он больше не будет показан.",
   integrationsCaldavSetupPrompt: "Выберите телефон — затем появятся шаги.",
   integrationsCaldavApple: "Apple",
@@ -2603,6 +2636,9 @@ const adminDe: BookslotAdminTranslations = {
   integrationsGoogleConnect: "Google Kalender verbinden",
   integrationsGoogleConnected: "Verbunden als {email}",
   integrationsGoogleDisconnect: "Trennen",
+  integrationsGoogleDisconnectTitle: "Google Kalender trennen?",
+  integrationsGoogleDisconnectBody:
+    "Der Bookslot-Kalender in Google wird zum Archiv. Aus Google kopierte Belegt-Zeiten werden in Bookslot frei. Kundenbesuche bleiben. Später können Sie wieder verbinden.",
   integrationsCaldavTitle: "CalDAV",
   integrationsCaldavBlurb: "Apple und andere CalDAV-Apps.",
   integrationsCaldavServer: "Server",
@@ -2610,6 +2646,10 @@ const adminDe: BookslotAdminTranslations = {
   integrationsCaldavPassword: "Passwort",
   integrationsCaldavGenerate: "Passwort erzeugen",
   integrationsCaldavRotate: "Passwort erneuern",
+  integrationsCaldavDisconnect: "Trennen",
+  integrationsCaldavDisconnectTitle: "CalDAV trennen?",
+  integrationsCaldavDisconnectBody:
+    "Belegt-Zeiten aus diesem Kalender werden in Bookslot frei. Kundenbesuche bleiben. Das Konto am Telefon müssen Sie selbst entfernen — Bookslot kann das nicht.",
   integrationsCaldavPasswordOnce: "Kopieren Sie dieses Passwort jetzt. Es wird nicht erneut angezeigt.",
   integrationsCaldavSetupPrompt: "Wählen Sie das Telefon — danach erscheinen die Schritte.",
   integrationsCaldavApple: "Apple",
@@ -3024,6 +3064,9 @@ const adminFr: BookslotAdminTranslations = {
   integrationsGoogleConnect: "Connecter Google Agenda",
   integrationsGoogleConnected: "Connecté en tant que {email}",
   integrationsGoogleDisconnect: "Déconnecter",
+  integrationsGoogleDisconnectTitle: "Déconnecter Google Agenda ?",
+  integrationsGoogleDisconnectBody:
+    "L’agenda Bookslot dans Google devient une archive. Les créneaux occupés copiés depuis Google seront libérés dans Bookslot. Les visites clients restent. Vous pourrez reconnecter plus tard.",
   integrationsCaldavTitle: "CalDAV",
   integrationsCaldavBlurb: "Apple et autres apps CalDAV.",
   integrationsCaldavServer: "Serveur",
@@ -3031,6 +3074,10 @@ const adminFr: BookslotAdminTranslations = {
   integrationsCaldavPassword: "Mot de passe",
   integrationsCaldavGenerate: "Générer un mot de passe",
   integrationsCaldavRotate: "Régénérer le mot de passe",
+  integrationsCaldavDisconnect: "Déconnecter",
+  integrationsCaldavDisconnectTitle: "Déconnecter CalDAV ?",
+  integrationsCaldavDisconnectBody:
+    "Les créneaux occupés de cet agenda seront libérés dans Bookslot. Les visites clients restent. Supprimez le compte sur le téléphone vous-même — Bookslot ne peut pas le faire.",
   integrationsCaldavPasswordOnce: "Copiez ce mot de passe maintenant. Il ne sera plus affiché.",
   integrationsCaldavSetupPrompt: "Choisissez le téléphone — les étapes s’affichent ensuite.",
   integrationsCaldavApple: "Apple",
@@ -3743,6 +3790,9 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
       integrationsGoogleConnect: "Conectar Google Calendar",
       integrationsGoogleConnected: "Conectado como {email}",
       integrationsGoogleDisconnect: "Desconectar",
+      integrationsGoogleDisconnectTitle: "¿Desconectar Google Calendar?",
+      integrationsGoogleDisconnectBody:
+        "El calendario Bookslot en Google pasará a archivo. Los huecos ocupados copiados de Google se liberarán en Bookslot. Las visitas de clientes se quedan. Puedes volver a conectar más tarde.",
       integrationsCaldavTitle: "CalDAV",
       integrationsCaldavBlurb: "Apple y otras apps CalDAV.",
       integrationsCaldavServer: "Servidor",
@@ -3750,6 +3800,10 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
       integrationsCaldavPassword: "Contraseña",
       integrationsCaldavGenerate: "Generar contraseña",
       integrationsCaldavRotate: "Rotar contraseña",
+      integrationsCaldavDisconnect: "Desconectar",
+      integrationsCaldavDisconnectTitle: "¿Desconectar CalDAV?",
+      integrationsCaldavDisconnectBody:
+        "Los huecos ocupados de este calendario se liberarán en Bookslot. Las visitas de clientes se quedan. Quita la cuenta en el teléfono tú — Bookslot no puede hacerlo.",
       integrationsCaldavPasswordOnce: "Copia esta contraseña ahora. No se volverá a mostrar.",
       integrationsCaldavSetupPrompt: "Elige el teléfono: entonces verás los pasos.",
       integrationsCaldavApple: "Apple",
@@ -3860,6 +3914,9 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
       integrationsGoogleConnect: "Conectar o Google Agenda",
       integrationsGoogleConnected: "Conectado como {email}",
       integrationsGoogleDisconnect: "Desconectar",
+      integrationsGoogleDisconnectTitle: "Desconectar o Google Agenda?",
+      integrationsGoogleDisconnectBody:
+        "O calendário Bookslot no Google vira arquivo. Horários ocupados copiados do Google serão liberados no Bookslot. As visitas dos clientes ficam. Você pode conectar de novo depois.",
       integrationsCaldavTitle: "CalDAV",
       integrationsCaldavBlurb: "Apple e outros apps CalDAV.",
       integrationsCaldavServer: "Servidor",
@@ -3867,6 +3924,10 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
       integrationsCaldavPassword: "Senha",
       integrationsCaldavGenerate: "Gerar senha",
       integrationsCaldavRotate: "Rotacionar senha",
+      integrationsCaldavDisconnect: "Desconectar",
+      integrationsCaldavDisconnectTitle: "Desconectar CalDAV?",
+      integrationsCaldavDisconnectBody:
+        "Horários ocupados deste calendário serão liberados no Bookslot. As visitas dos clientes ficam. Remova a conta no telefone você mesmo — o Bookslot não consegue.",
       integrationsCaldavPasswordOnce: "Copie esta senha agora. Ela não será mostrada de novo.",
       integrationsCaldavSetupPrompt: "Escolha o telefone — depois os passos aparecem.",
       integrationsCaldavApple: "Apple",
@@ -3977,6 +4038,9 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
       integrationsGoogleConnect: "Połącz Kalendarz Google",
       integrationsGoogleConnected: "Połączono jako {email}",
       integrationsGoogleDisconnect: "Odłącz",
+      integrationsGoogleDisconnectTitle: "Odłączyć Kalendarz Google?",
+      integrationsGoogleDisconnectBody:
+        "Kalendarz Bookslot w Google stanie się archiwum. Zajęte sloty skopiowane z Google zwolnią się w Bookslot. Wizyty klientów zostaną. Później można połączyć ponownie.",
       integrationsCaldavTitle: "CalDAV",
       integrationsCaldavBlurb: "Apple i inne aplikacje CalDAV.",
       integrationsCaldavServer: "Serwer",
@@ -3984,6 +4048,10 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
       integrationsCaldavPassword: "Hasło",
       integrationsCaldavGenerate: "Wygeneruj hasło",
       integrationsCaldavRotate: "Zmień hasło",
+      integrationsCaldavDisconnect: "Odłącz",
+      integrationsCaldavDisconnectTitle: "Odłączyć CalDAV?",
+      integrationsCaldavDisconnectBody:
+        "Zajęte sloty z tego kalendarza zwolnią się w Bookslot. Wizyty klientów zostaną. Konto w telefonie usuń samodzielnie — Bookslot tego nie zrobi.",
       integrationsCaldavPasswordOnce: "Skopiuj to hasło teraz. Nie zostanie pokazane ponownie.",
       integrationsCaldavSetupPrompt: "Wybierz telefon — wtedy pojawią się kroki.",
       integrationsCaldavApple: "Apple",

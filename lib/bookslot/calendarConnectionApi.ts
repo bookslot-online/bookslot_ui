@@ -86,3 +86,10 @@ export async function disconnectGoogleCalendar(workspaceId: string): Promise<voi
     body: JSON.stringify({ workspaceId }),
   });
 }
+
+export async function disconnectCaldav(workspaceId: string): Promise<CalendarConnectionDto> {
+  return fetchJSON<CalendarConnectionDto>(`${API_BASE}/api/v1/bookslot/admin/calendar/caldav/disconnect`, {
+    method: "POST",
+    body: JSON.stringify({ workspaceId }),
+  });
+}

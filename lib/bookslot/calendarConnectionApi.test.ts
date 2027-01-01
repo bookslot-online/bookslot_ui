@@ -5,6 +5,7 @@ vi.mock("@/lib/api", () => ({ fetchJSON }));
 
 import {
   calendarIntegrationConnected,
+  disconnectCaldav,
   disconnectGoogleCalendar,
   fetchCalendarConnection,
   googleBannerFromQuery,
@@ -130,6 +131,22 @@ describe("syncCalendarConnection", () => {
     const dto = await syncCalendarConnection("ws");
     expect(dto.googleStatus).toBe("connected");
     expect(String(fetchJSON.mock.calls[0][0])).toContain("/api/v1/bookslot/admin/calendar/sync");
+    expect(fetchJSON.mock.calls[0][1]).toEqual({
+      method: "POST",
+      body: JSON.stringify({ workspaceId: "ws" }),
+    });
+  });
+});
+
+describe("disconnectCaldav", () => {
+  beforeEach(() => {
+    fetchJSON.mockReset();
+    fetchJSON.mockResolvedValue({ ...connection, caldavConfigured: false });
+  });
+
+  it("posts workspaceId to caldav disconnect", async () => {
+    await disconnectCaldav("ws");
+    expect(String(fetchJSON.mock.calls[0][0])).toContain("/api/v1/bookslot/admin/calendar/caldav/disconnect");
     expect(fetchJSON.mock.calls[0][1]).toEqual({
       method: "POST",
       body: JSON.stringify({ workspaceId: "ws" }),

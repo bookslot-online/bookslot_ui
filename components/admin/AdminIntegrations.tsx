@@ -5,8 +5,10 @@ import { Check, ChevronDown, Copy } from "lucide-react";
 import { isAuthRedirectError } from "@/lib/api";
 import { currentAdminWorkspaceId, subscribeSessionUser } from "@/lib/auth/currentWorkspace";
 import { CalendarSyncButton } from "@/components/admin/CalendarSyncButton";
+import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import {
   calendarIntegrationConnected,
+  disconnectCaldav,
   disconnectGoogleCalendar,
   fetchCalendarConnection,
   googleBannerFromQuery,
@@ -33,6 +35,8 @@ export function AdminIntegrations() {
   const [googleBanner, setGoogleBanner] = useState<"connected" | "error" | null>(null);
   const [openCard, setOpenCard] = useState<CardId | null>(null);
   const [caldavPlatform, setCaldavPlatform] = useState<CaldavPlatform | null>(null);
+  const [confirmGoogleDisconnect, setConfirmGoogleDisconnect] = useState(false);
+  const [confirmCaldavDisconnect, setConfirmCaldavDisconnect] = useState(false);
 
   const loadConnection = useCallback(async () => {
     if (!workspaceId) {
@@ -85,10 +89,28 @@ export function AdminIntegrations() {
     setError(null);
     try {
       await disconnectGoogleCalendar(workspaceId);
+      setConfirmGoogleDisconnect(false);
       await loadConnection();
     } catch (e: unknown) {
       if (isAuthRedirectError(e)) return;
       setError(e instanceof Error && e.message ? e.message : t.admin.integrationsGoogleError);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onDisconnectCaldav() {
+    if (!workspaceId) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const dto = await disconnectCaldav(workspaceId);
+      setConnection(dto);
+      setConfirmCaldavDisconnect(false);
+      setPassword(null);
+    } catch (e: unknown) {
+      if (isAuthRedirectError(e)) return;
+      setError(e instanceof Error && e.message ? e.message : t.common.loading);
     } finally {
       setBusy(false);
     }
@@ -155,7 +177,7 @@ export function AdminIntegrations() {
               type="button"
               className="btn-outline-danger min-h-11 w-full sm:w-auto"
               disabled={busy}
-              onClick={() => void onDisconnectGoogle()}
+              onClick={() => setConfirmGoogleDisconnect(true)}
             >
               {t.admin.integrationsGoogleDisconnect}
             </button>
@@ -204,14 +226,26 @@ export function AdminIntegrations() {
               <p className="text-sm leading-relaxed text-muted-foreground">{t.admin.integrationsCaldavPasswordOnce}</p>
             </div>
           ) : null}
-          <button
-            type="button"
-            className="btn-primary min-h-11 w-full sm:w-auto"
-            disabled={busy || !workspaceId}
-            onClick={() => void onIssueCaldav()}
-          >
-            {caldavConfigured ? t.admin.integrationsCaldavRotate : t.admin.integrationsCaldavGenerate}
-          </button>
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+            <button
+              type="button"
+              className="btn-primary min-h-11 w-full sm:w-auto"
+              disabled={busy || !workspaceId}
+              onClick={() => void onIssueCaldav()}
+            >
+              {caldavConfigured ? t.admin.integrationsCaldavRotate : t.admin.integrationsCaldavGenerate}
+            </button>
+            {caldavConfigured ? (
+              <button
+                type="button"
+                className="btn-outline-danger min-h-11 w-full sm:w-auto"
+                disabled={busy}
+                onClick={() => setConfirmCaldavDisconnect(true)}
+              >
+                {t.admin.integrationsCaldavDisconnect}
+              </button>
+            ) : null}
+          </div>
           <CaldavSetupGuide
             prompt={t.admin.integrationsCaldavSetupPrompt}
             appleLabel={t.admin.integrationsCaldavApple}
@@ -233,6 +267,31 @@ export function AdminIntegrations() {
       {calendarIntegrationConnected(connection) ? (
         <CalendarSyncButton workspaceId={workspaceId} visible onSynced={() => loadConnection()} />
       ) : null}
+
+      <ConfirmDialog
+        open={confirmGoogleDisconnect}
+        title={t.admin.integrationsGoogleDisconnectTitle}
+        body={t.admin.integrationsGoogleDisconnectBody}
+        confirmLabel={t.admin.integrationsGoogleDisconnect}
+        cancelLabel={t.common.cancel}
+        pending={busy}
+        onConfirm={() => void onDisconnectGoogle()}
+        onCancel={() => {
+          if (!busy) setConfirmGoogleDisconnect(false);
+        }}
+      />
+      <ConfirmDialog
+        open={confirmCaldavDisconnect}
+        title={t.admin.integrationsCaldavDisconnectTitle}
+        body={t.admin.integrationsCaldavDisconnectBody}
+        confirmLabel={t.admin.integrationsCaldavDisconnect}
+        cancelLabel={t.common.cancel}
+        pending={busy}
+        onConfirm={() => void onDisconnectCaldav()}
+        onCancel={() => {
+          if (!busy) setConfirmCaldavDisconnect(false);
+        }}
+      />
     </div>
   );
 }
