@@ -10,6 +10,7 @@ export type PhoneSetupCopy = {
   pickBody: string;
   pickIphone: string;
   pickAndroid: string;
+  alreadyInstalledHint: string;
   switchToIphone: string;
   switchToAndroid: string;
   wrongIosTitle: string;
@@ -68,6 +69,8 @@ const en: PhoneSetupCopy = {
   pickBody: "We will only show the steps for that phone.",
   pickIphone: "iPhone",
   pickAndroid: "Android",
+  alreadyInstalledHint:
+    "Bookslot is already on this phone as an app. You can still read the steps, or follow them on another phone.",
   switchToIphone: "I have an iPhone",
   switchToAndroid: "I have Android",
   wrongIosTitle: "This is not Safari",
@@ -126,6 +129,8 @@ const uk: PhoneSetupCopy = {
   pickBody: "Покажемо лише кроки для цього телефону.",
   pickIphone: "iPhone",
   pickAndroid: "Android",
+  alreadyInstalledHint:
+    "На цьому телефоні Bookslot уже стоїть як додаток. Кроки нижче можна переглянути, або пройти їх на іншому телефоні.",
   switchToIphone: "В мене iPhone",
   switchToAndroid: "В мене Android",
   wrongIosTitle: "Це не Safari",
@@ -184,6 +189,8 @@ const ru: PhoneSetupCopy = {
   pickBody: "Покажем только шаги для этого телефона.",
   pickIphone: "iPhone",
   pickAndroid: "Android",
+  alreadyInstalledHint:
+    "На этом телефоне Bookslot уже установлен как приложение. Шаги ниже можно посмотреть или пройти на другом телефоне.",
   switchToIphone: "У меня iPhone",
   switchToAndroid: "У меня Android",
   wrongIosTitle: "Это не Safari",
@@ -242,6 +249,8 @@ const de: PhoneSetupCopy = {
   pickBody: "Wir zeigen nur die Schritte für dieses Handy.",
   pickIphone: "iPhone",
   pickAndroid: "Android",
+  alreadyInstalledHint:
+    "Bookslot ist auf diesem Handy schon als App. Die Schritte unten kannst du trotzdem lesen oder auf einem anderen Handy machen.",
   switchToIphone: "Ich habe ein iPhone",
   switchToAndroid: "Ich habe Android",
   wrongIosTitle: "Das ist nicht Safari",
@@ -300,6 +309,8 @@ const fr: PhoneSetupCopy = {
   pickBody: "On montrera seulement les étapes pour ce téléphone.",
   pickIphone: "iPhone",
   pickAndroid: "Android",
+  alreadyInstalledHint:
+    "Bookslot est déjà installé comme app sur ce téléphone. Tu peux quand même lire les étapes ci-dessous, ou les faire sur un autre téléphone.",
   switchToIphone: "J’ai un iPhone",
   switchToAndroid: "J’ai un Android",
   wrongIosTitle: "Ce n’est pas Safari",
@@ -358,6 +369,8 @@ const es: PhoneSetupCopy = {
   pickBody: "Solo mostraremos los pasos de ese teléfono.",
   pickIphone: "iPhone",
   pickAndroid: "Android",
+  alreadyInstalledHint:
+    "Bookslot ya está en este teléfono como app. Puedes leer los pasos de abajo o seguirlos en otro teléfono.",
   switchToIphone: "Tengo un iPhone",
   switchToAndroid: "Tengo Android",
   wrongIosTitle: "Esto no es Safari",
@@ -416,6 +429,8 @@ const ptBR: PhoneSetupCopy = {
   pickBody: "Vamos mostrar só os passos desse celular.",
   pickIphone: "iPhone",
   pickAndroid: "Android",
+  alreadyInstalledHint:
+    "O Bookslot já está neste celular como app. Você pode ler os passos abaixo ou seguir no outro celular.",
   switchToIphone: "Tenho um iPhone",
   switchToAndroid: "Tenho Android",
   wrongIosTitle: "Isto não é o Safari",
@@ -474,6 +489,8 @@ const cs: PhoneSetupCopy = {
   pickBody: "Ukážeme jen kroky pro ten telefon.",
   pickIphone: "iPhone",
   pickAndroid: "Android",
+  alreadyInstalledHint:
+    "Bookslot už na tomhle telefonu jako appka je. Kroky níž si můžeš projít, nebo je udělat na jiném telefonu.",
   switchToIphone: "Mám iPhone",
   switchToAndroid: "Mám Android",
   wrongIosTitle: "Tohle není Safari",
@@ -532,6 +549,8 @@ const pl: PhoneSetupCopy = {
   pickBody: "Pokażemy tylko kroki dla tego telefonu.",
   pickIphone: "iPhone",
   pickAndroid: "Android",
+  alreadyInstalledHint:
+    "Bookslot jest już na tym telefonie jako aplikacja. Poniższe kroki możesz obejrzeć albo wykonać na innym telefonie.",
   switchToIphone: "Mam iPhone",
   switchToAndroid: "Mam Androida",
   wrongIosTitle: "To nie jest Safari",

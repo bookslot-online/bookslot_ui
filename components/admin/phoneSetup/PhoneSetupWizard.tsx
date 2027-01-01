@@ -9,7 +9,7 @@ import { currentAdminWorkspaceId } from "@/lib/auth/currentWorkspace";
 import {
   defaultPhoneSetupPlatform,
   initialPhoneSetupView,
-  isPhoneSetupComplete,
+  isPhoneSetupStandaloneSurface,
   phoneSetupAllowKind,
   phoneSetupDonePath,
   phoneSetupExitPath,
@@ -47,29 +47,17 @@ function currentPermission(): PushPermissionState {
 
 function resolveView(input: {
   surface: ReturnType<typeof phoneSetupSurface>;
-  permission: PushPermissionState;
   platformOverride: PhoneSetupPlatform | null;
   stepIndex: number | null;
-  standalone: boolean;
 }): PhoneSetupView {
-  const setupComplete = isPhoneSetupComplete({
-    standalone: input.standalone,
-    permission: input.permission,
-  });
   const initial = initialPhoneSetupView({
     surface: input.surface,
     platformOverride: input.platformOverride,
-    setupComplete,
-    permission: input.permission,
   });
   const platform =
     input.platformOverride ??
     (initial.kind === "step" ? initial.platform : defaultPhoneSetupPlatform(input.surface));
-  if (setupComplete || input.stepIndex == null || !platform) return initial;
-  if (initial.kind === "step" && initial.step === "allow") {
-    if (input.stepIndex >= initial.total) return { kind: "done" };
-    return { kind: "step", platform, step: "allow", index: 0, total: 1 };
-  }
+  if (input.stepIndex == null || !platform) return initial;
   const steps = phoneSetupInstallSteps(platform);
   if (input.stepIndex >= steps.length) return { kind: "done" };
   const index = Math.max(0, input.stepIndex);
@@ -102,10 +90,11 @@ export function PhoneSetupWizard() {
   const view = useMemo(
     () =>
       hydrated
-        ? resolveView({ surface, permission, platformOverride, stepIndex, standalone })
+        ? resolveView({ surface, platformOverride, stepIndex })
         : ({ kind: "pick" } satisfies PhoneSetupView),
-    [hydrated, surface, permission, platformOverride, stepIndex, standalone],
+    [hydrated, surface, platformOverride, stepIndex],
   );
+  const alreadyInstalled = isPhoneSetupStandaloneSurface(surface);
 
   const allowKind = phoneSetupAllowKind({ surface, permission });
   const screen = phoneSetupStepCopy(copy, view, allowKind);
@@ -232,6 +221,11 @@ export function PhoneSetupWizard() {
           ) : null}
           {screen.note ? (
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{screen.note}</p>
+          ) : null}
+          {alreadyInstalled && view.kind === "pick" ? (
+            <p className="mt-3 rounded-2xl border border-[color-mix(in_srgb,var(--accent)_28%,var(--surface-border))] bg-[color-mix(in_srgb,var(--accent)_12%,transparent)] px-4 py-3 text-sm leading-relaxed">
+              {copy.alreadyInstalledHint}
+            </p>
           ) : null}
           {surface === "desktop" && view.kind === "step" ? (
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{copy.desktopHint}</p>

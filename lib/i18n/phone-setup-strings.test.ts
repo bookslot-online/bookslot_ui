@@ -12,6 +12,7 @@ const KEYS: (keyof PhoneSetupCopy)[] = [
   "pickBody",
   "pickIphone",
   "pickAndroid",
+  "alreadyInstalledHint",
   "switchToIphone",
   "switchToAndroid",
   "wrongIosTitle",

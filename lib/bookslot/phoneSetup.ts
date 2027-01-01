@@ -190,21 +190,22 @@ export function phoneSetupAllowKind(input: {
   return "open-on-phone";
 }
 
+export function isPhoneSetupStandaloneSurface(surface: PhoneSetupSurface): boolean {
+  return surface === "ios-standalone" || surface === "android-standalone";
+}
+
 export function initialPhoneSetupView(input: {
   surface: PhoneSetupSurface;
   platformOverride: PhoneSetupPlatform | null;
-  setupComplete: boolean;
-  permission: PushPermissionState;
 }): PhoneSetupView {
-  if (input.setupComplete) return { kind: "done" };
+  if (!input.platformOverride && isPhoneSetupStandaloneSurface(input.surface)) {
+    return { kind: "pick" };
+  }
   const platform = input.platformOverride ?? defaultPhoneSetupPlatform(input.surface);
   if (!platform) return { kind: "pick" };
   if (phoneSetupNeedsWrongBrowserGate(input.surface) && !input.platformOverride) {
     return { kind: "wrong-browser", surface: input.surface };
   }
   const steps = phoneSetupInstallSteps(platform);
-  if (input.surface === "ios-standalone" || input.surface === "android-standalone") {
-    return { kind: "step", platform, step: "allow", index: 0, total: 1 };
-  }
   return { kind: "step", platform, step: steps[0], index: 0, total: steps.length };
 }

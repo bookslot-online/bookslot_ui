@@ -3,6 +3,7 @@ import {
   PHONE_SETUP_SKIPPED_KEY,
   defaultPhoneSetupPlatform,
   initialPhoneSetupView,
+  isPhoneSetupStandaloneSurface,
   isPhoneSetupComplete,
   isPhoneSetupPath,
   phoneSetupAllowKind,
@@ -220,15 +221,19 @@ describe("phoneSetupAllowKind", () => {
 
 describe("initialPhoneSetupView", () => {
   it("picks a phone on desktop", () => {
-    expect(initialPhoneSetupView({ surface: "desktop", platformOverride: null, setupComplete: false, permission: "default" })).toEqual({
+    expect(initialPhoneSetupView({ surface: "desktop", platformOverride: null })).toEqual({
       kind: "pick",
     });
   });
 
   it("starts iPhone Safari on the first install step", () => {
-    expect(
-      initialPhoneSetupView({ surface: "ios-safari", platformOverride: null, setupComplete: false, permission: "default" }),
-    ).toEqual({ kind: "step", platform: "ios", step: "share-or-menu", index: 0, total: 4 });
+    expect(initialPhoneSetupView({ surface: "ios-safari", platformOverride: null })).toEqual({
+      kind: "step",
+      platform: "ios",
+      step: "share-or-menu",
+      index: 0,
+      total: 4,
+    });
   });
 
   it("gates Chrome on iPhone", () => {
@@ -236,34 +241,38 @@ describe("initialPhoneSetupView", () => {
       initialPhoneSetupView({
         surface: "ios-wrong-browser",
         platformOverride: null,
-        setupComplete: false,
-        permission: "default",
       }),
     ).toEqual({ kind: "wrong-browser", surface: "ios-wrong-browser" });
   });
 
-  it("jumps standalone default permission to allow, and complete to done", () => {
+  it("starts installed apps on the phone picker, not Done", () => {
+    expect(isPhoneSetupStandaloneSurface("ios-standalone")).toBe(true);
+    expect(isPhoneSetupStandaloneSurface("android-standalone")).toBe(true);
+    expect(isPhoneSetupStandaloneSurface("ios-safari")).toBe(false);
+    expect(initialPhoneSetupView({ surface: "ios-standalone", platformOverride: null })).toEqual({
+      kind: "pick",
+    });
+    expect(initialPhoneSetupView({ surface: "android-standalone", platformOverride: null })).toEqual({
+      kind: "pick",
+    });
+  });
+
+  it("starts install steps after a platform pick from an installed app", () => {
     expect(
       initialPhoneSetupView({
         surface: "ios-standalone",
-        platformOverride: null,
-        setupComplete: false,
-        permission: "default",
+        platformOverride: "ios",
       }),
-    ).toEqual({ kind: "step", platform: "ios", step: "allow", index: 0, total: 1 });
-    expect(
-      initialPhoneSetupView({
-        surface: "ios-standalone",
-        platformOverride: null,
-        setupComplete: true,
-        permission: "granted",
-      }),
-    ).toEqual({ kind: "done" });
+    ).toEqual({ kind: "step", platform: "ios", step: "share-or-menu", index: 0, total: 4 });
   });
 
   it("honors an Android override on desktop", () => {
-    expect(
-      initialPhoneSetupView({ surface: "desktop", platformOverride: "android", setupComplete: false, permission: "default" }),
-    ).toEqual({ kind: "step", platform: "android", step: "share-or-menu", index: 0, total: 3 });
+    expect(initialPhoneSetupView({ surface: "desktop", platformOverride: "android" })).toEqual({
+      kind: "step",
+      platform: "android",
+      step: "share-or-menu",
+      index: 0,
+      total: 3,
+    });
   });
 });
