@@ -12,6 +12,8 @@ describe("delete account copy", () => {
     expect(body).toMatch(/30/);
     expect(body).toMatch(/email/i);
     expect(body).toMatch(/cancel/i);
+    expect(body).toMatch(/all information/i);
+    expect(body).toMatch(/permanently deleted/i);
   });
 
   it("has delete-account copy for every app locale", () => {

@@ -3095,7 +3095,7 @@ const accountEn: BookslotAccountTranslations = {
   pushEnabled: "Notifications on",
   deleteAccount: "Delete my account",
   deleteAccountBody:
-    "Your account stays available for 30 days. We’ll email you a link to cancel. After that, your salon site and guest names and phones are permanently deleted.",
+    "We’ll start a request to delete all information for this account. You can cancel it within 30 days using the link we send to your email. After 30 days, everything related to this account is permanently deleted.",
   deleteAccountFailed: "Could not start account deletion.",
 };
 
@@ -3138,7 +3138,7 @@ const accountUk: BookslotAccountTranslations = {
   pushEnabled: "Сповіщення увімкнено",
   deleteAccount: "Видалити мій акаунт",
   deleteAccountBody:
-    "Акаунт залишиться доступним 30 днів. Ми надішлемо лист із посиланням, щоб скасувати. Після цього сайт салону та імена й телефони гостей буде видалено назавжди.",
+    "Ми приймаємо запит на видалення всієї інформації про цей акаунт. Протягом 30 днів ви зможете скасувати його за посиланням, яке надішлемо на email. Після цього всю інформацію про акаунт буде видалено безповоротно.",
   deleteAccountFailed: "Не вдалося почати видалення акаунту.",
 };
 
@@ -3181,7 +3181,7 @@ const accountRu: BookslotAccountTranslations = {
   pushEnabled: "Уведомления включены",
   deleteAccount: "Удалить мой аккаунт",
   deleteAccountBody:
-    "Аккаунт останется доступным 30 дней. Мы отправим письмо со ссылкой, чтобы отменить. После этого сайт салона и имена с телефонами гостей будут удалены навсегда.",
+    "Мы принимаем запрос на удаление всей информации об этом аккаунте. В течение 30 дней вы сможете отменить его по ссылке, которую отправим на email. После этого вся информация об аккаунте будет удалена безвозвратно.",
   deleteAccountFailed: "Не удалось начать удаление аккаунта.",
 };
 
@@ -3224,7 +3224,7 @@ const accountCs: BookslotAccountTranslations = {
   pushEnabled: "Oznámení zapnuta",
   deleteAccount: "Smazat můj účet",
   deleteAccountBody:
-    "Účet zůstane dostupný 30 dní. Pošleme e-mail s odkazem na zrušení. Poté se web salonu a jména a telefony hostů trvale smažou.",
+    "Přijímáme žádost o smazání všech informací k tomuto účtu. Do 30 dnů ji můžete zrušit pomocí odkazu, který pošleme na e-mail. Poté se všechny informace k účtu trvale smažou.",
   deleteAccountFailed: "Odstranění účtu se nepodařilo spustit.",
 };
 
@@ -3267,7 +3267,7 @@ const accountDe: BookslotAccountTranslations = {
   pushEnabled: "Benachrichtigungen an",
   deleteAccount: "Mein Konto löschen",
   deleteAccountBody:
-    "Ihr Konto bleibt 30 Tage verfügbar. Wir senden eine E-Mail mit einem Link zum Abbrechen. Danach werden Ihre Salon-Website sowie Gästenamen und -telefone endgültig gelöscht.",
+    "Wir nehmen Ihre Anfrage zur Löschung aller Informationen zu diesem Konto entgegen. Innerhalb von 30 Tagen können Sie sie über den Link in unserer E-Mail abbrechen. Danach werden alle Daten zu diesem Konto unwiderruflich gelöscht.",
   deleteAccountFailed: "Kontolöschung konnte nicht gestartet werden.",
 };
 
@@ -3310,7 +3310,7 @@ const accountFr: BookslotAccountTranslations = {
   pushEnabled: "Notifications activées",
   deleteAccount: "Supprimer mon compte",
   deleteAccountBody:
-    "Votre compte reste disponible 30 jours. Nous vous enverrons un e-mail avec un lien pour annuler. Ensuite, le site du salon ainsi que les noms et téléphones des clients seront définitivement supprimés.",
+    "Nous enregistrons votre demande de suppression de toutes les informations de ce compte. Vous pouvez l’annuler dans les 30 jours via le lien que nous envoyons par e-mail. Ensuite, toutes les informations liées à ce compte seront définitivement supprimées.",
   deleteAccountFailed: "Impossible de lancer la suppression du compte.",
 };
 
@@ -3318,7 +3318,7 @@ const accountEs: BookslotAccountTranslations = {
   ...accountEn,
   deleteAccount: "Eliminar mi cuenta",
   deleteAccountBody:
-    "Tu cuenta sigue disponible 30 días. Te enviaremos un correo con un enlace para cancelar. Después se eliminan de forma permanente el sitio del salón y los nombres y teléfonos de los clientes.",
+    "Aceptamos tu solicitud para eliminar toda la información de esta cuenta. Tienes 30 días para cancelarla con el enlace que te enviaremos por correo. Después, toda la información de la cuenta se elimina de forma permanente.",
   deleteAccountFailed: "No se pudo iniciar la eliminación de la cuenta.",
 };
 
@@ -3326,7 +3326,7 @@ const accountPtBr: BookslotAccountTranslations = {
   ...accountEn,
   deleteAccount: "Excluir minha conta",
   deleteAccountBody:
-    "Sua conta permanece disponível por 30 dias. Enviaremos um e-mail com um link para cancelar. Depois disso, o site do salão e os nomes e telefones dos clientes são apagados de forma permanente.",
+    "Vamos aceitar seu pedido para excluir todas as informações desta conta. Você tem 30 dias para cancelá-lo pelo link que enviaremos por e-mail. Depois disso, todas as informações da conta serão excluídas de forma permanente.",
   deleteAccountFailed: "Não foi possível iniciar a exclusão da conta.",
 };
 
@@ -3334,7 +3334,7 @@ const accountPl: BookslotAccountTranslations = {
   ...accountEn,
   deleteAccount: "Usuń moje konto",
   deleteAccountBody:
-    "Konto pozostanie dostępne przez 30 dni. Wyślemy e-mail z linkiem do anulowania. Potem strona salonu oraz imiona i telefony gości zostaną trwale usunięte.",
+    "Przyjmujemy wniosek o usunięcie wszystkich informacji o tym koncie. Przez 30 dni możesz go anulować za pomocą linku, który wyślemy na e-mail. Po tym czasie wszystkie informacje związane z kontem zostaną trwale usunięte.",
   deleteAccountFailed: "Nie udało się rozpocząć usuwania konta.",
 };
 
