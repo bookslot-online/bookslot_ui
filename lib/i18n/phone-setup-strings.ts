@@ -59,7 +59,7 @@ export type PhoneSetupCopy = {
 };
 
 const en: PhoneSetupCopy = {
-  title: "Put Bookslot on your phone",
+  title: "Add Bookslot to your phone",
   later: "Later",
   back: "Back",
   next: "Next",
@@ -110,14 +110,14 @@ const en: PhoneSetupCopy = {
   doneBody: "New bookings will appear on the lock screen. Open Bookslot from the Home Screen icon every time.",
   doneArtNotifyTitle: "New booking",
   doneArtNotifyDetail: "14:30",
-  accountCardTitle: "Put Bookslot on your phone",
-  accountCardBody: "Step by step: Home Screen icon, then lock-screen alerts. iPhone and Android.",
+  accountCardTitle: "Add Bookslot to your phone",
+  accountCardBody: "Bookslot is easier to use as a web app on your phone. All you need to do is follow the short step-by-step guide.",
   accountCardCta: "Show steps",
   stripShowSteps: "Show steps",
 };
 
 const uk: PhoneSetupCopy = {
-  title: "Постав Bookslot на телефон",
+  title: "Додай Bookslot на телефон",
   later: "Пізніше",
   back: "Назад",
   next: "Далі",
@@ -168,14 +168,14 @@ const uk: PhoneSetupCopy = {
   doneBody: "Нові записи з’являтимуться на екрані блокування. Завжди відкривай Bookslot зі значка на екрані «Початковий екран».",
   doneArtNotifyTitle: "Новий запис",
   doneArtNotifyDetail: "14:30",
-  accountCardTitle: "Постав Bookslot на телефон",
-  accountCardBody: "Крок за кроком: значок на екрані «Початковий екран», потім сповіщення. iPhone і Android.",
+  accountCardTitle: "Додай Bookslot на телефон",
+  accountCardBody: "Bookslot-ом зручніше користуватись як веб-додатком на телефоні. Усе, що треба зробити — пройти коротку покрокову інструкцію.",
   accountCardCta: "Показати кроки",
   stripShowSteps: "Показати кроки",
 };
 
 const ru: PhoneSetupCopy = {
-  title: "Поставь Bookslot на телефон",
+  title: "Добавь Bookslot на телефон",
   later: "Позже",
   back: "Назад",
   next: "Дальше",
@@ -226,14 +226,14 @@ const ru: PhoneSetupCopy = {
   doneBody: "Новые записи будут появляться на экране блокировки. Всегда открывай Bookslot с иконки на экране «Домой».",
   doneArtNotifyTitle: "Новая запись",
   doneArtNotifyDetail: "14:30",
-  accountCardTitle: "Поставь Bookslot на телефон",
-  accountCardBody: "Шаг за шагом: иконка на экране «Домой», потом уведомления. iPhone и Android.",
+  accountCardTitle: "Добавь Bookslot на телефон",
+  accountCardBody: "Bookslot-ом удобнее пользоваться как веб-приложением на телефоне. Всё, что нужно сделать — пройти короткую пошаговую инструкцию.",
   accountCardCta: "Показать шаги",
   stripShowSteps: "Показать шаги",
 };
 
 const de: PhoneSetupCopy = {
-  title: "Lege Bookslot aufs Handy",
+  title: "Füge Bookslot zum Handy hinzu",
   later: "Später",
   back: "Zurück",
   next: "Weiter",
@@ -284,14 +284,14 @@ const de: PhoneSetupCopy = {
   doneBody: "Neue Buchungen erscheinen auf dem Sperrbildschirm. Öffne Bookslot jedes Mal über das Icon auf dem Home-Bildschirm.",
   doneArtNotifyTitle: "Neue Buchung",
   doneArtNotifyDetail: "14:30",
-  accountCardTitle: "Lege Bookslot aufs Handy",
-  accountCardBody: "Schritt für Schritt: Icon auf dem Home-Bildschirm, dann Meldungen auf dem Sperrbildschirm. iPhone und Android.",
+  accountCardTitle: "Füge Bookslot zum Handy hinzu",
+  accountCardBody: "Bookslot lässt sich bequemer als Web-App auf dem Handy nutzen. Du musst nur der kurzen Schritt-für-Schritt-Anleitung folgen.",
   accountCardCta: "Schritte zeigen",
   stripShowSteps: "Schritte zeigen",
 };
 
 const fr: PhoneSetupCopy = {
-  title: "Mets Bookslot sur ton téléphone",
+  title: "Ajoute Bookslot sur ton téléphone",
   later: "Plus tard",
   back: "Retour",
   next: "Suivant",
@@ -342,14 +342,14 @@ const fr: PhoneSetupCopy = {
   doneBody: "Les nouvelles réservations apparaîtront sur l’écran verrouillé. Ouvre Bookslot depuis l’icône de l’écran d’accueil à chaque fois.",
   doneArtNotifyTitle: "Nouvelle réservation",
   doneArtNotifyDetail: "14:30",
-  accountCardTitle: "Mets Bookslot sur ton téléphone",
-  accountCardBody: "Étape par étape : icône sur l’écran d’accueil, puis alertes sur l’écran verrouillé. iPhone et Android.",
+  accountCardTitle: "Ajoute Bookslot sur ton téléphone",
+  accountCardBody: "Bookslot est plus pratique à utiliser comme web app sur le téléphone. Il suffit de suivre le court guide pas à pas.",
   accountCardCta: "Voir les étapes",
   stripShowSteps: "Voir les étapes",
 };
 
 const es: PhoneSetupCopy = {
-  title: "Pon Bookslot en tu teléfono",
+  title: "Añade Bookslot a tu teléfono",
   later: "Más tarde",
   back: "Atrás",
   next: "Siguiente",
@@ -400,14 +400,14 @@ const es: PhoneSetupCopy = {
   doneBody: "Las reservas nuevas aparecerán en la pantalla de bloqueo. Abre Bookslot desde el símbolo de la pantalla de inicio cada vez.",
   doneArtNotifyTitle: "Nueva reserva",
   doneArtNotifyDetail: "14:30",
-  accountCardTitle: "Pon Bookslot en tu teléfono",
-  accountCardBody: "Paso a paso: símbolo en la pantalla de inicio, luego avisos en la pantalla de bloqueo. iPhone y Android.",
+  accountCardTitle: "Añade Bookslot a tu teléfono",
+  accountCardBody: "Es más cómodo usar Bookslot como web app en el teléfono. Solo tienes que seguir la guía breve, paso a paso.",
   accountCardCta: "Ver pasos",
   stripShowSteps: "Ver pasos",
 };
 
 const ptBR: PhoneSetupCopy = {
-  title: "Coloque o Bookslot no celular",
+  title: "Adicione o Bookslot no celular",
   later: "Depois",
   back: "Voltar",
   next: "Avançar",
@@ -458,14 +458,14 @@ const ptBR: PhoneSetupCopy = {
   doneBody: "As reservas novas vão aparecer na tela de bloqueio. Abra o Bookslot pelo ícone da tela inicial sempre.",
   doneArtNotifyTitle: "Nova reserva",
   doneArtNotifyDetail: "14:30",
-  accountCardTitle: "Coloque o Bookslot no celular",
-  accountCardBody: "Passo a passo: ícone na tela inicial, depois avisos na tela de bloqueio. iPhone e Android.",
+  accountCardTitle: "Adicione o Bookslot no celular",
+  accountCardBody: "É mais cômodo usar o Bookslot como web app no celular. Basta seguir o guia curto, passo a passo.",
   accountCardCta: "Mostrar passos",
   stripShowSteps: "Mostrar passos",
 };
 
 const cs: PhoneSetupCopy = {
-  title: "Dej Bookslot do telefonu",
+  title: "Přidej Bookslot do telefonu",
   later: "Později",
   back: "Zpět",
   next: "Další",
@@ -516,8 +516,8 @@ const cs: PhoneSetupCopy = {
   doneBody: "Nové rezervace se objeví na zamykací obrazovce. Bookslot otevírej vždycky z ikony na ploše.",
   doneArtNotifyTitle: "Nová rezervace",
   doneArtNotifyDetail: "14:30",
-  accountCardTitle: "Dej Bookslot do telefonu",
-  accountCardBody: "Krok za krokem: ikona na ploše, potom upozornění na zamykací obrazovce. iPhone a Android.",
+  accountCardTitle: "Přidej Bookslot do telefonu",
+  accountCardBody: "Bookslot se pohodlněji používá jako webová appka v telefonu. Stačí projít krátký návod krok za krokem.",
   accountCardCta: "Ukázat kroky",
   stripShowSteps: "Ukázat kroky",
 };
@@ -575,7 +575,7 @@ const pl: PhoneSetupCopy = {
   doneArtNotifyTitle: "Nowa rezerwacja",
   doneArtNotifyDetail: "14:30",
   accountCardTitle: "Dodaj Bookslot do telefonu",
-  accountCardBody: "Krok po kroku: ikona na ekranie początkowym, potem alerty na ekranie blokady. iPhone i Android.",
+  accountCardBody: "Wygodniej korzystać z Bookslot jako z aplikacji internetowej na telefonie. Wystarczy przejść krótką instrukcję krok po kroku.",
   accountCardCta: "Pokaż kroki",
   stripShowSteps: "Pokaż kroki",
 };

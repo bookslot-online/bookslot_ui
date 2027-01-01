@@ -115,11 +115,18 @@ describe("phoneSetupStrings", () => {
     expect(en.stepAndroidConfirmBody).toContain(enClose);
   });
 
-  it("uses початковий екран on Ukrainian Done and Account copy", () => {
+  it("uses початковий екран on Ukrainian Done copy", () => {
     const uk = phoneSetupStrings("uk");
     expect(uk.doneBody).toMatch(/початковий екран/i);
     expect(uk.doneBody).not.toMatch(/Додому/);
-    expect(uk.accountCardBody).toMatch(/початковий екран/i);
-    expect(uk.accountCardBody).not.toMatch(/Додому/);
+  });
+
+  it("frames the account card as a web-app guide", () => {
+    const uk = phoneSetupStrings("uk");
+    const en = phoneSetupStrings("en");
+    expect(uk.accountCardBody).toMatch(/веб-додаток/i);
+    expect(uk.accountCardBody).toMatch(/покроков/i);
+    expect(en.accountCardBody).toMatch(/web app/i);
+    expect(en.accountCardBody).toMatch(/step-by-step/i);
   });
 });
