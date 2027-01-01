@@ -150,11 +150,6 @@ export function AdminIntegrations() {
           icon={<GoogleCalendarMark />}
         >
           {googleError ? <p className="text-sm text-red-600">{t.admin.integrationsGoogleError}</p> : null}
-          {googleAccountLabel ? (
-            <p className="text-sm leading-relaxed text-[color-mix(in_srgb,var(--foreground)_88%,transparent)]">
-              {googleAccountLabel}
-            </p>
-          ) : null}
           {googleConnected ? (
             <button
               type="button"
