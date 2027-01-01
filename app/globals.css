@@ -1876,6 +1876,28 @@ html.light input[type="number"]::-webkit-outer-spin-button {
   border-color: var(--surface-border);
 }
 
+.btn-outline-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--danger) 45%, var(--surface-border));
+  background: transparent;
+  color: var(--danger);
+  min-height: 2.5rem;
+  padding: 0.5rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.btn-outline-danger:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--danger) 70%, var(--surface-border));
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+}
+
 .btn-chip {
   display: inline-flex;
   align-items: center;
@@ -2948,7 +2970,8 @@ html.light input[type="number"]::-webkit-outer-spin-button {
 
   .admin-app .btn-primary,
   .admin-app .btn-secondary,
-  .admin-app .btn-danger {
+  .admin-app .btn-danger,
+  .admin-app .btn-outline-danger {
     min-height: 2.75rem;
     font-size: 1rem;
   }
@@ -2984,7 +3007,8 @@ html.light input[type="number"]::-webkit-outer-spin-button {
 .btn-ghost:focus-visible,
 .btn-chip:focus-visible,
 .phone-setup-switch:focus-visible,
-.btn-danger:focus-visible {
+.btn-danger:focus-visible,
+.btn-outline-danger:focus-visible {
   outline: none;
   box-shadow: 0 0 0 3px var(--ring);
 }
@@ -2992,7 +3016,8 @@ html.light input[type="number"]::-webkit-outer-spin-button {
 .btn-secondary:disabled,
 .btn-ghost:disabled,
 .btn-chip:disabled,
-.phone-setup-switch:disabled {
+.phone-setup-switch:disabled,
+.btn-outline-danger:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }

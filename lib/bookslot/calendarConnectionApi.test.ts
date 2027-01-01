@@ -8,6 +8,7 @@ import {
   disconnectGoogleCalendar,
   fetchCalendarConnection,
   googleBannerFromQuery,
+  googleCalendarAccountLabel,
   issueCaldavToken,
   startGoogleCalendar,
   syncCalendarConnection,
@@ -87,6 +88,19 @@ describe("startGoogleCalendar", () => {
       body: JSON.stringify({ workspaceId: "ws" }),
     });
     expect(assign).toHaveBeenCalledWith("https://accounts.google.com/auth");
+  });
+});
+
+describe("googleCalendarAccountLabel", () => {
+  it("fills the connected template with a trimmed email", () => {
+    expect(googleCalendarAccountLabel("Connected as {email}", "  owner@gmail.com ")).toBe(
+      "Connected as owner@gmail.com",
+    );
+  });
+
+  it("is null when the calendar has no Google email yet", () => {
+    expect(googleCalendarAccountLabel("Connected as {email}", null)).toBeNull();
+    expect(googleCalendarAccountLabel("Connected as {email}", "   ")).toBeNull();
   });
 });
 

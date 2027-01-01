@@ -10,6 +10,7 @@ import {
   disconnectGoogleCalendar,
   fetchCalendarConnection,
   googleBannerFromQuery,
+  googleCalendarAccountLabel,
   issueCaldavToken,
   startGoogleCalendar,
   type CalendarConnectionDto,
@@ -112,6 +113,9 @@ export function AdminIntegrations() {
 
   const googleConnected = connection?.googleStatus === "connected";
   const googleError = googleBanner === "error" || connection?.googleStatus === "error";
+  const googleAccountLabel = googleConnected
+    ? googleCalendarAccountLabel(t.admin.integrationsGoogleConnected, connection?.googleEmail)
+    : null;
   const caldavConfigured = connection?.caldavConfigured === true;
   const showPassword = password != null && password.length > 0;
 
@@ -132,11 +136,6 @@ export function AdminIntegrations() {
         <p className="max-w-lg text-sm leading-relaxed text-muted-foreground">{t.admin.integrationsSubtitle}</p>
       </header>
 
-      {googleBanner === "connected" ? (
-        <p className="text-sm text-emerald-600">
-          {t.admin.integrationsGoogleConnected.replace("{email}", connection?.googleEmail ?? "")}
-        </p>
-      ) : null}
       {loading ? <p className="text-sm text-foreground/60">{t.common.loading}</p> : null}
       {error ? <p className="text-sm text-red-600">{error}</p> : null}
 
@@ -145,21 +144,21 @@ export function AdminIntegrations() {
           open={openCard === "google"}
           onToggle={() => setOpenCard((current) => (current === "google" ? null : "google"))}
           title={t.admin.integrationsGoogleTitle}
-          blurb={t.admin.integrationsGoogleBlurb}
+          blurb={googleAccountLabel ?? t.admin.integrationsGoogleBlurb}
           status={googleStatus.label}
           statusTone={googleStatus.tone}
           icon={<GoogleCalendarMark />}
         >
-          {googleConnected && connection?.googleEmail ? (
-            <p className="text-sm text-muted-foreground">
-              {t.admin.integrationsGoogleConnected.replace("{email}", connection.googleEmail)}
+          {googleError ? <p className="text-sm text-red-600">{t.admin.integrationsGoogleError}</p> : null}
+          {googleAccountLabel ? (
+            <p className="text-sm leading-relaxed text-[color-mix(in_srgb,var(--foreground)_88%,transparent)]">
+              {googleAccountLabel}
             </p>
           ) : null}
-          {googleError ? <p className="text-sm text-red-600">{t.admin.integrationsGoogleError}</p> : null}
           {googleConnected ? (
             <button
               type="button"
-              className="btn-ghost min-h-11 w-full sm:w-auto"
+              className="btn-outline-danger min-h-11 w-full sm:w-auto"
               disabled={busy}
               onClick={() => void onDisconnectGoogle()}
             >

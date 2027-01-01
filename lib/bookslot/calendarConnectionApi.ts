@@ -36,6 +36,15 @@ export function calendarIntegrationConnected(
   return connection.googleStatus === "connected" || connection.caldavConfigured;
 }
 
+export function googleCalendarAccountLabel(
+  template: string,
+  email: string | null | undefined,
+): string | null {
+  const trimmed = email?.trim();
+  if (!trimmed) return null;
+  return template.replace("{email}", trimmed);
+}
+
 export async function fetchCalendarConnection(workspaceId: string): Promise<CalendarConnectionDto> {
   const params = new URLSearchParams({ workspaceId });
   return fetchJSON<CalendarConnectionDto>(
