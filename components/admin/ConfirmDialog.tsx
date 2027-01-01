@@ -57,7 +57,11 @@ export function ConfirmDialog({
       {open ? (
         <div className={`app-confirm-dialog-panel${showExtra ? " text-left" : ""}`}>
           <p className="text-base font-semibold tracking-tight">{title}</p>
-          {body ? <p className="mt-2 text-sm text-muted-foreground">{body}</p> : null}
+          {body ? (
+            <p className="mt-2 whitespace-pre-line text-left text-sm leading-relaxed text-muted-foreground">
+              {body}
+            </p>
+          ) : null}
           {showExtra ? (
             <div className="mt-6 space-y-2 border-t border-[var(--surface-border)] pt-4">
               <button

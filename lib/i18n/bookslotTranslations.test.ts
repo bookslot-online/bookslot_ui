@@ -323,6 +323,9 @@ describe("bookslotTranslations integrations", () => {
     expect(uk.integrationsCaldavBlurb).not.toMatch(/iPhone/);
     expect(uk.integrationsCaldavAndroidHint).toMatch(/Google Календар/);
     expect(uk.integrationsCaldavAndroidAlt).toMatch(/усе потрібне вже тут/);
+    expect(uk.integrationsGoogleDisconnectBody).toContain("\n– ");
+    expect(uk.integrationsCaldavDisconnectBody).toContain("\n– ");
+    expect(en.integrationsGoogleDisconnectBody).toContain("\n– ");
   });
 
   it("gives every locale unique Integrations copy", () => {
