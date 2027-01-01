@@ -191,6 +191,7 @@ export function AdminIntegrations() {
               {t.admin.integrationsGoogleConnect}
             </button>
           )}
+          <p className="text-sm leading-relaxed text-muted-foreground">{t.admin.integrationsGoogleWhichCalendar}</p>
           <p className="text-sm leading-relaxed text-muted-foreground">{t.admin.integrationsTwoWayHint}</p>
         </IntegrationCard>
 

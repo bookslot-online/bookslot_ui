@@ -404,6 +404,7 @@ export type BookslotAdminTranslations = {
   integrationsCaldavAndroidHint: string;
   integrationsCaldavAndroidAlt: string;
   integrationsTwoWayHint: string;
+  integrationsGoogleWhichCalendar: string;
   integrationsGoogleError: string;
   integrationsStatusConnected: string;
   integrationsStatusDisconnected: string;
@@ -950,6 +951,8 @@ const adminCs: BookslotAdminTranslations = {
     "Pokud chcete jiný kalendář, vše potřebné už tu je: server a uživatelské jméno. Vygenerujte heslo a přidejte účet CalDAV ve své aplikaci.",
   integrationsTwoWayHint:
     "Návštěvy z Bookslotu se objeví v propojeném kalendáři. Když tam přidáte vlastní událost, čas bude obsazený a klienti si ho nerezervují. Změna návštěvy v telefonu nebo v Google Bookslot nezmění.",
+  integrationsGoogleWhichCalendar:
+    "Po připojení Google se ve vašem účtu vytvoří kalendář Bookslot. V Bookslotu se zobrazí jen události, které přidáte do tohoto kalendáře Bookslot. Ostatní kalendáře Google Bookslot nevidí.",
   integrationsGoogleError: "Google Kalendář se nepodařilo připojit. Zkuste to znovu.",
   integrationsStatusConnected: "Připojeno",
   integrationsStatusDisconnected: "Nepřipojeno",
@@ -1378,6 +1381,8 @@ const adminEn: BookslotAdminTranslations = {
     "If you want a different calendar, you already have what you need: server and username. Generate a password and add a CalDAV account in your app.",
   integrationsTwoWayHint:
     "Bookslot visits appear in the connected calendar. If you add your own event there, that time becomes busy and clients cannot book it. Changing a visit on your phone or in Google does not change Bookslot.",
+  integrationsGoogleWhichCalendar:
+    "Connecting Google creates a calendar named Bookslot in your Google account. Only events you add on that Bookslot calendar show as busy time in Bookslot. Your main and other Google calendars do not sync.",
   integrationsGoogleError: "Google Calendar could not connect. Try again.",
   integrationsStatusConnected: "Connected",
   integrationsStatusDisconnected: "Not connected",
@@ -1806,6 +1811,8 @@ const adminUk: BookslotAdminTranslations = {
     "Якщо хочете інший календар — усе потрібне вже тут: сервер і ім’я користувача. Згенеруйте пароль і додайте обліковий запис CalDAV у своїй програмі.",
   integrationsTwoWayHint:
     "Візити з Bookslot з’являться в підключеному календарі. Якщо додасте туди власну подію, цей час стане зайнятим і клієнти не зможуть його забронювати. Зміни візитів у телефоні чи Google не змінюють Bookslot.",
+  integrationsGoogleWhichCalendar:
+    "Після підключення Google у вашому обліковому записі Google з’являється календар «Bookslot». У Bookslot потраплять лише події, які ви створите в цьому календарі «Bookslot». Інші ваші календарі Google Bookslot не бачить.",
   integrationsGoogleError: "Не вдалося підключити Google Календар. Спробуйте ще раз.",
   integrationsStatusConnected: "Підключено",
   integrationsStatusDisconnected: "Не підключено",
@@ -2234,6 +2241,8 @@ const adminRu: BookslotAdminTranslations = {
     "Если нужен другой календарь — всё необходимое уже здесь: сервер и имя пользователя. Создайте пароль и добавьте учётную запись CalDAV в своём приложении.",
   integrationsTwoWayHint:
     "Визиты из Bookslot появятся в подключённом календаре. Если добавите туда своё событие, это время станет занятым и клиенты не смогут его забронировать. Изменения визитов в телефоне или Google не меняют Bookslot.",
+  integrationsGoogleWhichCalendar:
+    "После подключения Google в вашем аккаунте Google появляется календарь «Bookslot». В Bookslot попадут только события, которые вы создадите в этом календаре «Bookslot». Другие ваши календари Google Bookslot не видит.",
   integrationsGoogleError: "Не удалось подключить Google Календарь. Попробуйте ещё раз.",
   integrationsStatusConnected: "Подключено",
   integrationsStatusDisconnected: "Не подключено",
@@ -2662,6 +2671,8 @@ const adminDe: BookslotAdminTranslations = {
     "Wenn Sie einen anderen Kalender möchten, ist alles Nötige schon hier: Server und Benutzername. Passwort erzeugen und in Ihrer App ein CalDAV-Konto hinzufügen.",
   integrationsTwoWayHint:
     "Bookslot-Termine erscheinen im verbundenen Kalender. Wenn Sie dort einen eigenen Termin anlegen, ist die Zeit belegt und Kunden können sie nicht buchen. Änderungen an Besuchen am Telefon oder in Google ändern Bookslot nicht.",
+  integrationsGoogleWhichCalendar:
+    "Beim Verbinden mit Google legt Bookslot in Ihrem Google-Konto einen Kalender namens „Bookslot“ an. Nur Termine in diesem Kalender „Bookslot“ werden in Bookslot als belegte Zeit angezeigt. Ihre übrigen Google-Kalender werden nicht synchronisiert.",
   integrationsGoogleError: "Google Kalender konnte nicht verbunden werden. Bitte erneut versuchen.",
   integrationsStatusConnected: "Verbunden",
   integrationsStatusDisconnected: "Nicht verbunden",
@@ -3090,6 +3101,8 @@ const adminFr: BookslotAdminTranslations = {
     "Pour un autre calendrier, tout est déjà là : serveur et nom d’utilisateur. Générez un mot de passe et ajoutez un compte CalDAV dans votre app.",
   integrationsTwoWayHint:
     "Les visites Bookslot apparaissent dans le calendrier connecté. Si vous y ajoutez un événement personnel, ce créneau devient occupé et les clients ne pourront pas le réserver. Modifier une visite sur le téléphone ou dans Google ne change pas Bookslot.",
+  integrationsGoogleWhichCalendar:
+    "La connexion Google crée un calendrier intitulé « Bookslot » dans votre compte Google. Seuls les événements créés dans ce calendrier Bookslot bloquent du temps dans Bookslot. Vos autres calendriers Google ne sont pas synchronisés.",
   integrationsGoogleError: "Impossible de connecter Google Agenda. Réessayez.",
   integrationsStatusConnected: "Connecté",
   integrationsStatusDisconnected: "Non connecté",
@@ -3816,6 +3829,8 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
         "Si quieres otro calendario, ya tienes lo necesario: servidor y usuario. Genera una contraseña y añade una cuenta CalDAV en tu app.",
       integrationsTwoWayHint:
         "Las visitas de Bookslot aparecen en el calendario conectado. Si añades un evento propio, ese horario queda ocupado y los clientes no podrán reservarlo. Cambiar una visita en el teléfono o en Google no cambia Bookslot.",
+      integrationsGoogleWhichCalendar:
+        "Al conectar Google, Bookslot crea un calendario llamado Bookslot en tu cuenta de Google. Solo los eventos que crees en ese calendario Bookslot se muestran como tiempo ocupado en Bookslot. Tus demás calendarios de Google no se sincronizan.",
       integrationsGoogleError: "No se pudo conectar Google Calendar. Inténtalo de nuevo.",
       integrationsStatusConnected: "Conectado",
       integrationsStatusDisconnected: "Sin conectar",
@@ -3940,6 +3955,8 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
         "Se quiser outro calendário, o necessário já está aqui: servidor e usuário. Gere uma senha e adicione uma conta CalDAV no seu app.",
       integrationsTwoWayHint:
         "As visitas do Bookslot aparecem no calendário conectado. Se você adicionar um evento próprio, esse horário fica ocupado e os clientes não conseguem reservá-lo. Alterar uma visita no celular ou no Google não muda o Bookslot.",
+      integrationsGoogleWhichCalendar:
+        "Ao conectar o Google, o Bookslot cria um calendário chamado Bookslot na sua conta Google. Só os eventos que você criar nesse calendário Bookslot aparecem como horário ocupado no Bookslot. Seus outros calendários do Google não são sincronizados.",
       integrationsGoogleError: "Não foi possível conectar o Google Agenda. Tente de novo.",
       integrationsStatusConnected: "Conectado",
       integrationsStatusDisconnected: "Não conectado",
@@ -4064,6 +4081,8 @@ const byLocale: Record<AppLocale, BookslotTranslations> = {
         "Jeśli chcesz inny kalendarz — wszystko potrzebne już tu jest: serwer i nazwa użytkownika. Wygeneruj hasło i dodaj konto CalDAV w swojej aplikacji.",
       integrationsTwoWayHint:
         "Wizyty z Bookslot pojawią się w podłączonym kalendarzu. Jeśli dodasz tam własne wydarzenie, ten czas będzie zajęty i klienci go nie zarezerwują. Zmiana wizyty w telefonie lub w Google nie zmieni Bookslot.",
+      integrationsGoogleWhichCalendar:
+        "Po podłączeniu Google w Twoim koncie Google powstaje kalendarz Bookslot. Tylko wydarzenia dodane do tego kalendarza Bookslot blokują czas w Bookslot. Pozostałych kalendarzy Google Bookslot nie widzi.",
       integrationsGoogleError: "Nie udało się połączyć Kalendarza Google. Spróbuj ponownie.",
       integrationsStatusConnected: "Połączono",
       integrationsStatusDisconnected: "Nie połączono",

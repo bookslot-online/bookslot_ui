@@ -282,6 +282,7 @@ describe("bookslotTranslations integrations", () => {
     "integrationsCaldavAndroidHint",
     "integrationsCaldavAndroidAlt",
     "integrationsTwoWayHint",
+    "integrationsGoogleWhichCalendar",
     "integrationsGoogleError",
     "integrationsStatusConnected",
     "integrationsStatusDisconnected",
@@ -305,6 +306,7 @@ describe("bookslotTranslations integrations", () => {
     expect(en.integrationsTwoWayHint).toBe(
       "Bookslot visits appear in the connected calendar. If you add your own event there, that time becomes busy and clients cannot book it. Changing a visit on your phone or in Google does not change Bookslot.",
     );
+    expect(en.integrationsGoogleWhichCalendar).toMatch(/Bookslot calendar/);
     expect(en.integrationsCaldavAppleStep1).toMatch(/Settings → Calendar → Accounts/i);
     expect(en.integrationsCaldavBlurb).toMatch(/Apple/);
     expect(en.integrationsCaldavBlurb).not.toMatch(/iPhone/);
@@ -313,6 +315,7 @@ describe("bookslotTranslations integrations", () => {
     expect(bookslotTranslations("uk").admin.integrationsTitle).toBe("Інтеграції");
     expect(bookslotTranslations("cs").admin.integrationsTitle).toBe("Integrace");
     const uk = bookslotTranslations("uk").admin;
+    expect(uk.integrationsGoogleWhichCalendar).toMatch(/«Bookslot»/);
     expect(uk.integrationsTwoWayHint).toMatch(/зайнят/i);
     expect(uk.integrationsTwoWayHint).toMatch(/не змін/i);
     expect(uk.integrationsTwoWayHint).not.toMatch(/Busy/);

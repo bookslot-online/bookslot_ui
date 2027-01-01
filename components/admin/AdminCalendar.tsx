@@ -60,6 +60,7 @@ import {
   type CalendarConnectionDto,
 } from "@/lib/bookslot/calendarConnectionApi";
 import { useAdminReservations } from "@/lib/bookslot/hooks/useAdminReservations";
+import { useCalendarLive } from "@/lib/bookslot/hooks/useCalendarLive";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
 import { adminNav } from "@/lib/i18n/adminNav";
 import { intlLocale } from "@/lib/i18n/bookslotTranslations";
@@ -105,6 +106,7 @@ export function AdminCalendar() {
   const range = useMemo(() => calendarVisibleRange(view, anchor), [view, anchor]);
   const iso = useMemo(() => rangeToIso(range), [range]);
   const { data: items = [], isLoading, refetch } = useAdminReservations(workspaceId, iso.fromIso, iso.toIso);
+  useCalendarLive(workspaceId);
   const showCalendarSync = calendarIntegrationConnected(connection);
 
   const loadConnection = useCallback(async () => {

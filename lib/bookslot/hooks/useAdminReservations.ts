@@ -14,6 +14,7 @@ export function useAdminReservations(workspaceId: string, fromIso: string, toIso
     queryFn: () => fetchReservations(workspaceId, fromIso, toIso),
     enabled: Boolean(workspaceId && fromIso && toIso),
     refetchInterval: 8_000,
+    refetchOnWindowFocus: true,
   });
   return { ...query, isLoading: isAdminReservationsPending(workspaceId, query.isLoading) };
 }
