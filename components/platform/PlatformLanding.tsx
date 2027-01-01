@@ -4,12 +4,13 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { Mail } from "lucide-react";
 import type { AppLocale } from "@/lib/i18n/locales";
-import type { PlatformCopy } from "@/lib/i18n/platform-strings";
+import { platformStrings } from "@/lib/i18n/platform-strings";
 import { PlatformHeader, PlatformWordmark } from "@/components/platform/PlatformHeader";
 import { HeroSitePreview } from "@/components/platform/HeroSitePreview";
 import { NicheMarquee } from "@/components/platform/NicheMarquee";
 import { LegalFooterLinks } from "@/components/legal/LegalFooterLinks";
 import { legalStrings } from "@/lib/i18n/legal-strings";
+import { useAppLocale } from "@/components/providers/LocaleProvider";
 
 const COPYRIGHT_YEAR = 2026;
 const CONTACT_EMAIL = "support@bookslot.online";
@@ -30,15 +31,9 @@ function FooterColumn({ title, children }: { title: string; children: ReactNode 
   );
 }
 
-export function PlatformLanding({
-  copy,
-  demoUrl,
-  locale,
-}: {
-  copy: PlatformCopy;
-  demoUrl: string;
-  locale: AppLocale;
-}) {
+export function PlatformLanding({ demoUrl }: { demoUrl: string }) {
+  const { locale } = useAppLocale();
+  const copy = platformStrings(locale);
   const sampleHost = SAMPLE_HOST[locale] ?? "your-name.bookslot.online";
   const legal = legalStrings(locale);
 
@@ -144,7 +139,7 @@ export function PlatformLanding({
             <div>
               <p className="text-sm font-semibold">{legal.legalNavLabel}</p>
               <div className="mt-4">
-                <LegalFooterLinks locale={locale} />
+                <LegalFooterLinks />
               </div>
             </div>
           </div>
