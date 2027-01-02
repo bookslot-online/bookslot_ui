@@ -60,7 +60,7 @@ const en: PlatformCopy = {
   navLogin: "Log in",
   title: "A professional website with your name on it",
   subtitle:
-    "Your entire business organization in one place",
+    "Your entire business organization in one place!",
   heroCta: "Create a site",
   heroSecondary: "View the demo",
   nichesTitle: "Who it’s for",
@@ -76,7 +76,7 @@ const en: PlatformCopy = {
   priceNoCard: "A card is not required to publish",
   priceNoticeTitle: "Bookslot is free right now",
   priceTrial:
-    "The $6.49 / month plan takes effect once billing is turned on - we'll let you know before you're charged.",
+    "We'll let you know in advance when we turn on the monthly plan",
   footerTagline: "Your site in minutes",
   footerColProduct: "Product",
   footerColAudience: "Who it’s for",
@@ -115,7 +115,7 @@ const ru: PlatformCopy = {
   navLogin: "Войти",
   title: "Профессиональный сайт с вашим именем",
   subtitle:
-    "Вся организация вашего бизнеса в одном месте",
+    "Вся организация вашего бизнеса в одном месте!",
   heroCta: "Создать сайт",
   heroSecondary: "Посмотреть демо",
   nichesTitle: "Кому подойдёт",
@@ -131,7 +131,7 @@ const ru: PlatformCopy = {
   priceNoCard: "Карта не нужна, чтобы опубликовать сайт",
   priceNoticeTitle: "Сейчас Bookslot бесплатный",
   priceTrial:
-    "Тариф 299,99 ₴ / месяц подключим после запуска оплаты - перед списанием предупредим.",
+    "Мы предупредим заранее, когда будем подключать ежемесячный тариф",
   footerTagline: "Ваш сайт за минуты",
   footerColProduct: "Продукт",
   footerColAudience: "Кому подойдёт",
@@ -170,7 +170,7 @@ const uk: PlatformCopy = {
   navLogin: "Увійти",
   title: "Професійний сайт з вашим ім’ям",
   subtitle:
-    "Уся організація бізнесу в одному місці",
+    "Уся організація бізнесу в одному місці!",
   heroCta: "Створити сайт",
   heroSecondary: "Подивитись демо",
   nichesTitle: "Кому підійде",
@@ -186,7 +186,7 @@ const uk: PlatformCopy = {
   priceNoCard: "Картка не потрібна, щоб опублікувати сайт",
   priceNoticeTitle: "Зараз Bookslot безкоштовний",
   priceTrial:
-    "Тариф 299,99 ₴ / місяць застосуємо після підключення оплати - перед списанням попередимо",
+    "Ми попередимо заздалегідь, коли будемо підключати щомісячний тариф",
   footerTagline: "Ваш сайт за хвилини",
   footerColProduct: "Продукт",
   footerColAudience: "Кому підійде",
@@ -225,7 +225,7 @@ const cs: PlatformCopy = {
   navLogin: "Přihlásit se",
   title: "Profesionální web s vaším jménem",
   subtitle:
-    "Celá organizace vašeho byznysu na jednom místě",
+    "Celá organizace vašeho byznysu na jednom místě!",
   heroCta: "Vytvořit web",
   heroSecondary: "Zobrazit demo",
   nichesTitle: "Pro koho to je",
@@ -241,7 +241,7 @@ const cs: PlatformCopy = {
   priceNoCard: "Karta není potřeba k publikování",
   priceNoticeTitle: "Bookslot je teď zdarma",
   priceTrial:
-    "Tarif 149,99 Kč / měsíc zavedeme po spuštění plateb - před stržením platby vás upozorníme.",
+    "Předem vás upozorníme, až zapneme měsíční tarif",
   footerTagline: "Váš web za minuty",
   footerColProduct: "Produkt",
   footerColAudience: "Pro koho",
@@ -280,7 +280,7 @@ const de: PlatformCopy = {
   navLogin: "Anmelden",
   title: "Eine professionelle Website mit Ihrem Namen",
   subtitle:
-    "Ihre gesamte Geschäftsorganisation an einem Ort",
+    "Ihre gesamte Geschäftsorganisation an einem Ort!",
   heroCta: "Website erstellen",
   heroSecondary: "Demo ansehen",
   nichesTitle: "Für wen",
@@ -296,7 +296,7 @@ const de: PlatformCopy = {
   priceNoCard: "Eine Karte ist zum Veröffentlichen nicht nötig",
   priceNoticeTitle: "Bookslot ist derzeit kostenlos",
   priceTrial:
-    "Der Tarif 5,99 € / Monat gilt, sobald die Abrechnung aktiv ist - vor der Abbuchung informieren wir Sie.",
+    "Wir informieren Sie rechtzeitig, wenn wir den Monatstarif aktivieren",
   footerTagline: "Ihre Website in Minuten",
   footerColProduct: "Produkt",
   footerColAudience: "Für wen",
@@ -335,7 +335,7 @@ const fr: PlatformCopy = {
   navLogin: "Connexion",
   title: "Un site professionnel à votre nom",
   subtitle:
-    "Toute l’organisation de votre activité en un seul endroit",
+    "Toute l’organisation de votre activité en un seul endroit!",
   heroCta: "Créer un site",
   heroSecondary: "Voir la démo",
   nichesTitle: "Pour qui",
@@ -351,7 +351,7 @@ const fr: PlatformCopy = {
   priceNoCard: "Une carte n’est pas requise pour publier",
   priceNoticeTitle: "Pour l’instant, Bookslot est gratuit",
   priceTrial:
-    "Le tarif à 5,99 € / mois s’appliquera une fois la facturation activée - nous vous préviendrons avant tout prélèvement.",
+    "Nous vous préviendrons à l'avance lorsque nous activerons le tarif mensuel",
   footerTagline: "Votre site en quelques minutes",
   footerColProduct: "Produit",
   footerColAudience: "Pour qui",
@@ -390,7 +390,7 @@ const es: PlatformCopy = {
   navLogin: "Iniciar sesión",
   title: "Un sitio profesional con tu nombre",
   subtitle:
-    "Toda la organización de tu negocio en un solo lugar",
+    "Toda la organización de tu negocio en un solo lugar!",
   heroCta: "Crear un sitio",
   heroSecondary: "Ver la demo",
   nichesTitle: "Para quién",
@@ -406,7 +406,7 @@ const es: PlatformCopy = {
   priceNoCard: "No hace falta tarjeta para publicar",
   priceNoticeTitle: "Por ahora, Bookslot es gratuito",
   priceTrial:
-    "El plan de 5,99 € / mes se aplicará cuando activemos el cobro - le avisaremos antes de realizar el cargo.",
+    "Te avisaremos con antelación cuando activemos el plan mensual",
   footerTagline: "Tu sitio en minutos",
   footerColProduct: "Producto",
   footerColAudience: "Para quién",
@@ -445,7 +445,7 @@ const ptBR: PlatformCopy = {
   navLogin: "Entrar",
   title: "Um site profissional com o seu nome",
   subtitle:
-    "Toda a organização do seu negócio em um só lugar",
+    "Toda a organização do seu negócio em um só lugar!",
   heroCta: "Criar um site",
   heroSecondary: "Ver a demo",
   nichesTitle: "Para quem",
@@ -461,7 +461,7 @@ const ptBR: PlatformCopy = {
   priceNoCard: "Não precisa de cartão para publicar",
   priceNoticeTitle: "Por enquanto, o Bookslot é gratuito",
   priceTrial:
-    "O plano de 5,99 € / mês passa a valer quando os pagamentos forem ativados - avisaremos você antes de cobrar.",
+    "Avisaremos você com antecedência quando ativarmos o plano mensal",
   footerTagline: "Seu site em minutos",
   footerColProduct: "Produto",
   footerColAudience: "Para quem",
@@ -500,7 +500,7 @@ const pl: PlatformCopy = {
   navLogin: "Zaloguj się",
   title: "Profesjonalna strona z Twoją nazwą",
   subtitle:
-    "Cała organizacja Twojego biznesu w jednym miejscu",
+    "Cała organizacja Twojego biznesu w jednym miejscu!",
   heroCta: "Utwórz stronę",
   heroSecondary: "Zobacz demo",
   nichesTitle: "Dla kogo",
@@ -516,7 +516,7 @@ const pl: PlatformCopy = {
   priceNoCard: "Karta nie jest potrzebna do publikacji",
   priceNoticeTitle: "Teraz Bookslot jest bezpłatny",
   priceTrial:
-    "Taryfę 5,99 € / miesiąc włączymy po uruchomieniu płatności - damy znać przed pobraniem opłaty.",
+    "Poinformujemy Cię z wyprzedzeniem, gdy włączymy plan miesięczny",
   footerTagline: "Twoja strona w kilka minut",
   footerColProduct: "Produkt",
   footerColAudience: "Dla kogo",

@@ -79,8 +79,8 @@ describe("platformStrings", () => {
       expect(subtitle).not.toMatch(jargon);
       expect(subtitle).not.toMatch(/[.。]$/);
     }
-    expect(platformStrings("en").subtitle).toBe("Your entire business organization in one place");
-    expect(platformStrings("uk").subtitle).toBe("Уся організація бізнесу в одному місці");
+    expect(platformStrings("en").subtitle).toBe("Your entire business organization in one place!");
+    expect(platformStrings("uk").subtitle).toBe("Уся організація бізнесу в одному місці!");
     expect(platformStrings("uk").subtitle).not.toMatch(/Послуги, фото|скрін|субдомен/i);
     expect(platformStrings("en").subtitle).not.toMatch(/screenshot|next step/i);
   });
@@ -133,10 +133,12 @@ describe("platformStrings", () => {
   });
   it("states early access without a paid trial countdown (uk and en)", () => {
     expect(platformStrings("en").priceNoticeTitle.toLowerCase()).toMatch(/free/);
-    expect(platformStrings("en").priceTrial.toLowerCase()).toMatch(/billing|charged/);
+    expect(platformStrings("en").priceTrial.toLowerCase()).toMatch(/monthly plan/);
     expect(platformStrings("uk").priceNoticeTitle).toMatch(/безкоштовний/);
     expect(platformStrings("uk").priceNoticeTitle).toMatch(/Bookslot/);
-    expect(platformStrings("uk").priceTrial).toMatch(/оплат/);
+    expect(platformStrings("uk").priceTrial).toBe(
+      "Ми попередимо заздалегідь, коли будемо підключати щомісячний тариф",
+    );
     expect(platformStrings("en").priceTrial).not.toMatch(/\b14\b/);
     expect(platformStrings("uk").priceTrial).not.toMatch(/\b14\b/);
   });
