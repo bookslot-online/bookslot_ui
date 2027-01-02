@@ -2,12 +2,12 @@
 
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { mobileNavOpenAfterPathnameChange } from "@/lib/admin/adminChromeNav";
+import { useEffect, useState } from "react";
 import { AdminSidebarAppearance } from "@/components/admin/AdminSidebarAppearance";
 import { AccountMenu } from "@/components/platform/AccountMenu";
 import { BrandMark } from "@/components/platform/PlatformHeader";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
+import { useAdminChromeNav } from "@/lib/admin/useAdminChromeNav";
 import { platformApexUrl } from "@/lib/bookslot/platformOrigin";
 import { platformSitesNavActive } from "@/lib/bookslot/platformSiteQueue";
 import { platformStrings } from "@/lib/i18n/platform-strings";
@@ -19,8 +19,8 @@ export function PlatformShell({ children }: { children: React.ReactNode }) {
   const { locale } = useAppLocale();
   const t = useBookslotTranslation();
   const copy = platformStrings(locale);
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const mobileNavPathRef = useRef(pathname);
+  const { mobileNavOpen, navExpanded, toggleNav, closeMobileNav, sidebarCollapsedClassName, chromeDataAttrs } =
+    useAdminChromeNav();
   const [origin, setOrigin] = useState("");
 
   useEffect(() => {
@@ -32,23 +32,6 @@ export function PlatformShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    const media = window.matchMedia("(min-width: 768px)");
-    const onViewport = () => {
-      if (media.matches) setMobileNavOpen(false);
-    };
-    media.addEventListener("change", onViewport);
-    return () => media.removeEventListener("change", onViewport);
-  }, []);
-
-  useEffect(() => {
-    const from = mobileNavPathRef.current;
-    mobileNavPathRef.current = pathname;
-    if (!mobileNavOpenAfterPathnameChange(from, pathname)) {
-      setMobileNavOpen(false);
-    }
-  }, [pathname]);
-
-  useEffect(() => {
     setOrigin(window.location.origin);
   }, []);
 
@@ -57,22 +40,22 @@ export function PlatformShell({ children }: { children: React.ReactNode }) {
   const sitesActive = platformSitesNavActive(pathname);
 
   return (
-    <div className="flex min-h-screen">
+    <div className="admin-chrome flex min-h-screen" {...chromeDataAttrs}>
       {mobileNavOpen ? (
         <button
           type="button"
           className="fixed inset-0 top-[57px] z-[85] bg-[color-mix(in_srgb,var(--foreground)_28%,transparent)] md:hidden"
           aria-label={t.common.cancel}
-          onClick={() => setMobileNavOpen(false)}
+          onClick={closeMobileNav}
         />
       ) : null}
       <aside
         id="platform-sidebar"
-        className={`glass-panel isolate z-[90] w-64 shrink-0 flex-col overflow-hidden border-r ${
+        className={`admin-sidebar glass-panel isolate z-[90] w-64 shrink-0 flex-col overflow-hidden border-r ${
           mobileNavOpen
             ? "flex fixed inset-y-0 left-0 md:sticky md:top-0 md:h-dvh md:self-start"
             : "hidden md:flex md:sticky md:top-0 md:h-dvh md:self-start"
-        }`}
+        } ${sidebarCollapsedClassName}`}
       >
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <nav className="flex flex-col gap-6 p-5">
@@ -105,13 +88,14 @@ export function PlatformShell({ children }: { children: React.ReactNode }) {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              aria-expanded={mobileNavOpen}
+              aria-expanded={navExpanded}
               aria-controls="platform-sidebar"
-              aria-label={mobileNavOpen ? t.common.cancel : copy.brandLabel}
-              className="btn-ghost focus-ring relative z-[100] p-2 md:hidden"
-              onClick={() => setMobileNavOpen((value) => !value)}
+              aria-label={navExpanded ? t.common.cancel : copy.brandLabel}
+              className="btn-ghost admin-nav-toggle focus-ring"
+              onClick={toggleNav}
             >
-              {mobileNavOpen ? <X size={20} /> : <Menu size={20} />}
+              <X className="admin-nav-toggle-close" size={20} aria-hidden />
+              <Menu className="admin-nav-toggle-menu" size={20} aria-hidden />
             </button>
           </div>
           <AccountMenu />

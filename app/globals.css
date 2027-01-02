@@ -2945,6 +2945,51 @@ html.light input[type="number"]::-webkit-outer-spin-button {
   -webkit-backdrop-filter: none;
 }
 
+/* Unlayered so this wins over Tailwind `md:flex` and `.btn-ghost { display }`. */
+.admin-sidebar.admin-sidebar--collapsed {
+  display: none;
+}
+
+.btn-ghost.admin-nav-toggle {
+  display: grid;
+  position: relative;
+  z-index: 100;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  flex-shrink: 0;
+  place-items: center;
+}
+
+.admin-nav-toggle-close,
+.admin-nav-toggle-menu {
+  grid-area: 1 / 1;
+}
+
+.admin-nav-toggle-close {
+  display: none;
+}
+
+@media (max-width: 767.98px) {
+  .admin-chrome[data-mobile-nav="open"] .admin-nav-toggle-close {
+    display: block;
+  }
+
+  .admin-chrome[data-mobile-nav="open"] .admin-nav-toggle-menu {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .admin-chrome[data-desktop-nav="expanded"] .admin-nav-toggle-close {
+    display: block;
+  }
+
+  .admin-chrome[data-desktop-nav="expanded"] .admin-nav-toggle-menu {
+    display: none;
+  }
+}
+
 @media (max-width: 767.98px) {
   .admin-app .admin-sidebar {
     width: 18rem;

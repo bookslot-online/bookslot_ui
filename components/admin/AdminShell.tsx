@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { ExternalLink, Menu, X } from "lucide-react";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useHydrated } from "@/lib/hydration/useHydrated";
 import { adminNav } from "@/lib/i18n/adminNav";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
@@ -41,7 +41,7 @@ import { AccountMenu } from "@/components/platform/AccountMenu";
 import { BrandThemeLink } from "@/components/theme/BrandThemeLink";
 import { BrandMark } from "@/components/platform/PlatformHeader";
 import { shouldRedirectAdminToOnboarding, shouldRedirectPlatformAdminToSites } from "@/lib/admin/adminGate";
-import { mobileNavOpenAfterPathnameChange } from "@/lib/admin/adminChromeNav";
+import { useAdminChromeNav } from "@/lib/admin/useAdminChromeNav";
 import { navigateDocument } from "@/lib/admin/adminDocumentNav";
 import { reloadIfRestoredFromBfCache } from "@/lib/auth/bfCache";
 import { hasPlatformAdminRoles } from "@/lib/auth/jwtRoles";
@@ -74,8 +74,8 @@ function ChromeLink({
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const mobileNavPathRef = useRef(pathname);
+  const { mobileNavOpen, navExpanded, toggleNav, closeMobileNav, sidebarCollapsedClassName, chromeDataAttrs } =
+    useAdminChromeNav();
 
   useEffect(() => {
     const onPageShow = (event: PageTransitionEvent) => {
@@ -84,23 +84,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     window.addEventListener("pageshow", onPageShow);
     return () => window.removeEventListener("pageshow", onPageShow);
   }, []);
-
-  useEffect(() => {
-    const media = window.matchMedia("(min-width: 768px)");
-    const onViewport = () => {
-      if (media.matches) setMobileNavOpen(false);
-    };
-    media.addEventListener("change", onViewport);
-    return () => media.removeEventListener("change", onViewport);
-  }, []);
-
-  useEffect(() => {
-    const from = mobileNavPathRef.current;
-    mobileNavPathRef.current = pathname;
-    if (!mobileNavOpenAfterPathnameChange(from, pathname)) {
-      setMobileNavOpen(false);
-    }
-  }, [pathname]);
 
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return;
@@ -327,14 +310,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const paintBrand = liveBrandColors != null || !isImplicitSalonBrandDefault(brandColors);
 
   return (
-    <div className="admin-app salon-brand-themed flex min-h-screen">
+    <div className="admin-app admin-chrome salon-brand-themed flex min-h-screen" {...chromeDataAttrs}>
       {paintBrand ? <BrandThemeLink colors={brandColors} /> : null}
       {mobileNavOpen ? (
         <button
           type="button"
           className="fixed inset-0 top-14 z-[85] bg-[color-mix(in_srgb,var(--foreground)_28%,transparent)] md:hidden"
           aria-label={t.common.cancel}
-          onClick={() => setMobileNavOpen(false)}
+          onClick={closeMobileNav}
         />
       ) : null}
       <aside
@@ -343,7 +326,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           mobileNavOpen
             ? "flex fixed top-14 bottom-0 left-0 md:sticky md:top-0 md:h-dvh md:self-start"
             : "hidden md:flex md:sticky md:top-0 md:h-dvh md:self-start"
-        }`}
+        } ${sidebarCollapsedClassName}`}
       >
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{nav}</div>
         <AdminSidebarAppearance />
@@ -354,13 +337,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <button
               type="button"
-              aria-label={mobileNavOpen ? t.common.cancel : copy.brandLabel}
-              aria-expanded={mobileNavOpen}
+              aria-label={navExpanded ? t.common.cancel : copy.brandLabel}
+              aria-expanded={navExpanded}
               aria-controls="admin-sidebar"
-              className="btn-ghost focus-ring relative z-[100] grid size-11 shrink-0 place-items-center p-0 md:hidden"
-              onClick={() => setMobileNavOpen((value) => !value)}
+              className="btn-ghost admin-nav-toggle focus-ring"
+              onClick={toggleNav}
             >
-              {mobileNavOpen ? <X size={22} /> : <Menu size={22} />}
+              <X className="admin-nav-toggle-close" size={22} aria-hidden />
+              <Menu className="admin-nav-toggle-menu" size={22} aria-hidden />
             </button>
             <p className="admin-page-title truncate md:hidden">
               {currentPage?.label ?? t.common.adminTitle}
