@@ -10,6 +10,8 @@ describe("statistics command center copy", () => {
     expect(uk.dailyChartTitle).toBe("Виручка");
     expect(uk.exportVisits).toBe("Експорт");
     expect(uk.emptyStatisticsPeriod).toContain("підтверджених");
+    expect(uk.pendingDetail).toBe("ще без відповіді");
+    expect(uk.pendingDetailNone).toBe("усі з відповіддю");
     expect(uk.weekdayChartTitle.includes("Підтверджені")).toBe(false);
   });
 });

@@ -140,19 +140,25 @@ export function AdminSidebarAppearance() {
         </div>
 
         <div
-          className="grid grid-cols-3 gap-0.5 rounded-xl border border-[var(--surface-border)] bg-[color-mix(in_srgb,var(--background)_40%,transparent)] p-0.5"
+          className="grid grid-cols-3 gap-0.5 overflow-hidden rounded-xl border border-[var(--surface-border)] bg-[color-mix(in_srgb,var(--background)_40%,transparent)] p-0.5"
           role="group"
           aria-label={ui.themeAppearance}
         >
           {themeOptions.map((opt) => {
             const active = themeChoice === opt.id;
             const Icon = opt.icon;
+            const radiusClass =
+              opt.id === "light"
+                ? "rounded-l-[calc(0.75rem-0.125rem)] rounded-r-[0.65rem]"
+                : opt.id === "dark"
+                  ? "rounded-r-[calc(0.75rem-0.125rem)] rounded-l-[0.65rem]"
+                  : "rounded-[0.65rem]";
             return (
               <button
                 key={opt.id}
                 type="button"
                 disabled={!mounted}
-                className={`focus-ring grid h-10 place-items-center rounded-[0.65rem] outline-none transition ${
+                className={`focus-ring grid h-10 place-items-center outline-none transition ${radiusClass} ${
                   active
                     ? "bg-[var(--accent)] text-[var(--accent-foreground)] shadow-[0_1px_0_color-mix(in_srgb,#fff_28%,transparent)_inset]"
                     : "text-muted-foreground hover:bg-[color-mix(in_srgb,var(--foreground)_6%,transparent)] hover:text-foreground"

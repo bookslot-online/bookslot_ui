@@ -1,4 +1,5 @@
 import type { StatisticsByServiceDto, StatisticsRevenueByCurrencyDto } from "./statisticsApi";
+import type { StatisticsPeriodGrain } from "./statisticsPeriod";
 
 export function percentChange(current: number, previous: number): number | null {
   if (previous === 0) return null;
@@ -41,6 +42,11 @@ export function serviceRevenueShares(
   }));
 }
 
+export function countOfTotalDetail(count: number, total: number, template: string): string | null {
+  if (total === 0) return null;
+  return fillTemplate(template, { count: String(count), total: String(total) });
+}
+
 export function fillTemplate(template: string, vars: Record<string, string>): string {
   return Object.entries(vars).reduce(
     (text, [key, value]) => text.replaceAll(`{${key}}`, value),
@@ -52,6 +58,25 @@ export function formatDeltaPercent(percent: number, unchanged: string): string {
   if (percent === 0) return unchanged;
   if (percent > 0) return `+${percent}%`;
   return `${percent}%`;
+}
+
+export function formatDeltaChipPercent(percent: number): string {
+  return `${Math.abs(percent)}%`;
+}
+
+export function comparisonPeriodLabel(
+  grain: StatisticsPeriodGrain,
+  labels: {
+    lastMonth: string;
+    lastQuarter: string;
+    lastYear: string;
+    deltaPreviousPeriod: string;
+  },
+): string {
+  if (grain === "quarter") return labels.lastQuarter;
+  if (grain === "year") return labels.lastYear;
+  if (grain === "custom") return labels.deltaPreviousPeriod;
+  return labels.lastMonth;
 }
 
 export function deltaTone(percent: number | null): "up" | "down" | "flat" | null {

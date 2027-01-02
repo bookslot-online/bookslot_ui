@@ -168,9 +168,9 @@ export function AccountMenu({ showGuestAuth = true }: { showGuestAuth?: boolean 
   const themeChoice = mounted ? theme ?? "system" : "system";
   const themeOptions = useMemo(
     () => [
+      { id: "light" as const, icon: SunMedium, label: copy.themeLight },
       { id: "system" as const, icon: Monitor, label: copy.themeSystem },
       { id: "dark" as const, icon: MoonStar, label: copy.themeDark },
-      { id: "light" as const, icon: SunMedium, label: copy.themeLight },
     ],
     [copy],
   );

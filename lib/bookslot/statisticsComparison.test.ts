@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   comparableMinorUnits,
+  comparisonPeriodLabel,
+  countOfTotalDetail,
   fillTemplate,
+  formatDeltaChipPercent,
+  formatDeltaPercent,
   peakWeekdayIndex,
   percentChange,
   serviceRevenueShares,
@@ -78,8 +82,50 @@ describe("serviceRevenueShares", () => {
   });
 });
 
+describe("formatDeltaChipPercent", () => {
+  it("shows magnitude only so the chip arrow carries direction", () => {
+    expect(formatDeltaChipPercent(12)).toBe("12%");
+    expect(formatDeltaChipPercent(-96)).toBe("96%");
+    expect(formatDeltaChipPercent(0)).toBe("0%");
+  });
+});
+
+describe("formatDeltaPercent", () => {
+  it("keeps a signed string and a flat label", () => {
+    expect(formatDeltaPercent(12, "unchanged")).toBe("+12%");
+    expect(formatDeltaPercent(-96, "unchanged")).toBe("-96%");
+    expect(formatDeltaPercent(0, "unchanged")).toBe("unchanged");
+  });
+});
+
+describe("comparisonPeriodLabel", () => {
+  const labels = {
+    lastMonth: "Last month",
+    lastQuarter: "Last quarter",
+    lastYear: "Last year",
+    deltaPreviousPeriod: "Previous period",
+  };
+
+  it("matches the selected grain", () => {
+    expect(comparisonPeriodLabel("month", labels)).toBe("Last month");
+    expect(comparisonPeriodLabel("quarter", labels)).toBe("Last quarter");
+    expect(comparisonPeriodLabel("year", labels)).toBe("Last year");
+    expect(comparisonPeriodLabel("custom", labels)).toBe("Previous period");
+  });
+});
+
 describe("fillTemplate", () => {
   it("replaces named tokens", () => {
     expect(fillTemplate("{count} of {total} visits", { count: "3", total: "24" })).toBe("3 of 24 visits");
+  });
+});
+
+describe("countOfTotalDetail", () => {
+  it("fills the count-of-total caption", () => {
+    expect(countOfTotalDetail(0, 4, "{count} of {total} bookings")).toBe("0 of 4 bookings");
+  });
+
+  it("hides the caption when there is no denominator", () => {
+    expect(countOfTotalDetail(0, 0, "{count} of {total} bookings")).toBeNull();
   });
 });

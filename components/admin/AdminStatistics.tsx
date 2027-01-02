@@ -15,9 +15,10 @@ import { useAdminWorkspace } from "@/lib/bookslot/hooks/useAdminWorkspace";
 import { formatMinorUnits } from "@/lib/bookslot/localized";
 import {
   comparableMinorUnits,
+  comparisonPeriodLabel,
+  countOfTotalDetail,
   deltaTone,
-  fillTemplate,
-  formatDeltaPercent,
+  formatDeltaChipPercent,
   percentChange,
   serviceRevenueShares,
 } from "@/lib/bookslot/statisticsComparison";
@@ -135,10 +136,15 @@ export function AdminStatistics() {
   }
 
   const hero = summary
-    ? heroKpiTiles(summary, previousQuery.isSuccess ? previous : undefined, t.admin, moneyLocale)
+    ? heroKpiTiles(
+        summary,
+        previousQuery.isSuccess ? previous : undefined,
+        t.admin,
+        moneyLocale,
+        comparisonPeriodLabel(grain, t.admin),
+      )
     : [];
   const holes = summary ? holeKpiTiles(summary, t.admin) : [];
-  const holesHint = summary ? noShowHint(summary, t.admin) : "";
 
   return (
     <div className="admin-statistics mx-auto min-w-0 max-w-5xl space-y-4">
@@ -166,7 +172,7 @@ export function AdminStatistics() {
       {exportError ? <p className="text-sm text-red-600">{exportError}</p> : null}
       {empty ? <p className="text-sm text-foreground/60">{t.admin.emptyStatisticsPeriod}</p> : null}
 
-      {summary && ready ? <StatisticsKpiBoard hero={hero} holes={holes} holesHint={holesHint} /> : null}
+      {summary && ready ? <StatisticsKpiBoard hero={hero} holes={holes} /> : null}
 
       {summary && ready ? (
         <StatisticsCharts summary={summary} admin={t.admin} moneyLocale={moneyLocale} />
@@ -245,6 +251,7 @@ function heroKpiTiles(
   previous: StatisticsSummaryDto | undefined,
   admin: BookslotAdminTranslations,
   moneyLocale: string,
+  periodLabel: string,
 ): StatisticsKpiTile[] {
   const labels: Record<StatisticsHeroKpiId, string> = {
     revenue: admin.revenueConfirmed,
@@ -283,7 +290,8 @@ function heroKpiTiles(
       id,
       label: labels[id],
       value: values[id],
-      delta: percent == null ? null : formatDeltaPercent(percent, admin.deltaUnchanged),
+      delta: percent == null ? null : formatDeltaChipPercent(percent),
+      periodLabel: percent == null ? null : periodLabel,
       tone: deltaTone(percent),
     };
   });
@@ -300,16 +308,25 @@ function holeKpiTiles(summary: StatisticsSummaryDto, admin: BookslotAdminTransla
     cancellation: `${summary.cancellationPercent}%`,
     pending: String(summary.pendingCount),
   };
-  return STATISTICS_HOLE_KPI_IDS.map((id) => ({ id, label: labels[id], value: values[id] }));
-}
-
-function noShowHint(summary: StatisticsSummaryDto, admin: BookslotAdminTranslations): string {
-  const total = summary.confirmedCount + summary.noShowCount;
-  if (total === 0) return "";
-  return fillTemplate(admin.noShowsDetail, {
-    count: String(summary.noShowCount),
-    total: String(total),
-  });
+  const details: Record<StatisticsHoleKpiId, string | null> = {
+    noShow: countOfTotalDetail(
+      summary.noShowCount,
+      summary.confirmedCount + summary.noShowCount,
+      admin.noShowsDetail,
+    ),
+    cancellation: countOfTotalDetail(
+      summary.cancelledCount,
+      summary.confirmedCount + summary.cancelledCount + summary.noShowCount,
+      admin.noShowsDetail,
+    ),
+    pending: summary.pendingCount > 0 ? admin.pendingDetail : admin.pendingDetailNone,
+  };
+  return STATISTICS_HOLE_KPI_IDS.map((id) => ({
+    id,
+    label: labels[id],
+    value: values[id],
+    detail: details[id],
+  }));
 }
 
 function serviceTableRows(

@@ -10,8 +10,11 @@ describe("StatisticsKpiBoard markup", () => {
   it("uses a large hero grid, deltas, and a compact holes strip", () => {
     expect(src).toMatch(/text-2xl/);
     expect(src).toMatch(/lg:grid-cols-4/);
-    expect(src).toMatch(/holesHint/);
+    expect(src).toMatch(/item.detail/);
     expect(src).toMatch(/delta/);
+    expect(src).toMatch(/periodLabel/);
+    expect(src).toMatch(/rounded-full/);
+    expect(src).toMatch(/ChevronDown/);
     expect(src).not.toMatch(/bookedMinutes/);
   });
 });
