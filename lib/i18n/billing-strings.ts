@@ -55,7 +55,7 @@ const en: BillingCopy = {
   bookingsPaused: "Guest bookings are paused until you subscribe.",
   freeNowTitle: "Nothing to pay right now",
   freeNowBody:
-    "Keep using Bookslot as you do today. We’ll let you know before we charge anything",
+    "You can keep using Bookslot for free. We’ll let you know in advance when we turn on the monthly plan",
 };
 
 const uk: BillingCopy = {
@@ -84,7 +84,7 @@ const uk: BillingCopy = {
   bookingsPaused: "Записи гостей зупинені, поки немає підписки.",
   freeNowTitle: "Платити поки не потрібно",
   freeNowBody:
-    "Користуйтесь Bookslot як зараз. Попередимо заздалегідь, перш ніж з’явиться плата",
+    "Ви можете і надалі користуватись Bookslot безкоштовно. Ми попередимо заздалегідь, коли будемо підключати щомісячний тариф",
 };
 
 const ru: BillingCopy = {
@@ -113,7 +113,7 @@ const ru: BillingCopy = {
   bookingsPaused: "Записи гостей остановлены, пока нет подписки.",
   freeNowTitle: "Платить пока не нужно",
   freeNowBody:
-    "Пользуйтесь Bookslot как обычно. Заранее сообщим, прежде чем появится плата",
+    "Вы можете и дальше пользоваться Bookslot бесплатно. Мы предупредим заранее, когда будем подключать ежемесячный тариф",
 };
 
 const cs: BillingCopy = {
@@ -142,7 +142,7 @@ const cs: BillingCopy = {
   bookingsPaused: "Rezervace hostů jsou pozastaveny, dokud se nepředplatíte.",
   freeNowTitle: "Zatím nic neplatíš",
   freeNowBody:
-    "Používej Bookslot dál jako doteď. Dáme ti vědět předem, než něco začneme účtovat",
+    "Bookslot můžeš dál používat zdarma. Předem dáme vědět, až spustíme měsíční tarif",
 };
 
 const de: BillingCopy = {
@@ -171,7 +171,7 @@ const de: BillingCopy = {
   bookingsPaused: "Gästebuchungen sind pausiert, bis Sie ein Abo abschließen.",
   freeNowTitle: "Derzeit nichts zu zahlen",
   freeNowBody:
-    "Nutzen Sie Bookslot wie gewohnt. Wir informieren Sie rechtzeitig, bevor etwas kostet",
+    "Sie können Bookslot weiterhin kostenlos nutzen. Wir sagen rechtzeitig Bescheid, bevor wir den Monatstarif einschalten",
 };
 
 const fr: BillingCopy = {
@@ -200,7 +200,7 @@ const fr: BillingCopy = {
   bookingsPaused: "Les réservations clients sont en pause jusqu’à l’abonnement.",
   freeNowTitle: "Rien à payer pour l’instant",
   freeNowBody:
-    "Continuez à utiliser Bookslot comme aujourd’hui. Nous vous préviendrons avant toute facturation",
+    "Vous pouvez continuer à utiliser Bookslot gratuitement. Nous vous préviendrons à l’avance lorsque nous activerons l’abonnement mensuel",
 };
 
 const es: BillingCopy = {
@@ -229,7 +229,7 @@ const es: BillingCopy = {
   bookingsPaused: "Las reservas de clientes están en pausa hasta que te suscribas.",
   freeNowTitle: "Nada que pagar por ahora",
   freeNowBody:
-    "Sigue usando Bookslot como hasta ahora. Te avisaremos antes de cobrar nada",
+    "Puedes seguir usando Bookslot gratis. Te avisaremos con antelación cuando activemos el plan mensual",
 };
 
 const ptBR: BillingCopy = {
@@ -258,7 +258,7 @@ const ptBR: BillingCopy = {
   bookingsPaused: "Os agendamentos de clientes estão pausados até você assinar.",
   freeNowTitle: "Nada a pagar por enquanto",
   freeNowBody:
-    "Continue usando o Bookslot como hoje. Avisaremos antes de qualquer cobrança",
+    "Você pode continuar usando o Bookslot de graça. Avisaremos com antecedência quando ativarmos o plano mensal",
 };
 
 const pl: BillingCopy = {
@@ -287,7 +287,7 @@ const pl: BillingCopy = {
   bookingsPaused: "Rezerwacje gości są wstrzymane, dopóki nie będzie subskrypcji.",
   freeNowTitle: "Na razie nic nie płacisz",
   freeNowBody:
-    "Korzystaj z Bookslot jak dotąd. Damy Ci znać z wyprzedzeniem, zanim pojawią się opłaty"
+    "Możesz nadal korzystać z Bookslot za darmo. Damy znać z wyprzedzeniem, gdy włączymy miesięczny plan"
 };
 
 const byLocale: Record<AppLocale, BillingCopy> = {

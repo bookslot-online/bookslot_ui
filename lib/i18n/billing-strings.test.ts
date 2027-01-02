@@ -38,9 +38,10 @@ describe("billingStrings", () => {
     expect(billingStrings("en").freeNowTitle.toLowerCase()).toMatch(/pay|free/);
     expect(billingStrings("en").freeNowBody).not.toMatch(/every feature/i);
     expect(billingStrings("en").freeNowBody).not.toMatch(/site, services, calendar, and bookings/i);
-    expect(billingStrings("en").freeNowBody.toLowerCase()).toMatch(/charge/);
+    expect(billingStrings("en").freeNowBody.toLowerCase()).toMatch(/monthly plan/);
     expect(billingStrings("uk").freeNowBody).not.toMatch(/живий продукт/i);
-    expect(billingStrings("uk").freeNowBody).toMatch(/плат/i);
+    expect(billingStrings("uk").freeNowBody).toMatch(/безкоштовно/);
+    expect(billingStrings("uk").freeNowBody).toMatch(/щомісячний тариф/);
   });
 
   it("falls back unknown locales to English, never Czech or Ukrainian", () => {
