@@ -4,8 +4,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { LoginTurnstile, type LoginTurnstileHandle } from "@/components/auth/LoginTurnstile";
 import { useAppLocale } from "@/components/providers/LocaleProvider";
-import { getTurnstileSiteKey, TURNSTILE_OTP_ACTION } from "@/lib/auth/loginCaptcha";
+import { getTurnstileSiteKey, isCaptchaRequiredBody, TURNSTILE_OTP_ACTION } from "@/lib/auth/loginCaptcha";
 import {
+  EmailVerificationRequestError,
   sendEmailVerificationCode,
   verifyEmailVerificationCode,
   type EmailVerificationPurpose,
@@ -13,6 +14,7 @@ import {
 import {
   isValidPhoneNumber,
   normalizePhoneInput,
+  PhoneVerificationRequestError,
   sendPhoneVerificationCode,
   verifyPhoneVerificationCode,
   type PhoneVerificationPurpose,
@@ -38,6 +40,15 @@ export type AccountVerificationPurpose = EmailVerificationPurpose;
 
 function errorWithLock(e: unknown, fallback: string, lockTemplate: string): string {
   return lockMessageFromUnknown(e, lockTemplate) ?? fallback;
+}
+
+function captchaErrorCopy(e: unknown, captchaCopy: string): string | null {
+  if (e instanceof EmailVerificationRequestError || e instanceof PhoneVerificationRequestError) {
+    if (isCaptchaRequiredBody({ errorCode: e.errorCode, error: e.message })) {
+      return captchaCopy;
+    }
+  }
+  return null;
 }
 
 function toPhoneVerificationPurpose(purpose: EmailVerificationPurpose): PhoneVerificationPurpose {
@@ -77,7 +88,8 @@ export function SequentialAccountVerification({
 }: Props) {
   const { locale } = useAppLocale();
   const copy = onboardingStrings(locale);
-  const lockTemplate = bookslotTranslations(locale).auth.temporarilyLocked;
+  const authCopy = bookslotTranslations(locale).auth;
+  const lockTemplate = authCopy.temporarilyLocked;
   const smsLocale = locale || "uk";
   const normalizedPhone = normalizePhoneInput(phone);
   const normalizedEmail = email.trim().toLowerCase();
@@ -128,7 +140,8 @@ export function SequentialAccountVerification({
         errorWithLock(
           e,
           formatVerificationResendWait(
-            resolveEmailVerificationError(raw, copy, copy.emailVerificationSendFailed),
+            captchaErrorCopy(e, authCopy.captchaRequired)
+              ?? resolveEmailVerificationError(raw, copy, copy.emailVerificationSendFailed),
             retryAfter ?? 1,
           ),
           lockTemplate,
@@ -138,7 +151,7 @@ export function SequentialAccountVerification({
       turnstileRef.current?.reset();
       setPendingAction(null);
     }
-  }, [authToken, captchaToken, copy, lockTemplate, normalizedEmail, purpose, smsLocale]);
+  }, [authCopy.captchaRequired, authToken, captchaToken, copy, lockTemplate, normalizedEmail, purpose, smsLocale]);
 
   const sendPhoneCode = useCallback(async () => {
     if (!isValidPhoneNumber(normalizedPhone)) {
@@ -168,7 +181,8 @@ export function SequentialAccountVerification({
         errorWithLock(
           e,
           formatVerificationResendWait(
-            resolvePhoneVerificationError(raw, copy, copy.phoneVerificationSendFailed),
+            captchaErrorCopy(e, authCopy.captchaRequired)
+              ?? resolvePhoneVerificationError(raw, copy, copy.phoneVerificationSendFailed),
             retryAfter ?? 1,
           ),
           lockTemplate,
@@ -178,7 +192,7 @@ export function SequentialAccountVerification({
       turnstileRef.current?.reset();
       setPendingAction(null);
     }
-  }, [authToken, captchaToken, copy, lockTemplate, normalizedPhone, purpose, smsLocale]);
+  }, [authCopy.captchaRequired, authToken, captchaToken, copy, lockTemplate, normalizedPhone, purpose, smsLocale]);
 
   useEffect(() => {
     if (initialSendDoneRef.current) return;

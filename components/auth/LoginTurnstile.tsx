@@ -80,6 +80,7 @@ export const LoginTurnstile = forwardRef<
     <>
       <div ref={hostRef} className="flex justify-center" />
       <Script
+        id="cloudflare-turnstile"
         src={TURNSTILE_SCRIPT_SRC}
         strategy="afterInteractive"
         onReady={renderTurnstile}

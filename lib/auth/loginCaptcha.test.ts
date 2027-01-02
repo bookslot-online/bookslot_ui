@@ -20,6 +20,10 @@ describe("isCaptchaRequiredBody", () => {
     expect(isCaptchaRequiredBody({ errorCode: "CAPTCHA_REQUIRED" })).toBe(true);
   });
 
+  it("is true for CAPTCHA_FAILED errorCode", () => {
+    expect(isCaptchaRequiredBody({ errorCode: "CAPTCHA_FAILED" })).toBe(true);
+  });
+
   it("is false for ordinary invalid credentials", () => {
     expect(isCaptchaRequiredBody({ error: "INVALID_CREDENTIALS" })).toBe(false);
     expect(isCaptchaRequiredBody(null)).toBe(false);

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { UserPlus } from "lucide-react";
 import { ApiRequestError, apiSessionInit } from "@/lib/api";
 import { authLockMessage, lockMessageFromUnknown, parseRetryAfterSeconds } from "@/lib/auth/authHttpError";
@@ -20,8 +20,7 @@ import {
   type PasswordRequirementId,
 } from "@/lib/auth/passwordPolicy";
 import { AuthPasswordInput } from "@/components/auth/AuthPasswordInput";
-import { LoginTurnstile, type LoginTurnstileHandle } from "@/components/auth/LoginTurnstile";
-import { getTurnstileSiteKey, isCaptchaRequiredBody, TURNSTILE_REGISTER_ACTION } from "@/lib/auth/loginCaptcha";
+import { isCaptchaRequiredBody } from "@/lib/auth/loginCaptcha";
 import { PasswordRequirements } from "@/components/auth/PasswordRequirements";
 import { ConsentCheckbox } from "@/components/legal/ConsentCheckbox";
 import { safeNextPath } from "@/lib/auth/safeNextPath";
@@ -102,9 +101,6 @@ export function RegisterForm() {
   const [checkingEmail, setCheckingEmail] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [termsError, setTermsError] = useState(false);
-  const [captchaToken, setCaptchaToken] = useState<string | undefined>();
-  const turnstileRef = useRef<LoginTurnstileHandle>(null);
-  const captchaNeeded = Boolean(getTurnstileSiteKey());
 
   const availabilityCopy = {
     emailTaken: copy.emailTaken,
@@ -190,7 +186,6 @@ export function RegisterForm() {
             ...registerPhoneFieldsFromVerification(tokens),
             emailVerificationToken: tokens.emailVerificationToken,
             ...(acceptedTerms ? { termsAcceptedAt: new Date().toISOString() } : {}),
-            captchaToken,
           }),
         ),
       }),
@@ -279,17 +274,12 @@ export function RegisterForm() {
       setPhase("form");
       return;
     }
-    if (captchaNeeded && !captchaToken) {
-      setError(authCopy.captchaRequired);
-      return;
-    }
     setPending(true);
     try {
       await postRegister(result);
     } catch (err) {
       setError(lock.applyLockFromUnknown(err) ?? registerErrorMessage(err, copy, lockTemplate, authCopy.captchaRequired));
     } finally {
-      turnstileRef.current?.reset();
       setPending(false);
     }
   }
@@ -309,11 +299,6 @@ export function RegisterForm() {
 
       {phase === "verify" ? (
         <div className="mt-8 space-y-4">
-          <LoginTurnstile
-            ref={turnstileRef}
-            action={TURNSTILE_REGISTER_ACTION}
-            onToken={setCaptchaToken}
-          />
           <SequentialAccountVerification
             email={email.trim()}
             phone=""
@@ -387,11 +372,6 @@ export function RegisterForm() {
             {lock.locked ? authLockMessage(lockTemplate, lock.remainingSeconds) : error}
           </p>
         ) : null}
-        <LoginTurnstile
-          ref={turnstileRef}
-          action={TURNSTILE_REGISTER_ACTION}
-          onToken={setCaptchaToken}
-        />
         <ConsentCheckbox
           id="register-consent"
           checked={acceptedTerms}
