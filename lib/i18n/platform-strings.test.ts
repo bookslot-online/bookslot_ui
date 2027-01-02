@@ -53,9 +53,9 @@ describe("platformStrings", () => {
     expect(platformStrings("de").priceAmount).toBe("5,99 €");
     expect(platformStrings("fr").priceAmount).toBe("5,99 €");
     expect(platformStrings("en").pricePeriod).toMatch(/month/i);
-    expect(platformStrings("en").priceBody).toMatch(/business live/i);
+    expect(platformStrings("en").priceBody).toMatch(/find you and book/i);
     expect(platformStrings("en").priceIncluded).toMatch(/site, services, calendar, and bookings/i);
-    expect(platformStrings("uk").priceBody).toMatch(/бізнес/);
+    expect(platformStrings("uk").priceBody).toMatch(/знаходили/);
     expect(platformStrings("uk").priceIncluded).toMatch(/сайт/i);
     expect(platformStrings("uk").priceIncluded).toMatch(/календар/i);
     for (const locale of ["uk", "ru", "en", "cs", "de", "fr"] as const) {
@@ -141,9 +141,10 @@ describe("platformStrings", () => {
   });
 
   it("states early access without a paid trial countdown (uk and en)", () => {
-    expect(platformStrings("en").priceNoticeTitle.toLowerCase()).toMatch(/pay|charge/);
+    expect(platformStrings("en").priceNoticeTitle.toLowerCase()).toMatch(/free/);
     expect(platformStrings("en").priceTrial.toLowerCase()).toMatch(/billing|charged/);
-    expect(platformStrings("uk").priceNoticeTitle).toMatch(/без оплати/);
+    expect(platformStrings("uk").priceNoticeTitle).toMatch(/безкоштовний/);
+    expect(platformStrings("uk").priceNoticeTitle).toMatch(/Bookslot/);
     expect(platformStrings("uk").priceTrial).toMatch(/оплат/);
     expect(platformStrings("en").priceTrial).not.toMatch(/\b14\b/);
     expect(platformStrings("uk").priceTrial).not.toMatch(/\b14\b/);
