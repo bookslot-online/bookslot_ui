@@ -54,6 +54,43 @@ describe("comparableMinorUnits", () => {
       ),
     ).toBeNull();
   });
+
+  it("treats an empty current period as zero against a single previous currency", () => {
+    expect(
+      comparableMinorUnits(
+        [],
+        [{ currency: "CZK", confirmedRevenueMinor: 750000, confirmedCount: 4, averageTicketMinor: 187500 }],
+        (row) => row.confirmedRevenueMinor,
+      ),
+    ).toEqual({ current: 0, previous: 750000, currency: "CZK" });
+    expect(
+      comparableMinorUnits(
+        [],
+        [{ currency: "CZK", confirmedRevenueMinor: 750000, confirmedCount: 4, averageTicketMinor: 187500 }],
+        (row) => row.averageTicketMinor,
+      ),
+    ).toEqual({ current: 0, previous: 187500, currency: "CZK" });
+  });
+
+  it("is null when the current period is empty and previous cannot be compared", () => {
+    expect(
+      comparableMinorUnits(
+        [],
+        [{ currency: "CZK", confirmedRevenueMinor: 0, confirmedCount: 0, averageTicketMinor: 0 }],
+        (row) => row.confirmedRevenueMinor,
+      ),
+    ).toBeNull();
+    expect(
+      comparableMinorUnits(
+        [],
+        [
+          { currency: "CZK", confirmedRevenueMinor: 1, confirmedCount: 1, averageTicketMinor: 1 },
+          { currency: "EUR", confirmedRevenueMinor: 1, confirmedCount: 1, averageTicketMinor: 1 },
+        ],
+        (row) => row.confirmedRevenueMinor,
+      ),
+    ).toBeNull();
+  });
 });
 
 describe("peakWeekdayIndex", () => {

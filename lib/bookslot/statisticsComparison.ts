@@ -11,12 +11,17 @@ export function comparableMinorUnits(
   previous: StatisticsRevenueByCurrencyDto[],
   pick: (row: StatisticsRevenueByCurrencyDto) => number,
 ): { current: number; previous: number; currency: string } | null {
-  if (current.length !== 1) return null;
+  if (current.length > 1) return null;
   const row = current[0];
-  if (!row) return null;
-  const prior = previous.find((item) => item.currency === row.currency);
+  if (row) {
+    const prior = previous.find((item) => item.currency === row.currency);
+    if (!prior || pick(prior) === 0) return null;
+    return { current: pick(row), previous: pick(prior), currency: row.currency };
+  }
+  if (previous.length !== 1) return null;
+  const prior = previous[0];
   if (!prior || pick(prior) === 0) return null;
-  return { current: pick(row), previous: pick(prior), currency: row.currency };
+  return { current: 0, previous: pick(prior), currency: prior.currency };
 }
 
 export function peakWeekdayIndex(byWeekday: number[]): number | null {
