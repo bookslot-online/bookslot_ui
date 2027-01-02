@@ -53,14 +53,16 @@ describe("platformStrings", () => {
     expect(platformStrings("de").priceAmount).toBe("5,99 €");
     expect(platformStrings("fr").priceAmount).toBe("5,99 €");
     expect(platformStrings("en").pricePeriod).toMatch(/month/i);
-    expect(platformStrings("en").priceBody).toMatch(/find you and book/i);
-    expect(platformStrings("en").priceIncluded).toMatch(/site, services, calendar, and bookings/i);
-    expect(platformStrings("uk").priceBody).toMatch(/знаходили/);
+    expect(platformStrings("en").priceBody).toMatch(/extra time/i);
+    expect(platformStrings("en").priceIncluded).toMatch(/site, calendar, statistics/i);
+    expect(platformStrings("uk").priceBody).toMatch(/зайвий час/);
     expect(platformStrings("uk").priceIncluded).toMatch(/сайт/i);
     expect(platformStrings("uk").priceIncluded).toMatch(/календар/i);
+    expect(platformStrings("uk").priceIncluded).toMatch(/статистик/i);
     for (const locale of ["uk", "ru", "en", "cs", "de", "fr"] as const) {
       const copy = platformStrings(locale);
       expect(copy.priceBody).not.toMatch(/[.。]$/);
+      expect(copy.priceIncluded).not.toMatch(/[.。]$/);
       expect(copy.subtitle).not.toMatch(/[.。]$/);
       expect(copy.footerTagline).not.toMatch(/[.。]$/);
       expect(copy.footerAudienceBlurb).not.toMatch(/[.。]$/);
@@ -129,17 +131,6 @@ describe("platformStrings", () => {
     expect(platformStrings("uk").heroDays).toHaveLength(7);
     expect(platformStrings("en").heroDays[0]).toBe("Mon");
   });
-  it("says a card is not required to publish (uk and en)", () => {
-    const note = (locale: "uk" | "en") => {
-      const copy = platformStrings(locale);
-      return `${copy.priceNoCard ?? ""} ${copy.priceNote}`;
-    };
-    expect(note("en")).toMatch(/card is not required to publish/i);
-    expect(note("uk")).toMatch(/картк/i);
-    expect(note("uk")).toMatch(/не потрібн/i);
-    expect(note("uk")).toMatch(/опублік/i);
-  });
-
   it("states early access without a paid trial countdown (uk and en)", () => {
     expect(platformStrings("en").priceNoticeTitle.toLowerCase()).toMatch(/free/);
     expect(platformStrings("en").priceTrial.toLowerCase()).toMatch(/billing|charged/);
