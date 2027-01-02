@@ -92,8 +92,14 @@ export function PlatformLanding({ demoUrl }: { demoUrl: string }) {
               <span className="mt-1.5 block">{copy.priceBody}</span>
             </p>
             <p className="mt-2 text-sm text-muted-foreground">{copy.priceNote}</p>
-            <p className="mt-1 text-sm text-muted-foreground">{copy.priceNoCard}</p>
-            <p className="mt-1 text-sm text-muted-foreground">{copy.priceTrial}</p>
+            <p className="mt-1.5 text-sm text-muted-foreground">{copy.priceNoCard}</p>
+            <div
+              className="mt-6 w-full rounded-2xl border border-[color-mix(in_srgb,var(--accent)_28%,var(--surface-border))] bg-[color-mix(in_srgb,var(--accent)_10%,transparent)] px-5 py-4 md:mt-8 md:px-6 md:py-5"
+              role="note"
+            >
+              <p className="text-base font-medium tracking-tight text-foreground">{copy.priceNoticeTitle}</p>
+              <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">{copy.priceTrial}</p>
+            </div>
             <Link href="/onboarding" className="btn-primary btn-primary--invite invite-delay-16 mt-8">
               {copy.heroCta}
             </Link>

@@ -141,8 +141,10 @@ describe("platformStrings", () => {
   });
 
   it("states early access without a paid trial countdown (uk and en)", () => {
-    expect(platformStrings("en").priceTrial.toLowerCase()).toMatch(/free|payment/);
-    expect(platformStrings("uk").priceTrial).toMatch(/безкоштовно|оплат/);
+    expect(platformStrings("en").priceNoticeTitle.toLowerCase()).toMatch(/pay|charge/);
+    expect(platformStrings("en").priceTrial.toLowerCase()).toMatch(/billing|charged/);
+    expect(platformStrings("uk").priceNoticeTitle).toMatch(/без оплати/);
+    expect(platformStrings("uk").priceTrial).toMatch(/оплат/);
     expect(platformStrings("en").priceTrial).not.toMatch(/\b14\b/);
     expect(platformStrings("uk").priceTrial).not.toMatch(/\b14\b/);
   });

@@ -20,6 +20,7 @@ export type PlatformCopy = {
   priceIncluded: string;
   priceNote: string;
   priceNoCard: string;
+  priceNoticeTitle: string;
   priceTrial: string;
   footerTagline: string;
   footerColProduct: string;
@@ -73,7 +74,9 @@ const en: PlatformCopy = {
   priceIncluded: "The live product is your site, services, calendar, and bookings.",
   priceNote: "5.99 € · 149.99 Kč · 299.99 ₴",
   priceNoCard: "A card is not required to publish",
-  priceTrial: "Free while we roll out payments — we will tell you before billing starts",
+  priceNoticeTitle: "Nothing to pay right now",
+  priceTrial:
+    "The $6.49 / month plan takes effect once billing is turned on; we'll let you know before you're charged.",
   footerTagline: "Your site in minutes",
   footerColProduct: "Product",
   footerColAudience: "Who it’s for",
@@ -126,7 +129,9 @@ const ru: PlatformCopy = {
   priceIncluded: "Живой продукт — это ваш сайт, услуги, календарь и записи.",
   priceNote: "6,49 $ · 5,99 € · 149,99 Kč",
   priceNoCard: "Карта не нужна, чтобы опубликовать сайт",
-  priceTrial: "Пока бесплатно, пока подключаем оплату — заранее предупредим",
+  priceNoticeTitle: "Сейчас без оплаты",
+  priceTrial:
+    "Тариф 299,99 ₴ / месяц подключим после запуска оплаты; перед списанием предупредим.",
   footerTagline: "Ваш сайт за минуты",
   footerColProduct: "Продукт",
   footerColAudience: "Кому подойдёт",
@@ -179,7 +184,9 @@ const uk: PlatformCopy = {
   priceIncluded: "Живий продукт — це ваш сайт, послуги, календар і записи.",
   priceNote: "6,49 $ · 5,99 € · 149,99 Kč",
   priceNoCard: "Картка не потрібна, щоб опублікувати сайт",
-  priceTrial: "Поки безкоштовно, поки підключаємо оплату — попередимо заздалегідь",
+  priceNoticeTitle: "Зараз без оплати",
+  priceTrial:
+    "Тариф 299,99 ₴ / місяць застосуємо після підключення оплати; перед списанням попередимо.",
   footerTagline: "Ваш сайт за хвилини",
   footerColProduct: "Продукт",
   footerColAudience: "Кому підійде",
@@ -232,7 +239,9 @@ const cs: PlatformCopy = {
   priceIncluded: "Živý produkt je váš web, služby, kalendář a rezervace.",
   priceNote: "6,49 $ · 5,99 € · 299,99 ₴",
   priceNoCard: "Karta není potřeba k publikování",
-  priceTrial: "Zatím zdarma, než zapneme platby — dáme vědět předem",
+  priceNoticeTitle: "Teď bez platby",
+  priceTrial:
+    "Tarif 149,99 Kč / měsíc zavedeme po spuštění plateb; před stržením platby vás upozorníme.",
   footerTagline: "Váš web za minuty",
   footerColProduct: "Produkt",
   footerColAudience: "Pro koho",
@@ -285,7 +294,9 @@ const de: PlatformCopy = {
   priceIncluded: "Das Live-Produkt ist Ihre Website, Leistungen, Kalender und Buchungen.",
   priceNote: "6,49 $ · 149,99 Kč · 299,99 ₴",
   priceNoCard: "Eine Karte ist zum Veröffentlichen nicht nötig",
-  priceTrial: "Vorerst kostenlos, bis Zahlungen starten — wir informieren Sie vorher",
+  priceNoticeTitle: "Derzeit ohne Zahlung",
+  priceTrial:
+    "Der Tarif 5,99 € / Monat gilt, sobald die Abrechnung aktiv ist; vor der Abbuchung informieren wir Sie.",
   footerTagline: "Ihre Website in Minuten",
   footerColProduct: "Produkt",
   footerColAudience: "Für wen",
@@ -338,7 +349,9 @@ const fr: PlatformCopy = {
   priceIncluded: "Le produit en ligne, c’est votre site, vos prestations, le calendrier et les réservations.",
   priceNote: "6,49 $ · 149,99 Kč · 299,99 ₴",
   priceNoCard: "Une carte n’est pas requise pour publier",
-  priceTrial: "Gratuit pour l’instant, jusqu’aux paiements — nous vous préviendrons avant",
+  priceNoticeTitle: "Sans paiement pour l’instant",
+  priceTrial:
+    "Le tarif à 5,99 € / mois s’appliquera une fois la facturation activée ; nous vous préviendrons avant tout prélèvement.",
   footerTagline: "Votre site en quelques minutes",
   footerColProduct: "Produit",
   footerColAudience: "Pour qui",
@@ -391,7 +404,9 @@ const es: PlatformCopy = {
   priceIncluded: "El producto en vivo es tu sitio, servicios, calendario y reservas.",
   priceNote: "6,49 $ · 149,99 Kč · 299,99 ₴",
   priceNoCard: "No hace falta tarjeta para publicar",
-  priceTrial: "Gratis por ahora, hasta que activemos pagos — avisaremos antes",
+  priceNoticeTitle: "Sin pago por ahora",
+  priceTrial:
+    "El plan de 5,99 € / mes se aplicará cuando activemos el cobro; le avisaremos antes de realizar el cargo.",
   footerTagline: "Tu sitio en minutos",
   footerColProduct: "Producto",
   footerColAudience: "Para quién",
@@ -444,7 +459,9 @@ const ptBR: PlatformCopy = {
   priceIncluded: "O produto ao vivo é o seu site, serviços, calendário e agendamentos.",
   priceNote: "6,49 $ · 149,99 Kč · 299,99 ₴",
   priceNoCard: "Não precisa de cartão para publicar",
-  priceTrial: "Grátis por enquanto, até ligarmos os pagamentos — avisamos antes",
+  priceNoticeTitle: "Sem cobrança agora",
+  priceTrial:
+    "O plano de 5,99 € / mês passa a valer quando os pagamentos forem ativados; avisaremos você antes de cobrar.",
   footerTagline: "Seu site em minutos",
   footerColProduct: "Produto",
   footerColAudience: "Para quem",
@@ -497,7 +514,9 @@ const pl: PlatformCopy = {
   priceIncluded: "Żywy produkt to Twoja strona, usługi, kalendarz i rezerwacje.",
   priceNote: "6,49 $ · 149,99 Kč · 299,99 ₴",
   priceNoCard: "Karta nie jest potrzebna do publikacji",
-  priceTrial: "Na razie za darmo, zanim włączymy płatności — damy znać wcześniej",
+  priceNoticeTitle: "Na razie bez opłaty",
+  priceTrial:
+    "Taryfę 5,99 € / miesiąc włączymy po uruchomieniu płatności; damy znać przed pobraniem opłaty.",
   footerTagline: "Twoja strona w kilka minut",
   footerColProduct: "Produkt",
   footerColAudience: "Dla kogo",
