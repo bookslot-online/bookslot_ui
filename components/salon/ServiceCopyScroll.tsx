@@ -2,7 +2,11 @@
 
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
-import { copyScrollOverflowState } from "@/lib/bookslot/copyScrollOverflow";
+import {
+  copyScrollCanConsumeWheel,
+  copyScrollOverflowState,
+  wheelDeltaYPx,
+} from "@/lib/bookslot/copyScrollOverflow";
 
 const HINT_VIEW_THRESHOLD = 0.4;
 const HINT_VIEW_BOTTOM_INSET = "-12%";
@@ -13,6 +17,19 @@ function prefersReducedMotion() {
 
 function syncCopyOverflow(el: HTMLElement) {
   return copyScrollOverflowState(el.scrollTop, el.clientHeight, el.scrollHeight);
+}
+
+function forwardPageScrollWhenCopyCannotConsume(event: WheelEvent, el: HTMLElement) {
+  if (event.ctrlKey || event.deltaY === 0) return;
+  if (copyScrollCanConsumeWheel(el.scrollTop, el.clientHeight, el.scrollHeight, event.deltaY)) {
+    return;
+  }
+  event.preventDefault();
+  window.scrollBy({
+    top: wheelDeltaYPx(event.deltaY, event.deltaMode, window.innerHeight),
+    left: 0,
+    behavior: "instant",
+  });
 }
 
 export function ServiceCopyScroll({
@@ -76,7 +93,11 @@ export function ServiceCopyScroll({
     );
     io.observe(frame);
 
+    const onWheel = (event: WheelEvent) => forwardPageScrollWhenCopyCannotConsume(event, el);
+    el.addEventListener("wheel", onWheel, { passive: false });
+
     return () => {
+      el.removeEventListener("wheel", onWheel);
       ro.disconnect();
       io.disconnect();
     };

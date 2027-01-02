@@ -47,7 +47,8 @@ describe("platformStrings", () => {
 
   it("states one monthly plan with local currency", () => {
     expect(platformStrings("uk").priceAmount).toBe("299,99 ₴");
-    expect(platformStrings("en").priceAmount).toBe("$5.99");
+    expect(platformStrings("uk").priceNote).toBe("6,49 $ · 5,99 € · 149,99 Kč");
+    expect(platformStrings("en").priceAmount).toBe("$6.49");
     expect(platformStrings("cs").priceAmount).toBe("149,99 Kč");
     expect(platformStrings("de").priceAmount).toBe("5,99 €");
     expect(platformStrings("fr").priceAmount).toBe("5,99 €");

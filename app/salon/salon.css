@@ -1003,12 +1003,16 @@ html.dark:has(.salon-page) body {
   flex: 1 1 auto;
   min-height: 0;
   overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  overflow-y: hidden;
   padding-right: 0.2rem;
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--muted-foreground) 38%, transparent) transparent;
   padding-bottom: 0.15rem;
+}
+
+.salon-service-copy-scroll-frame--overflow .salon-service-split-copy-scroll {
+  overflow-y: auto;
+  overscroll-behavior: auto;
 }
 
 .salon-service-copy-scroll-frame--overflow:not(.salon-service-copy-scroll-frame--end) .salon-service-split-copy-scroll {
