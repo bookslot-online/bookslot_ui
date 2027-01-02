@@ -3,11 +3,11 @@ import type { AppLocale } from "./locales";
 export type AdminNavItem = { href: string; label: string; group: string };
 
 const cs: AdminNavItem[] = [
-  { group: "Rezervace", href: "/admin/calendar", label: "Kalendář" },
-  { group: "Rezervace", href: "/admin/statistics", label: "Statistiky" },
-  { group: "Provoz", href: "/admin/services", label: "Služby" },
-  { group: "Provoz", href: "/admin/opening-hours", label: "Otevírací doba" },
-  { group: "Nastavení", href: "/admin/settings/site", label: "Profil studia" },
+  { group: "Přehled", href: "/admin/calendar", label: "Kalendář" },
+  { group: "Přehled", href: "/admin/statistics", label: "Statistiky" },
+  { group: "O studiu", href: "/admin/settings/site", label: "Profil studia" },
+  { group: "O studiu", href: "/admin/services", label: "Služby" },
+  { group: "O studiu", href: "/admin/opening-hours", label: "Otevírací doba" },
   { group: "Nastavení", href: "/admin/account", label: "Účet" },
   { group: "Nastavení", href: "/admin/billing", label: "Fakturace" },
   { group: "Nastavení", href: "/admin/integrations", label: "Integrace" },
@@ -15,11 +15,11 @@ const cs: AdminNavItem[] = [
 ];
 
 const en: AdminNavItem[] = [
-  { group: "Bookings", href: "/admin/calendar", label: "Calendar" },
-  { group: "Bookings", href: "/admin/statistics", label: "Statistics" },
-  { group: "Operations", href: "/admin/services", label: "Services" },
-  { group: "Operations", href: "/admin/opening-hours", label: "Opening hours" },
-  { group: "Settings", href: "/admin/settings/site", label: "Studio profile" },
+  { group: "Overview", href: "/admin/calendar", label: "Calendar" },
+  { group: "Overview", href: "/admin/statistics", label: "Statistics" },
+  { group: "About studio", href: "/admin/settings/site", label: "Studio profile" },
+  { group: "About studio", href: "/admin/services", label: "Services" },
+  { group: "About studio", href: "/admin/opening-hours", label: "Opening hours" },
   { group: "Settings", href: "/admin/account", label: "Account" },
   { group: "Settings", href: "/admin/billing", label: "Billing" },
   { group: "Settings", href: "/admin/integrations", label: "Integrations" },
@@ -27,11 +27,11 @@ const en: AdminNavItem[] = [
 ];
 
 const uk: AdminNavItem[] = [
-  { group: "Бронювання", href: "/admin/calendar", label: "Календар" },
-  { group: "Бронювання", href: "/admin/statistics", label: "Статистика" },
-  { group: "Операції", href: "/admin/services", label: "Послуги" },
-  { group: "Операції", href: "/admin/opening-hours", label: "Години роботи" },
-  { group: "Налаштування", href: "/admin/settings/site", label: "Профіль студії" },
+  { group: "Огляд", href: "/admin/calendar", label: "Календар" },
+  { group: "Огляд", href: "/admin/statistics", label: "Статистика" },
+  { group: "Про студію", href: "/admin/settings/site", label: "Профіль студії" },
+  { group: "Про студію", href: "/admin/services", label: "Послуги" },
+  { group: "Про студію", href: "/admin/opening-hours", label: "Години роботи" },
   { group: "Налаштування", href: "/admin/account", label: "Акаунт" },
   { group: "Налаштування", href: "/admin/billing", label: "Оплата" },
   { group: "Налаштування", href: "/admin/integrations", label: "Інтеграції" },
@@ -39,11 +39,11 @@ const uk: AdminNavItem[] = [
 ];
 
 const ru: AdminNavItem[] = [
-  { group: "Бронирования", href: "/admin/calendar", label: "Календарь" },
-  { group: "Бронирования", href: "/admin/statistics", label: "Статистика" },
-  { group: "Операции", href: "/admin/services", label: "Услуги" },
-  { group: "Операции", href: "/admin/opening-hours", label: "Часы работы" },
-  { group: "Настройки", href: "/admin/settings/site", label: "Профиль студии" },
+  { group: "Обзор", href: "/admin/calendar", label: "Календарь" },
+  { group: "Обзор", href: "/admin/statistics", label: "Статистика" },
+  { group: "О студии", href: "/admin/settings/site", label: "Профиль студии" },
+  { group: "О студии", href: "/admin/services", label: "Услуги" },
+  { group: "О студии", href: "/admin/opening-hours", label: "Часы работы" },
   { group: "Настройки", href: "/admin/account", label: "Аккаунт" },
   { group: "Настройки", href: "/admin/billing", label: "Оплата" },
   { group: "Настройки", href: "/admin/integrations", label: "Интеграции" },
@@ -51,11 +51,11 @@ const ru: AdminNavItem[] = [
 ];
 
 const de: AdminNavItem[] = [
-  { group: "Buchungen", href: "/admin/calendar", label: "Kalender" },
-  { group: "Buchungen", href: "/admin/statistics", label: "Statistik" },
-  { group: "Betrieb", href: "/admin/services", label: "Leistungen" },
-  { group: "Betrieb", href: "/admin/opening-hours", label: "Öffnungszeiten" },
-  { group: "Einstellungen", href: "/admin/settings/site", label: "Studio-Profil" },
+  { group: "Überblick", href: "/admin/calendar", label: "Kalender" },
+  { group: "Überblick", href: "/admin/statistics", label: "Statistik" },
+  { group: "Übers Studio", href: "/admin/settings/site", label: "Studio-Profil" },
+  { group: "Übers Studio", href: "/admin/services", label: "Leistungen" },
+  { group: "Übers Studio", href: "/admin/opening-hours", label: "Öffnungszeiten" },
   { group: "Einstellungen", href: "/admin/account", label: "Konto" },
   { group: "Einstellungen", href: "/admin/billing", label: "Abrechnung" },
   { group: "Einstellungen", href: "/admin/integrations", label: "Integrationen" },
@@ -63,11 +63,11 @@ const de: AdminNavItem[] = [
 ];
 
 const fr: AdminNavItem[] = [
-  { group: "Réservations", href: "/admin/calendar", label: "Calendrier" },
-  { group: "Réservations", href: "/admin/statistics", label: "Statistiques" },
-  { group: "Exploitation", href: "/admin/services", label: "Prestations" },
-  { group: "Exploitation", href: "/admin/opening-hours", label: "Horaires" },
-  { group: "Paramètres", href: "/admin/settings/site", label: "Profil du studio" },
+  { group: "Aperçu", href: "/admin/calendar", label: "Calendrier" },
+  { group: "Aperçu", href: "/admin/statistics", label: "Statistiques" },
+  { group: "Le studio", href: "/admin/settings/site", label: "Profil du studio" },
+  { group: "Le studio", href: "/admin/services", label: "Prestations" },
+  { group: "Le studio", href: "/admin/opening-hours", label: "Horaires" },
   { group: "Paramètres", href: "/admin/account", label: "Compte" },
   { group: "Paramètres", href: "/admin/billing", label: "Facturation" },
   { group: "Paramètres", href: "/admin/integrations", label: "Intégrations" },
@@ -75,11 +75,11 @@ const fr: AdminNavItem[] = [
 ];
 
 const es: AdminNavItem[] = [
-  { group: "Reservas", href: "/admin/calendar", label: "Calendario" },
-  { group: "Reservas", href: "/admin/statistics", label: "Estadísticas" },
-  { group: "Operación", href: "/admin/services", label: "Servicios" },
-  { group: "Operación", href: "/admin/opening-hours", label: "Horario" },
-  { group: "Ajustes", href: "/admin/settings/site", label: "Perfil del estudio" },
+  { group: "Resumen", href: "/admin/calendar", label: "Calendario" },
+  { group: "Resumen", href: "/admin/statistics", label: "Estadísticas" },
+  { group: "Tu estudio", href: "/admin/settings/site", label: "Perfil del estudio" },
+  { group: "Tu estudio", href: "/admin/services", label: "Servicios" },
+  { group: "Tu estudio", href: "/admin/opening-hours", label: "Horario" },
   { group: "Ajustes", href: "/admin/account", label: "Cuenta" },
   { group: "Ajustes", href: "/admin/billing", label: "Facturación" },
   { group: "Ajustes", href: "/admin/integrations", label: "Integraciones" },
@@ -87,11 +87,11 @@ const es: AdminNavItem[] = [
 ];
 
 const ptBR: AdminNavItem[] = [
-  { group: "Reservas", href: "/admin/calendar", label: "Calendário" },
-  { group: "Reservas", href: "/admin/statistics", label: "Estatísticas" },
-  { group: "Operação", href: "/admin/services", label: "Serviços" },
-  { group: "Operação", href: "/admin/opening-hours", label: "Horário" },
-  { group: "Configurações", href: "/admin/settings/site", label: "Perfil do estúdio" },
+  { group: "Visão geral", href: "/admin/calendar", label: "Calendário" },
+  { group: "Visão geral", href: "/admin/statistics", label: "Estatísticas" },
+  { group: "Seu estúdio", href: "/admin/settings/site", label: "Perfil do estúdio" },
+  { group: "Seu estúdio", href: "/admin/services", label: "Serviços" },
+  { group: "Seu estúdio", href: "/admin/opening-hours", label: "Horário" },
   { group: "Configurações", href: "/admin/account", label: "Conta" },
   { group: "Configurações", href: "/admin/billing", label: "Cobrança" },
   { group: "Configurações", href: "/admin/integrations", label: "Integrações" },
@@ -99,11 +99,11 @@ const ptBR: AdminNavItem[] = [
 ];
 
 const pl: AdminNavItem[] = [
-  { group: "Rezerwacje", href: "/admin/calendar", label: "Kalendarz" },
-  { group: "Rezerwacje", href: "/admin/statistics", label: "Statystyki" },
-  { group: "Operacje", href: "/admin/services", label: "Usługi" },
-  { group: "Operacje", href: "/admin/opening-hours", label: "Godziny otwarcia" },
-  { group: "Ustawienia", href: "/admin/settings/site", label: "Profil studia" },
+  { group: "Przegląd", href: "/admin/calendar", label: "Kalendarz" },
+  { group: "Przegląd", href: "/admin/statistics", label: "Statystyki" },
+  { group: "O studiu", href: "/admin/settings/site", label: "Profil studia" },
+  { group: "O studiu", href: "/admin/services", label: "Usługi" },
+  { group: "O studiu", href: "/admin/opening-hours", label: "Godziny otwarcia" },
   { group: "Ustawienia", href: "/admin/account", label: "Konto" },
   { group: "Ustawienia", href: "/admin/billing", label: "Płatności" },
   { group: "Ustawienia", href: "/admin/integrations", label: "Integracje" },

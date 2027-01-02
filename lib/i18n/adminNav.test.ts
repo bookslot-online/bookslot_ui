@@ -5,9 +5,9 @@ import type { AppLocale } from "./locales";
 const MVP_HREFS = [
   "/admin/calendar",
   "/admin/statistics",
+  "/admin/settings/site",
   "/admin/services",
   "/admin/opening-hours",
-  "/admin/settings/site",
   "/admin/account",
   "/admin/billing",
   "/admin/integrations",
@@ -27,7 +27,7 @@ describe("adminNav", () => {
   it("returns English labels for en", () => {
     const calendar = adminNav("en").find((item) => item.href === "/admin/calendar");
     expect(calendar?.label).toBe("Calendar");
-    expect(calendar?.group).toBe("Bookings");
+    expect(calendar?.group).toBe("Overview");
   });
 
   it("falls back unknown locales to English, never Czech or Ukrainian", () => {
@@ -83,11 +83,14 @@ describe("adminNav", () => {
     },
   );
 
-  it("places studio profile immediately above Account", () => {
-    const hrefs = adminNav("uk").map((item) => item.href);
-    expect(hrefs.indexOf("/admin/settings/site")).toBe(hrefs.indexOf("/admin/account") - 1);
-    expect(adminNav("uk").find((item) => item.href === "/admin/settings/site")?.label).toBe("Профіль студії");
-    expect(adminNav("uk").find((item) => item.href === "/admin/settings/site")?.label).not.toMatch(/салон/i);
+  it("places studio profile immediately above Services in About studio", () => {
+    const items = adminNav("uk");
+    const hrefs = items.map((item) => item.href);
+    expect(hrefs.indexOf("/admin/settings/site")).toBe(hrefs.indexOf("/admin/services") - 1);
+    expect(items.find((item) => item.href === "/admin/settings/site")?.group).toBe("Про студію");
+    expect(items.find((item) => item.href === "/admin/services")?.group).toBe("Про студію");
+    expect(items.find((item) => item.href === "/admin/settings/site")?.label).toBe("Профіль студії");
+    expect(items.find((item) => item.href === "/admin/settings/site")?.label).not.toMatch(/салон/i);
   });
 
   it("places Integrations immediately after Billing in the same group", () => {
@@ -118,11 +121,32 @@ describe("adminNav", () => {
     expect(billing?.label).toBe("Billing");
   });
 
+  it("renames overview and about-studio groups in every locale", () => {
+    expect(adminNav("uk").find((item) => item.href === "/admin/calendar")?.group).toBe("Огляд");
+    expect(adminNav("uk").find((item) => item.href === "/admin/services")?.group).toBe("Про студію");
+    expect(adminNav("en").find((item) => item.href === "/admin/calendar")?.group).toBe("Overview");
+    expect(adminNav("en").find((item) => item.href === "/admin/services")?.group).toBe("About studio");
+    expect(adminNav("cs").find((item) => item.href === "/admin/calendar")?.group).toBe("Přehled");
+    expect(adminNav("cs").find((item) => item.href === "/admin/services")?.group).toBe("O studiu");
+    expect(adminNav("ru").find((item) => item.href === "/admin/calendar")?.group).toBe("Обзор");
+    expect(adminNav("ru").find((item) => item.href === "/admin/services")?.group).toBe("О студии");
+    expect(adminNav("de").find((item) => item.href === "/admin/calendar")?.group).toBe("Überblick");
+    expect(adminNav("de").find((item) => item.href === "/admin/services")?.group).toBe("Übers Studio");
+    expect(adminNav("fr").find((item) => item.href === "/admin/calendar")?.group).toBe("Aperçu");
+    expect(adminNav("fr").find((item) => item.href === "/admin/services")?.group).toBe("Le studio");
+    expect(adminNav("es").find((item) => item.href === "/admin/calendar")?.group).toBe("Resumen");
+    expect(adminNav("es").find((item) => item.href === "/admin/services")?.group).toBe("Tu estudio");
+    expect(adminNav("pt-BR").find((item) => item.href === "/admin/calendar")?.group).toBe("Visão geral");
+    expect(adminNav("pt-BR").find((item) => item.href === "/admin/services")?.group).toBe("Seu estúdio");
+    expect(adminNav("pl").find((item) => item.href === "/admin/calendar")?.group).toBe("Przegląd");
+    expect(adminNav("pl").find((item) => item.href === "/admin/services")?.group).toBe("O studiu");
+  });
+
   it("places Statistics immediately after Calendar in the same group", () => {
     const items = adminNav("en");
     const hrefs = items.map((item) => item.href);
     expect(hrefs.indexOf("/admin/statistics")).toBe(hrefs.indexOf("/admin/calendar") + 1);
-    expect(items.find((item) => item.href === "/admin/statistics")?.group).toBe("Bookings");
+    expect(items.find((item) => item.href === "/admin/statistics")?.group).toBe("Overview");
     expect(items.find((item) => item.href === "/admin/statistics")?.label).toBe("Statistics");
     expect(adminNav("uk").find((item) => item.href === "/admin/statistics")?.label).toBe("Статистика");
     expect(adminNav("cs").find((item) => item.href === "/admin/statistics")?.label).toBe("Statistiky");

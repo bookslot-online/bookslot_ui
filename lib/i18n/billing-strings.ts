@@ -53,9 +53,9 @@ const en: BillingCopy = {
   bannerPastDue: "Payment failed. Update the card to keep bookings.",
   pastDueHelp: "Payment failed. Update the card during the grace period to keep guest bookings.",
   bookingsPaused: "Guest bookings are paused until you subscribe.",
-  freeNowTitle: "Bookslot is free for now",
+  freeNowTitle: "Nothing to pay right now",
   freeNowBody:
-    "The live product is your site, services, calendar, and bookings. We will let you know in advance before anything is charged.",
+    "Keep using Bookslot as you do today. We’ll let you know before we charge anything",
 };
 
 const uk: BillingCopy = {
@@ -82,9 +82,9 @@ const uk: BillingCopy = {
   bannerPastDue: "Оплата не пройшла. Оновіть картку, щоб записи лишилися.",
   pastDueHelp: "Оплата не пройшла. Оновіть картку в пільговий період, щоб гості могли записуватись.",
   bookingsPaused: "Записи гостей зупинені, поки немає підписки.",
-  freeNowTitle: "Bookslot зараз безкоштовний",
+  freeNowTitle: "Платити поки не потрібно",
   freeNowBody:
-    "Живий продукт — це ваш сайт, послуги, календар і записи. Попередимо заздалегідь, перш ніж з’являться платежі.",
+    "Користуйтесь Bookslot як зараз. Попередимо заздалегідь, перш ніж з’явиться плата",
 };
 
 const ru: BillingCopy = {
@@ -111,9 +111,9 @@ const ru: BillingCopy = {
   bannerPastDue: "Оплата не прошла. Обновите карту, чтобы записи остались.",
   pastDueHelp: "Оплата не прошла. Обновите карту в льготный период, чтобы гости могли записываться.",
   bookingsPaused: "Записи гостей остановлены, пока нет подписки.",
-  freeNowTitle: "Bookslot сейчас бесплатный",
+  freeNowTitle: "Платить пока не нужно",
   freeNowBody:
-    "Живой продукт — это ваш сайт, услуги, календарь и записи. Заранее сообщим, когда появятся способы оплаты.",
+    "Пользуйтесь Bookslot как обычно. Заранее сообщим, прежде чем появится плата",
 };
 
 const cs: BillingCopy = {
@@ -140,9 +140,9 @@ const cs: BillingCopy = {
   bannerPastDue: "Platba selhala. Aktualizujte kartu, aby rezervace zůstaly.",
   pastDueHelp: "Platba selhala. Aktualizujte kartu v odkladné lhůtě, aby hosté mohli rezervovat.",
   bookingsPaused: "Rezervace hostů jsou pozastaveny, dokud se nepředplatíte.",
-  freeNowTitle: "Bookslot je zatím zdarma",
+  freeNowTitle: "Zatím nic neplatíš",
   freeNowBody:
-    "Živý produkt je váš web, služby, kalendář a rezervace. Dáme vám vědět předem, než se objeví účtování.",
+    "Používej Bookslot dál jako doteď. Dáme ti vědět předem, než něco začneme účtovat",
 };
 
 const de: BillingCopy = {
@@ -169,9 +169,9 @@ const de: BillingCopy = {
   bannerPastDue: "Zahlung fehlgeschlagen. Karte aktualisieren, damit Buchungen bleiben.",
   pastDueHelp: "Zahlung fehlgeschlagen. Karte in der Nachfrist aktualisieren, damit Gäste buchen können.",
   bookingsPaused: "Gästebuchungen sind pausiert, bis Sie ein Abo abschließen.",
-  freeNowTitle: "Bookslot ist derzeit kostenlos",
+  freeNowTitle: "Derzeit nichts zu zahlen",
   freeNowBody:
-    "Das Live-Produkt ist Ihre Website, Leistungen, Kalender und Buchungen. Wir informieren Sie rechtzeitig, bevor etwas kostet.",
+    "Nutzen Sie Bookslot wie gewohnt. Wir informieren Sie rechtzeitig, bevor etwas kostet",
 };
 
 const fr: BillingCopy = {
@@ -198,9 +198,9 @@ const fr: BillingCopy = {
   bannerPastDue: "Paiement échoué. Mettez à jour la carte pour garder les réservations.",
   pastDueHelp: "Paiement échoué. Mettez à jour la carte pendant le délai de grâce pour garder les réservations.",
   bookingsPaused: "Les réservations clients sont en pause jusqu’à l’abonnement.",
-  freeNowTitle: "Bookslot est gratuit pour l’instant",
+  freeNowTitle: "Rien à payer pour l’instant",
   freeNowBody:
-    "Le produit en ligne, c’est votre site, vos prestations, le calendrier et les réservations. Nous vous préviendrons avant toute facturation.",
+    "Continuez à utiliser Bookslot comme aujourd’hui. Nous vous préviendrons avant toute facturation",
 };
 
 const es: BillingCopy = {
@@ -227,9 +227,9 @@ const es: BillingCopy = {
   bannerPastDue: "El pago falló. Actualiza la tarjeta para mantener las reservas.",
   pastDueHelp: "El pago falló. Actualiza la tarjeta en el periodo de gracia para mantener las reservas.",
   bookingsPaused: "Las reservas de clientes están en pausa hasta que te suscribas.",
-  freeNowTitle: "Bookslot es gratis por ahora",
+  freeNowTitle: "Nada que pagar por ahora",
   freeNowBody:
-    "El producto en vivo es tu sitio, servicios, calendario y reservas. Te avisaremos antes de cobrar nada.",
+    "Sigue usando Bookslot como hasta ahora. Te avisaremos antes de cobrar nada",
 };
 
 const ptBR: BillingCopy = {
@@ -256,9 +256,9 @@ const ptBR: BillingCopy = {
   bannerPastDue: "O pagamento falhou. Atualize o cartão para manter os agendamentos.",
   pastDueHelp: "O pagamento falhou. Atualize o cartão no período de carência para manter os agendamentos.",
   bookingsPaused: "Os agendamentos de clientes estão pausados até você assinar.",
-  freeNowTitle: "O Bookslot está grátis por enquanto",
+  freeNowTitle: "Nada a pagar por enquanto",
   freeNowBody:
-    "O produto ao vivo é o seu site, serviços, calendário e agendamentos. Avisaremos antes de qualquer cobrança.",
+    "Continue usando o Bookslot como hoje. Avisaremos antes de qualquer cobrança",
 };
 
 const pl: BillingCopy = {
@@ -285,9 +285,9 @@ const pl: BillingCopy = {
   bannerPastDue: "Płatność nie przeszła. Zaktualizuj kartę, żeby rezerwacje zostały.",
   pastDueHelp: "Płatność nie przeszła. Zaktualizuj kartę w okresie karencji, żeby goście mogli rezerwować.",
   bookingsPaused: "Rezerwacje gości są wstrzymane, dopóki nie będzie subskrypcji.",
-  freeNowTitle: "Bookslot jest na razie darmowy",
+  freeNowTitle: "Na razie nic nie płacisz",
   freeNowBody:
-    "Żywy produkt to Twoja strona, usługi, kalendarz i rezerwacje. Dam znać z wyprzedzeniem, zanim pojawią się opłaty.",
+    "Korzystaj z Bookslot jak dotąd. Damy Ci znać z wyprzedzeniem, zanim pojawią się opłaty"
 };
 
 const byLocale: Record<AppLocale, BillingCopy> = {
