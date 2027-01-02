@@ -30,6 +30,8 @@ export function isCsrfIgnoredPath(url: string): boolean {
   const path = requestPathname(url);
   if (CSRF_IGNORED_EXACT.has(path)) return true;
   if (path.startsWith("/api/auth/captcha/")) return true;
+  if (path.startsWith("/api/auth/email-verification")) return true;
+  if (path.startsWith("/api/auth/phone-verification")) return true;
   return /^\/api\/auth\/oauth\/[^/]+\/(callback|start)$/.test(path);
 }
 

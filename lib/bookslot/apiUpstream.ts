@@ -98,7 +98,7 @@ export function resolveSpringApiUpstreamOrigin(): string {
 
   const configured = configuredApiBase();
   if (configured) {
-    return configured;
+    return stripOrigin(configured);
   }
 
   return LOCAL_API;
