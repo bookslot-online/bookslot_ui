@@ -66,7 +66,23 @@ describe("platformStrings", () => {
       expect(copy.footerAudienceBlurb).not.toMatch(/[.。]$/);
       expect(copy.footerTagline).not.toMatch(/сайт запису|booking site|rezervační web|buchungsseite|site de réservation/i);
     }
+    expect(platformStrings("uk").footerTagline).toBe("Ваш сайт за хвилини");
+    expect(platformStrings("en").footerTagline).toBe("Your site in minutes");
   });
+  it("hero subtitle is a sub-slogan, not a feature list or subdomain", () => {
+    const locales = ["uk", "ru", "en", "cs", "de", "fr", "es", "pt-BR", "pl"] as const;
+    const jargon = /живе|живёт|žije|lebt| vit |Vive |żyje|lives on|субдомен|субдоме|subdomén|Subdomain|sous-domaine|subdominio|subdomínio|subdomen/i;
+    for (const locale of locales) {
+      const { subtitle } = platformStrings(locale);
+      expect(subtitle).not.toMatch(jargon);
+      expect(subtitle).not.toMatch(/[.。]$/);
+    }
+    expect(platformStrings("en").subtitle).toBe("Your entire business organization in one place");
+    expect(platformStrings("uk").subtitle).toBe("Уся організація бізнесу в одному місці");
+    expect(platformStrings("uk").subtitle).not.toMatch(/Послуги, фото|скрін|субдомен/i);
+    expect(platformStrings("en").subtitle).not.toMatch(/screenshot|next step/i);
+  });
+
   it("uses audience niches titles", () => {
     expect(platformStrings("uk").nichesTitle).toBe("Кому підійде");
     expect(platformStrings("en").nichesTitle).toBe("Who it’s for");
